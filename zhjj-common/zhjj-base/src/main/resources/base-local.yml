@@ -1,0 +1,56 @@
+# 这是项目的需要改动的所有配置的地址的汇总，需要改哪个中间件的地址，在本文件中修改即可！
+nacos:
+  server:
+      # 外网
+#    server-addr: 8.142.85.222:8848
+#    group: DEFAULT_GROUP
+#    namespace: 865bcbfe-8dd5-4938-afc8-84328212656d
+
+      # 内网
+#    server-addr: 10.94.81.132:8848,10.94.81.138:8848,10.94.81.139:8848
+#    group: DEFAULT_GROUP
+#    namespace: 9ced3733-e7cf-4af7-93e9-57f49ea8131d
+
+      # 内网-测试
+#    server-addr: 10.94.81.132:8848,10.94.81.138:8848,10.94.81.139:8848
+#    group: DEFAULT_GROUP
+#    namespace: d977bf8e-6739-4f3e-9131-4ad4b38cdbce
+
+      # 本地
+    server-addr: localhost:8848
+    group: DEFAULT_GROUP
+    namespace: public
+
+dubbo:
+  port: -1
+  nacos:
+    namespace: 329ce0df-f5b4-4d60-9e58-f7b16e8a2ad8  # dubbo.nacos.namespace - 自己到nacos上创建一个给dubbo用的namespce，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的
+    group: dubbo  # dubbo.nacos.group - 自己到nacos上创建一个给dubbo用的 group，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的
+
+#mysql:
+#  host: 8.142.85.222
+#  port: 8806
+#  dbname: zhjj_oa
+#  username: zhjj_test
+#  password: mysql123456&2020_zhjj
+
+clickhouse:
+  host: localhost
+  port: 8123
+  username: root
+  password: szhg12345
+  database: default
+
+redis:
+  host: localhost  # redis.url - Redis 的地址 #首次启动前务必修改成你自己的
+  port: 6379  # redis.port - Redis 的端口号 #首次启动前务必修改成你自己的
+  password: '' # redis.password - Redis 的密码 #首次启动前务必修改成你自己的
+  database: 0  # redis.database - Redis 的数据库 #首次启动前务必修改成你自己的
+
+
+
+neo4j:
+  host: localhost
+  port: 7687
+  username: neo4j
+  password: neo4j

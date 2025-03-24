@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.sync.infrastructure.mysql.mapper.SysDeptMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.sync.domain.entity.old.SysDept">
+            <result property="id" column="id" jdbcType="VARCHAR"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="parentId" column="parent_id" jdbcType="VARCHAR"/>
+            <result property="parentIds" column="parent_ids" jdbcType="VARCHAR"/>
+            <result property="picFile" column="pic_file" jdbcType="VARCHAR"/>
+            <result property="alias" column="alias" jdbcType="VARCHAR"/>
+            <result property="sort" column="sort" jdbcType="VARCHAR"/>
+            <result property="deptCode" column="dept_code" jdbcType="VARCHAR"/>
+            <result property="deptType" column="dept_type" jdbcType="VARCHAR"/>
+            <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+            <result property="createDate" column="create_date" jdbcType="TIMESTAMP"/>
+            <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+            <result property="updateDate" column="update_date" jdbcType="TIMESTAMP"/>
+            <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+            <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
+            <result property="mainId" column="main_id" jdbcType="VARCHAR"/>
+            <result property="mainName" column="main_name" jdbcType="VARCHAR"/>
+            <result property="orgId" column="org_id" jdbcType="VARCHAR"/>
+            <result property="orgName" column="org_name" jdbcType="VARCHAR"/>
+            <result property="deptAllPath" column="dept_all_path" jdbcType="VARCHAR"/>
+            <result property="version" column="version" jdbcType="INTEGER"/>
+            <result property="status" column="status" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,parent_id,
+        parent_ids,pic_file,alias,
+        sort,dept_code,dept_type,
+        create_by,create_date,update_by,
+        update_date,del_flag,remarks,
+        main_id,main_name,org_id,
+        org_name,dept_all_path,version,
+        status
+    </sql>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_dept(id,name,parent_id,sort,dept_type,create_by,update_by,del_flag,dept_all_path,create_date,update_date)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id},#{entity.name},#{entity.parentId},#{entity.sort},#{entity.deptType},#{entity.createBy},#{entity.updateBy},#{entity.delFlag},#{entity.deptAllPath},#{entity.createDate},#{entity.updateDate})
+        </foreach>
+        on duplicate key update
+        name = values(name) ,
+        parent_id = values(parent_id) ,
+        sort = values(sort) ,
+        dept_type = values(dept_type) ,
+        create_by = values(create_by) ,
+        update_by = values(update_by) ,
+        del_flag = values(del_flag) ,
+        dept_all_path = values(dept_all_path) ,
+        create_date = values(create_date) ,
+        update_date = values(update_date)
+    </insert>
+</mapper>

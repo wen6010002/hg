@@ -1,0 +1,10 @@
+spring:
+  xxl:
+    job:
+      enabled: ${xxl-job.enable:true}
+      adminAddresses: http://${xxl-job.url}/xxl-job-admin/
+      appName: ${xxl-job.appName:default_app}
+      accessToken: ${xxl-job.accessToken:default_token}
+      ip: ${xxl-job.ip:127.0.0.1}
+      port: ${xxl-job.port:9999}
+

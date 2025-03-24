@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.sync.infrastructure.mysql.mapper.SysApprovalMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.sync.domain.entity.old.SysApproval">
+            <result property="id" column="id" jdbcType="VARCHAR"/>
+            <result property="deptId" column="dept_id" jdbcType="VARCHAR"/>
+            <result property="sort" column="sort" jdbcType="VARCHAR"/>
+            <result property="approvalName" column="approval_name" jdbcType="VARCHAR"/>
+            <result property="rankName" column="rank_name" jdbcType="VARCHAR"/>
+            <result property="rankCode" column="rank_code" jdbcType="VARCHAR"/>
+            <result property="customNumber" column="custom_number" jdbcType="VARCHAR"/>
+            <result property="userId" column="user_id" jdbcType="VARCHAR"/>
+            <result property="deptAllPath" column="dept_all_path" jdbcType="VARCHAR"/>
+            <result property="delFlag" column="del_flag" jdbcType="VARCHAR"/>
+            <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+            <result property="updateDate" column="update_date" jdbcType="TIMESTAMP"/>
+            <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+            <result property="createDate" column="create_date" jdbcType="TIMESTAMP"/>
+            <result property="rankFlag" column="rank_flag" jdbcType="VARCHAR"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,dept_id,sort,
+        approval_name,rank_name,rank_code,
+        custom_number,user_id,dept_all_path,
+        del_flag,update_by,update_date,
+        create_by,create_date,rank_flag,
+        create_time,update_time
+    </sql>
+
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="" useGeneratedKeys="true">
+        insert into sys_approval(id,dept_id,sort,approval_name,rank_name,rank_code,custom_number,user_id,dept_all_path,del_flag,update_by,update_date,create_by,create_date,rank_flag)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id},#{entity.deptId},#{entity.sort},#{entity.approvalName},#{entity.rankName},#{entity.rankCode},#{entity.customNumber},#{entity.userId},#{entity.deptAllPath},#{entity.delFlag},#{entity.updateBy},#{entity.updateDate},#{entity.createBy},#{entity.createDate},#{entity.rankFlag})
+        </foreach>
+        on duplicate key update
+        dept_id = values(dept_id) ,
+        sort = values(sort) ,
+        approval_name = values(approval_name) ,
+        rank_name = values(rank_name) ,
+        rank_code = values(rank_code) ,
+        custom_number = values(custom_number) ,
+        user_id = values(user_id) ,
+        dept_all_path = values(dept_all_path) ,
+        del_flag = values(del_flag) ,
+        update_by = values(update_by) ,
+        update_date = values(update_date) ,
+        create_by = values(create_by) ,
+        create_date = values(create_date) ,
+        rank_flag = values(rank_flag)
+    </insert>
+</mapper>

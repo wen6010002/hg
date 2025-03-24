@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<application>
+	<module name="h4aIdentity">
+		<!-- 海关三统一接口服务地址示例，以下为示例地址。请按照实际环境进行配置 -->
+		<group name="wsAddress">
+
+			<!-- 身份服务：OguReaderService -->
+			<!-- 授权服务：AccreditReaderService -->
+			<!-- 应用注册服务：RegisterAppService -->
+
+			<!-- 三统一集中点 -->
+			<!-- <configValue key="OguReaderService">http://10.200.4.88:8080/CupaaCenterService/OguReaderService.svc</configValue>
+			<configValue key="AccreditReaderService">http://10.200.4.88:8080/CupaaCenterService/AccreditReaderService.svc</configValue>
+			<configValue key="RegisterAppService">http://10.200.2.167:8020/	AppRegisterService/RegisterAppReaderService.svc</configValue> -->
+
+			<!-- 三统一分布点 -->
+			<!-- <configValue key="OguReaderService">http://10.200.4.88:8000/CupaaDistributedService/OguReaderService.svc</configValue>
+			<configValue key="AccreditReaderService">http://10.200.4.88:8000/CupaaDistributedService/AccreditReaderService.svc</configValue>
+			<configValue key="RegisterAppService">http://10.200.2.167:8020/AppRegisterService/RegisterAppReaderService.svc</configValue> -->
+
+			<!-- H4A測試環境版本 -->
+			<!--<configValue key="OguReaderService">http://tszcupaaapp1/CupaaDistributedService/OguReaderService.svc</configValue>
+			<configValue key="AccreditReaderService">http://tszcupaaapp1/CupaaDistributedService/AccreditReaderService.svc</configValue>
+			<configValue key="RegisterAppService">http://tszcupaaapp1/AppRegisterService/RegisterAppReaderService.svc</configValue>
+-->
+			<!--H4a正式環境-->
+			<configValue key="OguReaderService">http://szcupaawcf1/CupaaDistributedService/OguReaderService.svc</configValue>
+			<configValue key="AccreditReaderService">http://szcupaawcf1/CupaaDistributedService/AccreditReaderService.svc</configValue>
+			<configValue key="RegisterAppService">http://szcupaawcf1/AppRegisterService/RegisterAppReaderService.svc</configValue>
+		</group>
+	</module>
+	<module name="passportSSO">
+		<!-- 海关三统一单点登录地址示例，以下为示例地址。请按照实际环境进行配置 -->
+		<group name="url">
+			<!-- H4A版本 -->
+			<configValue key="authenticateUrl">http://10.99.101.200/Passport/SsoLogin.aspx</configValue>
+			<configValue key="logOffUrl">http://10.99.101.200/Passport/LogOff.aspx</configValue>
+		</group>
+	</module>
+</application>

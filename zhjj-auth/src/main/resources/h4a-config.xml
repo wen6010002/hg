@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<application>
+	<module name="h4aIdentity">
+		<group name="wsCache">
+			<!-- cacheControl 值为off为开启缓存，值为on为关闭缓存 -->
+			<configValue key="cacheControl">on</configValue>
+			<configValue key="cacheTime">300000000</configValue>
+			<configValue key="cacheClearTime">1</configValue>
+			<configValue key="initialDelay">0</configValue>
+			<configValue key="clearCachePeriod">1440</configValue>
+		</group>
+	</module>
+	<module name="passportSSO">
+		<group name="passport">
+			<configValue key="appID">SZHGZHJJ</configValue>
+			<configValue key="appSlidingTime">0</configValue>
+			<configValue key="idAuthenticationMode">forms</configValue>
+			<configValue key="paramT">token</configValue>
+<!--
+			<configValue key="defaultAuthenticationMode">FormsAuthentication</configValue>
+-->
+			<configValue key="defaultAuthenticationMode">WindowsAuthentication</configValue>
+			<!--<configValue key="hb2012NotifyUrl">https://xszzhjjweb:8443/zhgl/admin</configValue>-->
+			<configValue key="hb2012NotifyUrl">http://10.94.64.178:8080/myProject/admin</configValue>
+		</group>
+		<group name="url">
+			<configValue key="logoffAutoRedirect">true</configValue>
+			<!-- 默认为/index.jsp 实际地址为应用的相对访问路径，如http://127.0.0.1:8080/default/ssoDemo/demo/testSSOLogin.jsp，应填写为/ssoDemo/demo/testSSOLogin.jsp -->
+			<configValue key="logoffToDefaultUriString">/auth</configValue>
+			<configValue key="logOffCallBackUrl">/LogOff</configValue>
+		</group>
+		<group name="defaultAuthenticationMode">
+			<configValue key="*.jpg">Anonymous</configValue>
+			<configValue key="*.gif">Anonymous</configValue>
+			<configValue key="/anonymous.html">Anonymous</configValue>
+			<configValue key="/WindowsAuthentication/*.jsp">WindowsAuthentication</configValue>
+			<configValue key="/WindowsAuthentication/test*">WindowsAuthentication</configValue>
+		</group>
+	</module>
+	<module name="SSOAddress">
+		<group name="ssoAddress">
+			<!-- 海关三统一IPassportSSO接口实现类相对路径，如不继承IPassportSSO接口则不用填写实现类路径 -->
+			<!-- 如果配置了自己应用的登录登出，可在自己应用中放入个性化登录数据、信息等，如不实现此接口，可使用CADP STUDIO中的userObject对象获取默认放入的基本登录信息 -->
+			<configValue key="PassportManager">cn.szhg.auth.config.MyPassPortSSO</configValue>
+		</group>
+	</module>
+	<module name="h4a_default">
+		<group name="wcf_default">
+			<configValue key="default_cache_max_capacity">10000</configValue>
+			<configValue key="default_BaseView">CCIC_VIEW</configValue>
+			<configValue key="default_Application_name">ORGANIZATIONS</configValue>
+		</group>
+		<group name="Intercepter_load_switch">
+			<configValue key="Intercepter_Control">false</configValue>
+		</group>
+	</module>
+</application>

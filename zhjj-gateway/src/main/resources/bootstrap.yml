@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: @application.name@
+  config:
+    import: classpath:base-local.yml,classpath:config.yml
+  cloud:
+    nacos:
+      config:
+        #共享配置文件
+        shared-configs3:
+          data-id: szhg-common.yaml
+          refresh: true

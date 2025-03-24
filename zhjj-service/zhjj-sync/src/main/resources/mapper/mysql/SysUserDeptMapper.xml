@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.sync.infrastructure.mysql.mapper.SysUserDeptMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.sync.domain.entity.old.SysUserDept">
+            <id property="id" column="id" jdbcType="VARCHAR"/>
+            <result property="userId" column="user_id" jdbcType="VARCHAR"/>
+            <result property="deptId" column="dept_id" jdbcType="VARCHAR"/>
+            <result property="userSort" column="user_sort" jdbcType="VARCHAR"/>
+            <result property="userFlag" column="user_flag" jdbcType="CHAR"/>
+            <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+            <result property="createDate" column="create_date" jdbcType="TIMESTAMP"/>
+            <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+            <result property="updateDate" column="update_date" jdbcType="TIMESTAMP"/>
+            <result property="delFlag" column="del_flag" jdbcType="VARCHAR"/>
+            <result property="userRankName" column="user_rank_name" jdbcType="VARCHAR"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,dept_id,
+        user_sort,user_flag,create_by,
+        create_date,update_by,update_date,
+        del_flag,user_rank_name,update_time,
+        create_time
+    </sql>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_user_dept(id,user_id,dept_id,user_sort,create_by,create_date,update_by,update_date,del_flag,user_rank_name,update_time,create_time)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id},#{entity.userId},#{entity.deptId},#{entity.userSort},#{entity.createBy},#{entity.createDate},#{entity.updateBy},#{entity.updateDate},#{entity.delFlag},#{entity.userRankName},#{entity.updateTime},#{entity.createTime})
+        </foreach>
+        on duplicate key update
+        user_id = values(user_id) ,
+        dept_id = values(dept_id) ,
+        user_sort = values(user_sort) ,
+        create_by = values(create_by) ,
+        create_date = values(create_date) ,
+        update_by = values(update_by) ,
+        update_date = values(update_date) ,
+        del_flag = values(del_flag) ,
+        user_rank_name = values(user_rank_name) ,
+        update_time = values(update_time) ,
+        create_time = values(create_time)
+    </insert>
+</mapper>

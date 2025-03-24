@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${nacos.server.server-addr}
+        group: ${nacos.server.group}
+        namespace: ${nacos.server.namespace}
+      config:
+        server-addr: ${nacos.server.server-addr}
+        file-extension: yaml
+        group: ${nacos.server.group}
+        namespace: ${nacos.server.namespace}

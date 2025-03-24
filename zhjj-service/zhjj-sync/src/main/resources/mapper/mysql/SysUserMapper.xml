@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.sync.infrastructure.mysql.mapper.SysUserMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.sync.domain.entity.old.SysUser">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="realname" column="realname" jdbcType="VARCHAR"/>
+        <result property="username" column="username" jdbcType="VARCHAR"/>
+        <result property="portrait" column="portrait" jdbcType="VARCHAR"/>
+        <result property="password" column="password" jdbcType="VARCHAR"/>
+        <result property="salt" column="salt" jdbcType="VARCHAR"/>
+        <result property="email" column="email" jdbcType="VARCHAR"/>
+        <result property="phone" column="phone" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="deptId" column="dept_id" jdbcType="VARCHAR"/>
+        <result property="orgId" column="org_id" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+        <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="leadPhone" column="lead_phone" jdbcType="VARCHAR"/>
+        <result property="legalPhone" column="legal_phone" jdbcType="VARCHAR"/>
+        <result property="permissions" column="permissions" jdbcType="VARCHAR"/>
+        <result property="isbig" column="isbig" jdbcType="VARCHAR"/>
+        <result property="indextype" column="indextype" jdbcType="VARCHAR"/>
+        <result property="duty" column="duty" jdbcType="VARCHAR"/>
+        <result property="idcard" column="idcard" jdbcType="VARCHAR"/>
+        <result property="customsNumber" column="customs_number" jdbcType="VARCHAR"/>
+        <result property="userFlag" column="user_flag" jdbcType="VARCHAR"/>
+        <result property="sort" column="sort" jdbcType="VARCHAR"/>
+        <result property="rankName" column="rank_name" jdbcType="VARCHAR"/>
+        <result property="userAllPath" column="user_all_path" jdbcType="VARCHAR"/>
+        <result property="userSantongyiId" column="user_santongyi_id" jdbcType="VARCHAR"/>
+        <result property="pingyinName" column="pingyin_name" jdbcType="VARCHAR"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,realname,username,
+        portrait,password,salt,
+        email,phone,status,
+        dept_id,org_id,create_time,
+        update_by,update_time,del_flag,
+        remarks,create_by,lead_phone,
+        legal_phone,permissions,isbig,
+        indextype,duty,idcard,
+        customs_number,user_flag,sort,
+        rank_name,user_all_path,user_santongyi_id,
+        pingyin_name,version
+    </sql>
+    <insert id="insertOrUpdateBatch">
+        insert into
+        sys_user(id,realname,username,email,phone,dept_id,create_time,update_by,update_time,del_flag,create_by,customs_number,user_flag,sort,rank_name,user_all_path,user_santongyi_id,pingyin_name)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.id},#{entity.realname},#{entity.username},#{entity.email},#{entity.phone},#{entity.deptId},#{entity.createTime},#{entity.updateBy},#{entity.updateTime},#{entity.delFlag},#{entity.createBy},#{entity.customsNumber},#{entity.userFlag},#{entity.sort},#{entity.rankName},#{entity.userAllPath},#{entity.userSantongyiId},#{entity.pingyinName})
+        </foreach>
+        on duplicate key update
+        realname = values(realname) ,
+        username = values(username) ,
+        email = values(email) ,
+        phone = values(phone) ,
+        dept_id = values(dept_id) ,
+        create_time = values(create_time) ,
+        update_by = values(update_by) ,
+        update_time = values(update_time) ,
+        del_flag = values(del_flag) ,
+        create_by = values(create_by) ,
+        customs_number = values(customs_number) ,
+        user_flag = values(user_flag) ,
+        sort = values(sort) ,
+        rank_name = values(rank_name) ,
+        user_all_path = values(user_all_path) ,
+        user_santongyi_id = values(user_santongyi_id) ,
+        pingyin_name = values(pingyin_name)
+    </insert>
+</mapper>
