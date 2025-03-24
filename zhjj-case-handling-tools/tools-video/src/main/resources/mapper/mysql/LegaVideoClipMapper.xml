@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.LegaVideoClipMapper">
+
+<!--    <delete id="deleteByIdInList" parameterType="list">-->
+<!--        DELETE FROM video_clip-->
+<!--        WHERE `case_id` IN-->
+<!--        <foreach collection="list" item="value" open="(" separator="," close=")">-->
+<!--            #{value}-->
+<!--        </foreach>-->
+<!--    </delete>-->
+    <select id="getVideoClipList" resultType="cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity">
+        select
+            t1.*,
+            t2.file_path as file_path
+        from
+            video_clip t1
+        left join
+                treasure_video t2 on t1.video_id = t2.id
+        where
+            t1.case_id = #{entity.caseId} AND t1.del_flag = 0 AND t2.del_flag = 0
+        <if test="entity.location != null and entity.location != ''">
+            AND t1.location = #{entity.location}
+        </if>
+        <if test="entity.tagRemark != null and entity.tagRemark != ''">
+            AND t1.tag_remark = #{entity.tagRemark}
+        </if>
+        <if test="entity.plate != null and entity.plate != ''">
+            AND (t1.plate = #{entity.plate} or t1.plate_foreign = #{entity.plate})
+        </if>
+    </select>
+</mapper>

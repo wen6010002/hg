@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.TreasureCaseMapper">
+
+    <resultMap type="cn.szhg.videoanalysisweb.entity.TreasureCaseEntity" id="TreasureCaseResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="caseName" column="case_name"/>
+        <result property="remarks" column="remarks"/>
+        <result property="location" column="location"/>
+        <result property="sumVideoCount" column="sum_video_count"/>
+        <result property="successVideoCount" column="success_video_count"/>
+    </resultMap>
+
+    <sql id="selectTreasureCaseVo">
+        select treasure_case.id,
+               treasure_case.create_time,
+               treasure_case.update_time,
+               treasure_case.create_by,
+               treasure_case.update_by,
+               treasure_case.del_flag,
+               treasure_case.case_name,
+               treasure_case.location,
+               treasure_case.remarks
+        from treasure_case
+        WHERE treasure_case.del_flag = '0'
+    </sql>
+
+    <!--    分页查询专案列表-->
+    <select id="pageSelectCaseList" resultType="cn.szhg.videoanalysisweb.entity.TreasureCaseEntity" resultMap="TreasureCaseResult">
+
+        SELECT
+            distinct treasure_case.id,
+            treasure_case.case_name,
+            treasure_case.remarks,
+            treasure_case.identify_type,
+            treasure_case.create_time,
+            count(treasure_video.id) as sum_video_count,
+            SUM(
+            CASE
+            WHEN treasure_video.status = 2 THEN 1
+            ELSE 0
+            END
+            ) AS success_video_count
+        FROM
+            treasure_case
+        left join treasure_video ON treasure_video.case_id = treasure_case.id AND treasure_video.del_flag = 0
+        WHERE
+            treasure_case.del_flag = 0
+            <if test="entity.caseName != null and entity.caseName != ''">
+                AND treasure_case.case_name like concat('%', #{entity.caseName}, '%')
+            </if>
+        GROUP BY
+            treasure_case.id
+    </select>
+
+
+
+</mapper>

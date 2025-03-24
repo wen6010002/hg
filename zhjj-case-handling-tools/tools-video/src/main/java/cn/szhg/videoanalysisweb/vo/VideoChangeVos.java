@@ -1,0 +1,10 @@
+package cn.szhg.videoanalysisweb.vo;
+
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class VideoChangeVos {
+    List<VideoChangeVo> videoChangeVos;
+}

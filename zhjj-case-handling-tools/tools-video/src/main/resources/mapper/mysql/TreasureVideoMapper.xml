@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.TreasureVideoMapper">
+
+<!--    <resultMap type="com.szhg.videoanalysisweb.entity.TreasureVideoEntity" id="TreasureVideoResult">-->
+<!--        <result property="id" column="id"/>-->
+<!--        <result property="createTime" column="create_time"/>-->
+<!--        <result property="updateTime" column="update_time"/>-->
+<!--        <result property="createBy" column="create_by"/>-->
+<!--        <result property="updateBy" column="update_by"/>-->
+<!--        <result property="fileName" column="file_name"/>-->
+<!--        <result property="filePath" column="file_path"/>-->
+<!--        <result property="fileSize" column="file_size"/>-->
+<!--        <result property="frameCount" column="frame_count"/>-->
+<!--        <result property="frameRate" column="frame_rate"/>-->
+<!--        <result property="uploadTime" column="upload_time"/>-->
+<!--        <result property="uploadIp" column="upload_ip"/>-->
+<!--        <result property="delFlag" column="del_flag"/>-->
+<!--        <result property="status" column="status"/>-->
+<!--        <result property="ocrLocation" column="ocr_location"/>-->
+<!--        <result property="ocrTime" column="ocr_time"/>-->
+<!--        <result property="remarks" column="remarks"/>-->
+<!--        <result property="caseId" column="case_id"/>-->
+<!--    </resultMap>-->
+
+<!--    <sql id="selectTreasureVideoVo">-->
+<!--        SELECT DISTINCT treasure_video.id,-->
+<!--                        treasure_video.create_time,-->
+<!--                        treasure_video.update_time,-->
+<!--                        treasure_video.create_by,-->
+<!--                        treasure_video.update_by,-->
+<!--                        treasure_video.file_name,-->
+<!--                        treasure_video.file_path,-->
+<!--                        treasure_video.file_size,-->
+<!--                        treasure_video.upload_time,-->
+<!--                        treasure_video.upload_ip,-->
+<!--                        treasure_video.del_flag,-->
+<!--                        treasure_video.status,-->
+<!--                        treasure_video.ocr_location,-->
+<!--                        treasure_video.ocr_time,-->
+<!--                        treasure_video.remarks,-->
+<!--                        treasure_video.case_id,-->
+<!--                        treasure_video.version-->
+<!--        FROM treasure_video-->
+<!--    </sql>-->
+
+<!--    &lt;!&ndash;    通过专案id获取该专案的已删除文件列表&ndash;&gt;-->
+<!--    <select id="selectDeletedVideoList" parameterType="java.lang.String" resultMap="TreasureVideoResult">-->
+<!--        <include refid="selectTreasureVideoVo"/>-->
+<!--        WHERE treasure_video.del_flag = '1'-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_video.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        <if test="createBy != null and createBy != ''">-->
+<!--            AND treasure_video.create_by = #{createBy}-->
+<!--        </if>-->
+<!--    </select>-->
+
+<!--    &lt;!&ndash;    获取上一轮状态为【1：推理中】的视频列表&ndash;&gt;-->
+<!--    <select id="selectLastHandlingVideoList" resultMap="TreasureVideoResult">-->
+<!--        <include refid="selectTreasureVideoVo"/>-->
+<!--        LEFT JOIN treasure_case ON treasure_video.case_id = treasure_case.id-->
+<!--        WHERE treasure_video.del_flag = '0'-->
+<!--        AND treasure_case.del_flag = '0'-->
+<!--        AND treasure_video.status = '1'-->
+<!--    </select>-->
+<!--    &lt;!&ndash;    获取本轮状态为【0：未处理】的视频列表&ndash;&gt;-->
+<!--    <select id="selectCurrentNotHandlingVideoList" resultMap="TreasureVideoResult">-->
+<!--        <include refid="selectTreasureVideoVo"/>-->
+<!--        LEFT JOIN treasure_case ON treasure_video.case_id = treasure_case.id-->
+<!--        WHERE treasure_video.del_flag = '0'-->
+<!--        AND treasure_case.del_flag = '0'-->
+<!--        AND treasure_video.status = '0'-->
+<!--    </select>-->
+
+<!--    &lt;!&ndash;    根据专案列表id获取其视频id列表&ndash;&gt;-->
+<!--    <select id="selectVideoIdListByCaseIdList" parameterType="java.lang.String" resultType="java.lang.String">-->
+<!--        SELECT treasure_video.id from treasure_video-->
+<!--        where treasure_video.del_flag =0-->
+<!--        AND treasure_video.case_id in-->
+<!--        <foreach item='currentItem' index='index' collection='caseIdList' open='(' separator=','-->
+<!--                 close=')'>-->
+<!--            #{currentItem}-->
+<!--        </foreach>-->
+<!--    </select>-->
+
+<!--    &lt;!&ndash;    根据路径逻辑恢复文件&ndash;&gt;-->
+<!--    <update id="restoreVideo" parameterType="String">-->
+<!--        UPDATE treasure_video SET del_flag = 0-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            ,treasure_video.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        WHERE treasure_video.del_flag = '1'-->
+<!--        AND treasure_video.file_path = #{filePath}-->
+<!--    </update>-->
+<!--    &lt;!&ndash;    根据专案id物理删除数据&ndash;&gt;-->
+<!--    <delete id="deleteVideo" parameterType="String">-->
+<!--        delete-->
+<!--        from treasure_video-->
+<!--        where treasure_video.del_flag = '1'-->
+<!--        <if test="id != null and id != ''">-->
+<!--            AND treasure_video.id = #{id}-->
+<!--        </if>-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_video.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        <if test="createBy != null and createBy != ''">-->
+<!--            AND treasure_video.create_by = #{createBy}-->
+<!--        </if>-->
+<!--    </delete>-->
+</mapper>
