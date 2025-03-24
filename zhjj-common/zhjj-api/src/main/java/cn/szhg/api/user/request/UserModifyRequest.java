@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

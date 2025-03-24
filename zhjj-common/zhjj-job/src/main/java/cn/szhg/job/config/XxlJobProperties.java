@@ -3,7 +3,7 @@ package cn.szhg.job.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @ConfigurationProperties(prefix = XxlJobProperties.PREFIX)
 public class XxlJobProperties {

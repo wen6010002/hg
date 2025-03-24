@@ -33,6 +33,7 @@
         <module>zhjj-service</module>
         <module>zhjj-auth</module>
         <module>zhjj-schedule</module>
+        <module>zhjj-case-handling-tools</module>
     </modules>
 
     <dependencyManagement>

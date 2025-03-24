@@ -21,7 +21,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import javax.sql.DataSource;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Configuration
 @MapperScan(basePackages = "cn.szhg.*.infrastructure.clickhouse.mapper", sqlSessionTemplateRef = "clickhouseSqlSessionTemplate")

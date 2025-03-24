@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Configuration
 @EnableConfigurationProperties(XxlJobProperties.class)

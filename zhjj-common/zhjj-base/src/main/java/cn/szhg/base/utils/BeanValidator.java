@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * 参数校验工具
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public class BeanValidator {
 

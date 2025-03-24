@@ -1,7 +1,7 @@
 package cn.szhg.cache.constant;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public class CacheConstant {
 

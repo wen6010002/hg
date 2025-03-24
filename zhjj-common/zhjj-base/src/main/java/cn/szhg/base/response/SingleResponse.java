@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * @author hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

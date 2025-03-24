@@ -7,7 +7,7 @@ import cn.szhg.base.exception.ErrorCode;
 /**
  * 认证异常
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public class AuthException extends BizException {
 

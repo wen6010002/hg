@@ -6,7 +6,7 @@ import cn.szhg.web.vo.MultiResult;
 import static cn.szhg.base.response.ResponseCode.SUCCESS;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public class MultiResultConvertor {
 

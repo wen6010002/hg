@@ -4,7 +4,7 @@ import cn.szhg.api.user.request.UserQueryCondition;
 import lombok.*;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Getter
 @Setter

@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * sa-token的全局配置
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Configuration
 @Slf4j

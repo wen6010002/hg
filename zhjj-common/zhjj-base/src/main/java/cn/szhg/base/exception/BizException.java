@@ -3,7 +3,7 @@ package cn.szhg.base.exception;
 /**
  * 业务异常
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public class BizException extends RuntimeException {
 

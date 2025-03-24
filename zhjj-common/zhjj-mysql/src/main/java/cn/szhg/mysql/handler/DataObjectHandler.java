@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public class DataObjectHandler implements MetaObjectHandler {
     @Override

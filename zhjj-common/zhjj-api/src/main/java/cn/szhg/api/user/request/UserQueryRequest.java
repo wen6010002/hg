@@ -5,7 +5,7 @@ import cn.szhg.base.request.BaseRequest;
 import lombok.*;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

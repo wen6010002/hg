@@ -6,7 +6,7 @@ import cn.szhg.base.exception.ErrorCode;
 /**
  * 认证错误码
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public enum AuthErrorCode implements ErrorCode {
 

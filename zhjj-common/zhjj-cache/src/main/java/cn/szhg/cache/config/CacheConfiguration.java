@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * 缓存配置
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Configuration
 @EnableMethodCache(basePackages = "cn.szhg")

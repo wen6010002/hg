@@ -10,7 +10,7 @@ import lombok.ToString;
 import java.io.Serializable;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Getter
 @Setter

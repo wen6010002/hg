@@ -30,7 +30,7 @@ import static cn.szhg.auth.exception.AuthErrorCode.VERIFICATION_CODE_WRONG;
 /**
  * 认证相关接口
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Slf4j
 @RequiredArgsConstructor

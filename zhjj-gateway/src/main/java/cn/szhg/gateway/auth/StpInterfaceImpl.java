@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 自定义权限验证接口
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Component
 public class StpInterfaceImpl implements StpInterface {

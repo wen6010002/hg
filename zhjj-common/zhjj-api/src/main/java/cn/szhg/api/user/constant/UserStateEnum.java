@@ -3,7 +3,7 @@ package cn.szhg.api.user.constant;
 /**
  * 用户状态
  *
- * @author hollis
+ * @author szdx Hollis
  */
 public enum UserStateEnum {
     /**

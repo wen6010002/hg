@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 通用入参
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

@@ -1,7 +1,7 @@
 package cn.szhg.api.user.constant;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public enum UserRole {
 

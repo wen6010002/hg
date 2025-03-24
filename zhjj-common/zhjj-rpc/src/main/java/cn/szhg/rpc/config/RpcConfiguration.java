@@ -9,7 +9,7 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 /**
  * Rpc 配置
  *
- * @author hollis
+ * @author szdx Hollis
  */
 @EnableDubbo(scanBasePackages = "cn.szhg.**.facade")
 @Configuration

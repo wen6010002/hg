@@ -18,7 +18,7 @@ import java.util.StringJoiner;
 /**
  * 通用实体类
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

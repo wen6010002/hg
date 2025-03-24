@@ -19,7 +19,7 @@ import java.util.Map;
 import static cn.szhg.base.response.ResponseCode.SYSTEM_ERROR;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @ControllerAdvice
 @Slf4j

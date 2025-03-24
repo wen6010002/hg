@@ -2,7 +2,7 @@ package cn.szhg.api.user.constant;
 
 /**
  * 用户操作类型
- * @author Hollis
+ * @author szdx Hollis
  */
 public enum UserOperateTypeEnum {
     /**

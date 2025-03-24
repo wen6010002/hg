@@ -3,7 +3,7 @@ package cn.szhg.base.exception;
 /**
  * 系统异常
  *
- * @author hollis
+ * @author szdx Hollis
  */
 public class SystemException extends RuntimeException {
 

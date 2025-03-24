@@ -3,7 +3,7 @@ package cn.szhg.api.user.request;
 import lombok.*;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Getter
 @Setter

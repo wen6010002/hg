@@ -3,7 +3,7 @@ package cn.szhg.base.exception;
 /**
  * 错误码
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public interface ErrorCode {
     /**

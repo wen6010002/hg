@@ -1,7 +1,7 @@
 package cn.szhg.base.response;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public enum ResponseCode {
 

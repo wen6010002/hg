@@ -3,7 +3,7 @@ package cn.szhg.base.exception;
 /**
  * 错误码
  *
- * @author hollis
+ * @author szdx Hollis
  */
 public enum RepoErrorCode implements ErrorCode {
     /**

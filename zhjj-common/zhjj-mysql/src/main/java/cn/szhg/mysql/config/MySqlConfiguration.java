@@ -25,7 +25,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import javax.sql.DataSource;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 @Configuration
 @MapperScan(basePackages = "cn.szhg.*.infrastructure.mysql.mapper", sqlSessionTemplateRef = "mysqlSqlSessionTemplate")

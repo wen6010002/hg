@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 分页响应
  *
- * @author hollis
+ * @author szdx Hollis
  */
 @Setter
 @Getter

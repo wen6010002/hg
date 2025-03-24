@@ -1,7 +1,7 @@
 package cn.szhg.base.exception;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public class RemoteCallException extends SystemException{
 

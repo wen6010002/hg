@@ -10,7 +10,7 @@ import cn.szhg.api.user.response.UserQueryResponse;
 import cn.szhg.api.user.response.data.UserInfo;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public interface UserFacadeService {
 

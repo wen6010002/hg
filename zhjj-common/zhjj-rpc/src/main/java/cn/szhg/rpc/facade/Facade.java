@@ -1,6 +1,6 @@
 package cn.szhg.rpc.facade;
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public @interface Facade {
 }

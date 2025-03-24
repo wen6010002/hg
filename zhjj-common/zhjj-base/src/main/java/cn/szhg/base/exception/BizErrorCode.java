@@ -4,7 +4,7 @@ package cn.szhg.base.exception;
 /**
  * 业务通用错误码
  *
- * @author Hollis
+ * @author szdx Hollis
  */
 public enum BizErrorCode implements ErrorCode {
 

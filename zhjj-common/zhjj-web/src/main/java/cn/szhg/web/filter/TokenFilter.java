@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.UUID;
 
 /**
- * @author Hollis
+ * @author szdx Hollis
  */
 public class TokenFilter implements Filter {
 
