@@ -1,10 +1,13 @@
 package cn.szhg.videoanalysisweb.analysis;
 
 import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.service.TreasureVideoService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -12,9 +15,12 @@ public class AnalysisTaskProducer {
 
     private final AnalysisTaskQueue taskQueue;
 
+    private final TreasureVideoService treasureVideoService;
+
     @Autowired
-    public AnalysisTaskProducer(AnalysisTaskQueue taskQueue) {
+    public AnalysisTaskProducer(AnalysisTaskQueue taskQueue, TreasureVideoService treasureVideoService) {
         this.taskQueue = taskQueue;
+        this.treasureVideoService = treasureVideoService;
     }
 
     /**
@@ -28,10 +34,10 @@ public class AnalysisTaskProducer {
     }
 
 
-//    @PostConstruct
-//    private void getTask() throws InterruptedException {
-//        // todo 从数据库中恢复队列数据
-//
-//    }
+    @PostConstruct
+    private void getTask() {
+        //  从数据库中恢复队列数据
+        treasureVideoService.recoveryReasoningVideo();
+    }
 
 }
