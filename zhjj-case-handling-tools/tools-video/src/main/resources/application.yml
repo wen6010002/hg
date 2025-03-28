@@ -30,3 +30,11 @@ logging:
 
 file-upload:
   dir-path: /home/lichong/upload
+
+video:
+  metrics:
+    frame-thresh: 30
+    confidence-thresh: 0.6
+  box:
+    date-rate: 0.4011
+    time-rate: 0.327

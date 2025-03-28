@@ -32,8 +32,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -43,6 +41,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static cn.szhg.videoanalysisweb.constant.VideoPathOrDirConstants.*;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -51,8 +51,6 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
     private final TransactionTemplate transactionTemplate;
     private final TreasureVideoServiceImpl treasureVideoServiceImpl;
 
-    public static final String VIDEO_TEMP_DIR = "/mydir/tduckUpload/temp";
-    public static final String VIDEO_MERGE_DIR = "/mydir/tduckUpload/merge";
 
     @Override
     public Boolean mergeIds(LegaVideoClipEntity legaVideoClip) {
@@ -179,15 +177,39 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
                 // 通过video_id查询filePath
                 // 获取视频的第一帧路径legaVideoClipEntities.get(0).getVideoPath() 的后缀为.mp4 换位 .jpg todo 换成 video表
                 // 通过 video_id 查询视频的第一帧路径
-                legaVideoClipEntities.get(0).getVideoId();
+//                legaVideoClipEntities.get(0).getVideoId();
+//                LambdaQueryWrapper<TreasureVideoEntity> queryWrapper1 = new LambdaQueryWrapper<>();
+//                queryWrapper1.eq(TreasureVideoEntity::getId, videoId);
+//                queryWrapper1.select(TreasureVideoEntity::getFilePath);
+//
+//                TreasureVideoEntity one = treasureVideoServiceImpl.getOne(queryWrapper1);
+//                String image = one.getFilePath().replace(".mp4", ".jpg");
+//                if (legaVideoClipEntities.get(0).getFilePath() != null) {
+//                    image = one.getFilePath().replace(".mp4", ".jpg");
+//                }
+//                String location = legaVideoClipEntities.get(0).getLocation();
+//                VideoChangeVo videoChangeVo = new VideoChangeVo(videoId, location, "", image);
+//                videoChangeVos.add(videoChangeVo);
+
+                // 通过video_id查询filePath
+                // 获取视频的第一帧路径legaVideoClipEntities.get(0).getVideoPath() 的后缀为.mp4 换位 .jpg todo 换成 video表
+                // 通过 video_id 查询视频的第一帧路径
                 LambdaQueryWrapper<TreasureVideoEntity> queryWrapper1 = new LambdaQueryWrapper<>();
                 queryWrapper1.eq(TreasureVideoEntity::getId, videoId);
-                TreasureVideoEntity one = treasureVideoServiceImpl.getOne(queryWrapper1);
-                String image = one.getFilePath().replace(".mp4", ".jpg");
-                if (legaVideoClipEntities.get(0).getFilePath() != null) {
-                    image = one.getFilePath().replace(".mp4", ".jpg");
+                queryWrapper1.select(TreasureVideoEntity::getFilePath);
+                log.info("0000000000000000000000000000000000000");
+                List<TreasureVideoEntity> list1 = treasureVideoServiceImpl.list(queryWrapper1);
+                log.info("1111111111111111111111111111111111111");
+                String filePath = list1.get(0).getFilePath();
+                String image = "";
+                if (filePath != null) {
+                    image = filePath.replace(".mp4", ".jpg")
+                            .replace("/mydir/tduckUpload/", "http://127.0.0.1:9091/download/");
                 }
-                String location = legaVideoClipEntities.get(0).getLocation();
+                String location = "";
+                if (legaVideoClipEntities.get(0) != null) {
+                    location = legaVideoClipEntities.get(0).getLocation();
+                }
                 VideoChangeVo videoChangeVo = new VideoChangeVo(videoId, location, "", image);
                 videoChangeVos.add(videoChangeVo);
             }
@@ -201,28 +223,40 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
     public Boolean updateVidelTimeAndLocation(List<VideoChangeVo> videoChangeVos) {
         // 获取当前对象的代理对象
         LegaVideoClipServiceImpl proxy = (LegaVideoClipServiceImpl) AopContext.currentProxy();
-        // todo 加上事务
-        // 根据videoChangeVo中的id 作为 video_id 去LegaVideoClipEntity中查询对应的数据
-        for (VideoChangeVo videoChangeVo : videoChangeVos) {
-            // 对videoChangeVo 中的时间进行非空判断
-            if (StrUtil.isBlank(videoChangeVo.getTime())) {
-                continue;
-            }
-            LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(LegaVideoClipEntity::getVideoId, videoChangeVo.getId());
-            List<LegaVideoClipEntity> list = this.list(queryWrapper);
-            // 得到所有的视频切片数据
-            for (LegaVideoClipEntity legaVideoClipEntity : list) {
-                // 将开始时间和结束时间进行更新，start_time = videoChangeVo.getTime() + start_frame  end_time = videoChangeVo.getTime() + end_frame
-                if (legaVideoClipEntity.getStartFrame() == null) {
-                    continue;
+        // 加上事务
+        transactionTemplate.execute(status -> {
+            try {
+                // 根据videoChangeVo中的id 作为 video_id 去LegaVideoClipEntity中查询对应的数据
+                for (VideoChangeVo videoChangeVo : videoChangeVos) {
+                    // 对videoChangeVo 中的时间进行非空判断
+                    if (StrUtil.isBlank(videoChangeVo.getTime())) {
+                        continue;
+                    }
+
+                    //第一次出现的正确的地点
+                    LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+                    queryWrapper.eq(LegaVideoClipEntity::getVideoId, videoChangeVo.getId());
+                    List<LegaVideoClipEntity> list = this.list(queryWrapper);
+                    // 得到所有的视频切片数据
+                    for (LegaVideoClipEntity legaVideoClipEntity : list) {
+                        // 将开始时间和结束时间进行更新，start_time = videoChangeVo.getTime() + start_frame  end_time = videoChangeVo.getTime() + end_frame
+                        if (legaVideoClipEntity.getStartFrame() == null) {
+                            continue;
+                        }
+                        legaVideoClipEntity.setStartTime(DateTimeValidator.StringDateAdd(videoChangeVo.getTime(), legaVideoClipEntity.getStartFrame()));
+                        legaVideoClipEntity.setEndTime(DateTimeValidator.StringDateAdd(videoChangeVo.getTime(), legaVideoClipEntity.getEndFrame()));
+                        legaVideoClipEntity.setLocation(videoChangeVo.getPlace());
+                        proxy.saveOrUpdate(legaVideoClipEntity);
+
+                    }
+
+
                 }
-                legaVideoClipEntity.setStartTime(DateTimeValidator.StringDateAdd(videoChangeVo.getTime(), legaVideoClipEntity.getStartFrame()));
-                legaVideoClipEntity.setEndTime(DateTimeValidator.StringDateAdd(videoChangeVo.getTime(), legaVideoClipEntity.getEndFrame()));
-                legaVideoClipEntity.setLocation(videoChangeVo.getPlace());
-                proxy.saveOrUpdate(legaVideoClipEntity);
+                return true;
+            } catch (Exception e) {
+                return false;
             }
-        }
+        });
         return Boolean.TRUE;
     }
 
@@ -287,6 +321,16 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         return placeMapDtos;
     }
 
+    private String getVideoMergeFilePath(String caseId, String plate) {
+        //判断合并文件目录夹是否存在
+        File caseDir = new File(VIDEO_MERGE_DIR + File.separator + caseId);
+        if (!caseDir.exists()) {
+            caseDir.mkdirs();
+        }
+        String filename = plate + ".mp4";
+        return VIDEO_MERGE_DIR + File.separator + caseId + File.separator + filename;
+    }
+
     @Override
     public ResponseEntity<Resource> placeFrameVideoExport(String caseId, String plate) throws Exception {
         log.info("通过caseId和车牌信息查出所有视频切片记录: {}", caseId);
@@ -296,22 +340,17 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         if (StringUtils.isBlank(caseId) || StringUtils.isBlank(plate)) {
             throw new RuntimeException("caseId和车牌信息不能为空");
         }
-        //判断合并文件目录夹是否存在
-        File caseDir = new File(VIDEO_MERGE_DIR + "/" + caseId);
-        if (!caseDir.exists()) {
-            caseDir.mkdirs();
-        }
-        String filename = plate + ".mp4";
-        String filePath = VIDEO_MERGE_DIR + "/" + caseId + "/" + filename;
+        String filePath = getVideoMergeFilePath(caseId, plate);
         // 判断文件是否存在
         File file = new File(filePath);
+        String filename = file.getName();
         if (file.exists()) {
             log.info("文件存在，直接返回文件");
             InputStreamResource resource;
 
             resource = new InputStreamResource(new FileInputStream(file));
             HttpHeaders headers = new HttpHeaders();
-            headers.add(HttpHeaders.CONTENT_DISPOSITION,  "attachment; filename=\"" + URLEncoder.encode(filename, StandardCharsets.UTF_8) + "\"");
+            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + URLEncoder.encode(filename, StandardCharsets.UTF_8) + "\"");
             headers.add("Cache-Control", "no-cache, no-store, must-revalidate");
             headers.add("Pragma", "no-cache");
             headers.add("Expires", "0");
@@ -325,7 +364,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
             // 文件不存在通过线程执行合并视频
             new Thread(() -> {
                 log.info("开始合并视频");
-                saveMergeVideoByCaseIdAndPlate(caseId, plate, filePath);
+                saveMergeVideoByCaseIdAndPlate(caseId, plate);
                 log.info("合并视频完成");
             }).start();
 
@@ -337,23 +376,15 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         }
     }
 
-    // 根据caseId和车牌信息获取合并视频
-    public void saveMergeVideoByCaseIdAndPlate(String caseId, String plate, String outFilePath) {
-        // 通过caseId和车牌信息查出所有视频切片记录
-        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(LegaVideoClipEntity::getCaseId, caseId);
-        queryWrapper.and(
-                w -> w.eq(LegaVideoClipEntity::getPlate, plate).or().eq(LegaVideoClipEntity::getPlateForeign, plate)
-        );
-        //按开始帧升序
-        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
-        List<LegaVideoClipEntity> list = this.list(queryWrapper);
-        if (list.isEmpty()) {
-            // 查无地址
-            return;
-        }
-        TreasureVideoEntity video = treasureVideoServiceImpl.lambdaQuery().eq(TreasureVideoEntity::getId, list.get(0).getVideoId()).one();
-        String videoPath = video.getFilePath();
+    /**
+     * 合并视频
+     *
+     * @param outFilePath 文件输出路径
+     * @param videoPath   视频路径
+     * @param list        切片
+     */
+    private void saveMergeVideoWithClips(String outFilePath, String videoPath, List<LegaVideoClipEntity> list) {
+
         List<CompletableFuture<String>> clipVideoTasks = new ArrayList<>();
         File dir = new File(VIDEO_TEMP_DIR);
         if (!dir.exists()) {
@@ -361,7 +392,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         }
 
         for (LegaVideoClipEntity legaVideoClipEntity : list) {
-
+            //加线程池
             CompletableFuture<String> task = CompletableFuture.supplyAsync(() -> {
                 try {
                     // 获取视频的时间和位置
@@ -369,7 +400,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
                     int endSecond = DateTimeValidator.convertToSeconds(legaVideoClipEntity.getEndFrame());
 
                     log.info("开始处理：开始时间: {},结束时间:{}", startSecond, endSecond);
-                    String tempFilePath = VIDEO_TEMP_DIR + "/" + IdUtil.simpleUUID() + cn.hutool.core.util.CharUtil.DOT + "mp4";
+                    String tempFilePath = VIDEO_TEMP_DIR + File.separator + IdUtil.simpleUUID() + cn.hutool.core.util.CharUtil.DOT + "mp4";
                     VideoUtils.clipVideo(videoPath, tempFilePath, startSecond, endSecond - startSecond + 1);
                     log.info("开始时间: {},结束时间:{},地址:{}", startSecond, endSecond, tempFilePath);
                     return tempFilePath;
@@ -402,6 +433,204 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         }
     }
 
+    /**
+     * 根据caseId和车牌信息合并车牌视频
+     *
+     * @param caseId caseId
+     * @param plate  车牌
+     */
+    @Override
+    public void saveMergeVideoByCaseIdAndPlate(String caseId, String plate) {
+
+        // 通过caseId和车牌信息查出所有视频切片记录
+        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(LegaVideoClipEntity::getCaseId, caseId);
+        queryWrapper.and(
+                w -> w.eq(LegaVideoClipEntity::getPlate, plate).or().eq(LegaVideoClipEntity::getPlateForeign, plate)
+        );
+        //按开始帧升序
+        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
+        List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        if (list.isEmpty()) {
+            // 查无地址
+            return;
+        }
+        TreasureVideoEntity video = treasureVideoServiceImpl.lambdaQuery().eq(TreasureVideoEntity::getId, list.get(0).getVideoId()).one();
+        String videoPath = video.getFilePath();
+        String outFilePath = getVideoMergeFilePath(caseId, plate);
+        saveMergeVideoWithClips(outFilePath, videoPath, list);
+    }
+
+    @Override
+    public void saveMergeVideoByVideoId(String videoId) {
+        TreasureVideoEntity video = treasureVideoServiceImpl.lambdaQuery().eq(TreasureVideoEntity::getId, videoId).one();
+        if (video == null) {
+            return;
+        }
+        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(LegaVideoClipEntity::getCaseId, video.getCaseId());
+        queryWrapper.eq(LegaVideoClipEntity::getVideoId, videoId);
+        //按开始帧升序
+        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
+        List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        if (list.isEmpty()) {
+            // 查无地址
+            return;
+        }
+
+        //车牌->视频切片
+        Map<String, List<LegaVideoClipEntity>> plateToVideoClipMap = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            LegaVideoClipEntity legaVideoClipEntity = list.get(i);
+            String plate = legaVideoClipEntity.getPlate();
+            String foreignPlate = legaVideoClipEntity.getPlateForeign();
+            // 车牌
+            if (StringUtils.isNotBlank(plate)) {
+                if (plateToVideoClipMap.containsKey(plate)) {
+                    plateToVideoClipMap.get(plate).add(legaVideoClipEntity);
+                } else {
+                    plateToVideoClipMap.put(plate, new ArrayList<>());
+                    plateToVideoClipMap.get(plate).add(legaVideoClipEntity);
+                }
+            }
+            // 不相等的时候 港牌
+            if (!StringUtils.equals(plate, foreignPlate) && StringUtils.isNotBlank(foreignPlate)) {
+                if (plateToVideoClipMap.containsKey(foreignPlate)) {
+                    plateToVideoClipMap.get(plate).add(legaVideoClipEntity);
+                } else {
+                    plateToVideoClipMap.put(foreignPlate, new ArrayList<>());
+                    plateToVideoClipMap.get(foreignPlate).add(legaVideoClipEntity);
+                }
+            }
+        }
+        String videoPath = video.getFilePath();
+        String caseId = video.getCaseId();
+        log.info("saveClip:{}", plateToVideoClipMap);
+        for (Map.Entry<String, List<LegaVideoClipEntity>> entry : plateToVideoClipMap.entrySet()) {
+            String plate = entry.getKey();
+            List<LegaVideoClipEntity> videoClipList = entry.getValue();
+            String outFilePath = getVideoMergeFilePath(caseId, plate);
+            saveMergeVideoWithClips(outFilePath, videoPath, videoClipList);
+        }
+
+    }
+
+    @Override
+    public void deleteMergeVideoByCaseIdAndPlate(String caseId, String plate) {
+        String filePath = getVideoMergeFilePath(caseId, plate);
+        File file = new File(filePath);
+        if (file.exists()) {
+            boolean t = file.delete();
+            if (t) {
+                log.info("删除合并视频成功: " + filePath);
+            } else {
+                log.info("删除合并视频失败: " + filePath);
+            }
+        }
+    }
+
+    @Override
+    public void deleteMergerVideoByVideoId(String videoId) {
+        TreasureVideoEntity video = treasureVideoServiceImpl.lambdaQuery().eq(TreasureVideoEntity::getId, videoId).one();
+        if (video == null) {
+            return;
+        }
+        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(LegaVideoClipEntity::getCaseId, video.getCaseId());
+        queryWrapper.eq(LegaVideoClipEntity::getVideoId, videoId);
+        //按开始帧升序
+        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
+        List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        if (list.isEmpty()) {
+            // 查无地址
+            return;
+        }
+        List<String> plateList = list.stream().map(plate -> {
+                    List<String> plates = new ArrayList<>();
+                    if(StringUtils.isNotBlank(plate.getPlate())){
+                        plates.add(plate.getPlate());
+                    }
+                    if(StringUtils.isNotBlank(plate.getPlateForeign())){
+                        plates.add(plate.getPlateForeign());
+                    }
+                    return plates;
+                })
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+        String caseId = video.getCaseId();
+        for (String plate : plateList) {
+            Thread.ofVirtual().start(() -> {
+                deleteMergeVideoByCaseIdAndPlate(caseId, plate);
+            });
+        }
+    }
+
+    @Override
+    public void deleteMergeVideoByCaseId(String caseId) {
+        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(LegaVideoClipEntity::getCaseId, caseId);
+        //按开始帧升序
+        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
+        List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        if (list.isEmpty()) {
+            // 查无地址
+            return;
+        }
+        List<String> plateList = list.stream().map(plate -> {
+                    List<String> plates = new ArrayList<>();
+                    if(StringUtils.isNotBlank(plate.getPlate())){
+                        plates.add(plate.getPlate());
+                    }
+                    if(StringUtils.isNotBlank(plate.getPlateForeign())){
+                        plates.add(plate.getPlateForeign());
+                    }
+                    return plates;
+                })
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+        for (String plate : plateList) {
+            Thread.ofVirtual().start(() -> {
+                deleteMergeVideoByCaseIdAndPlate(caseId, plate);
+            });
+        }
+    }
+
+    @Override
+    public void deleteFrameImageFileByCaseId(String caseId) {
+        LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(LegaVideoClipEntity::getCaseId, caseId);
+        //按开始帧升序
+        queryWrapper.orderByAsc(LegaVideoClipEntity::getStartFrame);
+        List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        if (list.isEmpty()) {
+            // 查无地址
+            return;
+        }
+        List<String> frameNames = list.stream().map(plate ->
+                        List.of(plate.getStartFrameUrl(), plate.getEndFrameUrl())
+                ).flatMap(List::stream)
+                .filter(StringUtils::isNotBlank)
+                .map(url -> {
+                    String[] urlArr = url.split("/");
+                    String filename = urlArr[urlArr.length - 1];
+                    return IMAGE_DIR + File.separator + filename;
+                }).toList();
+        for (String frameName : frameNames) {
+            Thread.ofVirtual().start(() -> {
+                File file = new File(frameName);
+                if (file.exists()) {
+                    boolean t = file.delete();
+                    if (t) {
+                        log.info("删除帧图片成功: " + frameName);
+                    } else {
+                        log.info("删除帧图片失败: " + frameName);
+                    }
+                }
+            });
+        }
+    }
 
     @Override
     public List<PlaceTrajectoryDto> placeFrameImgList(String caseId, String tagRemark) throws Exception {

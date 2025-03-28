@@ -4,6 +4,9 @@ package cn.szhg.videoanalysisweb.yolo.config;
 import ai.onnxruntime.OrtException;
 import cn.szhg.videoanalysisweb.yolo.YoloV8;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
+import jakarta.annotation.PostConstruct;
+import org.opencv.core.Mat;
+import org.opencv.imgcodecs.Imgcodecs;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,9 +17,9 @@ import java.nio.file.StandardCopyOption;
 
 @Configuration
 public class OnnxConfig {
-
-//    static String yolov8_model_path = "C:\\Users\\10045\\IdeaProjects\\szhg-new-system\\video-analysis-web\\src\\main\\resources\\model\\stamp2.onnx";
+    //static String yolov8_model_path = "C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\zhjj-case-handling-tools\\tools-video\\src\\main\\resources\\model\\stamp2.onnx";
     static String yolov8_model_path = "/mydir/model/stamp2.onnx";
+
 
     static String[] names = {"person", "bicycle"};
 

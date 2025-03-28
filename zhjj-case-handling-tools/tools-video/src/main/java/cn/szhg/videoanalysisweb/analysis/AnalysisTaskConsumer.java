@@ -4,6 +4,7 @@ import cn.hutool.core.date.StopWatch;
 import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
 import cn.szhg.videoanalysisweb.service.OCRCallService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -74,7 +75,6 @@ public class AnalysisTaskConsumer {
                         treasureVideoService.updateById(videoEntity);
                         StopWatch stopWatch = new StopWatch();
                         stopWatch.start();
-                        // todo
                         ocrCallServiceImpl.analysisVideo(videoEntity);
                         stopWatch.stop();
                         log.info("处理视频：{} ,总耗时：{}s", videoEntity.getFilePath(), stopWatch.getTotalTimeSeconds());
@@ -108,5 +108,11 @@ public class AnalysisTaskConsumer {
         } catch (InterruptedException e) {
             executorService.shutdownNow();
         }
+    }
+
+    @PostConstruct
+    private void getTask() {
+        //  从数据库中恢复队列数据
+        treasureVideoService.recoveryReasoningVideo();
     }
 }

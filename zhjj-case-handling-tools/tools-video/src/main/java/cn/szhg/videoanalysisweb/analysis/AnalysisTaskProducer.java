@@ -15,12 +15,9 @@ public class AnalysisTaskProducer {
 
     private final AnalysisTaskQueue taskQueue;
 
-    private final TreasureVideoService treasureVideoService;
-
     @Autowired
-    public AnalysisTaskProducer(AnalysisTaskQueue taskQueue, TreasureVideoService treasureVideoService) {
+    public AnalysisTaskProducer(AnalysisTaskQueue taskQueue) {
         this.taskQueue = taskQueue;
-        this.treasureVideoService = treasureVideoService;
     }
 
     /**
@@ -34,10 +31,6 @@ public class AnalysisTaskProducer {
     }
 
 
-    @PostConstruct
-    private void getTask() {
-        //  从数据库中恢复队列数据
-        treasureVideoService.recoveryReasoningVideo();
-    }
+
 
 }
