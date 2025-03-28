@@ -27,7 +27,7 @@ public abstract class Onnx {
 ////        System.loadLibrary("opencv_java470");
 //        System.load("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\opencv_java430.dll");
 //        System.load("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\opencv_videoio_ffmpeg430_64.dll");
-////        Core.setErrorVerbosity(false); // 设置日志级别为DEBUG，数值越低日志越详细
+    /// /        Core.setErrorVerbosity(false); // 设置日志级别为DEBUG，数值越低日志越详细
 //    }
 
 
@@ -176,7 +176,7 @@ public abstract class Onnx {
         // 获取当前日期和时间
         String timeStamp = new SimpleDateFormat("yyyy-MM-dd-HH_mm_ss").format(new Date());
         // 设置保存文件的完整路径
-        String outputPath = outputDir + File.separator +"output-" + timeStamp + ".png";
+        String outputPath = outputDir + File.separator + "output-" + timeStamp + ".png";
         System.err.println("----------------------推理成功的图像保存在项目的video目录下：" + outputPath + "，可以打开查看效果！---------------------------------");
         // 保存图像
         Imgcodecs.imwrite(outputPath, image);

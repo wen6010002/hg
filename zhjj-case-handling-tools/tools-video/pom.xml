@@ -148,6 +148,7 @@
                     <include>**/*.xml</include>
                     <include>**/*.flt</include>
                     <include>banner.txt</include>
+                    <include>**/*.onnx</include>
                 </includes>
             </resource>
             <resource>

@@ -18,7 +18,7 @@ import java.nio.file.StandardCopyOption;
 @Configuration
 public class OnnxConfig {
     //static String yolov8_model_path = "C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\zhjj-case-handling-tools\\tools-video\\src\\main\\resources\\model\\stamp2.onnx";
-    static String yolov8_model_path = "/mydir/model/stamp2.onnx";
+//    static String yolov8_model_path = "/home/lichong/IdeaProjects/szhg-zhjj/zhjj-case-handling-tools/tools-video/src/main/resources/model/stamp2.onnx";
 
 
     static String[] names = {"person", "bicycle"};
@@ -41,9 +41,9 @@ public class OnnxConfig {
 
 
     @Bean(name = "YoloV8Onnx")
-    public Onnx YoloV8Onnx() throws OrtException {
+    public Onnx YoloV8Onnx() throws Exception {
         // 加载模型(按需求修改需要加载的模型)
-        String modelPath = yolov8_model_path;
+        String modelPath = copyModelToTempFile("model/stamp2.onnx");
         return new YoloV8(names, modelPath, false);
     }
 

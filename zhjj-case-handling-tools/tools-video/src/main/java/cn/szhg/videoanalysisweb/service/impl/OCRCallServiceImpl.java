@@ -1,23 +1,16 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
-import ai.onnxruntime.OrtException;
 import cn.hutool.core.date.StopWatch;
-import cn.hutool.core.util.IdUtil;
-import cn.szhg.videoanalysisweb.constant.CaseIdentifyType;
-import cn.szhg.videoanalysisweb.constant.VideoBoxTypeConstants;
+import cn.szhg.videoanalysisweb.enums.CaseIdentifyType;
+import cn.szhg.videoanalysisweb.enums.VideoBoxType;
 import cn.szhg.videoanalysisweb.entity.TreasureCaseEntity;
 import cn.szhg.videoanalysisweb.ocr.TextIdentify;
 import cn.szhg.videoanalysisweb.service.*;
-import cn.szhg.videoanalysisweb.yolo.YoloV8;
-import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 
 
-import cn.szhg.videoanalysisweb.constant.CommonConstants;
 import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
 import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
-import cn.szhg.videoanalysisweb.utils.CharUtil;
 import cn.szhg.videoanalysisweb.utils.DateTimeValidator;
 import cn.szhg.videoanalysisweb.utils.LM;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
@@ -28,14 +21,11 @@ import org.bytedeco.javacv.FrameGrabber;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static cn.szhg.videoanalysisweb.constant.VideoPathOrDirConstants.IMAGE_DIR;
 import static cn.szhg.videoanalysisweb.constant.VideoPathOrDirConstants.URL_PATH;
@@ -126,8 +116,8 @@ public class OCRCallServiceImpl implements OCRCallService {
         // 1. 获取视频框识别位置
         //获取车牌框位置信息
         String id = videoEntity.getId();
-        String[] datetimeLoc = videoBoxService.getDataLoc(id, VideoBoxTypeConstants.DATE_TIME);
-        String[] coordLoc = videoBoxService.getDataLoc(id, VideoBoxTypeConstants.LOCATION);
+        String[] datetimeLoc = videoBoxService.getDataLoc(id, VideoBoxType.DATE_TIME.getValue());
+        String[] coordLoc = videoBoxService.getDataLoc(id, VideoBoxType.LOCATION.getValue());
         // 2.进行时间识别和地点识别
         //第一次出现的正确时间的帧
         int correctFrame = 0;
