@@ -1,8 +1,8 @@
-package cn.szhg.schedule.dttnotice.infrastructure.feign.clients;
+package cn.szhg.notice.infrastructure.feign.clients;
 
 
-import cn.szhg.schedule.dttnotice.domain.result.Result;
-import cn.szhg.schedule.dttnotice.log.LogContentAnnotation;
+import cn.szhg.notice.result.Result;
+import cn.szhg.notice.log.LogContentAnnotation;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;

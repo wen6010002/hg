@@ -1,4 +1,4 @@
-package cn.szhg.schedule.dttnotice.log;
+package cn.szhg.notice.log;
 
 import cn.hutool.core.exceptions.ExceptionUtil;
 import com.alibaba.fastjson.JSON;
@@ -9,15 +9,18 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
+
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Aspect
 @Component
 public class LogContentAspect {
-    @Pointcut("@annotation(cn.szhg.schedule.dttnotice.log.LogContentAnnotation)")
+    @Pointcut("@annotation(cn.szhg.notice.log.LogContentAnnotation)")
     public void pt(){}
 
     @Around(("pt()"))

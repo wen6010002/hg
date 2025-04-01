@@ -1,6 +1,8 @@
-package cn.szhg.schedule.dttnotice.domain.constant;
+package cn.szhg.notice.entity.constant;
 
 /**
+ * 响应状态码
+ *
  * @description: 响应状态码
  * @author: smalljop
  * @create: 2020-02-10 15:46
@@ -40,6 +42,8 @@ public interface ResponseCodeConstants {
      */
     String SIGN_FAIL_MSG = "非法访问，请检查请求信息";
 
-
+    /**
+     * 验证码验证失败
+     */
     String VALIDATE_CODE_FAIL_MSG = "验证码验证失败";
 }

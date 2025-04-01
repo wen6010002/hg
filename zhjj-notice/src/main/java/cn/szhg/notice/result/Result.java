@@ -1,7 +1,7 @@
-package cn.szhg.schedule.dttnotice.domain.result;
+package cn.szhg.notice.result;
 
 import cn.hutool.core.util.ObjectUtil;
-import cn.szhg.schedule.dttnotice.domain.constant.ResponseCodeConstants;
+import cn.szhg.notice.entity.constant.ResponseCodeConstants;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;

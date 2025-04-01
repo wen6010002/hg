@@ -1,4 +1,4 @@
-package cn.szhg.schedule.dttnotice.infrastructure.feign;
+package cn.szhg.notice.infrastructure.feign;
 
 import feign.RequestInterceptor;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,4 +1,4 @@
-package cn.szhg.schedule.dttnotice.domain.entity;
+package cn.szhg.notice.entity;
 
 import lombok.Data;
 

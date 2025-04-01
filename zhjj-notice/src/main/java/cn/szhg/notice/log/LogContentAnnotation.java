@@ -1,4 +1,4 @@
-package cn.szhg.schedule.dttnotice.log;
+package cn.szhg.notice.log;
 
 
 import java.lang.annotation.*;

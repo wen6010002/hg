@@ -1,4 +1,4 @@
-package cn.szhg.schedule.dttnotice.domain.result;
+package cn.szhg.notice.result;
 
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;

@@ -1,6 +1,7 @@
-package cn.szhg.schedule.dttnotice.domain.result;
+package cn.szhg.notice.result;
 
-import cn.szhg.schedule.dttnotice.domain.entity.APage;
+
+import cn.szhg.notice.entity.APage;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
