@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -230,57 +231,11 @@ public class TreasureVideoController {
         }}, Wrappers.<TreasureVideoEntity>lambdaQuery().in(TreasureVideoEntity::getId, ids));
         return Result.success(result);
     }
-
+    private final Onnx onnx;
     @GetMapping("/test")
     public Result<?> videoTest() throws Exception {
-        String path = "/mydir/tduckUpload/st/";
-        String[] dateLoc = new String[]{"0.02", "0.03", "0.20", "0.1"};
-        String[] timeLoc = new String[]{"0.30", "0.03", "0.11", "0.1"};
-        String[] coordLoc = new String[]{"0", "0.9", "0.92", "0.10"};
-        LM mylm = new LM();
-
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
-        //1. 查询videoId和对应的文件夹
-        List<TreasureVideoEntity> videoList = treasureVideoService.lambdaQuery().eq(TreasureVideoEntity::getCreateBy, "creator_id_1").list();
-        for (TreasureVideoEntity video : videoList) {
-            String videoId = video.getId();
-            System.out.println("filePath：" + video.getFilePath());
-            Double frameRate = Double.valueOf(video.getFrameRate());
-            String filePath = video.getFilePath();
-            String[] splic = filePath.split("/");
-            if (splic.length < 2) continue;
-            String fileName = path + splic[splic.length - 1];
-            System.out.println("fileName==>" + fileName);
-
-            //获取第一帧的时间
-            String s = mylm.analysisVideo(fileName, "0", dateLoc, timeLoc, coordLoc);
-            System.out.println("接收到返回的字符串：" + s);
-            String[] dataSplit = s.split(",");
-            if (dataSplit.length < 3) continue;
-            String timeStr = dataSplit[2];
-            LocalTime time = LocalTime.parse(timeStr, timeFormatter);
-
-            //获取每一帧对应的时间
-            List<LegaVideoClipEntity> videoClipList = legaVideoClipService.lambdaQuery()
-                    .eq(LegaVideoClipEntity::getVideoId, videoId)
-                    .list();
-            System.out.println("videoClipList==>" + videoClipList.size());
-
-            for (LegaVideoClipEntity videoClip : videoClipList) {
-                long startFrame = Long.parseLong(videoClip.getStartFrame());
-                long endFrame = Long.parseLong(videoClip.getEndFrame());
-                LocalTime startTime = time.plusSeconds((long) (startFrame / frameRate));
-                LocalTime endTime = time.plusSeconds((long) (endFrame / frameRate));
-                videoClip.setStartTime(startTime.format(timeFormatter))
-                        .setEndTime(endTime.format(timeFormatter));
-            }
-            if (!videoClipList.isEmpty()) {
-                // 更新时间
-                legaVideoClipService.updateBatchById(videoClipList);
-            }
-
-        }
-
+        onnx.readVideo("/mydir/44.mp4",25);
+        // C:\Users\10045\ff\ffmpeg-7.0.2-essentials_build\ffmpeg-7.0.2-essentials_build\bin
         return Result.success();
     }
 }

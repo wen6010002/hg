@@ -3,8 +3,10 @@ package cn.szhg.videoanalysisweb.ocr;
 import com.benjaminwan.ocrlibrary.OcrResult;
 import io.github.mymonstercat.Model;
 import io.github.mymonstercat.ocr.InferenceEngine;
+import lombok.Data;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.bytedeco.javacv.Frame;
+import org.bytedeco.javacv.FrameGrabber;
 import org.bytedeco.javacv.Java2DFrameConverter;
 import org.springframework.stereotype.Component;
 
@@ -192,10 +194,25 @@ public class TextIdentify {
 
     }
 
-    // todo 时间和地点能不能分开？？？？
-    public static String ocrAnalysisTimeAndLocation(String videoPath, Integer skip, Integer frameIndex, Double[] dateRange, Double[] timeRange, Double[] locationRange) throws IOException {
-        StringBuilder resultBuilder = new StringBuilder(); // 使用StringBuilder来累积结果
+    @Data
+    public static class OrcResult {
+        private Integer frameNum;
+        private String result;
+    }
 
+    /**
+     * 识别视频中的日期和时间
+     *
+     * @param videoPath  视频路径
+     * @param skip       跳帧间隔
+     * @param frameIndex 处理帧的索引
+     * @param dateRange  日期范围
+     * @param timeRange  时间范围
+     * @return [0]->帧数，[1]->日期和时间字符串
+     * @throws IOException IO异常
+     */
+    public static OrcResult ocrAnalysisDateTime(String videoPath, Integer skip, Integer frameIndex, Double[] dateRange, Double[] timeRange) throws IOException {
+        OrcResult orcResult = new OrcResult();
         // 初始化 InferenceEngine 实例并指定模型
         InferenceEngine engine = InferenceEngine.getInstance(Model.ONNX_PPOCR_V4);
 
@@ -230,22 +247,74 @@ public class TextIdentify {
             //初始化日期、时间、位置的Rectangle
             Rectangle timeRectangle = new Rectangle((int) (timeRange[0] * width), (int) (timeRange[1] * height), (int) (timeRange[2] * width), (int) (timeRange[3] * height));
             Rectangle dateRectangle = new Rectangle((int) (dateRange[0] * width), (int) (dateRange[1] * height), (int) (dateRange[2] * width), (int) (dateRange[3] * height));
-            Rectangle locationRectangle = new Rectangle((int) (locationRange[0] * width), (int) (locationRange[1] * height), (int) (locationRange[2] * width), (int) (locationRange[3] * height));
 
             String dateStr = tryGetDateString(getOcrResult(originalImage, dateRectangle, engine));
             String timeStr = tryGetTimeString(getOcrResult(originalImage, timeRectangle, engine));
-            String locationStr = getOcrResult(originalImage, locationRectangle, engine);
-            System.out.println("日期：" + dateStr + " 时间：" + timeStr + " 地点：" + locationStr);
-            if (isValidDate(dateStr) && isValidTime(timeStr) && isValidLocation(locationStr)) {
+            System.out.println("日期：" + dateStr + " 时间：" + timeStr);
+            if (isValidDate(dateStr) && isValidTime(timeStr)) {
                 //返回帧数、时间、地点
-                resultBuilder.append(i).append(",").append(dateStr).append(" ").append(timeStr).append(",").append(locationStr);
+                orcResult.setFrameNum(i);
+                orcResult.setResult(dateStr + " " + timeStr);
                 break;
             }
         }
 
         // 停止 FrameGrabber
         grabber.stop();
-        return resultBuilder.toString(); // 返回累积的结果
+        return orcResult; // 返回累积的结果
     }
 
+    public static OrcResult ocrAnalysisLocation(String videoPath, Integer skip, Integer frameIndex, Double[] locationRange) throws FrameGrabber.Exception {
+        OrcResult orcResult = new OrcResult();
+        // 初始化 InferenceEngine 实例并指定模型
+        InferenceEngine engine = InferenceEngine.getInstance(Model.ONNX_PPOCR_V4);
+
+        // 创建 FrameGrabber 对象
+        FFmpegFrameGrabber grabber = new FFmpegFrameGrabber(videoPath);
+        grabber.start();
+        int frameCount = grabber.getLengthInFrames();
+        Java2DFrameConverter converter = new Java2DFrameConverter();
+
+        // 确保 frameIndex 不超过视频总帧数
+        if (frameIndex > frameCount) {
+            frameIndex = frameCount;
+        }
+
+        String locationStr = "";
+        for (int i = 0; i < frameIndex; i++) {
+            // 跳帧：每skip帧处理一次
+            if (i % skip != 0) {
+                grabber.grabImage(); // 抓取但不处理
+                continue;
+            }
+            Frame frame = grabber.grabImage();
+            if (frame == null || frame.image == null) {
+                continue;
+            }
+            // 将 Frame 转换为 BufferedImage
+            BufferedImage originalImage = converter.convert(frame);
+            // 获取图像的实际宽度和高度
+            int width = originalImage.getWidth();
+            int height = originalImage.getHeight();
+            // 计算感兴趣区域（ROI）
+            //初始化位置的Rectangle
+            Rectangle locationRectangle = new Rectangle((int) (locationRange[0] * width), (int) (locationRange[1] * height), (int) (locationRange[2] * width), (int) (locationRange[3] * height));
+
+            String result = getOcrResult(originalImage, locationRectangle, engine);
+            //选择长度最大的字符串
+            locationStr = result.length() > locationStr.length() ? result : locationStr;
+            System.out.println("地点：" + locationStr);
+
+            if (isValidLocation(locationStr)) {
+                //地点
+                orcResult.setFrameNum(i);
+                orcResult.setResult(locationStr);
+                break;
+            }
+        }
+
+        // 停止 FrameGrabber
+        grabber.stop();
+        return orcResult; // 返回累积的结果
+    }
 }

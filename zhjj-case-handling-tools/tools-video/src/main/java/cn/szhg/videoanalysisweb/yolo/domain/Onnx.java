@@ -22,6 +22,14 @@ import java.util.*;
 @Slf4j
 @Data
 public abstract class Onnx {
+//    static {
+//        // 加载 OpenCV 的本地库
+////        System.loadLibrary("opencv_java470");
+//        System.load("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\opencv_java430.dll");
+//        System.load("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\opencv_videoio_ffmpeg430_64.dll");
+    /// /        Core.setErrorVerbosity(false); // 设置日志级别为DEBUG，数值越低日志越详细
+//    }
+
 
     protected OrtEnvironment environment;//ONNX Runtime的环境对象，用于管理会话（Session）和资源。它是创建模型会话的必要基础对象。
 
@@ -59,25 +67,26 @@ public abstract class Onnx {
 
     /**
      * 初始化
-     * @param labels 模型分类标签
+     *
+     * @param labels     模型分类标签
      * @param model_path 模型路径
-     * @param gpu 是否开启gou
+     * @param gpu        是否开启gou
      * @throws OrtException
      */
     /*Onnx类通过OrtEnvironment和OrtSession初始化模型，
     并从模型的输入信息中获取张量（Tensor）的类型（如UINT8或FLOAT）。
     同时，为每个分类标签随机生成一个颜色，用于绘制检测框。*/
     public Onnx(String[] labels, String model_path, boolean gpu) throws OrtException {
-        log.info("模型文件到临时路径:{}",model_path);
+        log.info("模型文件到临时路径:{}", model_path);
         nu.pattern.OpenCV.loadLocally();
         this.labels = labels;
         this.gpu = gpu;
         environment = OrtEnvironment.getEnvironment();
         OrtSession.SessionOptions sessionOptions = new OrtSession.SessionOptions();
-        if(gpu){
+        if (gpu) {
             sessionOptions.addCUDA(0);
         }
-        session = environment.createSession(model_path,sessionOptions);
+        session = environment.createSession(model_path, sessionOptions);
         Map<String, NodeInfo> inputMetaMap = session.getInputInfo();
         NodeInfo inputMeta = inputMetaMap.get(session.getInputNames().iterator().next());//获取第一个输入节点的名称（假设模型只有一个输入）
         this.inputType = ((TensorInfo) inputMeta.getInfo()).type;
@@ -87,21 +96,21 @@ public abstract class Onnx {
         colors = new double[labels.length][3];//RGB
         for (int i = 0; i < colors.length; i++) {
             Random random = new Random();
-            double[] color = {random.nextDouble()*256, random.nextDouble()*256, random.nextDouble()*256};
+            double[] color = {random.nextDouble() * 256, random.nextDouble() * 256, random.nextDouble() * 256};
             colors[i] = color;
         }
     }
 
 
-    public Mat processimg(Mat img,Mat image) throws OrtException {
+    public Mat processimg(Mat img, Mat image) throws OrtException {
 
         //letterbox方法,对图像预处理
         int[] shape = {img.rows(), img.cols()};
 
-        double r = Math.min((double) input_shape[2] / shape[0],(double) input_shape[3] / shape[1]);
+        double r = Math.min((double) input_shape[2] / shape[0], (double) input_shape[3] / shape[1]);
 
         Size newUnpad = new Size(Math.round(shape[1] * r), Math.round(shape[0] * r));
-        double dw = (double)input_shape[2] - newUnpad.width, dh = (double)input_shape[3] - newUnpad.height;
+        double dw = (double) input_shape[2] - newUnpad.width, dh = (double) input_shape[3] - newUnpad.height;
 
         dw /= 2;
         dh /= 2;
@@ -112,7 +121,7 @@ public abstract class Onnx {
         int top = (int) Math.round(dh - 0.1), bottom = (int) Math.round(dh + 0.1);
         int left = (int) Math.round(dw - 0.1), right = (int) Math.round(dw + 0.1);
 
-        Core.copyMakeBorder(img, img, top, bottom, left, right, Core.BORDER_CONSTANT, new Scalar(new double[]{114,114,114}));
+        Core.copyMakeBorder(img, img, top, bottom, left, right, Core.BORDER_CONSTANT, new Scalar(new double[]{114, 114, 114}));
         this.ratio = r;
         this.dh = dh;
         this.dw = dw;
@@ -124,7 +133,7 @@ public abstract class Onnx {
         Map<String, OnnxTensor> container = new HashMap<>();//准备一个键值对容器，用于存储模型输入张量。
 
         if (this.inputType.equals(OnnxJavaType.UINT8)) {
-            byte[] whc = new byte[(int) (input_shape[0]*input_shape[1]*input_shape[2]*input_shape[3])];
+            byte[] whc = new byte[(int) (input_shape[0] * input_shape[1] * input_shape[2] * input_shape[3])];
             img.get(0, 0, whc);
             byte[] chw = ImageUtil.whc2cwh(whc);
             ByteBuffer inputBuffer = ByteBuffer.wrap(chw);
@@ -132,19 +141,19 @@ public abstract class Onnx {
         } else {
 
             img.convertTo(img, CvType.CV_32FC1, 1. / 255);
-            float[] whc = new float[(int) (input_shape[0]*input_shape[1]*input_shape[2]*input_shape[3])];
+            float[] whc = new float[(int) (input_shape[0] * input_shape[1] * input_shape[2] * input_shape[3])];
             img.get(0, 0, whc);
             float[] chw = ImageUtil.whc2cwh(whc);
             FloatBuffer inputBuffer = FloatBuffer.wrap(chw);
             inputTensor = OnnxTensor.createTensor(this.environment, inputBuffer, input_shape);
         }
         container.put(this.session.getInputInfo().keySet().iterator().next(), inputTensor);
-        List<Output> result=this.postprocess(this.session.run(container),img);
+        List<Output> result = this.postprocess(this.session.run(container), img);
 
 
         //drawprocess,根据处理的结果对图像进行保存
-        for(Output output:result){
-            System.err.println( output.toString());
+        for (Output output : result) {
+            System.err.println(output.toString());
             Point topLeft = new Point(output.getLocation().get(0).get("x"), output.getLocation().get(0).get("y"));
             Point bottomRight = new Point(output.getLocation().get(2).get("x"), output.getLocation().get(2).get("y"));
 
@@ -157,7 +166,7 @@ public abstract class Onnx {
             // 也可以二次往视频画面上叠加其他文字或者数据，比如物联网设备数据等等
             Imgproc.putText(image, labels[output.getClsId()], boxNameLoc, Imgproc.CV_CHAIN_CODE, 0.7, color, 2);
         }
-        String outputDir = "./dp/video";
+        String outputDir = "." + File.separator + "dp" + File.separator + "video";
         // 检查目录是否存在，如果不存在则创建
         File directory = new File(outputDir);
         if (!directory.exists()) {
@@ -167,7 +176,7 @@ public abstract class Onnx {
         // 获取当前日期和时间
         String timeStamp = new SimpleDateFormat("yyyy-MM-dd-HH_mm_ss").format(new Date());
         // 设置保存文件的完整路径
-        String outputPath = outputDir + "/output-" + timeStamp + ".png";
+        String outputPath = outputDir + File.separator + "output-" + timeStamp + ".png";
         System.err.println("----------------------推理成功的图像保存在项目的video目录下：" + outputPath + "，可以打开查看效果！---------------------------------");
         // 保存图像
         Imgcodecs.imwrite(outputPath, image);
@@ -176,6 +185,7 @@ public abstract class Onnx {
 
     /**
      * 后处理
+     *
      * @param result
      * @return
      * @throws OrtException
@@ -185,6 +195,7 @@ public abstract class Onnx {
 
     /**
      * 处理视频
+     *
      * @param videoPath
      * @param frameInterval
      * @throws RuntimeException
@@ -193,6 +204,7 @@ public abstract class Onnx {
     public void readVideo(String videoPath, int frameInterval) throws RuntimeException, OrtException {
         VideoCapture capture = new VideoCapture(videoPath);
         if (!capture.isOpened()) {
+            System.out.println();
             throw new RuntimeException("无法打开视频文件：" + videoPath);
         }
 
@@ -213,13 +225,14 @@ public abstract class Onnx {
             }
 
             // 执行推理
-            results.add(frame);
+            results.add(frame.clone());
 
             frameCount++;
         }
 
-        for(Mat img:results){
-            processimg(img.clone(),img);
+        for (Mat img : results) {
+            processimg(img.clone(), img);
         }
+
     }
 }
