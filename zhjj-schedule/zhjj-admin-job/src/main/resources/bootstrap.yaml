@@ -2,7 +2,7 @@ spring:
   application:
     name: xxl-job-admin
   config:
-    import: classpath:base-local.yml,classpath:config.yml
+    import: classpath:base-job-admin.yml,classpath:config.yml
 #    import: classpath:base-internal-test.yaml,classpath:config.yml
   cloud:
     nacos:

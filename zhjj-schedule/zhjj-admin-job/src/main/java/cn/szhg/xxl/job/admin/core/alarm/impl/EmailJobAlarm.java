@@ -29,7 +29,7 @@ public class EmailJobAlarm implements JobAlarm {
     private static Logger logger = LoggerFactory.getLogger(EmailJobAlarm.class);
 
 
-    private final MsgFeignClient msgFeignClient;
+    //private final MsgFeignClient msgFeignClient;
 
     @Value("msg.username")
     private String username;
@@ -73,7 +73,7 @@ public class EmailJobAlarm implements JobAlarm {
             String uid = info.getAlarmEmail().split(",")[1];
 //            System.out.println("(" +info.getAlarmEmail() + ")" + username + ": " + uid);
             try {
-                msgFeignClient.sendMsgCode(username, uid, content);
+                //msgFeignClient.sendMsgCode(username, uid, content);
 
             } catch (Exception e) {
                 logger.error(">>>>>>>>>>> xxl-job, job fail alarm msg send error, JobLogId:{}", jobLog.getId(), e);
