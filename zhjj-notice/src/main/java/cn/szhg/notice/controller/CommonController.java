@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/common")
 @RequiredArgsConstructor
 public class CommonController {
+
     private final CommonService commonService;
 
     /**
@@ -31,7 +32,7 @@ public class CommonController {
      * @param fromUserId    发送人的id，对应sys_user表中的 santongyi_user_id
      * @param fromUserName  发送人的姓名
      * @param toUserId      接收人的id 对应sys_user 表中的santongyi_user_id
-     * @param toUserName    接收人的姓名
+     * @param toUserName    接收人的关号
      * @return 发送结果
      */
     @GetMapping("/send")
@@ -59,13 +60,16 @@ public class CommonController {
     @GetMapping("/sendCode")
     public Result<Boolean> sendMsgCode(String username, String relUid, String code) {
         try {
+            // todo 使用log
             System.out.println("发送内容为: " + code);
+            // todo 考虑使用spring 来管理
             MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(username, relUid, code);
             return Result.success(true);
         } catch (Exception e) {
             e.printStackTrace();
+            // todo 不用抛出异常 使用log
             return Result.failed("发送失败");
         }
     }
@@ -79,10 +83,11 @@ public class CommonController {
      * @return 发送结果
      */
     @GetMapping("/sendCustomSMS")
-    public Result<Boolean> sendCustomSMS(@RequestParam("username") String username, 
-                                         @RequestParam("relUid") String relUid, 
+    public Result<Boolean> sendCustomSMS(@RequestParam("username") String username,
+                                         @RequestParam("relUid") String relUid,
                                          @RequestParam("message") String message) {
         try {
+            // todo 使用log
             System.out.println("发送内容为: " + message);
             MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
@@ -90,6 +95,7 @@ public class CommonController {
             return Result.success(true);
         } catch (Exception e) {
             e.printStackTrace();
+            // todo
             return Result.failed("发送失败");
         }
     }

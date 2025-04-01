@@ -78,7 +78,9 @@ public class  CommonService {
         XMLGregorianCalendar gc = null;
         // 封装发送信息
         try {
+            // todo 使用了反射 可能会报错
             gc = DatatypeFactory.newInstance().newXMLGregorianCalendar(calT);
+            // todo 尝试使用 @Bean注入
             NotifyService notifyService = new NotifyService(NotifyService.WSDL_LOCATION);
             NotifyServiceSoap notifyServiceSoap = notifyService.getNotifyServiceSoap();
 

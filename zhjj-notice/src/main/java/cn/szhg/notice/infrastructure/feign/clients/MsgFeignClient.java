@@ -7,6 +7,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+// todo  淘汰 open feign
+
 @FeignClient("zhjj-msg")
 public interface MsgFeignClient {
 
