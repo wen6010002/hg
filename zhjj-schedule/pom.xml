@@ -16,6 +16,8 @@
     <modules>
         <module>zhjj-grant-job</module>
         <module>zhjj-grant-role-job</module>
+        <module>zhjj-core-job</module>
+        <module>zhjj-admin-job</module>
         <module>zhjj-ddt-notice</module>
     </modules>
     <properties>
@@ -24,5 +26,12 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-notice</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
 
 </project>
