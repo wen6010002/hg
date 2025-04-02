@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-notice
   config:
-    import: classpath:base-local.yml,classpath:config.yml,classpath:mysql.yml
+    import: classpath:base-local.yml
 #    import: classpath:base-internal-test.yaml,classpath:config.yml,classpath:mysql.yml
 #  xxl:
 #    job:

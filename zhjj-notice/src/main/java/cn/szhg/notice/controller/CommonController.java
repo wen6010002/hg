@@ -1,11 +1,15 @@
 
 package cn.szhg.notice.controller;
 
-import cn.szhg.notice.result.Result;
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.notice.entity.enums.NotificationStatus;
 import cn.szhg.notice.service.CommonService;
 import cn.szhg.notice.service.MsgService;
 import cn.szhg.notice.service.MsgServiceSoap;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,6 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class CommonController {
 
     private final CommonService commonService;
+    private final MsgService msgService;
+    protected final Logger logger = LoggerFactory.getLogger(getClass());
 
     /**
      * 向HB2012发送待办提醒
@@ -36,41 +42,14 @@ public class CommonController {
      * @return 发送结果
      */
     @GetMapping("/send")
-    public Result<?> sendMsg(@RequestParam("detailContent") String detailContent, @RequestParam("hrefContent") String hrefContent,
-                             @RequestParam("fromUserId") String fromUserId, @RequestParam("fromUserName") String fromUserName,
+    public ResponseEntity<?> sendMsg(@RequestParam("detailContent") String detailContent, @RequestParam("hrefContent") String hrefContent,
+                             @RequestParam(value = "fromUserId", required = false) String fromUserId, @RequestParam(value = "fromUserName", required = false) String fromUserName,
                              @RequestParam("toUserId") String toUserId, @RequestParam("toUserName") String toUserName) {
-        return commonService.sendMsgToHB2012(detailContent, hrefContent, fromUserId, fromUserName, toUserId, toUserName);
-    }
-
-    /**
-     * 向HB2012发送待办提醒
-     *
-     * @param detailContent 放置到HB2012用户打开通知后的页面显示内容
-     * @param hrefContent   提醒对方后，在HB2012上展示的链接内容
-     * @param toUserId      接收人的id 对应sys_user 表中的santongyi_user_id
-     * @param toUserName    接收人的姓名
-     * @return 发送结果
-     */
-    @GetMapping("/sendDefault")
-    public Result<?> sendMsgDefault(@RequestParam("detailContent") String detailContent, @RequestParam("hrefContent") String hrefContent,
-                                    @RequestParam("toUserId") String toUserId, @RequestParam("toUserName") String toUserName) {
-        return commonService.sendMsgToHB2012Default(detailContent, hrefContent, toUserId, toUserName);
-    }
-
-    @GetMapping("/sendCode")
-    public Result<Boolean> sendMsgCode(String username, String relUid, String code) {
         try {
-            // todo 使用log
-            System.out.println("发送内容为: " + code);
-            // todo 考虑使用spring 来管理
-            MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
-            MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
-            msgServiceSoap.sendSMS(username, relUid, code);
-            return Result.success(true);
+            return ResponseEntity.ok(commonService.sendMsgToHB2012(detailContent, hrefContent, fromUserId, fromUserName, toUserId, toUserName));
         } catch (Exception e) {
-            e.printStackTrace();
-            // todo 不用抛出异常 使用log
-            return Result.failed("发送失败");
+            logger.error("发送待办提醒失败", e);
+            return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR, NotificationStatus.SEND_FAILED.getDescription());
         }
     }
 
@@ -83,20 +62,17 @@ public class CommonController {
      * @return 发送结果
      */
     @GetMapping("/sendCustomSMS")
-    public Result<Boolean> sendCustomSMS(@RequestParam("username") String username,
+    public ResponseEntity<Boolean> sendCustomSMS(@RequestParam("username") String username,
                                          @RequestParam("relUid") String relUid,
                                          @RequestParam("message") String message) {
         try {
-            // todo 使用log
-            System.out.println("发送内容为: " + message);
-            MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
+            logger.info("发送内容为: {}", message);
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(username, relUid, message);
-            return Result.success(true);
+            return ResponseEntity.ok(true);
         } catch (Exception e) {
-            e.printStackTrace();
-            // todo
-            return Result.failed("发送失败");
+            logger.error("发送短信失败", e);
+            return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR,NotificationStatus.SEND_FAILED.getDescription() );
         }
     }
 }

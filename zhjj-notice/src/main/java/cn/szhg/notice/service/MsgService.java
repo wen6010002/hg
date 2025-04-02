@@ -18,6 +18,7 @@ import java.net.URL;
 @WebServiceClient(name = "NotifyService",
         wsdlLocation = "http://szhb2012wgweb1/HBPlusWebApp/CommonServiceNew/NotifyService.asmx?WSDL",
         targetNamespace = "http://www.sz-customs.gov.cn/WebService/HBPlusService")
+@org.springframework.stereotype.Service
 public class MsgService extends Service {
 
     public final static URL WSDL_LOCATION;
