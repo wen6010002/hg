@@ -16,8 +16,6 @@
     <modules>
         <module>zhjj-grant-job</module>
         <module>zhjj-grant-role-job</module>
-        <module>zhjj-core-job</module>
-        <module>zhjj-admin-job</module>
         <module>zhjj-ddt-notice</module>
     </modules>
     <properties>
