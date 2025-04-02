@@ -37,22 +37,22 @@ public class SysProfileController {
 //    private final SysUserService userService;
 //
 //    private final TokenService tokenService;
-//
-//    /**
-//     * 获取个人信息
-//     */
+
+    /**
+     * 获取个人信息
+     */
 //    @Operation(summary = "获取个人信息")
 //    @GetMapping
 //    public Result<?> profile() {
-//        LoginUserEntity loginUser = tokenService.getLoginUser(ServletUtils.getRequest());
-//        SysUserVO user = loginUser.getUser();
-//        Map<String, Object> result = new HashMap<>(2);
-//        result.put("user", user);
-//        result.put("roleGroup", userService.getUserRoleGroup(loginUser.getUsername()));
-//        result.put("postGroup", userService.getUserPostGroup(loginUser.getUsername()));
-//        return Result.success(result);
+////        LoginUserEntity loginUser = tokenService.getLoginUser(ServletUtils.getRequest());
+////        SysUserVO user = loginUser.getUser();
+////        Map<String, Object> result = new HashMap<>(2);
+////        result.put("user", user);
+////        result.put("roleGroup", userService.getUserRoleGroup(loginUser.getUsername()));
+////        result.put("postGroup", userService.getUserPostGroup(loginUser.getUsername()));
+//        return Result.success();
 //    }
-//
+
 //    /**
 //     * 修改用户
 //     */

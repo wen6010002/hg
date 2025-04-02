@@ -2,7 +2,7 @@ package cn.szhg.web.config;
 
 import cn.szhg.web.filter.TokenFilter;
 import cn.szhg.web.handler.GlobalWebExceptionHandler;
-import org.redisson.api.RedissonClient;
+//import org.redisson.api.RedissonClient;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
