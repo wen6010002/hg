@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: zhjj-notice
+  config:
+    import: classpath:base-zhjj.yml,classpath:config.yml
+#    import: classpath:base-internal-test.yaml,classpath:config.yml
+  cloud:
+    nacos:
+      config:
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        file-extension: yaml
+        namespace: ${spring.cloud.nacos.discovery.namespace}
+        shared-configs[0]:
+          data-id: szhg-common.yaml
+          refresh: true
+
+
+
+
+
+
+
+
+
+

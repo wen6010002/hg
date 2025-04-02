@@ -7,8 +7,7 @@ import cn.szhg.notice.entity.enums.TaskLevel;
 import cn.szhg.notice.entity.enums.TaskStatus;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,9 +24,10 @@ import java.util.GregorianCalendar;
  * 通用HB012发邮件服务
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class  CommonService {
-    protected final Logger logger = LoggerFactory.getLogger(getClass());
+
     private final NotifyService notifyService ;
     /**
      * 获取对应的appId
@@ -79,7 +79,7 @@ public class  CommonService {
 
         // 如果通知开关关闭，不发送通知
         if (!notifySwitch) {
-            logger.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
+            log.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
             return ResponseEntity.ok(NotificationStatus.SWITCH_OFF.getDescription());
         }
 
@@ -97,18 +97,18 @@ public class  CommonService {
                 notifyServiceSoap.sendTasks(appId, appId, TaskLevel.NORMAL, FileEmergency.NONE, TaskStatus.TONG_ZHI, gc, hrefContent, IdWorker.get32UUID(),
                         hb2012NotifyUrl + "/toNotifyPage?detailContent=" + URLEncoder.encode(detailContent, "UTF-8") + "&",
                         fromUserId, fromUserName, toUserId, toUserName);
-                logger.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
+                log.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
                 return ResponseEntity.ok(NotificationStatus.SWITCH_ON.getDescription());
             } else {
                 //"b201f9c9-1030-442e-b9e3-a8659cd416fa" , "李键"
                 notifyServiceSoap.sendTasks(appId, appId, TaskLevel.NORMAL, FileEmergency.NONE, TaskStatus.TONG_ZHI, gc, hrefContent, IdWorker.get32UUID(),
                         hb2012NotifyUrl + "/toNotifyPage?detailContent=" + URLEncoder.encode(detailContent, "UTF-8") + "&",
                         fromUserId, fromUserName, defaultToUserId, defaultToUserName);
-                logger.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
+                log.info("hb2012:页面详情内容：" + detailContent + ",链接展示内容：" + hrefContent + ",发送人姓名：" + fromUserName + "【" + fromUserId + "】,接收人姓名：" + toUserName + "【" + toUserId + "】");
                 return ResponseEntity.ok(NotificationStatus.SWITCH_TEST.getDescription());
             }
         } catch (DatatypeConfigurationException | UnsupportedEncodingException e) {
-            logger.error("发送通知到HB2012失败：fromUserName:" + fromUserName + " toUserName:" + toUserName + " 内容：" + hrefContent);
+            log.error("发送通知到HB2012失败：fromUserName:" + fromUserName + " toUserName:" + toUserName + " 内容：" + hrefContent);
             e.printStackTrace();
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR,NotificationStatus.SEND_TO_HB2012_FAILED.getDescription());
         }

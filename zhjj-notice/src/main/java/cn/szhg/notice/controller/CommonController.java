@@ -1,4 +1,3 @@
-
 package cn.szhg.notice.controller;
 
 import cn.szhg.base.result.ResponseEntity;
@@ -6,9 +5,10 @@ import cn.szhg.notice.entity.enums.NotificationStatus;
 import cn.szhg.notice.service.CommonService;
 import cn.szhg.notice.service.MsgService;
 import cn.szhg.notice.service.MsgServiceSoap;
+
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,13 +22,13 @@ import org.springframework.web.bind.annotation.RestController;
  * @date 2022-06-13 10:35:08
  */
 @RestController
+@Slf4j
 @RequestMapping("/common")
 @RequiredArgsConstructor
 public class CommonController {
 
     private final CommonService commonService;
     private final MsgService msgService;
-    protected final Logger logger = LoggerFactory.getLogger(getClass());
 
     /**
      * 向HB2012发送待办提醒
@@ -48,7 +48,7 @@ public class CommonController {
         try {
             return ResponseEntity.ok(commonService.sendMsgToHB2012(detailContent, hrefContent, fromUserId, fromUserName, toUserId, toUserName));
         } catch (Exception e) {
-            logger.error("发送待办提醒失败", e);
+            log.error("发送待办提醒失败", e);
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR, NotificationStatus.SEND_FAILED.getDescription());
         }
     }
@@ -66,12 +66,12 @@ public class CommonController {
                                          @RequestParam("relUid") String relUid,
                                          @RequestParam("message") String message) {
         try {
-            logger.info("发送内容为: {}", message);
+            log.info("发送内容为: {}", message);
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(username, relUid, message);
             return ResponseEntity.ok(true);
         } catch (Exception e) {
-            logger.error("发送短信失败", e);
+            log.error("发送短信失败", e);
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR,NotificationStatus.SEND_FAILED.getDescription() );
         }
     }
