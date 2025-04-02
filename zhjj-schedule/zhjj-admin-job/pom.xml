@@ -41,6 +41,11 @@
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-mysql</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+            <version>2.3.32</version> <!-- 确保版本号是最新的或符合你项目需求的 -->
+        </dependency>
 <!--        <dependency>-->
 <!--            <groupId>cn.szhg</groupId>-->
 <!--            <artifactId>zhjj-notice</artifactId>-->

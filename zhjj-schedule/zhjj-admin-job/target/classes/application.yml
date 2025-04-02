@@ -1,9 +1,9 @@
-spring:
-  application:
-    name: xxl-job-admin
-  config:
-    import: classpath:base-local.yml,classpath:config.yml,classpath:mysql.yml
-#    import: classpath:base-internal-test.yaml,classpath:config.yml,classpath:mysql.yml
+#spring:
+#  application:
+#    name: xxl-job-admin
+#  config:
+#    import: classpath:base-local.yml,classpath:config.yml,classpath:mysql.yml
+##    import: classpath:base-internal-test.yaml,classpath:config.yml,classpath:mysql.yml
 
 server:
   port: 9998
