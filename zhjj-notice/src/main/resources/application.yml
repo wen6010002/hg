@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: zhjj-notice
+  config:
+    import: classpath:mysql.yml
+
+
+
+
+

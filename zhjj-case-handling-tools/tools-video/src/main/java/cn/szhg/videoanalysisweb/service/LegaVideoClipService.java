@@ -1,5 +1,6 @@
 package cn.szhg.videoanalysisweb.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import cn.szhg.videoanalysisweb.dto.PlaceMapDto;
@@ -20,7 +21,7 @@ public interface LegaVideoClipService extends IService<LegaVideoClipEntity> {
 
     Boolean mergeIds(LegaVideoClipEntity legaVideoClip);
 
-    PlaceMapVo getPlaceMap(String place,String caseId);
+    PlaceMapVo getPlaceMap(String place, String caseId);
 
     Result<List<LegaVideoClipEntity>> listLegaVideoClip(LegaVideoClipEntity videoClip);
 
@@ -31,6 +32,20 @@ public interface LegaVideoClipService extends IService<LegaVideoClipEntity> {
     List<PlaceMapDto> placeFrameImg(String caseId, String place) throws Exception;
 
     ResponseEntity<Resource> placeFrameVideoExport(String caseId, String plate) throws Exception;
+
+    // 根据caseId和车牌信息获取合并视频
+    void saveMergeVideoByCaseIdAndPlate(String caseId, String plate);
+
+    void saveMergeVideoByVideoId(String videoId);
+
+    void deleteMergeVideoByCaseIdAndPlate(String caseId, String plate);
+
+    void deleteMergerVideoByVideoId(String videoId);
+
+    void deleteMergeVideoByCaseId(String caseId);
+
+
+    void deleteFrameImageFileByCaseId(String caseId);
 
     List<PlaceTrajectoryDto> placeFrameImgList(String caseId, String tagRemark) throws Exception;
 

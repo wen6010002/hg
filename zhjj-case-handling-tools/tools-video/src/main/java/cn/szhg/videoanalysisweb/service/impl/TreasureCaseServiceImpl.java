@@ -1,5 +1,6 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
+import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -36,6 +37,8 @@ public class TreasureCaseServiceImpl extends ServiceImpl<TreasureCaseMapper, Tre
 
     private final TreasureVideoService treasureVideoService;
 
+    private final LegaVideoClipService legaVideoClipService;
+
     private final IVideoBoxService videoBoxService;
 
     private final FFmpegService fFmpegService;
@@ -58,7 +61,8 @@ public class TreasureCaseServiceImpl extends ServiceImpl<TreasureCaseMapper, Tre
         updateWrapper.in(VideoBoxEntity::getVideoId, ids).set(VideoBoxEntity::getDelFlag, 1);
         boolean update = videoBoxService.update(updateWrapper);
         // 4.删除视频文件和图片 todo
-
+        legaVideoClipService.deleteMergeVideoByCaseId(caseId);
+        legaVideoClipService.deleteFrameImageFileByCaseId(caseId);
         return b && update;
     }
 

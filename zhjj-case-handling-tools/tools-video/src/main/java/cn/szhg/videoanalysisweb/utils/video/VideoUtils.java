@@ -3,18 +3,19 @@ package cn.szhg.videoanalysisweb.utils.video;
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.bytedeco.javacpp.avcodec;
-import org.bytedeco.javacv.*;
 import org.bytedeco.javacv.Frame;
+import org.bytedeco.javacv.*;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
-import java.util.List;
-import java.util.concurrent.*;
-import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class VideoUtils {
@@ -269,7 +270,7 @@ public class VideoUtils {
         }
         int max= nums.stream().max(Integer::compareTo).get();
         log.info("处理视频帧: {}", nums);
-        Stack<Integer> notFind = new Stack<>();
+        Queue<Integer> notFind = new LinkedList<>();
         try (FFmpegFrameGrabber ff = new FFmpegFrameGrabber(videofile)) {
             ff.start();
 
@@ -277,20 +278,17 @@ public class VideoUtils {
             log.info("视频总帧数: " + length);
             Frame f = null;
             int i = 0;
-//            ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor(); // 使用虚拟线程池
-//            CompletionService<Void> completionService = new ExecutorCompletionService<>(executor);
-//
             //获取当前帧
-            for (; i < length && (i<=max || !notFind.empty()); i++) {
+            for (; i < length && (i<=max || !notFind.isEmpty()); i++) {
                 f = ff.grabFrame();
                 // 如果当前帧是目标帧，或者存在还未发现的帧则保存图片并记录下一帧
-                if (nums.contains(i) || !notFind.empty()) {
+                if (nums.contains(i) || !notFind.isEmpty()) {
                     //判断当前帧是否为空
                     if ( f == null || f.image == null) {
                         //当前帧为空，则记录当前帧，并继续循环
                         if(nums.contains(i)) {
                             log.error("未能获取到第 " + i + " 帧");
-                            notFind.push(i);
+                            notFind.offer(i);
                         }
                         continue;
                     }
@@ -304,8 +302,8 @@ public class VideoUtils {
                         frameMap.put(i, fameFilePath);
                         log.info("成功提取并保存第 " + i + " 帧到 " + fameFilePath);
                     }
-                    if (!notFind.empty()) {
-                        Integer notFindNumber = notFind.pop();
+                    while (!notFind.isEmpty()) {
+                        Integer notFindNumber = notFind.poll();
                         //获取帧图片
                         String fameFilePath = saveFrame(dir, f.clone());
                         frameMap.put(notFindNumber, fameFilePath);
@@ -314,16 +312,7 @@ public class VideoUtils {
                 }
 
             }
-            // 等待所有任务完成
-//            for (int j = 0; j < nums.size(); j++) {
-//                try {
-//                    completionService.take().get(); // 这里假设每个任务都会成功完成，实际应用中应该处理可能抛出的异常
-//                }catch (InterruptedException | ExecutionException e){
-//                    e.printStackTrace();
-//                }
-//            }
-//
-//            executor.shutdown();
+
             return new HashMap<>(frameMap);
 
         } catch (IOException e) {
