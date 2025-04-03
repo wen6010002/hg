@@ -21,14 +21,15 @@ import org.springframework.web.bind.annotation.RestController;
  * @author wuchoarun
  * @date 2022-06-13 10:35:08
  */
-@RestController
 @Slf4j
+@RestController
 @RequestMapping("/common")
 @RequiredArgsConstructor
 public class CommonController {
 
     private final CommonService commonService;
-    private final MsgService msgService;
+
+//    private final MsgService msgService;
 
     /**
      * 向HB2012发送待办提醒
@@ -67,6 +68,7 @@ public class CommonController {
                                          @RequestParam("message") String message) {
         try {
             log.info("发送内容为: {}", message);
+            MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(username, relUid, message);
             return ResponseEntity.ok(true);

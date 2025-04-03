@@ -28,7 +28,7 @@ import java.util.GregorianCalendar;
 @RequiredArgsConstructor
 public class  CommonService {
 
-    private final NotifyService notifyService ;
+//    private final NotifyService notifyService ;
     /**
      * 获取对应的appId
      */
@@ -90,7 +90,7 @@ public class  CommonService {
         try {
             // todo 使用了反射 可能会报错
             gc = DatatypeFactory.newInstance().newXMLGregorianCalendar(calT);
-
+            NotifyService notifyService = new NotifyService(NotifyService.WSDL_LOCATION);
             NotifyServiceSoap notifyServiceSoap = notifyService.getNotifyServiceSoap();
 
             if (!notifyTestSwitch) {

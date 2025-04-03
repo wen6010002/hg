@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 @WebServiceClient(name = "NotifyService",
         wsdlLocation = "http://szhb2012wgweb1/HBPlusWebApp/CommonService/NotifyService.asmx?wsdl",
         targetNamespace = "http://tempuri.org/")
-@org.springframework.stereotype.Service
 public class NotifyService extends Service {
     public final static URL WSDL_LOCATION;
     public final static QName SERVICE = new QName("http://tempuri.org/", "NotifyService");
@@ -31,6 +30,8 @@ public class NotifyService extends Service {
     public NotifyService(URL wsdlLocation) {
         super(wsdlLocation, SERVICE);
     }
+
+
 
     public NotifyService(URL wsdlLocation, QName serviceName) {
         super(wsdlLocation, serviceName);

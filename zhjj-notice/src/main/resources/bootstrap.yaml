@@ -3,7 +3,6 @@ spring:
     name: zhjj-notice
   config:
     import: classpath:base-zhjj.yml,classpath:config.yml
-#    import: classpath:base-internal-test.yaml,classpath:config.yml
   cloud:
     nacos:
       config:
