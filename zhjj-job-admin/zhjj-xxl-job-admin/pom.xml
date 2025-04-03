@@ -23,12 +23,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-        <!-- starter-test：junit + spring-test + mockito -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
+
 
         <!-- freemarker-starter -->
         <dependency>
@@ -42,30 +37,27 @@
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
-        <!-- starter-actuator -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
 
-        <!-- mybatis-starter：mybatis + mybatis-spring + hikari（default） -->
-        <dependency>
-            <groupId>org.mybatis.spring.boot</groupId>
-            <artifactId>mybatis-spring-boot-starter</artifactId>
-            <version>${mybatis-spring-boot-starter.version}</version>
-        </dependency>
-        <!-- mysql -->
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <version>${mysql-connector-j.version}</version>
-        </dependency>
+
 
         <!-- xxl-job-core -->
         <dependency>
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-xxl-job-core</artifactId>
             <version>${project.parent.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-base</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-mysql</artifactId>
         </dependency>
     </dependencies>
 </project>

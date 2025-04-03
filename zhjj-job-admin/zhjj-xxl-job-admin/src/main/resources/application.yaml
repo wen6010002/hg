@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: xxl-job-admin
+  config:
+    import: classpath:mysql.yaml
+  freemarker:
+    templateLoaderPath: classpath:/templates/
+    suffix: .ftl
+    charset: UTF-8
+    request-context-attribute: request
+    settings:
+      number_format: 0.##########
+      new_builtin_class_resolver: safer
+  mvc:
+    servlet:
+      load-on-startup: 0
+    static-path-pattern: /static/**
+  web:
+    resources:
+      static-locations: classpath:/static/
+server:
+  port: 9998
+  servlet:
+    context-path: /xxl-job-admin
+
+logging:
+  level:
+    cn.xxl.job.admin.dao: DEBUG
+    org.mybatis: DEBUG
+
