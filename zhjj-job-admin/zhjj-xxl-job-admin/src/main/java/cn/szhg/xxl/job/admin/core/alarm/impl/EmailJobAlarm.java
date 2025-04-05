@@ -1,78 +1,70 @@
 package cn.szhg.xxl.job.admin.core.alarm.impl;
 
 import cn.szhg.xxl.job.admin.core.alarm.JobAlarm;
+import cn.szhg.xxl.job.admin.core.conf.XxlJobAdminConfig;
+import cn.szhg.xxl.job.admin.core.model.XxlJobGroup;
 import cn.szhg.xxl.job.admin.core.model.XxlJobInfo;
 import cn.szhg.xxl.job.admin.core.model.XxlJobLog;
 import cn.szhg.xxl.job.admin.core.util.I18nUtil;
+import com.xxl.job.core.biz.model.ReturnT;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.text.MessageFormat;
 
 /**
  * job alarm by email
  *
  * @author xuxueli 2020-01-19
  */
+
 @Component
 public class EmailJobAlarm implements JobAlarm {
-    private static Logger logger = LoggerFactory.getLogger(EmailJobAlarm.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmailJobAlarm.class);
 
     /**
      * fail alarm
      *
-     * @param jobLog
      */
     @Override
     public boolean doAlarm(XxlJobInfo info, XxlJobLog jobLog){
-//        boolean alarmResult = true;
-//
-//        // send monitor email
-//        if (info!=null && info.getAlarmEmail()!=null && info.getAlarmEmail().trim().length()>0) {
-//
-//            // alarmContent
-//            String alarmContent = "Alarm Job LogId=" + jobLog.getId();
-//            if (jobLog.getTriggerCode() != ReturnT.SUCCESS_CODE) {
-//                alarmContent += "<br>TriggerMsg=<br>" + jobLog.getTriggerMsg();
-//            }
-//            if (jobLog.getHandleCode()>0 && jobLog.getHandleCode() != ReturnT.SUCCESS_CODE) {
-//                alarmContent += "<br>HandleCode=" + jobLog.getHandleMsg();
-//            }
-//
-//            // email info
-//            XxlJobGroup group = XxlJobAdminConfig.getAdminConfig().getXxlJobGroupDao().load(Integer.valueOf(info.getJobGroup()));
-//            String personal = I18nUtil.getString("admin_name_full");
-//            String title = I18nUtil.getString("jobconf_monitor");
-//            String content = MessageFormat.format(loadEmailJobAlarmTemplate(),
-//                    group!=null?group.getTitle():"null",
-//                    info.getId(),
-//                    info.getJobDesc(),
-//                    alarmContent);
-//
-//            Set<String> emailSet = new HashSet<String>(Arrays.asList(info.getAlarmEmail().split(",")));
-//            for (String email: emailSet) {
-//
-//                // make mail
-//                try {
-//                    MimeMessage mimeMessage = XxlJobAdminConfig.getAdminConfig().getMailSender().createMimeMessage();
-//
-//                    MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
-//                    helper.setFrom(XxlJobAdminConfig.getAdminConfig().getEmailFrom(), personal);
-//                    helper.setTo(email);
-//                    helper.setSubject(title);
-//                    helper.setText(content, true);
-//
-//                    XxlJobAdminConfig.getAdminConfig().getMailSender().send(mimeMessage);
-//                } catch (Exception e) {
-//                    logger.error(">>>>>>>>>>> xxl-job, job fail alarm email send error, JobLogId:{}", jobLog.getId(), e);
-//
-//                    alarmResult = false;
-//                }
-//
-//            }
-//        }
-//
-//        return alarmResult;
-        return Boolean.TRUE;
+        logger.info("触发失败系统{}", jobLog.getId());
+        boolean alarmResult = true;
+        // send monitor email
+        if (info!=null && info.getAlarmEmail()!=null && !info.getAlarmEmail().trim().isEmpty()) {
+            // alarmContent
+            String alarmContent = "Alarm Job LogId=" + jobLog.getId();
+            if (jobLog.getTriggerCode() != ReturnT.SUCCESS_CODE) {
+                alarmContent += "<br>TriggerMsg=<br>" + jobLog.getTriggerMsg();
+            }
+            if (jobLog.getHandleCode()>0 && jobLog.getHandleCode() != ReturnT.SUCCESS_CODE) {
+                alarmContent += "<br>HandleCode=" + jobLog.getHandleMsg();
+            }
+
+            // email info
+            XxlJobGroup group = XxlJobAdminConfig.getAdminConfig().getXxlJobGroupDao().load(info.getJobGroup());
+            String personal = I18nUtil.getString("admin_name_full");
+            String title = I18nUtil.getString("jobconf_monitor");
+            String content = MessageFormat.format(loadEmailJobAlarmTemplate(),
+                    group!=null?group.getTitle():"null",
+                    info.getId(),
+                    info.getJobDesc(),
+                    alarmContent);
+
+            String username = info.getAlarmEmail().split(",")[0];
+            String uid = info.getAlarmEmail().split(",")[1];
+            try {
+                // todo 发送 通知
+               // msgFeignClient.sendMsgCode(username, uid, content);
+            } catch (Exception e) {
+                logger.error(">>>>>>>>>>> xxl-job, job fail alarm msg send error, JobLogId:{}", jobLog.getId(), e);
+                alarmResult = false;
+            }
+
+        }
+
+        return alarmResult;
     }
 
     /**

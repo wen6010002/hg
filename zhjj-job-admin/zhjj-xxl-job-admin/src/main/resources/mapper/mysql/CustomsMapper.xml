@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.xxl.job.admin.infrastructure.mysql.mapper.CustomsDao">
+
+
+	<select id="findFilter" resultType="cn.szhg.xxl.job.admin.VO.CustomsNameVO">
+		select
+		    username as value,
+		    CONCAT(username,' ',realname) as label
+		from
+		    zhjj_oa.sys_user
+		where
+		    username like concat('%',#{username},'%')
+		   or realname like concat('%',#{realname},'%')
+	</select>
+</mapper>

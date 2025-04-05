@@ -11,6 +11,11 @@ spring:
     settings:
       number_format: 0.##########
       new_builtin_class_resolver: safer
+  resources:
+    cache:
+      cachecontrol:
+        max-age: 3600
+        no-cache: true
   mvc:
     servlet:
       load-on-startup: 0
@@ -18,6 +23,27 @@ spring:
   web:
     resources:
       static-locations: classpath:/static/
+
+management:
+  server:
+    base-path: /actuator
+  health:
+    mail:
+      enabled: false
+
+xxl:
+  job:
+    accessToken: default_token
+    i18n: zh_CN
+    logretentiondays: 30
+    timeout: 3
+    triggerpool:
+      fast:
+        max: 200
+      slow:
+        max: 100
+
+
 server:
   port: 9998
   servlet:

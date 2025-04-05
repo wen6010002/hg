@@ -6,6 +6,59 @@
 	<!-- DataTables -->
   	<link rel="stylesheet" href="${request.contextPath}/static/adminlte/bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
     <title>${I18n.admin_name}</title>
+    <style>
+        .select-container {
+            position: relative;
+            width: 200px;
+        }
+
+        #filter-input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .options-list {
+            list-style: none;
+            margin-left: 12px;
+            padding: 0;
+            border: 1px solid #ccc;
+            border-top: none;
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: white;
+            display: none; /* 默认隐藏 */
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .options-list li {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .options-list li:hover {
+            background-color: #f0f0f0;
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 12px;
+            width: 100%;
+            background-color: white;
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+    </style>
 </head>
 <body class="hold-transition skin-blue sidebar-mini <#if cookieMap?exists && cookieMap["xxljob_adminlte_settings"]?exists && "off" == cookieMap["xxljob_adminlte_settings"].value >sidebar-collapse</#if>">
 <div class="wrapper">
@@ -13,17 +66,17 @@
 	<@netCommon.commonHeader />
 	<!-- left -->
 	<@netCommon.commonLeft "jobinfo" />
-	
+
 	<!-- Content Wrapper. Contains page content -->
 	<div class="content-wrapper">
 		<!-- Content Header (Page header) -->
 		<section class="content-header">
 			<h1>${I18n.jobinfo_name}</h1>
 		</section>
-		
+
 		<!-- Main content -->
 	    <section class="content">
-	    
+
 	    	<div class="row">
 	    		<div class="col-xs-3">
 	              	<div class="input-group">
@@ -66,7 +119,7 @@
 	            	<button class="btn btn-block btn-success add" type="button">${I18n.jobinfo_field_add}</button>
 	            </div>
           	</div>
-	    	
+
 			<div class="row">
 				<div class="col-xs-12">
 					<div class="box">
@@ -100,7 +153,7 @@
 			</div>
 	    </section>
 	</div>
-	
+
 	<!-- footer -->
 	<@netCommon.commonFooter />
 </div>
@@ -125,7 +178,6 @@
 		            			</#list>
 		                  	</select>
 						</div>
-
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_jobdesc}<font color="red">*</font></label>
                         <div class="col-sm-4"><input type="text" class="form-control" name="jobDesc" placeholder="${I18n.system_please_input}${I18n.jobinfo_field_jobdesc}" maxlength="50" ></div>
 					</div>
@@ -133,7 +185,15 @@
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_author}<font color="red">*</font></label>
                         <div class="col-sm-4"><input type="text" class="form-control" name="author" placeholder="${I18n.system_please_input}${I18n.jobinfo_field_author}" maxlength="50" ></div>
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_alarmemail}<font color="black">*</font></label>
-                        <div class="col-sm-4"><input type="text" class="form-control" name="alarmEmail" placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100" ></div>
+                        <div class="col-sm-4" style="position: relative;">
+                            <input type="text" id="filter-input" class="form-control" name="alarmEmail"
+                                   placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100">
+                            <!-- 下拉选项容器 -->
+                            <ul id="options-list" class="options-list"></ul>
+                            <div id="loading" class="loading">加载中...</div>
+                        </div>
+
+
                     </div>
 
                     <br>
@@ -378,7 +438,16 @@ exit 0
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_author}<font color="red">*</font></label>
                         <div class="col-sm-4"><input type="text" class="form-control" name="author" placeholder="${I18n.system_please_input}${I18n.jobinfo_field_author}" maxlength="50" ></div>
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_alarmemail}<font color="black">*</font></label>
-                        <div class="col-sm-4"><input type="text" class="form-control" name="alarmEmail" placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100" ></div>
+
+<#--                        <div class="col-sm-4"><input type="text" class="form-control" name="alarmEmail" placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100" ></div>-->
+
+                        <div class="col-sm-4" style="position: relative;">
+                            <input type="text" id="filter-input2" class="form-control" name="alarmEmail"
+                                   placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100">
+                            <!-- 下拉选项容器 -->
+                            <ul id="options-list2" class="options-list"></ul>
+                            <div id="loading2" class="loading">加载中...</div>
+                        </div>
                     </div>
 
                     <br>
@@ -533,8 +602,120 @@ exit 0
 <script src="${request.contextPath}/static/adminlte/bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js"></script>
 <!-- moment -->
 <script src="${request.contextPath}/static/adminlte/bower_components/moment/moment.min.js"></script>
+
+
 <#-- cronGen -->
 <script src="${request.contextPath}/static/plugins/cronGen/cronGen<#if I18n.admin_i18n?default('')?length gt 0 >_${I18n.admin_i18n}</#if>.js"></script>
 <script src="${request.contextPath}/static/js/jobinfo.index.1.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 初始化第一个下拉框
+        initializeDropdown('filter-input', 'options-list', 'loading');
+        // 初始化第二个下拉框
+        initializeDropdown('filter-input2', 'options-list2', 'loading2');
+    });
+
+    /**
+     * 初始化动态下拉框功能
+     * @param {string} inputId - 输入框的 ID
+     * @param {string} optionsId - 下拉选项列表的 ID
+     * @param {string} loadingId - 加载状态的 ID
+     */
+    function initializeDropdown(inputId, optionsId, loadingId) {
+        const filterInput = document.getElementById(inputId);
+        const optionsList = document.getElementById(optionsId);
+        const loading = document.getElementById(loadingId);
+
+        if (!filterInput || !optionsList || !loading) {
+            console.error(`Missing DOM elements for dropdown with inputId`);
+            console.error(inputId);
+            return;
+        }
+
+        // 监听输入框变化
+        let debounceTimer;
+        filterInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer); // 清除之前的定时器
+            debounceTimer = setTimeout(() => {
+                const inputValue = filterInput.value.trim();
+                fetchOptions(inputValue, optionsList, loading);
+            }, 300); // 延迟 300ms 发送请求
+        });
+
+        // 点击页面其他地方时隐藏选项列表
+        document.addEventListener('click', (event) => {
+            if (optionsList && !event.target.closest('.select-container')) {
+                optionsList.style.display = 'none';
+            }
+        });
+    }
+
+    /**
+     * 请求后端获取数据
+     * @param {string} query - 用户输入的查询值
+     * @param {HTMLElement} optionsList - 下拉选项列表的 DOM 元素
+     * @param {HTMLElement} loading - 加载状态的 DOM 元素
+     */
+    async function fetchOptions(query, optionsList, loading) {
+        // 显示加载状态
+        loading.style.display = 'block';
+        optionsList.style.display = 'none';
+
+        try {
+            // 替换为你的后端接口地址
+            const url = `/xxl-job-admin/customs/list?username=`+encodeURIComponent(query);
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('网络请求失败');
+            }
+            const data = await response.json(); // 假设返回的是 JSON 数据
+            renderOptions(data, optionsList);
+        } catch (error) {
+            console.error('请求失败:', error);
+            renderOptions([], optionsList); // 渲染空列表
+        } finally {
+            // 隐藏加载状态
+            loading.style.display = 'none';
+        }
+    }
+
+    /**
+     * 渲染选项列表
+     * @param {Array} filteredOptions - 过滤后的选项数组
+     * @param {HTMLElement} optionsList - 下拉选项列表的 DOM 元素
+     */
+    function renderOptions(filteredOptions, optionsList) {
+        // 清空现有选项
+        optionsList.innerHTML = '';
+
+        // 如果没有匹配项，则隐藏列表
+        if (filteredOptions.length === 0) {
+            optionsList.style.display = 'none';
+            return;
+        }
+
+        // 动态生成选项
+        filteredOptions.forEach(option => {
+            const li = document.createElement('li');
+            li.textContent = option.label;
+            li.setAttribute('data-value', option.value);
+
+            // 点击选项时更新输入框值并隐藏列表
+            li.addEventListener('click', () => {
+                const input = optionsList.previousElementSibling; // 获取对应的输入框
+                input.value = option.label;
+                optionsList.style.display = 'none';
+            });
+
+            optionsList.appendChild(li);
+        });
+
+        // 显示选项列表
+        optionsList.style.display = 'block';
+    }
+</script>
+
+
+
 </body>
 </html>
