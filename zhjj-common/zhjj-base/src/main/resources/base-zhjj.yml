@@ -1,9 +1,12 @@
 # 这是项目的需要改动的所有配置的地址的汇总，需要改哪个中间件的地址，在本文件中修改即可！
 nacos:
   server:
-      # 外网
     server-addr: 47.115.57.164:8848
-    username: nacos
-    password: nacos
     group: zhjj
-    namespace: zhjj2.0
+    namespace: zhjj
+
+
+dubbo:
+  nacos:
+    namespace: 552e8e26-d50c-44c5-aaeb-568be79f883f  # dubbo.nacos.namespace - 自己到nacos上创建一个给dubbo用的namespce，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的
+    group: dubbo  # dubbo.nacos.group - 自己到nacos上创建一个给dubbo用的 group，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的

@@ -1,5 +1,6 @@
 package cn.szhg.xxl.job.admin.core.alarm.impl;
 
+import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.xxl.job.admin.core.alarm.JobAlarm;
 import cn.szhg.xxl.job.admin.core.conf.XxlJobAdminConfig;
 import cn.szhg.xxl.job.admin.core.model.XxlJobGroup;
@@ -7,6 +8,8 @@ import cn.szhg.xxl.job.admin.core.model.XxlJobInfo;
 import cn.szhg.xxl.job.admin.core.model.XxlJobLog;
 import cn.szhg.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.core.biz.model.ReturnT;
+import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -20,8 +23,13 @@ import java.text.MessageFormat;
  */
 
 @Component
+@RequiredArgsConstructor
 public class EmailJobAlarm implements JobAlarm {
     private static final Logger logger = LoggerFactory.getLogger(EmailJobAlarm.class);
+
+    @DubboReference(version = "1.0.0")
+    private  NoticeFacadeService noticeFacadeService;
+
 
     /**
      * fail alarm
@@ -51,12 +59,10 @@ public class EmailJobAlarm implements JobAlarm {
                     info.getId(),
                     info.getJobDesc(),
                     alarmContent);
-
             String username = info.getAlarmEmail().split(",")[0];
             String uid = info.getAlarmEmail().split(",")[1];
             try {
-                // todo 发送 通知
-               // msgFeignClient.sendMsgCode(username, uid, content);
+                noticeFacadeService.sendH2012Notice(uid, username, content);
             } catch (Exception e) {
                 logger.error(">>>>>>>>>>> xxl-job, job fail alarm msg send error, JobLogId:{}", jobLog.getId(), e);
                 alarmResult = false;

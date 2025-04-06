@@ -44,7 +44,14 @@
         </dependency>
 
 
-
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-rpc</artifactId>
+        </dependency>
 
         <!-- xxl-job-core -->
         <dependency>
