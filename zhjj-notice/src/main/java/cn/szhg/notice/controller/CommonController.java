@@ -1,13 +1,9 @@
 package cn.szhg.notice.controller;
 
+import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.notice.entity.enums.NotificationStatus;
-import cn.szhg.notice.service.CommonService;
-import cn.szhg.notice.service.MsgService;
-import cn.szhg.notice.service.MsgServiceSoap;
-
 import lombok.RequiredArgsConstructor;
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,9 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class CommonController {
 
-    private final CommonService commonService;
+    private final NoticeFacadeService noticeFacadeService;
 
-//    private final MsgService msgService;
 
     /**
      * 向HB2012发送待办提醒
@@ -47,7 +42,7 @@ public class CommonController {
                              @RequestParam(value = "fromUserId", required = false) String fromUserId, @RequestParam(value = "fromUserName", required = false) String fromUserName,
                              @RequestParam("toUserId") String toUserId, @RequestParam("toUserName") String toUserName) {
         try {
-            return ResponseEntity.ok(commonService.sendMsgToHB2012(detailContent, hrefContent, fromUserId, fromUserName, toUserId, toUserName));
+            return ResponseEntity.ok(noticeFacadeService.sendMsg(toUserId, toUserName,detailContent));
         } catch (Exception e) {
             log.error("发送待办提醒失败", e);
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR, NotificationStatus.SEND_FAILED.getDescription());
@@ -67,10 +62,7 @@ public class CommonController {
                                          @RequestParam("relUid") String relUid,
                                          @RequestParam("message") String message) {
         try {
-            log.info("发送内容为: {}", message);
-            MsgService msgService = new MsgService(MsgService.WSDL_LOCATION);
-            MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
-            msgServiceSoap.sendSMS(username, relUid, message);
+            noticeFacadeService.sendMsg(relUid, username, message);
             return ResponseEntity.ok(true);
         } catch (Exception e) {
             log.error("发送短信失败", e);

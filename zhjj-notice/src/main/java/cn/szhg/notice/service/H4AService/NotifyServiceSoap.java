@@ -1,4 +1,4 @@
-package cn.szhg.notice.service;
+package cn.szhg.notice.service.H4AService;
 
 
 import cn.szhg.notice.entity.ObjectFactory;
