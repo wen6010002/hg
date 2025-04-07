@@ -30,17 +30,15 @@ public class CommonController {
      * 向HB2012发送待办提醒
      *
      * @param detailContent 放置到HB2012用户打开通知后的页面显示内容
-     * @param hrefContent   提醒对方后，在HB2012上展示的链接内容
-     * @param fromUserId    发送人的id，对应sys_user表中的 santongyi_user_id
-     * @param fromUserName  发送人的姓名
      * @param toUserId      接收人的id 对应sys_user 表中的santongyi_user_id
      * @param toUserName    接收人的关号
      * @return 发送结果
      */
     @GetMapping("/send")
-    public ResponseEntity<?> sendMsg(@RequestParam("detailContent") String detailContent, @RequestParam("hrefContent") String hrefContent,
-                             @RequestParam(value = "fromUserId", required = false) String fromUserId, @RequestParam(value = "fromUserName", required = false) String fromUserName,
-                             @RequestParam("toUserId") String toUserId, @RequestParam("toUserName") String toUserName) {
+    public ResponseEntity<?> sendH2012Msg(
+                             @RequestParam("detailContent") String detailContent,
+                             @RequestParam("toUserId") String toUserId,
+                             @RequestParam("toUserName") String toUserName) {
         try {
             return ResponseEntity.ok(noticeFacadeService.sendH2012Notice(toUserId, toUserName,detailContent));
         } catch (Exception e) {
