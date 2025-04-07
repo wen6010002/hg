@@ -1,30 +1,18 @@
-#spring:
-#  cloud:
-#    nacos:
-#      username: ${nacos.server.username:'nacos'}
-#      password: ${nacos.server.password:'nacos'}
-#      discovery:
-#        server-addr: ${nacos.server.server-addr}
-#        group: ${nacos.server.group}
-#        namespace: ${nacos.server.namespace}
-#      config:
-#        server-addr: ${nacos.server.server-addr}
-#        file-extension: yaml
-#        group: ${nacos.server.group}
-#        namespace: ${nacos.server.namespace}
-
-
 spring:
   cloud:
     nacos:
-      username: ${nacos.server.username:'nacos'}
-      password: ${nacos.server.password:'nacos'}
+      username: ${nacos.server.username:'lichong'}
+      password: ${nacos.server.password:'zhjj123321'}
       discovery:
-        server-addr: ${nacos.server.server-addr:'localhost:8848'}
-        group: ${nacos.server.group:'DEFAULT_GROUP'}
-        namespace: ${nacos.server.namespace:'your-namespace'}
+        server-addr: ${nacos.server.server-addr}
+        group: ${nacos.server.group}
+        namespace: ${nacos.server.namespace}
       config:
-        server-addr: ${nacos.server.server-addr:'localhost:8848'}
+        server-addr: ${nacos.server.server-addr}
         file-extension: yaml
-        group: ${nacos.server.group:'DEFAULT_GROUP'}
-        namespace: ${nacos.server.namespace:'your-namespace'}
+        group: ${nacos.server.group}
+        namespace: ${nacos.server.namespace}
+        shared-configs[0]:
+          data-id: szhg-common.yaml
+          group: ${nacos.server.group}
+          refresh: true
