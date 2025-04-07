@@ -34,6 +34,8 @@
         <module>zhjj-auth</module>
         <module>zhjj-schedule</module>
         <module>zhjj-case-handling-tools</module>
+        <module>zhjj-job-admin</module>
+        <module>zhjj-notice</module>
     </modules>
 
     <dependencyManagement>

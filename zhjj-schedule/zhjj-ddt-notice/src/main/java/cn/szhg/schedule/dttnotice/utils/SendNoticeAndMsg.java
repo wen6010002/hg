@@ -1,14 +1,13 @@
 package cn.szhg.schedule.dttnotice.utils;
 
 
+import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.schedule.dttnotice.domain.constant.UserConstant;
-import cn.szhg.schedule.dttnotice.infrastructure.feign.clients.MsgFeignClient;
 import cn.szhg.schedule.dttnotice.infrastructure.mysql.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
-
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -18,13 +17,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SendNoticeAndMsg {
 
-    private final MsgFeignClient msgFeignClient;
+    @DubboReference(version = "1.0.0")
+    private  NoticeFacadeService noticeFacadeService;
 
     private final UserMapper userMapper;
 
 
-    @Value("${proFlag}")
-    private boolean proFlag;
 
 
 
@@ -39,10 +37,10 @@ public class SendNoticeAndMsg {
         peopleMap.forEach((String relUid,String username)->{
             log.info("发送了短信至" + relUid + " " + username);
             log.info("内容为:" + "线索推送成功"+"线索推送成功");
-            if(proFlag){
-                msgFeignClient.sendMsgCode(username, relUid, "智慧纪检：线索推送成功");
-                msgFeignClient.sendNotice("线索推送成功", "线索推送成功", relUid, username);
-            }
+            noticeFacadeService.sendH2012Notice(relUid, username, "智慧纪检：线索推送成功");
+            noticeFacadeService.sendMsg(relUid, username, "智慧纪检：线索推送成功");
+//            msgFeignClient.sendMsgCode(username, relUid, "智慧纪检：线索推送成功");
+//            msgFeignClient.sendNotice("线索推送成功", "线索推送成功", relUid, username);
         });
 
         return Boolean.TRUE;
@@ -77,15 +75,12 @@ public class SendNoticeAndMsg {
                 String id = notice.get("id");
                 String username = notice.get("username");
                 String name = notice.get("name");
-
                 String detailContent = (status.equals("0")?
                         "智慧纪检提醒您，" + name + "有" + count + "条新线索未处理。":
                         "智慧大脑系统更新，自动排除" + name + "。线索" + count + "条");
-
                 log.info("发送了通知: 《" + detailContent + "》给" + id + " " + username);
-                if(proFlag){
-                    msgFeignClient.sendNotice(detailContent, detailContent, id, username);
-                }
+                //msgFeignClient.sendNotice(detailContent, detailContent, id, username);
+                noticeFacadeService.sendH2012Notice(id, username, detailContent);
             }
         }
 
