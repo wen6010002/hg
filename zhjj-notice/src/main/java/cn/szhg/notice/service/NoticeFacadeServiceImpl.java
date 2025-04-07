@@ -140,13 +140,8 @@ public class  NoticeFacadeServiceImpl implements NoticeFacadeService {
     @Override
     public Boolean sendMsg(String toUserSanTongYiId,String toCustomsCode,String message) {
         log.info("发送给用户【{}】id为【{}】发送内容为: {}", toCustomsCode,toUserSanTongYiId,message);
-        try{
-            MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
-            msgServiceSoap.sendSMS(toCustomsCode, toUserSanTongYiId, message);
-            return Boolean.TRUE;
-        }catch (Exception e){
-            log.error("发送短信失败：{}", e.getMessage());
-            return Boolean.FALSE;
-        }
+        MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
+        msgServiceSoap.sendSMS(toCustomsCode, toUserSanTongYiId, message);
+        return Boolean.TRUE;
     }
 }

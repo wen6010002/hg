@@ -3,25 +3,9 @@ spring:
     name: xxl-job-admin
   config:
     import: classpath:base-job-admin-ems.yml,classpath:config.yml
-  cloud:
-    nacos:
-      config:
-        server-addr: ${spring.cloud.nacos.discovery.server-addr}
-        file-extension: yaml
-        namespace: ${spring.cloud.nacos.discovery.namespace}
-        shared-configs[0]:
-          data-id: szhg-common.yaml
-          refresh: true
-
-
 
 logging:
   level:
     com.baomidou.mybatisplus: DEBUG
 
-#
-# mybatis:
-#   configuration:
-#     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
-#
 

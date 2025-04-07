@@ -60,8 +60,7 @@ public class CommonController {
                                          @RequestParam("relUid") String relUid,
                                          @RequestParam("message") String message) {
         try {
-            noticeFacadeService.sendMsg(relUid, username, message);
-            return ResponseEntity.ok(true);
+            return ResponseEntity.ok(noticeFacadeService.sendMsg(relUid, username, message));
         } catch (Exception e) {
             log.error("发送短信失败", e);
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR,NotificationStatus.SEND_FAILED.getDescription() );
