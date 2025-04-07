@@ -1,77 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CompilerConfiguration">
-    <excludeFromCompile>
-      <directory url="file://$PROJECT_DIR$/zhjj-case-handling-tools/zhjj-gjt/src/main/resources/archetype-resources" includeSubdirectories="true" />
-    </excludeFromCompile>
     <annotationProcessing>
-      <profile default="true" name="Default" enabled="true" />
       <profile name="Annotation profile for zhjj" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
+          <entry name="$PROJECT_DIR$/../../../repository/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+          <entry name="$PROJECT_DIR$/../../../repository/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
+          <entry name="$PROJECT_DIR$/../../../repository/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
         </processorPath>
         <module name="zhjj-minio" />
+        <module name="tools-video" />
+        <module name="zhjj-data-crypt" />
+        <module name="zhjj-agent" />
+        <module name="zhjj-neo4j" />
+        <module name="zhjj-clickhouse" />
+        <module name="zhjj-web" />
+        <module name="tools-gjt" />
+        <module name="zhjj-auth" />
+        <module name="zhjj-config" />
+        <module name="zhjj-api" />
         <module name="zhjj-mysql" />
         <module name="zhjj-rpc" />
         <module name="zhjj-grant-job" />
         <module name="zhjj-base" />
         <module name="zhjj-sync" />
-        <module name="zhjj-data-crypt" />
-        <module name="zhjj-agent" />
-        <module name="zhjj-neo4j" />
         <module name="zhjj-cache" />
-        <module name="zhjj-clickhouse" />
-        <module name="zhjj-web" />
         <module name="zhjj-grant-role-job" />
-        <module name="zhjj-auth" />
+        <module name="zhjj-xxl-job-core" />
+        <module name="zhjj-ddt-notice" />
+        <module name="zhjj-notice" />
         <module name="zhjj-job" />
         <module name="zhjj-sa-token" />
         <module name="zhjj-gateway" />
-        <module name="zhjj-config" />
-        <module name="zhjj-api" />
+        <module name="zhjj-xxl-job-admin" />
+        <module name="zhjj-h2" />
       </profile>
-      <profile name="Annotation profile for tools-video" enabled="true">
+      <profile name="Maven default annotation processors profile" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
-        </processorPath>
-        <module name="tools-video" />
-      </profile>
-      <profile name="Annotation profile for tools-gjt" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
-        </processorPath>
-        <module name="tools-gjt" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="tools-git" target="21" />
-      <module name="zhjj-gjt" target="21" />
+      <module name="tool-gjt" target="21" />
+      <module name="tool-video" target="21" />
+      <module name="zhjj-admin-job" target="21" />
+      <module name="zhjj-core-job" target="21" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="tools-git" options="-parameters" />
+      <module name="tool-gjt" options="-parameters" />
+      <module name="tool-video" options="-parameters" />
       <module name="tools-gjt" options="-parameters" />
       <module name="tools-video" options="-parameters" />
       <module name="zhjj" options="-parameters" />
+      <module name="zhjj-admin-job" options="-parameters" />
       <module name="zhjj-agent" options="-parameters" />
       <module name="zhjj-api" options="-parameters" />
       <module name="zhjj-auth" options="-parameters" />
@@ -81,21 +68,27 @@
       <module name="zhjj-clickhouse" options="-parameters" />
       <module name="zhjj-common" options="-parameters" />
       <module name="zhjj-config" options="-parameters" />
+      <module name="zhjj-core-job" options="" />
       <module name="zhjj-data-crypt" options="-parameters" />
+      <module name="zhjj-ddt-notice" options="-parameters" />
       <module name="zhjj-gateway" options="-parameters" />
-      <module name="zhjj-gjt" options="-parameters" />
       <module name="zhjj-grant-job" options="-parameters" />
       <module name="zhjj-grant-role-job" options="-parameters" />
+      <module name="zhjj-h2" options="-parameters" />
       <module name="zhjj-job" options="-parameters" />
+      <module name="zhjj-job-admin" options="-parameters" />
       <module name="zhjj-minio" options="-parameters" />
       <module name="zhjj-mysql" options="-parameters" />
       <module name="zhjj-neo4j" options="-parameters" />
+      <module name="zhjj-notice" options="-parameters" />
       <module name="zhjj-rpc" options="-parameters" />
       <module name="zhjj-sa-token" options="-parameters" />
       <module name="zhjj-schedule" options="-parameters" />
       <module name="zhjj-service" options="-parameters" />
       <module name="zhjj-sync" options="-parameters" />
       <module name="zhjj-web" options="-parameters" />
+      <module name="zhjj-xxl-job-admin" options="-parameters" />
+      <module name="zhjj-xxl-job-core" options="-parameters" />
     </option>
   </component>
 </project>

@@ -42,7 +42,7 @@ public class CommonController {
                              @RequestParam(value = "fromUserId", required = false) String fromUserId, @RequestParam(value = "fromUserName", required = false) String fromUserName,
                              @RequestParam("toUserId") String toUserId, @RequestParam("toUserName") String toUserName) {
         try {
-            return ResponseEntity.ok(noticeFacadeService.sendMsg(toUserId, toUserName,detailContent));
+            return ResponseEntity.ok(noticeFacadeService.sendH2012Notice(toUserId, toUserName,detailContent));
         } catch (Exception e) {
             log.error("发送待办提醒失败", e);
             return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR, NotificationStatus.SEND_FAILED.getDescription());

@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-notice
   config:
-    import: classpath:base-zhjj.yml,classpath:config.yml
+    import: classpath:base-zhjj-ems.yml,classpath:config.yml
   cloud:
     nacos:
       config:
@@ -11,6 +11,7 @@ spring:
         namespace: ${spring.cloud.nacos.discovery.namespace}
         shared-configs[0]:
           data-id: szhg-common.yaml
+          group: ${spring.cloud.nacos.discovery.group}
           refresh: true
 
 

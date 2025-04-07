@@ -1,12 +1,30 @@
+#spring:
+#  cloud:
+#    nacos:
+#      username: ${nacos.server.username:'nacos'}
+#      password: ${nacos.server.password:'nacos'}
+#      discovery:
+#        server-addr: ${nacos.server.server-addr}
+#        group: ${nacos.server.group}
+#        namespace: ${nacos.server.namespace}
+#      config:
+#        server-addr: ${nacos.server.server-addr}
+#        file-extension: yaml
+#        group: ${nacos.server.group}
+#        namespace: ${nacos.server.namespace}
+
+
 spring:
   cloud:
     nacos:
+      username: ${nacos.server.username:'nacos'}
+      password: ${nacos.server.password:'nacos'}
       discovery:
-        server-addr: ${nacos.server.server-addr}
-        group: ${nacos.server.group}
-        namespace: ${nacos.server.namespace}
+        server-addr: ${nacos.server.server-addr:'localhost:8848'}
+        group: ${nacos.server.group:'DEFAULT_GROUP'}
+        namespace: ${nacos.server.namespace:'your-namespace'}
       config:
-        server-addr: ${nacos.server.server-addr}
+        server-addr: ${nacos.server.server-addr:'localhost:8848'}
         file-extension: yaml
-        group: ${nacos.server.group}
-        namespace: ${nacos.server.namespace}
+        group: ${nacos.server.group:'DEFAULT_GROUP'}
+        namespace: ${nacos.server.namespace:'your-namespace'}

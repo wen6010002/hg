@@ -18,6 +18,8 @@
         <module>zhjj-config</module>
         <module>zhjj-api</module>
         <module>zhjj-data-crypt</module>
+        <module>zhjj-h2</module>
+
     </modules>
     <parent>
         <groupId>cn.szhg</groupId>
