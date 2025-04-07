@@ -5,6 +5,7 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.notice.entity.enums.FileEmergency;
 import cn.szhg.notice.entity.enums.TaskLevel;
 import cn.szhg.notice.entity.enums.TaskStatus;
+import cn.szhg.notice.service.H4AService.MsgService;
 import cn.szhg.notice.service.H4AService.MsgServiceSoap;
 import cn.szhg.notice.service.H4AService.NotifyService;
 import cn.szhg.notice.service.H4AService.NotifyServiceSoap;
@@ -32,7 +33,7 @@ public class  NoticeFacadeServiceImpl implements NoticeFacadeService {
 
     private final NotifyService notifyService ;
 
-    private final NotifyService msgService ;
+    private final MsgService msgService ;
     /**
      * 获取对应的appId
      */
@@ -140,7 +141,7 @@ public class  NoticeFacadeServiceImpl implements NoticeFacadeService {
     public Boolean sendMsg(String toUserSanTongYiId,String toCustomsCode,String message) {
         log.info("发送给用户【{}】id为【{}】发送内容为: {}", toCustomsCode,toUserSanTongYiId,message);
         try{
-            MsgServiceSoap msgServiceSoap = (MsgServiceSoap) msgService.getNotifyServiceSoap();
+            MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(toCustomsCode, toUserSanTongYiId, message);
             return Boolean.TRUE;
         }catch (Exception e){
