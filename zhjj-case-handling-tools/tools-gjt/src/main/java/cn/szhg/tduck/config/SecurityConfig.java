@@ -1,6 +1,6 @@
 package cn.szhg.tduck.config;
 
-import cn.szhg.tduck.security.filter.JwtAuthenticationTokenFilter;
+
 import cn.szhg.tduck.security.handle.AccessDeniedHandlerImpl;
 import cn.szhg.tduck.security.handle.AuthenticationEntryPointImpl;
 import cn.szhg.tduck.security.handle.LogoutSuccessHandlerImpl;
@@ -59,7 +59,7 @@ public class SecurityConfig {
     /**
      * token认证过滤器
      */
-    private final JwtAuthenticationTokenFilter authenticationTokenFilter;
+    //private final JwtAuthenticationTokenFilter authenticationTokenFilter;
 
     /**
      * 跨域过滤器
@@ -138,8 +138,8 @@ public class SecurityConfig {
 
                 )
                 .logout(logout->logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
-                .addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
+                //.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                //.addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
                 .addFilterBefore(corsFilter, LogoutFilter.class);
 
 

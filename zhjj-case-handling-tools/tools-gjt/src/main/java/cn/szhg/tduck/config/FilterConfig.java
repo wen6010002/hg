@@ -41,7 +41,7 @@ public class FilterConfig {
         FilterRegistrationBean<HttpTraceLogFilter> registration = new FilterRegistrationBean<>();
         registration.setDispatcherTypes(DispatcherType.REQUEST);
         registration.setFilter(new HttpTraceLogFilter());
-        registration.addUrlPatterns("/*");
+//        registration.addUrlPatterns("/*");
         registration.setName("httpTraceLogFilter");
         registration.setOrder(Integer.MAX_VALUE - 2);
         return registration;
