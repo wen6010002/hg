@@ -4,7 +4,7 @@ nacos:
     # 外网
     server-addr: 10.94.81.132:8848
     group: admin
-    namespace: zhjj2.0
+    namespace: schedule
 dubbo:
   port: -1
   nacos:

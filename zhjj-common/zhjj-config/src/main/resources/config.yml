@@ -1,8 +1,6 @@
 spring:
   cloud:
     nacos:
-      username: ${nacos.server.username:'lichong'}
-      password: ${nacos.server.password:'zhjj123321'}
       discovery:
         server-addr: ${nacos.server.server-addr}
         group: ${nacos.server.group}
