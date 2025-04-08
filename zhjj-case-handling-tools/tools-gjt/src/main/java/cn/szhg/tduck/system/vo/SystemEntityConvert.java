@@ -1,6 +1,7 @@
 package cn.szhg.tduck.system.vo;
 
 
+import cn.szhg.tduck.framework.oplog.event.OperLogEvent;
 import cn.szhg.tduck.system.entity.SysOperLogEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
@@ -22,6 +23,6 @@ public interface SystemEntityConvert {
      * @param operLogEvent 操作日志事件
      * @return 操作日志
      */
-    //SysOperLogEntity convertSysOprLog(OperLogEvent operLogEvent);
+    SysOperLogEntity convertSysOprLog(OperLogEvent operLogEvent);
 
 }
