@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-notice
   config:
-    import: classpath:base-zhjj-ems.yml,classpath:config.yml
+    import: classpath:base-zhjj-ems.yml,classpath:config.yml,classpath:rpc.yml
 
 
 
