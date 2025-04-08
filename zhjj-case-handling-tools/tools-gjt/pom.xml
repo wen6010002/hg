@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>cn.szhg</groupId>
-        <artifactId>zhjj</artifactId>
+        <artifactId>zhjj-case-handling-tools</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-        <relativePath>../../pom.xml</relativePath>
+<!--        <relativePath>../../pom.xml</relativePath>-->
     </parent>
 
     <artifactId>tools-gjt</artifactId>
@@ -56,7 +56,7 @@
 
         <!-- 安全与认证 -->
         <justauth.version>1.16.5</justauth.version>
-        <jwt.version>0.12.3</jwt.version>
+        <jwt.version>0.7.0</jwt.version>
         <captcha.version>1.3.0</captcha.version>
 
         <!-- 其他 -->
@@ -263,6 +263,12 @@
 <!--            <artifactId>weixin-java-pay</artifactId>-->
 <!--            <version>${weixin-java.version}</version>-->
 <!--        </dependency>-->
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+            <version>3.3.0</version>
+        </dependency>
 
         <!-- 安全与认证 -->
         <dependency>

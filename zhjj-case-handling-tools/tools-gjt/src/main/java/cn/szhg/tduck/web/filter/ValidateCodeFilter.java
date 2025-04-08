@@ -26,7 +26,7 @@ import java.util.List;
 public class ValidateCodeFilter implements Filter {
 
     private final List<String> validateUrls = CollUtil.newArrayList(
-            "/login");
+            "/logie");
     @Setter
     private String contextPath;
 

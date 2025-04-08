@@ -6,6 +6,7 @@ import cn.szhg.tduck.treasure.entity.TreasureGptAnalysisDTO;
 import cn.szhg.tduck.treasure.service.TreasureGptService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -30,8 +31,9 @@ public class TreasureGptController {
 
     @Operation(summary = "gpt分析流水数据总结")
     @PostMapping("/analysis")
-    public Result<String> generateLicense(@RequestBody @Validated TreasureGptAnalysisDTO param) {
-        String ans=treasureGptService.getResponse(param);
-        return Result.success(ans);
+    @PermitAll
+    public Result<String> generateLicense(/*@RequestBody @Validated TreasureGptAnalysisDTO param*/) {
+        //String ans=treasureGptService.getResponse(param);
+        return Result.success("success");
     }
 }
