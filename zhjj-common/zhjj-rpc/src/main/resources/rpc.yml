@@ -4,6 +4,8 @@ dubbo:
     check: false
   protocol:
     name: dubbo
+    port: ${DUBBO_PORT:20880}
+    host: ${DUBBO_IP_ADDRESS}
   registry:
     address: nacos://${nacos.server.server-addr}
     parameters:
