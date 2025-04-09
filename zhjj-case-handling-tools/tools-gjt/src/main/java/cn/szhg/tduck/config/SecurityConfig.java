@@ -1,9 +1,9 @@
 package cn.szhg.tduck.config;
 
 
-import cn.szhg.tduck.security.handle.AccessDeniedHandlerImpl;
-import cn.szhg.tduck.security.handle.AuthenticationEntryPointImpl;
-import cn.szhg.tduck.security.handle.LogoutSuccessHandlerImpl;
+import cn.szhg.tduck.framework.security.handle.AccessDeniedHandlerImpl;
+import cn.szhg.tduck.framework.security.handle.AuthenticationEntryPointImpl;
+import cn.szhg.tduck.framework.security.handle.LogoutSuccessHandlerImpl;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -21,7 +21,6 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.method.HandlerMethod;

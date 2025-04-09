@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author tduck
  */
-@Mapper
+
 public interface SysAnnouncementMapper extends BaseMapper<SysAnnounceEntity> {
 
     /**

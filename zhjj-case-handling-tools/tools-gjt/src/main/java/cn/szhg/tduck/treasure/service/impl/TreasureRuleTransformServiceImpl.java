@@ -1,0 +1,19 @@
+package cn.szhg.tduck.treasure.service.impl;
+
+import cn.szhg.tduck.treasure.entity.TreasureRuleTransformEntity;
+import cn.szhg.tduck.treasure.mapper.TreasureRuleTransformMapper;
+import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import org.springframework.stereotype.Service;
+
+/**
+ * 系统转换规则Service业务层处理
+ *
+ * @author tduck
+ * @date 2024-01-02 15:18:39
+ */
+@Service
+public class TreasureRuleTransformServiceImpl extends ServiceImpl<TreasureRuleTransformMapper, TreasureRuleTransformEntity> implements TreasureRuleTransformService {
+
+}

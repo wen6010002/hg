@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureGroupingMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureGroupingEntity" id="TreasureGroupingResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="groupingName" column="grouping_name"/>
+        <result property="caseId" column="case_id"/>
+        <result property="caseName" column="case_name"/>
+        <result property="isShowPicture" column="is_show_picture"/>
+        <result property="sort" column="sort"/>
+        <result property="delFlag" column="del_flag"/>
+        <collection property="objectList" javaType="java.util.List" resultMap="TreasureObjectResult"/>
+    </resultMap>
+
+    <resultMap id="TreasureObjectResult" type="cn.szhg.tduck.treasure.entity.TreasureObjectEntity">
+        <id property="id" column="object_id"/>
+        <result property="objectName" column="object_name"/>
+        <result property="objectType" column="object_type"/>
+        <result property="objectCode" column="object_code"/>
+        <result property="objectStatus" column="object_status"/>
+    </resultMap>
+
+    <sql id="selectTreasureGroupingVo">
+        select treasure_grouping.id,
+               treasure_grouping.create_time,
+               treasure_grouping.update_time,
+               treasure_grouping.create_by,
+               treasure_grouping.update_by,
+               treasure_grouping.grouping_name,
+               treasure_grouping.case_id,
+               treasure_case.case_name,
+               treasure_grouping.is_show_picture,
+               treasure_grouping.sort,
+               treasure_grouping.del_flag
+        from treasure_grouping
+                 LEFT JOIN treasure_case ON treasure_grouping.case_id = treasure_case.id
+        WHERE treasure_grouping.del_flag = '0'
+    </sql>
+
+    <sql id="selectTreasureGroupingAndObjectVo">
+        SELECT treasure_grouping.id,
+               treasure_grouping.create_time,
+               treasure_grouping.update_time,
+               treasure_grouping.create_by,
+               treasure_grouping.update_by,
+               treasure_grouping.grouping_name,
+               treasure_grouping.case_id,
+               treasure_case.case_name,
+               treasure_grouping.is_show_picture,
+               treasure_grouping.sort,
+               treasure_grouping.del_flag,
+               treasure_object.id as object_id,
+               treasure_object.object_name,
+               treasure_object.object_type,
+               treasure_object.object_code
+        FROM treasure_grouping
+                 LEFT JOIN treasure_case ON treasure_grouping.case_id = treasure_case.id
+                 LEFT JOIN treasure_object ON treasure_object.grouping_id = treasure_grouping.id
+        WHERE treasure_grouping.del_flag = '0'
+          AND treasure_object.del_flag = '0'
+          AND treasure_object.object_status = '0'
+    </sql>
+
+    <select id="pageSelectGrouping" parameterType="cn.szhg.tduck.treasure.entity.TreasureGroupingEntity"
+            resultMap="TreasureGroupingResult">
+        <include refid="selectTreasureGroupingVo"/>
+        <if test="entity.groupingName != null  and entity.groupingName != ''">
+            and treasure_grouping.grouping_name like concat('%', #{entity.groupingName}, '%')
+        </if>
+        <if test="entity.caseId != null  and entity.caseId != ''">
+            and treasure_grouping.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.caseName != null  and entity.caseName != ''">
+            and treasure_case.case_name like concat('%', #{entity.caseName}, '%')
+        </if>
+        <if test="entity.isShowPicture != null  and entity.isShowPicture != ''">
+            and treasure_grouping.is_show_picture = #{entity.isShowPicture}
+        </if>
+        <if test="entity.sort != null  and entity.sort != ''">
+            and treasure_grouping.sort = #{entity.sort}
+        </if>
+        <if test="entity.createBy != null  and entity.createBy != ''">
+            and treasure_grouping.create_by = #{entity.createBy}
+        </if>
+    </select>
+
+    <select id="selectDashboardGroupingAndObject" parameterType="cn.szhg.tduck.treasure.entity.TreasureGroupingEntity"
+            resultMap="TreasureGroupingResult">
+        <include refid="selectTreasureGroupingAndObjectVo"/>
+        <if test="entity.groupingName != null  and entity.groupingName != ''">
+            and treasure_grouping.grouping_name like concat('%', #{entity.groupingName}, '%')
+        </if>
+        <if test="entity.caseId != null  and entity.caseId != ''">
+            and treasure_grouping.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.caseName != null  and entity.caseName != ''">
+            and treasure_case.case_name like concat('%', #{entity.caseName}, '%')
+        </if>
+        <if test="entity.isShowPicture != null  and entity.isShowPicture != ''">
+            and treasure_grouping.is_show_picture = #{entity.isShowPicture}
+        </if>
+        <if test="entity.sort != null  and entity.sort != ''">
+            and treasure_grouping.sort = #{entity.sort}
+        </if>
+        <if test="entity.createBy != null  and entity.createBy != ''">
+            and treasure_grouping.create_by = #{entity.createBy}
+            and treasure_object.create_by = #{entity.createBy}
+        </if>
+    </select>
+
+</mapper>

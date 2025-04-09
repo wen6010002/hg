@@ -4,6 +4,7 @@ import cn.szhg.tduck.system.entity.SysRoleEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
  *
  * @author smalljop
  */
+@Mapper
 public interface SysRoleMapper extends BaseMapper<SysRoleEntity> {
 
     /**

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.system.mapper.SysUserRoleMapper">
+    <resultMap type="cn.szhg.tduck.system.entity.SysUserRoleEntity" id="SysUserRoleResult">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="version" column="version"/>
+    </resultMap>
+
+    <sql id="selectUserRoleVo">
+        select distinct sur.id,
+                        sur.user_id,
+                        sur.role_id,
+                        sur.create_by,
+                        sur.create_time,
+                        sur.update_by,
+                        sur.update_time,
+                        sur.del_flag,
+                        sur.version
+        from sys_user_role as sur
+    </sql>
+
+    <!--    获取已删除的关系数据-->
+    <select id="getDelRelation" resultType="cn.szhg.tduck.system.entity.SysUserRoleEntity">
+        <include refid="selectUserRoleVo"/>
+        where sur.del_flag = '1'
+        and sur.user_id = #{userId}
+        and sur.role_id = #{roleId}
+        LIMIT 1
+    </select>
+
+</mapper>

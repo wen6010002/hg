@@ -4,6 +4,7 @@ import cn.szhg.tduck.system.entity.SysDeptUnitEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.List;
  * @author WuChaoRun
  * @createTime 2023/3/8 09:58:13
  */
+
 public interface SysDeptUnitMapper extends BaseMapper<SysDeptUnitEntity> {
 
     /**

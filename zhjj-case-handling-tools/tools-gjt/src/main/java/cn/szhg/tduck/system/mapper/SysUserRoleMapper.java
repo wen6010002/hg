@@ -3,6 +3,7 @@ package cn.szhg.tduck.system.mapper;
 import cn.szhg.tduck.system.entity.SysUserRoleEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -10,6 +11,7 @@ import org.apache.ibatis.annotations.Param;
  *
  * @author smalljop
  */
+@Mapper
 public interface SysUserRoleMapper extends BaseMapper<SysUserRoleEntity> {
 
     /**

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureRuleQueryMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureRuleQueryEntity" id="TreasureRuleQueryResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="name" column="name"/>
+        <result property="rule" column="rule"/>
+        <result property="remarks" column="remarks"/>
+    </resultMap>
+
+    <sql id="selectTreasureRuleQueryVo">
+        select treasure_rule_query.id,
+               treasure_rule_query.create_time,
+               treasure_rule_query.update_time,
+               treasure_rule_query.create_by,
+               treasure_rule_query.update_by,
+               treasure_rule_query.del_flag,
+               treasure_rule_query.`name`,
+               treasure_rule_query.rule,
+               treasure_rule_query.remarks
+        from treasure_rule_query
+    </sql>
+
+</mapper>

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureRuleFilterMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity" id="TreasureRuleFilterResult">
+
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+
+        <result property="version" column="version"/>
+
+        <result property="remarks" column="remarks"/>
+        <result property="caseId" column="case_id"/>
+        <result property="sort" column="sort"/>
+        <result property="tableName" column="table_name"/>
+        <result property="tableFieldName" column="table_field_name"/>
+        <result property="symbol" column="symbol"/>
+        <result property="val" column="val"/>
+        <result property="filterType" column="filter_type"/>
+        <result property="groupId" column="group_id"/>
+
+    </resultMap>
+
+<!--    <sql id="selectTreasureRuleFilterVo">-->
+<!--        select id,-->
+<!--               create_time,-->
+<!--               update_time,-->
+<!--               create_by,-->
+<!--               update_by,-->
+<!--               del_flag,-->
+<!--               version,-->
+<!--               remarks,-->
+<!--               case_id,-->
+<!--               sort,-->
+<!--               table_name,-->
+<!--               table_field_name,-->
+<!--               symbol,-->
+<!--               value,-->
+<!--               filter_type-->
+<!--        from treasure_rule_filter-->
+<!--    </sql>-->
+
+<!--    <select id="selectTreasureRuleFilterList" parameterType="com.tduck.cloud.treasure.entity.TreasureRuleFilterEntity"-->
+<!--            resultMap="TreasureRuleFilterResult">-->
+<!--        <include refid="selectTreasureRuleFilterVo"/>-->
+<!--        <where>-->
+<!--            <if test="caseId != null  and caseId != ''">-->
+<!--                and case_id = #{caseId}-->
+<!--            </if>-->
+<!--            <if test="tableName != null  and tableName != ''">-->
+<!--                and table_name like '%' || #{tableName} || '%'-->
+<!--            </if>-->
+<!--            <if test="tableFieldName != null  and tableFieldName != ''">-->
+<!--                and table_field_name like '%' || #{tableFieldName} || '%'-->
+<!--            </if>-->
+<!--            <if test="symbol != null  and symbol != ''">-->
+<!--                and symbol = #{symbol}-->
+<!--            </if>-->
+<!--            <if test="value != null  and value != ''">-->
+<!--                and value = #{value}-->
+<!--            </if>-->
+<!--            <if test="filterType != null  and filterType != ''">-->
+<!--                and filter_type = #{filterType}-->
+<!--            </if>-->
+<!--        </where>-->
+<!--    </select>-->
+
+
+    <sql id="selectTreasureRuleFilterVo">
+        select
+            id,
+            create_time,
+            update_time,
+            create_by,
+            update_by,
+            del_flag,
+            version,
+            remarks,
+            case_id,
+            `sort`,
+            table_name,
+            table_field_name,
+            symbol,
+             group_id,
+             val,
+            filter_type
+        from
+            treasure_rule_filter
+    </sql>
+
+    <select id="selectTreasureRuleFilterList" parameterType="cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity"
+            resultMap="TreasureRuleFilterResult">
+        <include refid="selectTreasureRuleFilterVo"/>
+        <where>
+            <if test="caseId != null">
+                and case_id = #{caseId}
+            </if>
+            <if test="tableName != null">
+                and table_name like concat('%', #{tableName}, '%')
+            </if>
+            <if test="tableFieldName != null">
+                and table_field_name like concat('%', #{tableFieldName}, '%')
+            </if>
+            <if test="symbol != null">
+                and symbol = #{symbol}
+            </if>
+            <if test="val != null and val != ''">
+                and val = #{val}
+            </if>
+            <if test="filterType != null">
+                and filter_type = #{filterType}
+            </if>
+        </where>
+        order by sort asc
+    </select>
+
+
+
+
+
+
+
+    <delete id="deleteTreasureRuleFilterById" parameterType="String">
+        delete
+        from treasure_rule_filter
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteTreasureRuleFilterByIds" parameterType="String">
+        delete from treasure_rule_filter where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="selectCaseListByUserId" parameterType="java.lang.String" resultMap="TreasureRuleFilterResult">
+        SELECT
+        distinct treasure_rule_filter.case_id,
+        treasure_case.case_name
+        FROM
+        treasure_rule_filter
+        LEFT JOIN treasure_case ON treasure_rule_filter.case_id = treasure_case.id
+        WHERE treasure_rule_filter.del_flag = '0'
+        AND treasure_case.del_flag = '0'
+        <if test="userId != null and userId != ''">
+            AND treasure_rule_filter.create_by = #{userId}
+        </if>
+        <if test="filterType != null and filterType != 'null' and filterType != ''">
+            AND treasure_rule_filter.filter_type = #{filterType}
+        </if>
+    </select>
+    <select id="myPage" resultMap="TreasureRuleFilterResult">
+
+    select distinct * from treasure_rule_filter where group_id in (
+
+        select
+        distinct  group_id
+        from treasure_rule_filter
+        <where>
+            <if test="entity.caseId != null and entity.caseId != ''">
+                and case_id = #{entity.caseId}
+            </if>
+            <if test="entity.filterType != null and entity.filterType != ''">
+                and filter_type = #{entity.filterType}
+            </if>
+            <if test="entity.filterType != null and entity.filterType != ''">
+                and filter_type = #{entity.filterType}
+            </if>
+        </where>
+
+        )
+
+
+    </select>
+
+    <delete id="deleteByIds" >
+        delete from treasure_rule_filter where id in
+        <foreach item="id" collection="filterListIds" index="index" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

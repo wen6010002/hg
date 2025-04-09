@@ -6,6 +6,7 @@ import cn.szhg.tduck.system.vo.SysDeptPostVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
  * @author tduck-gen
  * @date 2022-06-06 16:25:10
  */
+
 public interface SysDeptPostMapper extends BaseMapper<SysDeptPostEntity> {
 
     /**

@@ -4,6 +4,7 @@ import cn.szhg.tduck.system.entity.SysGroupEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -11,6 +12,7 @@ import org.apache.ibatis.annotations.Param;
  *
  * @author wcr
  */
+
 public interface SysGroupMapper extends BaseMapper<SysGroupEntity> {
 
     /**

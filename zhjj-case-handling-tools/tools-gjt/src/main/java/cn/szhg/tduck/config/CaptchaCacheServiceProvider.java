@@ -4,7 +4,7 @@ import com.anji.captcha.service.CaptchaCacheService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Qualifier;
 
-import java.util.concurrent.TimeUnit;
+
 
 /**
  * Captcha滑动验证码服务*

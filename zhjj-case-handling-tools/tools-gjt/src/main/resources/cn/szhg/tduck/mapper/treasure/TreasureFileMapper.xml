@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureFileMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureFileEntity" id="TreasureFileResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="fileName" column="file_name"/>
+        <result property="filePath" column="file_path"/>
+        <result property="uploadTime" column="upload_time"/>
+        <result property="uploadIp" column="upload_ip"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="status" column="status"/>
+        <result property="transformStatus" column="transform_status"/>
+        <result property="transformId" column="transform_id"/>
+        <result property="remarks" column="remarks"/>
+        <result property="caseId" column="case_id"/>
+    </resultMap>
+
+    <sql id="selectTreasureFileVo">
+        select distinct treasure_file.id,
+                        treasure_file.create_time,
+                        treasure_file.update_time,
+                        treasure_file.create_by,
+                        treasure_file.update_by,
+                        treasure_file.file_name,
+                        treasure_file.file_path,
+                        treasure_file.upload_time,
+                        treasure_file.upload_ip,
+                        treasure_file.del_flag,
+                        treasure_file.`status`,
+                        treasure_file.transform_status,
+                        treasure_file.transform_id,
+                        treasure_file.remarks,
+                        treasure_file.case_id
+        from treasure_file
+    </sql>
+
+    <!--    通过专案id获取该专案的已删除文件列表-->
+    <select id="selectDeletedFileList" parameterType="java.lang.String" resultMap="TreasureFileResult">
+        <include refid="selectTreasureFileVo"/>
+        WHERE treasure_file.del_flag = '1'
+        <if test="caseId != null and caseId != ''">
+            AND treasure_file.case_id = #{caseId}
+        </if>
+        <if test="createBy != null and createBy != ''">
+            AND treasure_file.create_by = #{createBy}
+        </if>
+    </select>
+    <!--    根据路径逻辑恢复文件-->
+    <update id="restoreFile" parameterType="String">
+        UPDATE treasure_file SET del_flag = 0
+        <if test="caseId != null and caseId != ''">
+            ,treasure_file.case_id = #{caseId}
+        </if>
+        WHERE treasure_file.del_flag = '1'
+        AND treasure_file.file_path = #{filePath}
+    </update>
+    <!--    根据专案id物理删除数据-->
+    <delete id="deleteFile" parameterType="String">
+        delete
+        from treasure_file
+        where treasure_file.del_flag = '1'
+        <if test="id != null and id != ''">
+            AND treasure_file.id = #{id}
+        </if>
+        <if test="caseId != null and caseId != ''">
+            AND treasure_file.case_id = #{caseId}
+        </if>
+        <if test="createBy != null and createBy != ''">
+            AND treasure_file.create_by = #{createBy}
+        </if>
+    </delete>
+
+
+
+</mapper>

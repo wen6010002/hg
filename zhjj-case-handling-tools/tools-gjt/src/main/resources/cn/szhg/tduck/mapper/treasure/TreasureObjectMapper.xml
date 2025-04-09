@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureObjectMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureObjectEntity" id="TreasureObjectResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="groupingId" column="grouping_id"/>
+        <result property="groupingName" column="grouping_name"/>
+        <result property="caseId" column="case_id"/>
+        <result property="caseName" column="case_name"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="objectName" column="object_name"/>
+        <result property="objectType" column="object_type"/>
+        <result property="objectCode" column="object_code"/>
+        <result property="objectStatus" column="object_status"/>
+        <result property="isNameRelated" column="is_name_related"/>
+        <result property="remarks" column="remarks"/>
+        <result property="sort" column="sort"/>
+    </resultMap>
+
+    <sql id="selectTreasureObjectVo">
+        SELECT treasure_object.id,
+               treasure_object.create_time,
+               treasure_object.update_time,
+               treasure_object.create_by,
+               treasure_object.update_by,
+               treasure_object.del_flag,
+               treasure_object.object_name,
+               treasure_object.grouping_id,
+               treasure_grouping.grouping_name,
+               treasure_grouping.case_id,
+               treasure_case.case_name,
+               treasure_object.object_type,
+               treasure_object.object_code,
+               treasure_object.object_status,
+               treasure_object.is_name_related,
+               treasure_object.remarks,
+               treasure_object.sort
+        FROM treasure_object
+                 LEFT JOIN treasure_grouping ON treasure_object.grouping_id = treasure_grouping.id
+                 LEFT JOIN treasure_case ON treasure_grouping.case_id = treasure_case.id
+        WHERE treasure_object.del_flag = '0'
+    </sql>
+
+    <select id="pageSelectObject" parameterType="cn.szhg.tduck.treasure.entity.TreasureObjectEntity"
+            resultMap="TreasureObjectResult">
+        <include refid="selectTreasureObjectVo"/>
+        <if test="entity.groupingId != null  and entity.groupingId != ''">
+            and treasure_object.grouping_id = #{entity.groupingId}
+        </if>
+        <if test="entity.groupingName != null  and entity.groupingName != ''">
+            and treasure_grouping.grouping_name like concat('%', #{entity.groupingName}, '%')
+        </if>
+        <if test="entity.caseId != null  and entity.caseId != ''">
+            and treasure_grouping.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.caseName != null  and entity.caseName != ''">
+            and treasure_case.case_name like concat('%', #{entity.caseName}, '%')
+        </if>
+        <if test="entity.objectName != null  and entity.objectName != ''">
+            and treasure_object.object_name like concat('%', #{entity.objectName}, '%')
+        </if>
+        <if test="entity.objectType != null  and entity.objectType != ''">
+            and treasure_object.object_type = #{entity.objectType}
+        </if>
+        <if test="entity.objectCode != null  and entity.objectCode != ''">
+            and treasure_object.object_code = #{entity.objectCode}
+        </if>
+        <if test="entity.objectStatus != null  and entity.objectStatus != ''">
+            and treasure_object.object_status = #{entity.objectStatus}
+        </if>
+        <if test="entity.isNameRelated != null  and entity.isNameRelated != ''">
+            and treasure_object.is_name_related = #{entity.isNameRelated}
+        </if>
+        <if test="entity.sort != null  and entity.sort != ''">
+            and treasure_object.sort = #{entity.sort}
+        </if>
+        <if test="entity.remarks != null  and entity.remarks != ''">
+            and treasure_object.remarks = #{entity.remarks}
+        </if>
+        <if test="entity.createBy != null  and entity.createBy != ''">
+            and treasure_object.create_by = #{entity.createBy}
+        </if>
+    </select>
+
+</mapper>

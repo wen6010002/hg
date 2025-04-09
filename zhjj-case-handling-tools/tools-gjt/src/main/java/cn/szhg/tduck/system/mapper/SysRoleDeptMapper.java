@@ -2,6 +2,7 @@ package cn.szhg.tduck.system.mapper;
 
 import cn.szhg.tduck.system.entity.SysRoleDeptEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 
 
 /**
@@ -9,6 +10,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  *
  * @author smalljop
  */
+@Mapper
 public interface SysRoleDeptMapper extends BaseMapper<SysRoleDeptEntity> {
 
 }

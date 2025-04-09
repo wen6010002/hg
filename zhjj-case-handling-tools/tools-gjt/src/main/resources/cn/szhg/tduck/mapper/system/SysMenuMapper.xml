@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.system.mapper.SysMenuMapper">
+    <resultMap type="cn.szhg.tduck.system.entity.SysMenuEntity" id="SysMenuResult">
+        <id property="id" column="id"/>
+        <result property="menuName" column="menu_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="sort" column="sort"/>
+        <result property="path" column="path"/>
+        <result property="component" column="component"/>
+        <result property="isFrame" column="is_frame"/>
+        <result property="isCache" column="is_cache"/>
+        <result property="menuType" column="menu_type"/>
+        <result property="visible" column="visible"/>
+        <result property="status" column="status"/>
+        <result property="perms" column="perms"/>
+        <result property="icon" column="icon"/>
+        <result property="remarks" column="remarks"/>
+        <result property="moduleType" column="module_type"/>
+        <result property="isHome" column="is_home"/>
+        <result property="systemPermission" column="system_permission"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="version" column="version"/>
+        <result property="parentName" column="parent_name"/>
+    </resultMap>
+
+    <sql id="selectMenuVo">
+        select distinct m.id,
+                        m.menu_name,
+                        m.parent_id,
+                        m.sort,
+                        m.path,
+                        m.component,
+                        m.is_frame,
+                        m.is_cache,
+                        m.menu_type,
+                        m.visible,
+                        m.status,
+                        m.perms,
+                        m.icon,
+                        m.remarks,
+                        m.module_type,
+                        m.is_home,
+                        m.system_permission,
+                        m.create_time,
+                        m.del_flag
+        from sys_menu m
+    </sql>
+
+    <!--    查询所有的【可正常使用】的【未删除】的【可显示】的菜单列表(路由显示菜单) -->
+    <select id="selectMenuTreeAll" resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        where m.del_flag = '0'
+        and m.status = '0'
+        and m.menu_type in ('M', 'C')
+        order by m.parent_id, m.sort
+    </select>
+
+    <!--    根据用户ID查询该用户所有的【可正常使用】的【未删除】的【可显示】的菜单列表(路由显示菜单) -->
+    <select id="selectMenuTreeByUserId" parameterType="String" resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        left join sys_role_menu rm on m.id = rm.menu_id
+        left join sys_role r on rm.role_id = r.id
+        left join sys_user_role sur on r.id = sur.role_id
+        where m.del_flag = '0'
+        and r.del_flag = '0'
+        and r.status = '0'
+        and m.status = '0'
+        and m.menu_type in ('M', 'C')
+        and sur.user_id = #{userId}
+        order by m.parent_id, m.sort
+    </select>
+
+    <!--    查询所有菜单列表(系统管理显示菜单) -->
+    <select id="selectMenuList" parameterType="cn.szhg.tduck.system.entity.SysMenuEntity" resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        where m.del_flag = '0'
+        <if test="entity.moduleType != null and entity.moduleType != ''">
+            AND m.module_type = #{entity.moduleType}
+        </if>
+        <if test="entity.menuName != null and entity.menuName != ''">
+            AND m.menu_name like concat('%', #{entity.menuName}, '%')
+        </if>
+        <if test="entity.visible != null and entity.visible != ''">
+            AND m.visible = #{entity.visible}
+        </if>
+        <if test="entity.status != null and entity.status != ''">
+            AND m.status = #{entity.status}
+        </if>
+        order by m.parent_id, m.sort
+    </select>
+
+    <!--    通过用户id查询该用户的所有菜单列表(系统管理显示菜单) -->
+    <select id="selectMenuListByUserId" parameterType="cn.szhg.tduck.system.entity.SysMenuEntity"
+            resultMap="SysMenuResult">
+        <include refid="selectMenuVo"/>
+        left join sys_role_menu rm on m.id = rm.menu_id
+        left join sys_role r on rm.role_id = r.id
+        left join sys_user_role sur on r.id = sur.role_id
+        where m.del_flag = '0'
+        AND r.del_flag = '0'
+        AND sur.user_id = #{userId}
+        <if test="entity.moduleType != null and entity.moduleType != ''">
+            AND m.module_type = #{entity.moduleType}
+        </if>
+        <if test="entity.menuName != null and entity.menuName != ''">
+            AND m.menu_name like concat('%', #{entity.menuName}, '%')
+        </if>
+        <if test="entity.visible != null and entity.visible != ''">
+            AND m.visible = #{entity.visible}
+        </if>
+        <if test="entity.status != null and entity.status != ''">
+            AND m.status = #{entity.status}
+        </if>
+        order by m.parent_id, m.sort
+    </select>
+
+    <!--    根据角色ID查询其拥有菜单id列表 -->
+    <select id="selectMenuIdListByRoleId" resultType="java.lang.String">
+        select distinct m.id
+        from sys_menu m
+        left join sys_role_menu rm on m.id = rm.menu_id
+        where m.del_flag = '0'
+        and rm.role_id = #{roleId}
+        <if test="menuCheckStrictly">
+            and m.id not in (select m.parent_id from sys_menu m inner join sys_role_menu rm on m.id = rm.menu_id and
+            rm.role_id = #{roleId})
+        </if>
+        order by m.parent_id, m.sort
+    </select>
+
+    <!--    根据用户ID查询权限列表 -->
+    <select id="selectMenuPermsByUserId" parameterType="String" resultType="String">
+        select distinct m.perms
+        from sys_menu m
+                 left join sys_role_menu rm on m.id = rm.menu_id
+                 left join sys_role r on rm.role_id = r.id
+                 left join sys_user_role sur on r.id = sur.role_id
+        where m.del_flag = '0'
+          and r.del_flag = '0'
+          and m.status = '0'
+          and r.status = '0'
+          and sur.user_id = #{userId}
+    </select>
+
+</mapper>

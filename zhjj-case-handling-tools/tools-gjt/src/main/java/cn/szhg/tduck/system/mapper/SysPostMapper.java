@@ -2,6 +2,7 @@ package cn.szhg.tduck.system.mapper;
 
 import cn.szhg.tduck.system.entity.SysPostEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  *
  * @author smalljop
  */
+@Mapper
 public interface SysPostMapper extends BaseMapper<SysPostEntity> {
 
 

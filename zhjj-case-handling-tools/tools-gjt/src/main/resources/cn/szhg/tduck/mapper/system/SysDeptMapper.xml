@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.system.mapper.SysDeptMapper">
+    <resultMap type="cn.szhg.tduck.system.entity.SysDeptEntity" id="SysDeptResult">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentIds" column="parent_ids"/>
+        <result property="picFile" column="pic_file"/>
+        <result property="alias" column="alias"/>
+        <result property="sort" column="sort"/>
+        <result property="deptCode" column="dept_code"/>
+        <result property="deptType" column="dept_type"/>
+        <result property="remarks" column="remarks"/>
+        <result property="mainId" column="main_id"/>
+        <result property="mainName" column="main_name"/>
+        <result property="orgId" column="org_id"/>
+        <result property="orgName" column="org_name"/>
+        <result property="deptAllPath" column="dept_all_path"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="parentName" column="parent_name"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="leader" column="leader"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+    </resultMap>
+
+    <sql id="selectDeptVo">
+        select distinct d.id,
+                        d.id as dept_id,
+                        d.name,
+                        d.parent_id,
+                        d.parent_ids,
+                        d.pic_file,
+                        d.alias,
+                        d.sort,
+                        d.dept_code,
+                        d.dept_type,
+                        d.remarks,
+                        d.main_id,
+                        d.main_name,
+                        d.org_id,
+                        d.org_name,
+                        d.dept_all_path,
+                        d.status,
+                        d.del_flag,
+                        d.create_by,
+                        d.create_time,
+                        d.leader,
+                        d.phone,
+                        d.email
+        from sys_dept d
+    </sql>
+
+    <!--    根据角色ID查询该角色有的部门列表信息-->
+    <select id="selectDeptListByRoleId" resultType="String">
+        select distinct d.id
+        from sys_dept d
+        left join sys_role_dept rd on d.id = rd.id
+        where d.del_flag = '0'
+        and rd.role_id = #{roleId}
+        <if test="deptCheckStrictly">
+            and d.id not in
+            (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.id = rd.id and rd.role_id = #{roleId})
+        </if>
+        order by d.parent_id, d.sort
+    </select>
+
+    <!--    查询部门是否存在用户-->
+    <select id="checkDeptExistUser" parameterType="String" resultType="int">
+        select count(1)
+        from sys_user_dept
+        where del_flag = '0'
+          and dept_id = #{deptId}
+    </select>
+
+    <!--    校验有同一个父节点的部门名称是否唯一-->
+    <select id="checkDeptNameUnique" resultMap="SysDeptResult">
+        <include refid="selectDeptVo"/>
+        where del_flag = '0'
+        and name = #{deptName}
+        and parent_id = #{parentId}
+    </select>
+
+    <!--    修改子元素关系-->
+    <update id="updateDeptChildren" parameterType="java.util.List">
+        update sys_dept set parent_ids =
+        <foreach collection="depts" item="item" index="index"
+                 separator=" " open="case id" close="end">
+            when #{item.id} then #{item.parentIds}
+        </foreach>
+        where id in
+        <foreach collection="depts" item="item" index="index"
+                 separator="," open="(" close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

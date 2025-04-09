@@ -38,8 +38,8 @@ logging:
     cn.szhg.tduck: debug
 
 mybatis-plus:
-  type-aliases-package: com.tduck.cloud.*.entity
-  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: cn.szhg.tduck.*.entity
+  mapper-locations: classpath*:cn/szhg/tduck/mapper/**/*.xml
   #实体扫描，多个package用逗号或者分号分隔
   global-config:
     # 数据库相关配m置
@@ -52,6 +52,7 @@ mybatis-plus:
     map-underscore-to-camel-case: true
     cache-enabled: false
     jdbc-type-for-null: varchar
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 ### token配置
 token:
   # 令牌自定义标识
