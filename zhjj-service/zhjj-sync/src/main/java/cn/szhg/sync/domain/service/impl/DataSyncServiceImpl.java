@@ -63,7 +63,6 @@ public class DataSyncServiceImpl implements DataSyncService {
     private SysUserMapper sysUserMapper;
 
     @Autowired
-    @Qualifier("mysqlTransactionManager") // 指定事务管理器
     private PlatformTransactionManager transactionManager;
 
     private final ExecutorService executorService = new ThreadPoolExecutor(2, 8,

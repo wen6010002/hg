@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: master-sync-server
+  config:
+    import: classpath:mysql.yaml,classpath:job.yml
+
+server:
+  port: 9400
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+
+
+
+
