@@ -35,7 +35,7 @@ public class SysDictTypeServiceImpl extends ServiceImpl<SysDictTypeMapper, SysDi
      */
     @PostConstruct
     public void init() {
-        loadingDictCache();
+        /*loadingDictCache();*/
     }
 
     /**
@@ -80,11 +80,11 @@ public class SysDictTypeServiceImpl extends ServiceImpl<SysDictTypeMapper, SysDi
      */
     @Override
     public void loadingDictCache() {
-        List<SysDictTypeEntity> dictTypeList = this.list();
+       /* List<SysDictTypeEntity> dictTypeList = this.list();
         for (SysDictTypeEntity dictType : dictTypeList) {
             List<SysDictDataEntity> dictDataList = sysDictDataService.getDictDataList(dictType.getDictType());
             DictUtils.setDictCache(dictType.getDictType(), dictDataList);
-        }
+        }*/
     }
 
     /**
