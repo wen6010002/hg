@@ -15,11 +15,15 @@ public class SyncDeptInfo {
 
     private String id;
 
+    private String deptSantongyiId;
 
     private String name;
 
 
     private String parentId;
+
+    private String parentSantongyiId;
+
 
     private String sort;
 

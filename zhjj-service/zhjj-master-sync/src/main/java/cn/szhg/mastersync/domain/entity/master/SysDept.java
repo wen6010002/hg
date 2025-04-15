@@ -31,7 +31,7 @@ public class SysDept extends BaseEntity {
      * 
      */
     @TableField(value = "sort")
-    private String sort;
+    private Integer sort;
 
     /**
      * 部门类别, 0 隶属关   1职能部门
@@ -58,10 +58,12 @@ public class SysDept extends BaseEntity {
     private String parentSantongyiId;
     public static SysDept of(SyncDeptInfo syncDeptInfo){
         SysDept sysDept = new SysDept();
-        sysDept.setDeptSantongyiId(syncDeptInfo.getId());
+        sysDept.setDeptSantongyiId(syncDeptInfo.getDeptSantongyiId());
         sysDept.setName(syncDeptInfo.getName());
-        sysDept.setParentSantongyiId(syncDeptInfo.getParentId());
-        sysDept.setSort(syncDeptInfo.getSort());
+        sysDept.setParentSantongyiId(syncDeptInfo.getParentSantongyiId());
+        if(syncDeptInfo.getSort()!=null) {
+            sysDept.setSort(Integer.parseInt(syncDeptInfo.getSort()));
+        }
         sysDept.setDeptType(syncDeptInfo.getDeptType());
         sysDept.setDeptAllPath(syncDeptInfo.getDeptAllPath());
         sysDept.setCreateBy(syncDeptInfo.getCreateBy());

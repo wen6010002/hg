@@ -44,7 +44,7 @@ public class SysUserDept extends BaseEntity {
      * 用户在部门对应的排序值
      */
     @TableField(value = "user_sort")
-    private String userSort;
+    private Integer userSort;
 
     /**
      * 0: 该用户属于隶属关   1： 该用户属于职能单位
@@ -62,7 +62,10 @@ public class SysUserDept extends BaseEntity {
         SysUserDept sysUserDept = new SysUserDept();
         sysUserDept.setUserSantongyiId(syncUserDeptInfo.getUserId());
         sysUserDept.setDeptSantongyiId(syncUserDeptInfo.getDeptId());
-        sysUserDept.setUserSort(syncUserDeptInfo.getUserSort());
+        sysUserDept.setUserSort(Integer.parseInt(syncUserDeptInfo.getUserSort()));
+        if (syncUserDeptInfo.getUserSort() != null) {
+            sysUserDept.setUserSort((Integer.parseInt(syncUserDeptInfo.getUserSort())));
+        }
         sysUserDept.setDeptSantongyiId(syncUserDeptInfo.getDeptId());
 //        sysUserDept.setUserFlag(syncUserDeptInfo.getUserFlag());
         sysUserDept.setUserRankName(syncUserDeptInfo.getUserRankName());
@@ -78,7 +81,9 @@ public class SysUserDept extends BaseEntity {
         SysUserDept sysUserDept = new SysUserDept();
         sysUserDept.setUserSantongyiId(syncApprovalInfo.getUserId());
         sysUserDept.setDeptSantongyiId(syncApprovalInfo.getDeptId());
-        sysUserDept.setUserSort(syncApprovalInfo.getSort());
+        if (syncApprovalInfo.getSort() != null) {
+            sysUserDept.setUserSort((Integer.parseInt(syncApprovalInfo.getSort())));
+        }
         sysUserDept.setUserRankName(syncApprovalInfo.getRankName());
         sysUserDept.setCreateBy(syncApprovalInfo.getCreateBy());
         sysUserDept.setCreateTime(syncApprovalInfo.getCreateTime());

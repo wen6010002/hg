@@ -8,10 +8,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 
  * @TableName sys_user
  */
-@TableName(value ="sys_user")
+@TableName(value = "sys_user")
 @Data
 public class SysUser extends BaseEntity {
     /**
@@ -48,7 +47,7 @@ public class SysUser extends BaseEntity {
      * 用户的顺序值
      */
     @TableField(value = "sort")
-    private String sort;
+    private Integer sort;
 
     /**
      * 用户的行政级别
@@ -80,18 +79,18 @@ public class SysUser extends BaseEntity {
     @TableField(value = "pingyin_name")
     private String pingyinName;
 
-    public static SysUser fromSyncUserInfo(SyncUserInfo userInfo){
+    public static SysUser fromSyncUserInfo(SyncUserInfo userInfo) {
         SysUser sysUser = new SysUser();
         sysUser.setRealname(userInfo.getRealname());
         sysUser.setUsername(userInfo.getUsername());
         sysUser.setEmail(userInfo.getEmail());
         sysUser.setPhone(userInfo.getPhone());
-        sysUser.setSort(userInfo.getSort());
+        if (userInfo.getSort() != null) {
+            sysUser.setSort(Integer.parseInt(userInfo.getSort()));
+        }
         sysUser.setRankName(userInfo.getRankName());
         sysUser.setUserAllPath(userInfo.getUserAllPath());
-        sysUser.setSort(userInfo.getSort());
-        //!!! 使用的是去掉-后的id
-        sysUser.setUserSantongyiId(userInfo.getId());
+        sysUser.setUserSantongyiId(userInfo.getUserSantongyiId());
         sysUser.setPingyinName(userInfo.getPingyinName());
         sysUser.setDelFlag(userInfo.getDelFlag());
         sysUser.setCreateBy(userInfo.getCreateBy());
@@ -101,20 +100,18 @@ public class SysUser extends BaseEntity {
         return sysUser;
     }
 
-    public static SysUser fromSyncApprovalInfo(SyncApprovalInfo approvalInfo){
+    public static SysUser fromSyncApprovalInfo(SyncApprovalInfo approvalInfo) {
         SysUser sysUser = new SysUser();
         sysUser.setRealname(approvalInfo.getApprovalName());
         sysUser.setUsername(approvalInfo.getCustomNumber());
 //        sysUser.setEmail(approvalInfo.getEmail());
 //        sysUser.setPhone(approvalInfo.getPhone());
-        sysUser.setSort(approvalInfo.getSort());
+        if (approvalInfo.getSort() != null) {
+            sysUser.setSort(Integer.parseInt(approvalInfo.getSort()));
+        }
         //设置责程
         sysUser.setPositionName(approvalInfo.getRankName());
-//        sysUser.setUserAllPath(approvalInfo.getUserAllPath());
-        sysUser.setSort(approvalInfo.getSort());
-        //!!! 使用的是去掉-后的id
-        sysUser.setUserSantongyiId(approvalInfo.getId());
-//        sysUser.setPingyinName(approvalInfo.getPingyinName());
+        sysUser.setUserSantongyiId(approvalInfo.getUserSantongyiId());
         sysUser.setDelFlag(approvalInfo.getDelFlag());
         sysUser.setCreateBy(approvalInfo.getCreateBy());
         sysUser.setCreateTime(approvalInfo.getCreateTime());

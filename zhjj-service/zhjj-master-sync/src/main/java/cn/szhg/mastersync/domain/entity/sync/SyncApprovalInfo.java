@@ -29,6 +29,8 @@ public class SyncApprovalInfo {
 
     private String userId;
 
+    private String userSantongyiId;
+
     private String deptAllPath;
 
     private String delFlag;
