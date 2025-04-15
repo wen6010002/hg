@@ -1,9 +1,7 @@
-package cn.szhg.auth.config;
+package cn.szhg.auth.infrastructure.config;
 
 import cn.gov.customs.casp.sdk.h4a.sso.passport.LogOff;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.PassportFilter;
-import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;

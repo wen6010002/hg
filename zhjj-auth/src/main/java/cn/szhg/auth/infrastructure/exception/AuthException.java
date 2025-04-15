@@ -1,4 +1,4 @@
-package cn.szhg.auth.exception;
+package cn.szhg.auth.infrastructure.exception;
 
 
 import cn.szhg.base.exception.BizException;

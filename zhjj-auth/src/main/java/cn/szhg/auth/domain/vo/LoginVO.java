@@ -1,7 +1,7 @@
-package cn.szhg.auth.vo;
+package cn.szhg.auth.domain.vo;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.szhg.api.user.response.data.UserInfo;
+import cn.szhg.api.admin.response.data.UserInfo;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

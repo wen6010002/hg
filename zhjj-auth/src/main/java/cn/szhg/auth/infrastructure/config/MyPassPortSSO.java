@@ -1,4 +1,4 @@
-package cn.szhg.auth.config;
+package cn.szhg.auth.infrastructure.config;
 
 
 import cn.gov.customs.casp.sdk.h4a.sso.IPassportSSO;

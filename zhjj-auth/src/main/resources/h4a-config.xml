@@ -41,7 +41,7 @@
 		<group name="ssoAddress">
 			<!-- 海关三统一IPassportSSO接口实现类相对路径，如不继承IPassportSSO接口则不用填写实现类路径 -->
 			<!-- 如果配置了自己应用的登录登出，可在自己应用中放入个性化登录数据、信息等，如不实现此接口，可使用CADP STUDIO中的userObject对象获取默认放入的基本登录信息 -->
-			<configValue key="PassportManager">cn.szhg.auth.config.MyPassPortSSO</configValue>
+			<configValue key="PassportManager">cn.szhg.auth.infrastructure.config.MyPassPortSSO</configValue>
 		</group>
 	</module>
 	<module name="h4a_default">
