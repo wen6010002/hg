@@ -1,12 +1,10 @@
 spring:
   application:
     name: zhjj-notice
+  config:
+    import: classpath:mysql.yaml,classpath:rpc.yml
 server:
   port: 8088
-  config:
-    import: classpath:mysql.yaml
-
-
 
 
 

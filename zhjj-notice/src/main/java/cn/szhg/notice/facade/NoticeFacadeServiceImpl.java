@@ -1,14 +1,13 @@
-package cn.szhg.notice.service;
+package cn.szhg.notice.facade;
 
 import cn.szhg.api.notice.service.NoticeFacadeService;
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.notice.entity.enums.FileEmergency;
 import cn.szhg.notice.entity.enums.TaskLevel;
 import cn.szhg.notice.entity.enums.TaskStatus;
-import cn.szhg.notice.service.H4AService.MsgService;
-import cn.szhg.notice.service.H4AService.MsgServiceSoap;
-import cn.szhg.notice.service.H4AService.NotifyService;
-import cn.szhg.notice.service.H4AService.NotifyServiceSoap;
+import cn.szhg.notice.facade.H4AService.MsgService;
+import cn.szhg.notice.facade.H4AService.MsgServiceSoap;
+import cn.szhg.notice.facade.H4AService.NotifyService;
+import cn.szhg.notice.facade.H4AService.NotifyServiceSoap;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

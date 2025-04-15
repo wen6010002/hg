@@ -1,7 +1,6 @@
 # 这是项目的需要改动的所有配置的地址的汇总，需要改哪个中间件的地址，在本文件中修改即可！
 nacos:
   server:
-    # 外网
     server-addr: 10.94.81.132:8848
     group: admin
     namespace: schedule

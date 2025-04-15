@@ -1,8 +1,9 @@
 package cn.szhg.notice.config;
 
 
-import cn.szhg.notice.service.H4AService.MsgService;
-import cn.szhg.notice.service.H4AService.NotifyService;
+
+import cn.szhg.notice.facade.H4AService.MsgService;
+import cn.szhg.notice.facade.H4AService.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

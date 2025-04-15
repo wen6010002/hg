@@ -8,6 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
 public class SZhgNoticeApplication {
+
     public static void main(String[] args) {
         SpringApplication.run(SZhgNoticeApplication.class, args);
     }
