@@ -375,10 +375,6 @@ public class DataSyncServiceImpl implements DataSyncService {
                     userDept.setUserId(userId);
                     userDept.setDeptId(deptId);
                     insertUserDepts.add(userDept);
-                } else {
-                    userDept.setUserId("");
-                    userDept.setDeptId("");
-                    insertUserDepts.add(userDept);
                 }
             }
         }

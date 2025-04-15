@@ -36,6 +36,7 @@
         <module>zhjj-case-handling-tools</module>
         <module>zhjj-job-admin</module>
         <module>zhjj-notice</module>
+        <module>zhjj-admin</module>
     </modules>
 
     <dependencyManagement>
@@ -165,6 +166,11 @@
             <dependency>
                 <groupId>cn.szhg</groupId>
                 <artifactId>zhjj-data-crypt</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.szhg</groupId>
+                <artifactId>zhjj-limiter</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
