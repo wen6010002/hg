@@ -1,5 +1,6 @@
 package cn.szhg.base.response;
 
+import cn.szhg.base.exception.ErrorCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,6 +26,14 @@ public class SingleResponse<T> extends BaseResponse {
         singleResponse.setSuccess(false);
         singleResponse.setResponseCode(errorCode);
         singleResponse.setResponseMessage(errorMessage);
+        return singleResponse;
+    }
+
+    public static <T> SingleResponse<T> fail(ErrorCode errorCode) {
+        SingleResponse<T> singleResponse = new SingleResponse<>();
+        singleResponse.setSuccess(false);
+        singleResponse.setResponseCode(errorCode.getCode());
+        singleResponse.setResponseMessage(errorCode.getMessage());
         return singleResponse;
     }
 

@@ -42,4 +42,15 @@ public class PageResponse<T> extends MultiResponse<T> {
         pageResponse.setTotalPage((pageSize + total - 1) / pageSize);
         return pageResponse;
     }
+
+    public static <T> PageResponse<T> empty() {
+        PageResponse<T> pageResponse = new PageResponse<>();
+        pageResponse.setSuccess(true);
+        pageResponse.setDatas(List.of());
+        pageResponse.setTotal(0);
+        pageResponse.setPageSize(0);
+        pageResponse.setCurrentPage(0);
+        pageResponse.setTotalPage(0);
+        return pageResponse;
+    }
 }

@@ -1,4 +1,4 @@
-package cn.szhg.base.entity;
+package cn.szhg.base.request;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -6,7 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class TimeCondition extends PageCondition {
+public class PageWithTimeRequest extends PageRequest {
 
     /**
      * 开始时间 ： 例 2020-02-02
