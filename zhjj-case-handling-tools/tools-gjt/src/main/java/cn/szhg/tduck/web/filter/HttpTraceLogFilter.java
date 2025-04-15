@@ -63,7 +63,7 @@ public class HttpTraceLogFilter extends OncePerRequestFilter implements Ordered 
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
-        log.info("---------------------------------------------------------------");
+        log.info("----------------------------doFilterInternal-----------------------------------");
         String path = request.getRequestURI();
         //忽略地址
         AntPathMatcher matcher = new AntPathMatcher();

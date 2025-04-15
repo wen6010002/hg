@@ -8,6 +8,7 @@ import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.entity.SysConfigEntity;
+import cn.szhg.tduck.system.service.ConfigCacheService;
 import cn.szhg.tduck.system.service.SysConfigService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -32,7 +33,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/system/config")
 public class SysConfigController {
-    private final SysConfigService configService;
+    private final SysConfigService sysconfigService;
+    private final ConfigCacheService configCacheService;
 
     /**
      * 获取参数配置列表
@@ -41,7 +43,7 @@ public class SysConfigController {
     @PreAuthorize("@ss.hasPermi('system:config:list')")
     @GetMapping("/page")
     public Result<?> queryPage(Page<SysConfigEntity> page, SysConfigEntity config) {
-        return Result.success(configService.page(page, QueryWrapperUtils.toSimpleQuery(config)));
+        return Result.success(sysconfigService.page(page, QueryWrapperUtils.toSimpleQuery(config)));
     }
 
     /**
@@ -52,7 +54,7 @@ public class SysConfigController {
     @Log(title = "参数管理导出参数", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(SysConfigEntity config) {
-        List<SysConfigEntity> list = configService.list(QueryWrapperUtils.toSimpleQuery(config));
+        List<SysConfigEntity> list = sysconfigService.list(QueryWrapperUtils.toSimpleQuery(config));
         ExcelUtils.exportExcel(list, "参数数据", SysConfigEntity.class);
     }
 
@@ -63,7 +65,7 @@ public class SysConfigController {
     @PreAuthorize("@ss.hasPermi('system:config:query')")
     @GetMapping(value = "/{configId}")
     public Result<?> getInfo(@PathVariable Long configId) {
-        return Result.success(configService.getById(configId));
+        return Result.success(sysconfigService.getById(configId));
     }
 
     /**
@@ -72,7 +74,7 @@ public class SysConfigController {
     @Operation(summary = "根据参数键key查询参数对象")
     @GetMapping(value = "/{configKey}/obj")
     public Result<?> getConfig(@PathVariable String configKey) {
-        return Result.success(configService.getConfigByKey(configKey));
+        return Result.success(sysconfigService.getConfigByKey(configKey));
     }
 
     /**
@@ -82,7 +84,9 @@ public class SysConfigController {
     @GetMapping(value = "/{configKey}/configValue")
     @PermitAll
     public Result<?> getConfigValue(@PathVariable String configKey) {
-        return Result.success(configService.getConfigValueByKey(configKey));
+        return Result.success(sysconfigService.getConfigValueByKey(configKey));
+        /*String configValue = configCacheService.getConfigValueByKey(configKey);
+        return Result.success(configValue);*/
     }
 
     /**
@@ -93,11 +97,11 @@ public class SysConfigController {
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysConfigEntity config) {
-        if (UserConstants.NOT_UNIQUE.equals(configService.checkConfigKeyUnique(config))) {
+        if (UserConstants.NOT_UNIQUE.equals(sysconfigService.checkConfigKeyUnique(config))) {
             return Result.failed("新增参数'" + config.getConfigName() + "'失败,参数键名已存在");
         }
         config.setCreateBy(SecurityUtils.getUsername());
-        return Result.success(configService.saveConfig(config));
+        return Result.success(sysconfigService.saveConfig(config));
     }
 
     /**
@@ -108,11 +112,11 @@ public class SysConfigController {
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysConfigEntity config) {
-        if (UserConstants.NOT_UNIQUE.equals(configService.checkConfigKeyUnique(config))) {
+        if (UserConstants.NOT_UNIQUE.equals(sysconfigService.checkConfigKeyUnique(config))) {
             return Result.failed("修改参数'" + config.getConfigName() + "'失败,参数键名已存在");
         }
         config.setUpdateBy(SecurityUtils.getUsername());
-        return Result.success(configService.updateConfig(config));
+        return Result.success(sysconfigService.updateConfig(config));
     }
 
     /**
@@ -123,7 +127,7 @@ public class SysConfigController {
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
     public Result<?> delete(@PathVariable List<String> configIds) {
-        configService.deleteConfigByIds(configIds);
+        sysconfigService.deleteConfigByIds(configIds);
         return Result.success();
     }
 
@@ -135,7 +139,7 @@ public class SysConfigController {
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
     public Result<?> refreshCache() {
-        configService.resetConfigCache();
+        sysconfigService.resetConfigCache();
         return Result.success();
     }
 

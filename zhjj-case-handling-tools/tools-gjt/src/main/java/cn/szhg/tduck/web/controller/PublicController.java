@@ -3,6 +3,7 @@ package cn.szhg.tduck.web.controller;
 
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.framework.envconfig.service.SysEnvConfigService;
+import cn.szhg.tduck.system.service.ConfigCacheService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -25,19 +26,22 @@ import static cn.szhg.tduck.common.constant.ConfigConstants.SYSTEM_INFO_CONFIG;
 @RequestMapping("/public/")
 public class PublicController {
 
-//    @Autowired
-//    private SysEnvConfigService configService;
-//
-//    /***
-//     * 获取系统信息配置
-//     * @return 系统信息配置
-//     */
-//    @Operation(summary = "获取系统信息配置")
-//    @GetMapping("systemInfoConfig")
-//    @PermitAll
-//    public Result<String> getSystemInfoConfig() {
-//        return Result.success(configService.getValueByKey(SYSTEM_INFO_CONFIG));
-//    }
+    @Autowired
+    private SysEnvConfigService configService;
+
+    /*@Autowired
+    private ConfigCacheService configCacheService;*/
+
+    /***
+     * 获取系统信息配置
+     * @return 系统信息配置
+     */
+    @Operation(summary = "获取系统信息配置")
+    @GetMapping("systemInfoConfig")
+    @PermitAll
+    public Result<String> getSystemInfoConfig() {
+        return Result.success(configService.getValueByKey(SYSTEM_INFO_CONFIG));
+    }
 
     /**
      * 测试接口

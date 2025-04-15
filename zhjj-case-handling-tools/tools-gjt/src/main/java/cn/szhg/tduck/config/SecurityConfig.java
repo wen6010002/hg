@@ -1,6 +1,7 @@
 package cn.szhg.tduck.config;
 
 
+import cn.szhg.tduck.framework.security.filter.JwtAuthenticationTokenFilter;
 import cn.szhg.tduck.framework.security.handle.AccessDeniedHandlerImpl;
 import cn.szhg.tduck.framework.security.handle.AuthenticationEntryPointImpl;
 import cn.szhg.tduck.framework.security.handle.LogoutSuccessHandlerImpl;
@@ -21,6 +22,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.method.HandlerMethod;
@@ -58,7 +60,7 @@ public class SecurityConfig {
     /**
      * token认证过滤器
      */
-    //private final JwtAuthenticationTokenFilter authenticationTokenFilter;
+    private final JwtAuthenticationTokenFilter authenticationTokenFilter;
 
     /**
      * 跨域过滤器
@@ -89,6 +91,7 @@ public class SecurityConfig {
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         // 获得 @PermitAll 带来的 URL 列表，免登录
         Multimap<HttpMethod, String> permitAllUrls = getPermitAllUrlsFromAnnotations();
+        System.out.println("加入白名单");
         // 登出
         httpSecurity
                 // 开启跨域
@@ -97,7 +100,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 // 基于 token 机制，所以不需要 Session
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//                .headers(headers->headers.frameOptions().disable() )
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.disable())  // 替代旧的 .frameOptions().disable()
+                )
                 // 一堆自定义的 Spring Security 处理器
                 .exceptionHandling(exception->exception.authenticationEntryPoint(unauthorizedHandler)
                         .accessDeniedHandler(accessDeniedHandler))
@@ -105,7 +110,7 @@ public class SecurityConfig {
         // 设置 URL 安全权限
                 // 过滤请求
                 .authorizeHttpRequests(authorize->authorize
-                        .requestMatchers("/login", "/authLoginByRedisToken", "/register", "/treasure/license/*","/h2-console/**","/error").permitAll()
+                        .requestMatchers("/login", "/authLoginByRedisToken", "/register", "/treasure/license/*","/h2-console/**","/error","/h2-console/*.css","/h2-console/*.js").permitAll()
 //                        .requestMatchers(HttpMethod.GET,
 //                                "/**/*.html",
 //                                "/**/*.css",
@@ -137,8 +142,8 @@ public class SecurityConfig {
 
                 )
                 .logout(logout->logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
-                //.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                //.addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
+                .addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
                 .addFilterBefore(corsFilter, LogoutFilter.class);
 
 

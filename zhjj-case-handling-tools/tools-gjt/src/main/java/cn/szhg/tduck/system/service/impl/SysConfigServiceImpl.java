@@ -39,7 +39,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      */
     @PostConstruct
     public void init() {
-        /*loadingConfigCache();*/
+       /* loadingConfigCache();*/
     }
 
 
@@ -135,10 +135,10 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      */
     @Override
     public void loadingConfigCache() {
-        /*List<SysConfigEntity> configsList = configMapper.selectList(null);
+        List<SysConfigEntity> configsList = configMapper.selectList(null);
         for (SysConfigEntity config : configsList) {
             caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
-        }*/
+        }
     }
 
     /**

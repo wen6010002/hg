@@ -50,7 +50,7 @@ public class SysEnvConfigServiceImpl extends ServiceImpl<SysEnvConfigMapper, Sys
             cacheMap.put(config.getEnvKey(), JsonUtils.objToJson(config.getEnvValue()));
             caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + StrUtil.format(RedisKeyConstants.ENV_CONFIG, config.getEnvKey()), JsonUtils.objToJson(config.getEnvValue()));
         });*/
-
+        return;
     }
 
     @Override

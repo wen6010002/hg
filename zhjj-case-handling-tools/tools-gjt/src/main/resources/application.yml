@@ -37,22 +37,7 @@ logging:
     org.springframework.web.socket: debug
     cn.szhg.tduck: debug
 
-mybatis-plus:
-  type-aliases-package: cn.szhg.tduck.*.entity
-  mapper-locations: classpath*:cn/szhg/tduck/mapper/**/*.xml
-  #实体扫描，多个package用逗号或者分号分隔
-  global-config:
-    # 数据库相关配m置
-    db-config:
-      #主键类型  AUTO:"数据库ID自增", INPUT:"用户输入ID",ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
-      id-type: AUTO
-  # 原生配置
-  configuration:
-    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
-    map-underscore-to-camel-case: true
-    cache-enabled: false
-    jdbc-type-for-null: varchar
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
 ### token配置
 token:
   # 令牌自定义标识
