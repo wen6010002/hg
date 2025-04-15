@@ -1,0 +1,18 @@
+package cn.szhg.admin.infrastructure.mysql.mapper;
+
+import cn.szhg.admin.domain.entity.SysDept;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+/**
+* @author 30597
+* @description 针对表【sys_dept】的数据库操作Mapper
+* @createDate 2025-04-14 10:40:50
+* @Entity cn.szhg.admin.domain.po.SysDept
+*/
+public interface SysDeptMapper extends BaseMapper<SysDept> {
+
+}
+
+
+
+
