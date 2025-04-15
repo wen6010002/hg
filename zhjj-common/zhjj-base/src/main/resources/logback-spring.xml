@@ -33,10 +33,10 @@
         </encoder>
     </appender>
 
-    <root level="INFO">
-        <!--   输出到日志文件    -->
-        <appender-ref ref="APPLICATION"/>
+    <root level="WARRING">
         <!--   输出到控制台    -->
         <appender-ref ref="CONSOLE"/>
+        <!--   输出到日志文件    -->
+        <appender-ref ref="APPLICATION"/>
     </root>
 </configuration>
