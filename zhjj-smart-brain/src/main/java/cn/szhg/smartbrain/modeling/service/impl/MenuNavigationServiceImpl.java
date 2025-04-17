@@ -1,10 +1,11 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.base.result.ResponseEntity;
-import cn.szhg.smartbrain.modeling.entity.SysMenusEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MenuNavigationMapper;
 import cn.szhg.smartbrain.modeling.service.MenuNavigationService;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
+import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
+import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     private MenuNavigationMapper menuNavigationMapper;
 
     @Override
-    public ResponseEntity<List<SysMenusEntity>> getSysMenus() {
+    public ResponseEntity<List<SysMenusVo>> getSysMenus() {
         /** 获取当前用户id*/
 //        String userId = userEntity.getId();
         String userId = "55a8c939251d4beab7996b440a2f5280";
@@ -44,12 +45,12 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
 
         /** 获取当前人员对应菜单权限*/
         List<String> powerDataList = menuNavigationMapper.getPowerDataList(userId);
-        List<SysMenusEntity> sysMenusEntities = powerDataList.contains("5300")
+        List<SysMenusVo> sysMenusEntities = powerDataList.contains("5300")
                 ? menuNavigationMapper.getMenusAdmin(userId)
                 : menuNavigationMapper.getMenus(userId);
 
         /** 为每个菜单项添加未处理数量*/
-        for (SysMenusEntity menu : sysMenusEntities) {
+        for (SysMenusVo menu : sysMenusEntities) {
             String tableName = menu.getModelTableName();
             int untreatedCount = getUntreatedCount(tableName, customsCodeList);
             menu.setUntreatedCount(untreatedCount);
@@ -59,10 +60,14 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         List<String> menusList  = menuNavigationMapper.getMenusList();
 
         /** 构建树状菜单*/
-        List<SysMenusEntity> finalMenus = buildMenuTree(sysMenusEntities, menusList);
+        List<SysMenusVo> finalMenus = buildMenuTree(sysMenusEntities, menusList);
         return ResponseEntity.ok(finalMenus);
     }
 
+    @Override
+    public ResponseEntity<List<CustomsCodeVo>> getCustoms() {
+        return ResponseEntity.ok(menuNavigationMapper.getCustoms());
+    }
 
 
     /**
@@ -86,16 +91,16 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
      * @param menusList        菜单代码列表（用于过滤顶级菜单）
      * @return 构建好的菜单树
      */
-    private List<SysMenusEntity> buildMenuTree(List<SysMenusEntity> sysMenusEntities, List<String> menusList) {
+    private List<SysMenusVo> buildMenuTree(List<SysMenusVo> sysMenusEntities, List<String> menusList) {
         // 使用 Map 存储所有菜单，便于通过 ID 快速查找
-        Map<String, SysMenusEntity> menuMap = sysMenusEntities.stream()
-                .collect(Collectors.toMap(SysMenusEntity::getId, menu -> menu));
+        Map<String, SysMenusVo> menuMap = sysMenusEntities.stream()
+                .collect(Collectors.toMap(SysMenusVo::getId, menu -> menu));
 
         // 遍历菜单列表，构建父子关系
-        for (SysMenusEntity menu : sysMenusEntities) {
+        for (SysMenusVo menu : sysMenusEntities) {
             // 如果有父菜单，则将当前菜单添加到父菜单的子菜单列表中
             if (menu.getParentId() != null && menuMap.containsKey(menu.getParentId())) {
-                SysMenusEntity parentMenu = menuMap.get(menu.getParentId());
+                SysMenusVo parentMenu = menuMap.get(menu.getParentId());
                 if (parentMenu.getMenus() == null) {
                     parentMenu.setMenus(new ArrayList<>());
                 }
@@ -104,7 +109,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         }
 
         // 筛选出顶级菜单（parent_id 为 null 且 code 在 menusList 中）
-        List<SysMenusEntity> finalMenus = sysMenusEntities.stream()
+        List<SysMenusVo> finalMenus = sysMenusEntities.stream()
                 .filter(menu -> menu.getParentId() == null && menusList.contains(menu.getCode()))
                 .collect(Collectors.toList());
 

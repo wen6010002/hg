@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MenuNavigationMapper">
 
-    <resultMap id="SysMenusResultMap" type="cn.szhg.smartbrain.modeling.entity.SysMenusEntity">
+    <resultMap id="SysMenusVoResultMap" type="cn.szhg.smartbrain.modeling.vo.SysMenusVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="name" column="name" jdbcType="VARCHAR"/>
         <result property="modelTableName" column="model_table_name" jdbcType="VARCHAR"/>
@@ -25,7 +25,7 @@
         where user_id = #{userId}
           and del_flag = '0'
     </select>
-    <select id="getMenusAdmin" resultType="cn.szhg.smartbrain.modeling.entity.SysMenusEntity" resultMap="SysMenusResultMap">
+    <select id="getMenusAdmin" resultType="cn.szhg.smartbrain.modeling.vo.SysMenusVo" resultMap="SysMenusVoResultMap">
         select  t1.*,t2.model_table_name,t3.customs_code from zhjj_analysis_result.sys_menu t1 left join (
             select model_code,model_table_name from zhjj_analysis_result.model_info
         ) t2 on t1.code = t2.model_code
@@ -37,7 +37,7 @@
         where del_flag = '0'
         order by sort
     </select>
-    <select id="getMenus" resultType="cn.szhg.smartbrain.modeling.entity.SysMenusEntity" resultMap="SysMenusResultMap">
+    <select id="getMenus" resultType="cn.szhg.smartbrain.modeling.vo.SysMenusVo" resultMap="SysMenusVoResultMap">
         select  t1.*,t2.model_table_name,t3.customs_code from zhjj_analysis_result.sys_menu t1 left join (
             select model_code,model_table_name from zhjj_analysis_result.model_info
         ) t2 on t1.code = t2.model_code
@@ -51,6 +51,9 @@
     </select>
     <select id="getMenusList" resultType="java.lang.String">
         select distinct code from zhjj_analysis_result.sys_menu where id in (select parent_id from zhjj_analysis_result.sys_menu where id in( select model_id from zhjj_analysis_result.sys_user_model_custom where user_id = '8c66c5686f8249e3808c5e5e79062ddc' ) and del_flag = 0)
+    </select>
+    <select id="getCustoms" resultType="cn.szhg.smartbrain.modeling.vo.CustomsCodeVo">
+        select data_role_name,data_role_code from zhjj_analysis_result.customs_code where del_flag = '0' order by data_role_code
     </select>
 
 
