@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: zhjj-smart-brain
+  config:
+    import: classpath:base-zhjj-brain.yml,classpath:config.yml
+
+
+
+
+
+
+
+
+

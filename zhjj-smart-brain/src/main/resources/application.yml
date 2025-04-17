@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: zhjj-smart-brain
+  config:
+      import: classpath:mysql.yaml
+server:
+  port: 9091
+
+
+
+
+
+
+
+
