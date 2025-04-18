@@ -14,9 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 左侧菜单管理
- *
- * @author bwx
- * @date 2025-04-15 14:25:18
  */
 @RequestMapping("SysMenu")
 @RestController

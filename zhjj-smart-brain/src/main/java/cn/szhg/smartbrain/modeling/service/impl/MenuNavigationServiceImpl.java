@@ -33,6 +33,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     @Override
     public ResponseEntity<List<SysMenusVo>> getSysMenus() {
         /** 获取当前用户id*/
+        // TODO: 2025/4/17  人员
 //        String userId = userEntity.getId();
         String userId = "55a8c939251d4beab7996b440a2f5280";
         // 定义海关代码列表
@@ -64,6 +65,9 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         return ResponseEntity.ok(finalMenus);
     }
 
+    /**
+     * 获取关区字典
+     */
     @Override
     public ResponseEntity<List<CustomsCodeVo>> getCustoms() {
         return ResponseEntity.ok(menuNavigationMapper.getCustoms());

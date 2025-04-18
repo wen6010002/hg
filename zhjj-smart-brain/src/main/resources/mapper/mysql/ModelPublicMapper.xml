@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper">
+
+    <resultMap id="SysMenusVoResultMap" type="cn.szhg.smartbrain.modeling.entity.OperateRecordEntity">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="state" column="state" jdbcType="VARCHAR"/>
+        <result property="operateReason" column="operate_reason" jdbcType="VARCHAR"/>
+        <result property="operate" column="operate" jdbcType="VARCHAR"/>
+        <result property="operateTime" column="operate_time" jdbcType="VARCHAR"/>
+        <result property="clueId" column="clue_id" jdbcType="VARCHAR"/>
+        <result property="star" column="star" jdbcType="VARCHAR"/>
+        <result property="modelCode" column="model_code" jdbcType="VARCHAR"/>
+    </resultMap>
+    <insert id="addClue">
+        insert into zhjj_analysis_result.operate_record('id','state','operate_reason','operate','operate_time','clue_id','model_code')
+        values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode})
+    </insert>
+    <update id="updateClue">
+        update zhjj_analysis_result.#{dto.modelCode} set active = #{dto.status},operator = #{dto.handlePerson},update_time = #{dto.handleTime},operator = #{dto.handlePerson} where id = #{dto.problemId}
+    </update>
+    <select id="getHistoryResult" resultType="cn.szhg.smartbrain.modeling.vo.OperateRecordVo">
+        SELECT * FROM zhjj_analysis_result.operate_record t1 LEFT JOIN zhjj_analysis_result.model_info t2 on t1.model_code = t2.model_table_name
+        WHERE clue_id = #{dto.problemId} and t2.model_code = #{dto.modelCode}
+        group by clue_id,operate_reason
+        order by operate_time
+    </select>
+    <select id="selectModelCode" resultType="java.lang.String">
+        select model_table_name  from zhjj_analysis_result.model_info where model_code = #{modelCode} limit 1
+    </select>
+
+
+
+</mapper>
