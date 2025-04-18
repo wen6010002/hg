@@ -24,6 +24,7 @@ bin-release/
 *.rar
 
 .idea/
+.vscode/
 *.iml
 target/
 
