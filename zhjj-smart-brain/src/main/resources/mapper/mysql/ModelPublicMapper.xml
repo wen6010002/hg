@@ -9,9 +9,29 @@
         <result property="operate" column="operate" jdbcType="VARCHAR"/>
         <result property="operateTime" column="operate_time" jdbcType="VARCHAR"/>
         <result property="clueId" column="clue_id" jdbcType="VARCHAR"/>
-        <result property="star" column="star" jdbcType="VARCHAR"/>
         <result property="modelCode" column="model_code" jdbcType="VARCHAR"/>
     </resultMap>
+
+    <resultMap id="ModelVersionResultMap" type="cn.szhg.smartbrain.modeling.entity.ModelVersionEntity">
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="versionTitle" column="version_title" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="modelCode" column="model_code" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <resultMap id="ModelProcessResultMap" type="cn.szhg.smartbrain.modeling.vo.ModelProcessVo">
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="ruleImg" column="rule_img" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <resultMap id="ModelReferenceResultMap" type="cn.szhg.smartbrain.modeling.vo.ModelReferenceVo">
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+    </resultMap>
+
     <insert id="addClue">
         insert into zhjj_analysis_result.operate_record('id','state','operate_reason','operate','operate_time','clue_id','model_code')
         values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode})
@@ -28,7 +48,17 @@
     <select id="selectModelCode" resultType="java.lang.String">
         select model_table_name  from zhjj_analysis_result.model_info where model_code = #{modelCode} limit 1
     </select>
-
+    <select id="getModelVersion" resultType="cn.szhg.smartbrain.modeling.entity.ModelVersionEntity">
+        select * from zhjj_analysis_result.model_update_info where model_code = #{modelCode}  order by create_time desc
+    </select>
+    <select id="getModelProcess" resultType="cn.szhg.smartbrain.modeling.vo.ModelProcessVo" resultMap="ModelProcessResultMap">
+        select title,content,rule_img from zhjj_analysis_result.model_process_detail t1 left join zhjj_analysis_result.model_info t2 on t1.model_code = t2.model_code
+        where t1.model_code = #{modelCode}
+        order by sort
+    </select>
+    <select id="getModelReference" resultType="cn.szhg.smartbrain.modeling.vo.ModelReferenceVo" resultMap="ModelReferenceResultMap">
+        select * from zhjj_analysis_result.model_reference where model_code = #{modelCode} order by sort
+    </select>
 
 
 </mapper>
