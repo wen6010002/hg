@@ -31,7 +31,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     private MenuNavigationMapper menuNavigationMapper;
 
     @Override
-    public ResponseEntity<List<SysMenusVo>> getSysMenus() {
+    public List<SysMenusVo> getSysMenus() {
         /** 获取当前用户id*/
         // TODO: 2025/4/17  人员
 //        String userId = userEntity.getId();
@@ -62,15 +62,15 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
 
         /** 构建树状菜单*/
         List<SysMenusVo> finalMenus = buildMenuTree(sysMenusEntities, menusList);
-        return ResponseEntity.ok(finalMenus);
+        return finalMenus;
     }
 
     /**
      * 获取关区字典
      */
     @Override
-    public ResponseEntity<List<CustomsCodeVo>> getCustoms() {
-        return ResponseEntity.ok(menuNavigationMapper.getCustoms());
+    public List<CustomsCodeVo> getCustoms() {
+        return menuNavigationMapper.getCustoms();
     }
 
 

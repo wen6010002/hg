@@ -59,6 +59,11 @@
     <select id="getModelReference" resultType="cn.szhg.smartbrain.modeling.vo.ModelReferenceVo" resultMap="ModelReferenceResultMap">
         select * from zhjj_analysis_result.model_reference where model_code = #{modelCode} order by sort
     </select>
+    <select id="selectRecentOperator" resultType="java.lang.String">
+        select operate from zhjj_analysis_result.operate_record t1 left join zhjj_analysis_result.model_info t2 on t1.model_code = t2.model_table_name
+        where clue_id = #{dto.problemId} and t2.model_code = #{dto.modelCode}
+        order by operate_time desc limit 1
+    </select>
 
 
 </mapper>

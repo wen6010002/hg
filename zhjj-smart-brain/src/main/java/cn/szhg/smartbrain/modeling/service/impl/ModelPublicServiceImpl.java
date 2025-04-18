@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
@@ -73,16 +74,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Boolean.TRUE;
     }
 
-    @Override
-    public String test(String num) {
-        try{
-            int result = Integer.parseInt(num);
-            return "测试完成，结果为：" + result;
-        }catch (Exception e){
-            log.error("添加处理记录失败：{}", e.getMessage());
-            throw new IllegalArgumentException("添加处理记录失败!");
-        }
-    }
 
 
     /**
@@ -93,13 +84,60 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return modelPublicMapper.getModelVersion(modelCode);
     }
 
+
+    /**
+     * 获取模型原理信息及逻辑图地址
+     */
     @Override
     public List<ModelProcessVo> getModelProcess(String modelCode) {
         return modelPublicMapper.getModelProcess(modelCode);
     }
 
+
+    /**
+     * 获取模型参考指引信息
+     */
     @Override
     public List<ModelReferenceVo> getModelReference(String modelCode) {
         return modelPublicMapper.getModelReference(modelCode);
+    }
+
+
+    /**
+     * 线索撤回
+     * 判断线索处理最新的操作人和当前人是否相同（system除外）
+     */
+    @Override
+    public Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto) {
+        String operator = modelPublicMapper.selectRecentOperator(operateRecordRequestDto);
+        // TODO: 2025/4/18 获取当前登录人员
+        String currentUser = "5303181 曹彬彬";
+        log.info("当前操作人:"+currentUser);
+        log.info("线索最新操作人:"+operator);
+        if (operator.equals("system") || currentUser.equals(operator)) {
+            try {
+                String modelCode = modelPublicMapper.selectModelCode(operateRecordRequestDto.getModelCode());
+                HandlingCluesRequestDto withDrawNew = new HandlingCluesRequestDto();
+                // TODO: 2025/4/18  操作人
+
+                withDrawNew.setModelCode(modelCode);
+                withDrawNew.setStatus(HandelStatus.WITHDRAW.getCode());
+                withDrawNew.setOperateReason(currentUser);
+                withDrawNew.setProblemId(operateRecordRequestDto.getProblemId());
+                withDrawNew.setHandleTime(operateRecordRequestDto.getCurrentTime());
+                withDrawNew.setUuid(getUUIDWithoutDashes());
+
+                modelPublicMapper.addClue(withDrawNew);
+
+                modelPublicMapper.updateClue(withDrawNew);
+
+                return Boolean.TRUE;
+            } catch (Exception e) {
+                log.error("线索撤回失败：{}", e.getMessage());
+                throw new RuntimeException("线索撤回失败：" + e.getMessage());
+            }
+        }
+
+        return Boolean.FALSE;
     }
 }

@@ -28,4 +28,6 @@ public interface ModelPublicMapper {
     List<ModelProcessVo> getModelProcess(@Param("modelCode") String modelCode);
 
     List<ModelReferenceVo> getModelReference(@Param("modelCode") String modelCode);
+
+    String selectRecentOperator(@Param("dto") OperateRecordRequestDto operateRecordRequestDto);
 }

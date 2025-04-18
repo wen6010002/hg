@@ -26,7 +26,7 @@ public class MenuNavigationController {
      * @return
      */
     @GetMapping("/getSysMenus")
-    public ResponseEntity<ResponseEntity<List<SysMenusVo>>> getSysMenus() {
+    public ResponseEntity<List<SysMenusVo>> getSysMenus() {
         return ResponseEntity.ok(menuNavigationService.getSysMenus());
     }
 
@@ -35,7 +35,7 @@ public class MenuNavigationController {
      * @return
      */
     @GetMapping("/getCustoms")
-    public ResponseEntity<ResponseEntity<List<CustomsCodeVo>>> getCustoms() {
+    public ResponseEntity<List<CustomsCodeVo>> getCustoms() {
         return ResponseEntity.ok(menuNavigationService.getCustoms());
     }
 }

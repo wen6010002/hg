@@ -83,9 +83,13 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.getModelReference(modelCode));
     }
 
+    /**
+     * 模型线索撤回
+     * @return
+     */
 
-    @GetMapping("/test")
-    public ResponseEntity<String> test(@RequestParam String num) {
-        return ResponseEntity.ok(modelPublicService.test(num));
+    @PostMapping("/withdrawClue")
+    public ResponseEntity<Boolean> withdrawClue(@RequestBody OperateRecordRequestDto operateRecordRequestDto) {
+        return ResponseEntity.ok(modelPublicService.withdrawClue(operateRecordRequestDto));
     }
 }

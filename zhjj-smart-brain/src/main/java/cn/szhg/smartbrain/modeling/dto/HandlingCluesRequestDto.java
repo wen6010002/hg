@@ -3,6 +3,8 @@ package cn.szhg.smartbrain.modeling.dto;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class HandlingCluesRequestDto {
     /** 线索id*/
@@ -19,11 +21,11 @@ public class HandlingCluesRequestDto {
 
     /** 线索状态*/
     @TableField(value = "status")
-    private String status;
+    private Integer status;
 
     /** 处理时间*/
     @TableField(value = "handle_time")
-    private String handleTime;
+    private LocalDateTime handleTime;
 
     /** 操作人*/
     @TableField(value = "handle_person")

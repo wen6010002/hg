@@ -8,6 +8,9 @@ public enum HandelStatus {
     VERIFICATION(3, "转核实"),
     FOCUS(4, "重点关注"),
     TEMPORARILY(5, "暂存"),
+
+    WITHDRAW(6, "撤回"),
+
     ;
 
 

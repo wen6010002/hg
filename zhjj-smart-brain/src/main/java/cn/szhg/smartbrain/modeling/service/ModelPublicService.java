@@ -14,11 +14,12 @@ public interface ModelPublicService {
 
     Boolean HandlingClues(HandlingCluesRequestDto handlingCluesRequestDto);
 
-    String test(String num);
 
     List<ModelVersionEntity> getModelVersion(String modelCode);
 
     List<ModelProcessVo> getModelProcess(String modelCode);
 
     List<ModelReferenceVo> getModelReference(String modelCode);
+
+    Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto);
 }
