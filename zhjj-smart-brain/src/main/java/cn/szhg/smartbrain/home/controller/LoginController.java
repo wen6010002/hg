@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @author bwx
  * @date 2025-04-15 14:25:18
  */
-@RequestMapping("login")
+@RequestMapping("ModelAnalysis")
 @RestController
 public class LoginController {
   @Autowired
@@ -28,8 +28,8 @@ public class LoginController {
    * @param token 
    * @return  
    */
-  @GetMapping("/token")
-  public ResponseEntity<ResponseEntity<String>> loginToken(@RequestParam("token") String token) {
+  @GetMapping("/login")
+  public ResponseEntity<String> loginToken(@RequestParam("token") String token) {
     return ResponseEntity.ok(loginService.loginToken(token));
   }
 }

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.dto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -9,10 +10,12 @@ import java.time.LocalDateTime;
 public class OperateRecordRequestDto {
     /** 模型代码*/
     @TableField(value = "model_code")
+    @NotBlank(message = "模型代码不能为空")
     private String modelCode;
 
     /** 模型代码*/
     @TableField(value = "problem_id")
+    @NotBlank(message = "线索id不能为空")
     private String problemId;
 
 

@@ -12,6 +12,8 @@ import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
@@ -28,15 +30,14 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Override
     public Boolean HandlingClues(HandlingCluesRequestDto handlingCluesRequestDto) {
-        String modelCode = modelPublicMapper.selectModelCode(handlingCluesRequestDto.getModelCode());
         HandlingCluesRequestDto handlingCluesRequestNew = new HandlingCluesRequestDto();
         // TODO: 2025/4/17  操作人
-
-        handlingCluesRequestNew.setModelCode(modelCode);
+        handlingCluesRequestNew.setHandlePerson(handlingCluesRequestDto.getHandlePerson());
+        handlingCluesRequestNew.setModelCode(handlingCluesRequestDto.getModelCode());
         handlingCluesRequestNew.setStatus(handlingCluesRequestDto.getStatus());
         handlingCluesRequestNew.setOperateReason(handlingCluesRequestDto.getOperateReason());
         handlingCluesRequestNew.setProblemId(handlingCluesRequestDto.getProblemId());
-        handlingCluesRequestNew.setHandleTime(handlingCluesRequestDto.getHandleTime());
+        handlingCluesRequestNew.setHandleTime(LocalDateTime.now());
         handlingCluesRequestNew.setUuid(getUUIDWithoutDashes());
 
         /**
@@ -116,15 +117,14 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         log.info("线索最新操作人:"+operator);
         if (operator.equals("system") || currentUser.equals(operator)) {
             try {
-                String modelCode = modelPublicMapper.selectModelCode(operateRecordRequestDto.getModelCode());
                 HandlingCluesRequestDto withDrawNew = new HandlingCluesRequestDto();
                 // TODO: 2025/4/18  操作人
 
-                withDrawNew.setModelCode(modelCode);
+                withDrawNew.setModelCode(operateRecordRequestDto.getModelCode());
                 withDrawNew.setStatus(HandelStatus.WITHDRAW.getCode());
                 withDrawNew.setOperateReason(currentUser);
                 withDrawNew.setProblemId(operateRecordRequestDto.getProblemId());
-                withDrawNew.setHandleTime(operateRecordRequestDto.getCurrentTime());
+                withDrawNew.setHandleTime(LocalDateTime.now());
                 withDrawNew.setUuid(getUUIDWithoutDashes());
 
                 modelPublicMapper.addClue(withDrawNew);

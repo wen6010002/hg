@@ -26,19 +26,25 @@ public class LoginServiceImpl implements LoginService {
 
 
   @Override
-  public ResponseEntity<String> loginToken(String token) {
+  public String loginToken(String token) {
       log.info("当前关号：{}", token);
-
+      /**
+       * 关号校验
+       */
+      if (token == null || token.length() != 7) {
+          log.warn("无效的关号，关号长度必须为7位: {}", token);
+          throw new IllegalArgumentException(RequestTokenStatus.INVALID_TOKEN_FORMAT.getDescription()) ;
+      }
       try {
         UserEntity userEntity = userTokenMapper.selectOne(token);
         if (userEntity != null) {
-            return ResponseEntity.ok(RequestTokenStatus.LOGIN_SUCCEEDED.getDescription());
+            return RequestTokenStatus.LOGIN_SUCCEEDED.getDescription();
             } else {
-            return ResponseEntity.error(HttpStatus.BAD_REQUEST,RequestTokenStatus.LOGIN_FAILED.getDescription());
+            throw new RuntimeException(RequestTokenStatus.LOGIN_FAILED.getDescription());
         }
       }catch (Exception e) {
         log.error("登录失败：{}", e.getMessage());
-        return ResponseEntity.error(HttpStatus.INTERNAL_SERVER_ERROR, RequestTokenStatus.SYSTEM_ERROR.getDescription());
+        throw new RuntimeException(RequestTokenStatus.SYSTEM_ERROR.getDescription());
     }
   }
 }

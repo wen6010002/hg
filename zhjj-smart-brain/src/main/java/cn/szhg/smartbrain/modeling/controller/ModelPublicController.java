@@ -9,6 +9,7 @@ import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class ModelPublicController {
      * @return
      */
     @PostMapping("/getHistoryResult")
-    public ResponseEntity<List<OperateRecordVo>> getHistoryResult(@RequestBody OperateRecordRequestDto operateRecordRequestDto) {
+    public ResponseEntity<List<OperateRecordVo>> getHistoryResult(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
         return ResponseEntity.ok(modelPublicService.getHistoryResult(operateRecordRequestDto));
     }
 
@@ -43,7 +44,7 @@ public class ModelPublicController {
      * @return
      */
     @PostMapping("/HandlingClues")
-    public ResponseEntity<Boolean> HandlingClues(@RequestBody HandlingCluesRequestDto handlingCluesRequestDto) {
+    public ResponseEntity<Boolean> HandlingClues(@Validated @RequestBody HandlingCluesRequestDto handlingCluesRequestDto) {
         return ResponseEntity.ok(modelPublicService.HandlingClues(handlingCluesRequestDto));
     }
 
@@ -88,8 +89,8 @@ public class ModelPublicController {
      * @return
      */
 
-    @PostMapping("/withdrawClue")
-    public ResponseEntity<Boolean> withdrawClue(@RequestBody OperateRecordRequestDto operateRecordRequestDto) {
+    @PostMapping("/withDrawClue")
+    public ResponseEntity<Boolean> withdrawClue(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
         return ResponseEntity.ok(modelPublicService.withdrawClue(operateRecordRequestDto));
     }
 }

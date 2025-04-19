@@ -18,5 +18,5 @@ public interface LoginService  {
    * @param token 
    * @return  
    */
-  ResponseEntity<String> loginToken(String token);
+  String loginToken(String token);
 }
