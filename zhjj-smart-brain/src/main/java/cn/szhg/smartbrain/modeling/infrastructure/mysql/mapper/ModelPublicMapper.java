@@ -30,4 +30,5 @@ public interface ModelPublicMapper {
     List<ModelReferenceVo> getModelReference(@Param("modelCode") String modelCode);
 
     String selectRecentOperator(@Param("dto") OperateRecordRequestDto operateRecordRequestDto);
+
 }

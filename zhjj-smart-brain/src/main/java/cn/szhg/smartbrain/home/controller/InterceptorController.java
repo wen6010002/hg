@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 拦截器管理
- *
- * @author bwx
- * @date 2025-04-15 14:25:18
  */
 
 @RequestMapping("interceptor")

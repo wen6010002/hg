@@ -37,7 +37,7 @@
         values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode})
     </insert>
     <update id="updateClue">
-        update zhjj_analysis_result.#{dto.modelCode} set active = #{dto.status},operator = #{dto.handlePerson},update_time = #{dto.handleTime},operator = #{dto.handlePerson} where id = #{dto.problemId}
+        update zhjj_analysis_result.${dto.modelCode} set active = #{dto.status},operator = #{dto.handlePerson},update_time = #{dto.handleTime},operator = #{dto.handlePerson} where id = #{dto.problemId}
     </update>
     <select id="getHistoryResult" resultType="cn.szhg.smartbrain.modeling.vo.OperateRecordVo">
         SELECT * FROM zhjj_analysis_result.operate_record t1 LEFT JOIN zhjj_analysis_result.model_info t2 on t1.model_code = t2.model_table_name
@@ -64,6 +64,5 @@
         where clue_id = #{dto.problemId} and t2.model_code = #{dto.modelCode}
         order by operate_time desc limit 1
     </select>
-
 
 </mapper>

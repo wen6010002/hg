@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper">
+
+    <resultMap id="GoodsFollowDeptVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="regulatoryObjectType" column="regulatory_object_type" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
+        <result property="regulatoryObjectName" column="regulatory_object_name" jdbcType="VARCHAR"/>
+        <result property="supervisoryObjectName" column="supervisory_object_name" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="rCount" column="rcount" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <select id="queryGoodsFollowDept" resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo" resultMap="GoodsFollowDeptVoResultMap">
+        select * from zhjj_analysis_result.land_tracing_clue
+        <where>
+            active = #{activeString}
+            <if test="dto.id != null and dto.id != ''">
+                 id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.regulatoryObjectType != null and dto.regulatoryObjectType != ''">
+                and regulatory_object_type = #{dto.regulatoryObjectType}
+            </if>
+            <if test="dto.regulatoryObjectName != null and dto.regulatoryObjectName != ''">
+                and regulatoryObjectName like concat('%', #{dto.regulatoryObjectName}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+            <if test="dto.rcount != null and dto.rcount != ''">
+                and rcount >= #{dto.rcount}
+            </if>
+            order by create_time desc
+        </where>
+    </select>
+    <select id="queryGoodsFollowDeptOther" resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo" resultMap="GoodsFollowDeptVoResultMap">
+        select * from zhjj_analysis_result.land_tracing_clue
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.regulatoryObjectType != null and dto.regulatoryObjectType != ''">
+                and regulatory_object_type = #{dto.regulatoryObjectType}
+            </if>
+            <if test="dto.regulatoryObjectName != null and dto.regulatoryObjectName != ''">
+                and regulatoryObjectName like concat('%', #{dto.regulatoryObjectName}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+            <if test="dto.rcount != null and dto.rcount != ''">
+                and rcount >= #{dto.rcount}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectDeptNum" resultType="java.lang.Integer">
+        select count(distinct supervisory_object,customs_code) from zhjj_analysis_result.land_tracing_clue
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.land_tracing_clue where active = '已处理'
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.land_tracing_clue
+    </select>
+</mapper>

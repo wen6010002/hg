@@ -1,5 +1,7 @@
 package cn.szhg.smartbrain.modeling.entity.constants;
 
+import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+
 import java.util.List;
 
 public class CustomsConstants {
@@ -9,8 +11,25 @@ public class CustomsConstants {
             "5319", "5320", "5321", "5338", "5339", "5341", "5345", "5348", "5349", "5352", "5354", "5356", "5357",
             "5358", "5302", "5305", "5318", "5355", "5307", "5340", "5353", "5303zyj"
     );
-    // 提供一个静态方法返回海关代码列表
     public static List<String> getCustomsCodeList() {
         return CUSTOMS_CODE_LIST;
     }
+
+
+    // 定义未处理
+    public static final List<String> UNACTIVELIST = List.of(
+           "未处理","重点关注","撤回","暂存"
+    );
+    public static List<String> getUnActiveList() {
+        return UNACTIVELIST;
+    }
+
+    // 定义已处理
+    public static final List<String> REACTIVELIST = List.of(
+        "已处理","转核实"
+    );
+    public static List<String> getReActiveList() {
+        return REACTIVELIST;
+    }
 }
+

@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 登录管理
- *
- * @author bwx
- * @date 2025-04-15 14:25:18
  */
 @RequestMapping("ModelAnalysis")
 @RestController
