@@ -1,4 +1,4 @@
-package cn.szhg.admin.domain.convertor;
+package cn.szhg.admin.domain.entity.convertor;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.UserPageQueryRequest;

@@ -1,7 +1,7 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.szhg.admin.domain.constant.CacheNameConstant;
-import cn.szhg.admin.domain.convertor.SysUserConvertor;
+import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
@@ -9,7 +9,6 @@ import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.base.response.PageResponse;
 import com.alicp.jetcache.Cache;
 import com.alicp.jetcache.CacheManager;
-import com.alicp.jetcache.anno.CacheRefresh;
 import com.alicp.jetcache.anno.CacheType;
 import com.alicp.jetcache.anno.Cached;
 import com.alicp.jetcache.template.QuickConfig;
@@ -19,7 +18,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;

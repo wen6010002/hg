@@ -1,6 +1,6 @@
 package cn.szhg.admin.facade;
 
-import cn.szhg.admin.domain.convertor.SysDeptConvertor;
+import cn.szhg.admin.domain.entity.convertor.SysDeptConvertor;
 import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;

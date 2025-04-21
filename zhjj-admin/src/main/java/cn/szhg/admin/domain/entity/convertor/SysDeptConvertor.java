@@ -1,9 +1,7 @@
-package cn.szhg.admin.domain.convertor;
+package cn.szhg.admin.domain.entity.convertor;
 
 import cn.szhg.admin.domain.entity.SysDept;
-import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.response.data.DeptInfo;
-import cn.szhg.api.admin.response.data.UserInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;

@@ -1,0 +1,33 @@
+package cn.szhg.admin.domain.service;
+
+import cn.szhg.admin.domain.entity.SysDept;
+import cn.szhg.admin.domain.entity.SysMenu;
+import cn.szhg.admin.domain.vo.MenhuMenuVo;
+import cn.szhg.api.admin.response.data.MenuInfo;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
+
+/**
+* @author 30597
+* @description 针对表【sys_dept】的数据库操作Service
+* @createDate 2025-04-14 10:40:50
+*/
+public interface SysMenuService extends IService<SysMenu> {
+
+    List<MenhuMenuVo> getMenhuMenu(String userId);
+
+    /**
+     * 根据用户ID查询对应的菜单ID列表
+     * @param userId 用户ID
+     * @return 菜单ID列表
+     */
+    List<String> getMenuIdsByUserId(String userId,String type);
+
+    /**
+     * 根据用户ID查询对应的所有菜单
+     * @param userId 用户ID
+     * @return 菜单列表
+     */
+    List<MenuInfo> getMenusByUserId(String userId, String type);
+}

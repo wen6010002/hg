@@ -1,7 +1,6 @@
 package cn.szhg.admin.facade;
 
-import cn.szhg.admin.domain.constant.CacheNameConstant;
-import cn.szhg.admin.domain.convertor.SysUserConvertor;
+import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
@@ -10,7 +9,6 @@ import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
-import com.alicp.jetcache.anno.Cached;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 

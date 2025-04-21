@@ -65,7 +65,6 @@ public class UserInfo implements Serializable {
      */
     private String userAllPath;
 
-
     /**
      * 用户姓名的拼音
      */
@@ -75,4 +74,16 @@ public class UserInfo implements Serializable {
      * 用户的创建时间
      */
     private LocalDateTime createTime;
+
+
+    /**
+     * 用户权限
+     */
+    private String permission;
+
+
+    /**
+     * 用户角色
+     */
+    private String roleList;
 }

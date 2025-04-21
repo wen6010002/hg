@@ -48,10 +48,10 @@
             <artifactId>zhjj-cache</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>cn.szhg</groupId>
-            <artifactId>zhjj-sa-token</artifactId>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>cn.szhg</groupId>-->
+<!--            <artifactId>zhjj-sa-token</artifactId>-->
+<!--        </dependency>-->
         <dependency>
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-mysql</artifactId>

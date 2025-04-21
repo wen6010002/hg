@@ -1,0 +1,63 @@
+package cn.szhg.admin.domain.entity;
+
+import cn.szhg.mysql.entity.BaseEntity;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ *
+ * @TableName sys_menu
+ */
+@Data
+@TableName(value ="sys_menu")
+public class SysMenu extends BaseEntity implements Serializable {
+    /**
+     * 菜单类型
+     */
+    @TableField(value = "type")
+    private String type;
+
+    /**
+     * 菜单名称
+     */
+    @TableField(value = "name")
+    private String name;
+
+    /**
+     * 请求地址
+     */
+    @TableField(value = "url")
+    private String url;
+
+
+    /**
+     * 父id
+     */
+    @TableField(value = "parent_id")
+    private String parentId;
+
+
+    /**
+     * 排序
+     */
+    @TableField(value = "sort")
+    private Integer sort;
+
+    /**
+     * 是否显示
+     */
+    @TableField(value = "is_show")
+    private Integer isShow;
+
+
+    /**
+     * 路由
+     */
+    @TableField(value = "component")
+    private String component;
+
+}
