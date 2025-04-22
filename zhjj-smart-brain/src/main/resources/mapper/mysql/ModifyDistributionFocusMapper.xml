@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributionFocusMapper">
+
+    <resultMap id="ModifyDistributionFocusVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="trafModeCn" column="traf_mode_cn" jdbcType="VARCHAR"/>
+        <result property="rcountCheck" column="rcount_check" jdbcType="VARCHAR"/>
+        <result property="rcountCatch" column="rcount_catch" jdbcType="VARCHAR"/>
+        <result property="rscountCheck" column="rscount_check" jdbcType="VARCHAR"/>
+        <result property="rscountCatch" column="rscount_catch" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="personName" column="person_name" jdbcType="VARCHAR"/>
+        <result property="personType" column="person_type" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="selectCheckFocusVo">
+        select id, i_e_flag, create_time, traf_mode_cn, rcount_check, rcount_catch,
+               rscount_check, rscount_catch,concentration,customs_code,active,
+               regulatory_object_name as entity_name,
+               regulatory_object_type as entity_type,
+               concat(supervisory_object,' ',supervisory_object_name) as person_name,
+               supervisory_object_type as person_type,
+               concat(DATE(start_time),'~',DATE(end_time)) as problem_time
+        from zhjj_analysis_result.reassign_focus_clue
+    </sql>
+
+
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.reassign_focus_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.reassign_focus_clue
+    </select>
+    <select id="selectModifyDistributionFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo" resultMap="ModifyDistributionFocusVoResultMap">
+        <include refid="selectCheckFocusVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and regulatory_object_type = #{dto.entityType}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and (regulatory_object like concat('%', #{dto.personName}, '%') or regulatory_object_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= #{dto.concentration}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and regulatory_object_name = #{dto.entityName}
+            </if>
+
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by start_time desc
+    </select>
+    <select id="selectModifyDistributionFocus" resultType="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo" resultMap="ModifyDistributionFocusVoResultMap">
+        <include refid="selectCheckFocusVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and regulatory_object_type = #{dto.entityType}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and (regulatory_object like concat('%', #{dto.personName}, '%') or regulatory_object_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= #{dto.concentration}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and regulatory_object_name = #{dto.entityName}
+            </if>
+
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by start_time desc
+    </select>
+
+
+</mapper>

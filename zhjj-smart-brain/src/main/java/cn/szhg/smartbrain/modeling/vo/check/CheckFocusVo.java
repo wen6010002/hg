@@ -1,9 +1,7 @@
 package cn.szhg.smartbrain.modeling.vo.check;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;

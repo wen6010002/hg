@@ -1,17 +1,12 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
-import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
-import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
-import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
-import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

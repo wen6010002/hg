@@ -27,7 +27,7 @@
 
     <sql id="selectCheckFocusVo">
         select id, i_e_flag, create_time, assign_dept_name, traf_mode_cn, rcount_check, rcount_catch,
-               rscount_check, rscount_catch,concentration,deviation,risk_type,customs_code,active,create_time,
+               rscount_check, rscount_catch,concentration,deviation,risk_type,customs_code,active,
                regulatory_object_name as entity_name,
                regulatory_object_type as entity_type,
                concat(supervisory_object,' ',supervisory_object_name) as person_name,

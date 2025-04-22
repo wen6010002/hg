@@ -1,11 +1,8 @@
 package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
-import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
-import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
