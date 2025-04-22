@@ -36,7 +36,7 @@ public class GoodsFollowDeptEntity extends BaseEntity {
     private String supervisoryObject;
 
 
-    /** 监管对象主体 */
+    /** 监管对象主体类型 */
     @TableField(value = "supervisory_object_type")
     private String supervisoryObjectType;
 
