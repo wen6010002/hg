@@ -21,4 +21,9 @@ public class DataTopVo {
     /** 科室数 */
     @TableField(value = "dept_num")
     private Integer deptNum;
+
+
+    /** 覆盖人数 */
+    @TableField(value = "person_num")
+    private Integer personNum;
 }

@@ -3,7 +3,7 @@ package cn.szhg.smartbrain.modeling.entity.enums;
 public enum HandelStatus {
 
     PROCESSED(1, "已处理"),
-    ALL_PROCESSED(-2, "已处理"),
+    ALL_PROCESSED(-2, "全部已处理"),
     COMPLETELY_UNPROCESSED(-1, "完全未处理"),
     UNTREATED(0, "未处理"),
     FINISHED(2, "了结"),

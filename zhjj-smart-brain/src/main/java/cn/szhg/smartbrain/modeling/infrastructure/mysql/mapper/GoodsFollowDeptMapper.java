@@ -19,7 +19,7 @@ import java.util.List;
 @Mapper
 public interface GoodsFollowDeptMapper extends BaseMapper<GoodsFollowDeptEntity> {
 
-    Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto, @Param("activeString") String activeString);
+    Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto);
 
     Page<GoodsFollowDeptVo> queryGoodsFollowDeptOther(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto, @Param("activeList") List<String> activeList);
 

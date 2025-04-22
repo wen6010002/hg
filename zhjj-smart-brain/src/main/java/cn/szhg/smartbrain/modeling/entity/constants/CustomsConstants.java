@@ -18,7 +18,7 @@ public class CustomsConstants {
 
     // 定义未处理
     public static final List<String> UNACTIVELIST = List.of(
-           "未处理","重点关注","撤回","暂存"
+           "0","4","5","6"
     );
     public static List<String> getUnActiveList() {
         return UNACTIVELIST;
@@ -26,7 +26,7 @@ public class CustomsConstants {
 
     // 定义已处理
     public static final List<String> REACTIVELIST = List.of(
-        "已处理","转核实"
+        "1","3"
     );
     public static List<String> getReActiveList() {
         return REACTIVELIST;

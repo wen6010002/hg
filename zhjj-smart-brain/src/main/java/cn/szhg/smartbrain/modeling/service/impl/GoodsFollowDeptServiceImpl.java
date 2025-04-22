@@ -7,7 +7,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMa
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,13 +28,10 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
             return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
         } else if (goodsFollowDeptRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
             // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getUnActiveList();
+            List<String> activeList = CustomsConstants.getReActiveList();
             return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
         }else {
-            // TODO: 2025/4/19  需要优化active是用数值还是字符
-            HandelStatus status = HandelStatus.fromCode(goodsFollowDeptRequestDto.getActive());
-            String activeString = status.getInfo();
-            return goodsFollowDeptMapper.queryGoodsFollowDept(page, goodsFollowDeptRequestDto,activeString);
+            return goodsFollowDeptMapper.queryGoodsFollowDept(page, goodsFollowDeptRequestDto);
         }
     }
 

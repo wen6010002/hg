@@ -68,11 +68,11 @@ public class GoodsFollowDeptEntity extends BaseEntity {
 
     /** 线索状态 */
     @TableField(value = "active")
-    private String active;
+    private Integer active;
 
     /** 连续跟科次数 */
     @TableField(value = "rcount")
-    private String rcount;
+    private Integer rcount;
 
 }
 
