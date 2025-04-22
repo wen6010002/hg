@@ -16,7 +16,7 @@ public class CheckFocusVo {
 
     /** 创建时间*/
     @TableField(value = "create_time")
-    private LocalDateTime createTime;
+    private String createTime;
 
     /** 派单科室 */
     @TableField(value = "assign_dept_name")
@@ -81,6 +81,9 @@ public class CheckFocusVo {
     @TableField(value = "customs_code")
     private String customsCode;
 
+    /** 处理人*/
+    @TableField(value = "operator")
+    private String operator;
 
     /** 线索状态 */
     @TableField(value = "active")

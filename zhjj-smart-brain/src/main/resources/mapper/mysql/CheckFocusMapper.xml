@@ -23,11 +23,12 @@
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
         <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="selectCheckFocusVo">
-        select id, i_e_flag, create_time, assign_dept_name, traf_mode_cn, rcount_check, rcount_catch,
-               rscount_check, rscount_catch,concentration,deviation,risk_type,customs_code,active,
+        select id, i_e_flag, DATE(create_time) as create_time, assign_dept_name, traf_mode_cn, rcount_check, rcount_catch,
+               rscount_check, rscount_catch,concentration,deviation,risk_type,customs_code,active,operator,
                regulatory_object_name as entity_name,
                regulatory_object_type as entity_type,
                concat(supervisory_object,' ',supervisory_object_name) as person_name,
@@ -84,7 +85,7 @@
                 and customs_code = #{dto.customsCode}
             </if>
         </where>
-        order by start_time desc
+        order by create_time desc
     </select>
     <select id="selectCheckFocus" resultType="cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo" resultMap="CheckFocusVoResultMap">
         <include refid="selectCheckFocusVo"/>
@@ -124,7 +125,7 @@
                 and customs_code = #{dto.customsCode}
             </if>
         </where>
-        order by start_time desc
+        order by create_time desc
     </select>
 
 

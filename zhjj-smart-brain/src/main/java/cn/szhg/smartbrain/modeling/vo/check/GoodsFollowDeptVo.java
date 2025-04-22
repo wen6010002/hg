@@ -19,27 +19,21 @@ public class GoodsFollowDeptVo {
     private String iEFlag;
 
     /** 问题主体类型 */
-    @TableField(value = "regulatory_object_type")
-    private String regulatoryObjectType;
+    private String entityType;
 
+    /** 问题起止时间 */
+    private String problemTime;
 
-
-    /** 问题开始时间 */
+    /** 创建时间 */
     @TableField(value = "start_time")
-    private String startTime;
-
-    /** 问题结束时间  */
-    @TableField(value = "end_time")
-    private String endTime;
+    private String createTime;
 
 
     /** 问题主体中文 */
-    @TableField(value = "regulatory_object_name")
-    private String regulatoryObjectName;
+    private String entityName;
 
     /** 监管主体中文 */
-    @TableField(value = "supervisory_object_name")
-    private String supervisoryObjectName;
+    private String personName;
 
     /** 归属海关 */
     @TableField(value = "customs_code")
@@ -49,6 +43,10 @@ public class GoodsFollowDeptVo {
     /** 线索状态 */
     @TableField(value = "active")
     private String active;
+
+    /** 处理人*/
+    @TableField(value = "operator")
+    private String operator;
 
     /** 连续跟科次数 */
     @TableField(value = "rcount")

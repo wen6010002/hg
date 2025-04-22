@@ -5,19 +5,29 @@
     <resultMap id="GoodsFollowDeptVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
-        <result property="regulatoryObjectType" column="regulatory_object_type" jdbcType="VARCHAR"/>
-        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
-        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
-        <result property="regulatoryObjectName" column="regulatory_object_name" jdbcType="VARCHAR"/>
-        <result property="supervisoryObjectName" column="supervisory_object_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="personName" column="person_name" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
         <result property="rCount" column="rcount" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
     </resultMap>
-
+    <sql id="selectGoodsFollowDeptVo">
+        select id, i_e_flag, DATE(create_time) as create_time,rcount,
+            customs_code,active,operator,
+            regulatory_object_name as entity_name,
+            regulatory_object_type as entity_type,
+            supervisory_object_name as person_name,
+            supervisory_object_type as person_type,
+            concat(DATE(start_time),'~',DATE(end_time)) as problem_time
+        from zhjj_analysis_result.land_tracing_clue
+    </sql>
 
     <select id="queryGoodsFollowDept" resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo" resultMap="GoodsFollowDeptVoResultMap">
-        select * from zhjj_analysis_result.land_tracing_clue
+        <include refid="selectGoodsFollowDeptVo"/>
         <where>
             <if test="dto.active != null and dto.active != ''">
                 and active = #{dto.active}
@@ -47,7 +57,7 @@
         </where>
     </select>
     <select id="queryGoodsFollowDeptOther" resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo" resultMap="GoodsFollowDeptVoResultMap">
-        select * from zhjj_analysis_result.land_tracing_clue
+        <include refid="selectGoodsFollowDeptVo"/>
         <where>
             <foreach item="item" index="index" collection="activeList"
                      open="active in (" separator="," close=")">

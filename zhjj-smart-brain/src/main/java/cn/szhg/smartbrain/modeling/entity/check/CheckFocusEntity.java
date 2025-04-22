@@ -115,6 +115,9 @@ public class CheckFocusEntity extends BaseEntity {
     @TableField(value = "customs_code")
     private String customsCode;
 
+    /** 处理人*/
+    @TableField(value = "operator")
+    private String operator;
 
     /** 线索状态 */
     @TableField(value = "active")

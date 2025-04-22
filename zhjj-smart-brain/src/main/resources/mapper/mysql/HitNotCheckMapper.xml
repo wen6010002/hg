@@ -10,9 +10,18 @@
         <result property="cfCreateTime" column="cf_create_time" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
     </resultMap>
+
+
+    <sql id="selectHitNotCheckVo">
+        select id, i_e_flag, DATE(create_time) as create_time, inspection_record_no,assign_time,
+            customs_code,active,operator,cf_create_time
+        from zhjj_analysis_result.hit_not_check_clue
+    </sql>
     <select id="queryHitNotCheckOther" resultType="cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo" resultMap="HitNotCheckVoResultMap">
-        select * from zhjj_analysis_result.hit_not_check_clue
+        <include refid="selectHitNotCheckVo"/>
         <where>
             <foreach item="item" index="index" collection="activeList"
                      open="active in (" separator="," close=")">
@@ -34,10 +43,10 @@
                 and customs_code = #{dto.customsCode}
             </if>
         </where>
-        order by cf_create_time desc
+        order by create_time desc
     </select>
     <select id="queryHitNotCheck" resultType="cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo" resultMap="HitNotCheckVoResultMap">
-        select * from zhjj_analysis_result.hit_not_check_clue
+        <include refid="selectHitNotCheckVo"/>
         <where>
             active = #{dto.active}
             <if test="dto.id != null and dto.id != ''">
@@ -56,7 +65,7 @@
                 and customs_code = #{dto.customsCode}
             </if>
         </where>
-        order by cf_create_time desc
+        order by create_time desc
     </select>
     <select id="selectHandleNum" resultType="java.lang.Integer">
         select count(1) from zhjj_analysis_result.hit_not_check_clue where active = 1

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ControlDeleteOrderMapper">
+
+    <resultMap id="ControlDeleteOrderVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="agentName" column="agent_name" jdbcType="VARCHAR"/>
+        <result property="tradeName" column="trade_name" jdbcType="VARCHAR"/>
+        <result property="cfCreateTime" column="cf_create_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="releaseTime" column="release_time" jdbcType="VARCHAR"/>
+        <result property="opTime" column="op_time" jdbcType="VARCHAR"/>
+        <result property="handelUserName" column="handel_user_name" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectControlDeleteOrderVo">
+        select id, i_e_flag, DATE(create_time) as create_time, agent_name, trade_name,customs_code,active,
+            release_time,op_time,operator,
+            concat(user_code,' ',user_name) as handel_user_name
+        from zhjj_analysis_result.control_delete_orders_clue
+    </sql>
+
+
+
+    <select id="queryControlDeleteOrderOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo" resultMap="ControlDeleteOrderVoResultMap">
+        <include refid="selectControlDeleteOrderVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and op_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.handelUserName != null and dto.handelUserName != ''">
+                and (user_code like concat('%', #{dto.handelUserName}, '%') or user_name like concat('%', #{dto.handelUserName}, '%'))
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryControlDeleteOrder"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo" resultMap="ControlDeleteOrderVoResultMap">
+        <include refid="selectControlDeleteOrderVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and op_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.handelUserName != null and dto.handelUserName != ''">
+                and (user_code like concat('%', #{dto.handelUserName}, '%') or user_name like concat('%', #{dto.handelUserName}, '%'))
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.control_delete_orders_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.control_delete_orders_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct USER_CODE) from zhjj_analysis_result.control_delete_orders_clue
+    </select>
+
+
+</mapper>

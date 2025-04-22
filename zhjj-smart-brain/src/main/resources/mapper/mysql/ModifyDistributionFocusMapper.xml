@@ -19,12 +19,12 @@
         <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
-        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
     </resultMap>
 
-    <sql id="selectCheckFocusVo">
-        select id, i_e_flag, create_time, traf_mode_cn, rcount_check, rcount_catch,
-               rscount_check, rscount_catch,concentration,customs_code,active,
+    <sql id="selectModifyDistributionFocus">
+        select id, i_e_flag, DATE(create_time) as create_time, traf_mode_cn, rcount_check, rcount_catch,
+               rscount_check, rscount_catch,concentration,customs_code,active,operator,
                regulatory_object_name as entity_name,
                regulatory_object_type as entity_type,
                concat(supervisory_object,' ',supervisory_object_name) as person_name,
@@ -41,7 +41,7 @@
         select count(distinct customs_code) from zhjj_analysis_result.reassign_focus_clue
     </select>
     <select id="selectModifyDistributionFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo" resultMap="ModifyDistributionFocusVoResultMap">
-        <include refid="selectCheckFocusVo"/>
+        <include refid="selectModifyDistributionFocus"/>
         <where>
             <foreach item="item" index="index" collection="activeList"
                      open="active in (" separator="," close=")">
@@ -77,7 +77,7 @@
         order by start_time desc
     </select>
     <select id="selectModifyDistributionFocus" resultType="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo" resultMap="ModifyDistributionFocusVoResultMap">
-        <include refid="selectCheckFocusVo"/>
+        <include refid="selectModifyDistributionFocus"/>
         <where>
             active = #{dto.active}
             <if test="dto.id != null and dto.id != ''">

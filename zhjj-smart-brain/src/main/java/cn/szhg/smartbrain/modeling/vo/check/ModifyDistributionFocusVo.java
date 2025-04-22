@@ -16,7 +16,7 @@ public class ModifyDistributionFocusVo {
 
     /** 创建时间*/
     @TableField(value = "create_time")
-    private LocalDateTime createTime;
+    private String createTime;
 
     /** 进出境标志 */
     @TableField(value = "i_e_flag")
@@ -69,6 +69,9 @@ public class ModifyDistributionFocusVo {
     @TableField(value = "customs_code")
     private String customsCode;
 
+    /** 处理人*/
+    @TableField(value = "operator")
+    private String operator;
 
     /** 线索状态 */
     @TableField(value = "active")

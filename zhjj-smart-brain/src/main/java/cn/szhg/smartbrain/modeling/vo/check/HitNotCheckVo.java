@@ -16,6 +16,9 @@ public class HitNotCheckVo {
     @TableField(value = "inspection_record_no")
     private String inspectionRecordNo;
 
+    /** 创建时间 */
+    @TableField(value = "start_time")
+    private String createTime;
 
     /** 线索id*/
     @TableField(value = "id")
@@ -33,6 +36,9 @@ public class HitNotCheckVo {
     @TableField(value = "customs_code")
     private String customsCode;
 
+    /** 处理人*/
+    @TableField(value = "operator")
+    private String operator;
 
     /** 线索状态 */
     @TableField(value = "active")
