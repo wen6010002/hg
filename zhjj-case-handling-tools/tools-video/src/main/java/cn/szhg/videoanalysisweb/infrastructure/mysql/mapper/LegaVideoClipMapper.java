@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.infrastructure.mysql.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
+import cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

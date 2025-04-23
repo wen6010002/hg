@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.controller;
 
 
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
+import cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity;
 import cn.szhg.videoanalysisweb.result.Result;
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
 import lombok.RequiredArgsConstructor;

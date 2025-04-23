@@ -4,7 +4,7 @@ package cn.szhg.videoanalysisweb.storage.cloud;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.http.HttpUtil;
 
-import cn.szhg.videoanalysisweb.constant.CommonConstants;
+import cn.szhg.videoanalysisweb.domain.constant.CommonConstants;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,6 +21,7 @@ import java.io.InputStream;
  */
 @Slf4j
 public class LocalStorageService extends OssStorageService {
+
     public LocalStorageService(OssStorageConfig config) {
         this.config = config;
     }

@@ -4,14 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import cn.szhg.videoanalysisweb.analysis.AnalysisTaskProducer;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 
 import cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.TreasureVideoMapper;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.aop.framework.AopContext;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

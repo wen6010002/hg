@@ -5,8 +5,8 @@ spring:
     import: classpath:mysql.yml
   servlet:
     multipart:
-          max-file-size: 5120MB
-          max-request-size: 5120MB
+      max-file-size: 5120MB
+      max-request-size: 5120MB
 mysql:
   host: 8.142.85.222
   port: 8806
@@ -35,6 +35,8 @@ video:
   metrics:
     frame-thresh: 30
     confidence-thresh: 0.6
+    max-datetime-frame-count: 320
+    max-location-frame-count: 320
   box:
-    date-rate: 0.4011
+    date-rate: 0.4598
     time-rate: 0.327

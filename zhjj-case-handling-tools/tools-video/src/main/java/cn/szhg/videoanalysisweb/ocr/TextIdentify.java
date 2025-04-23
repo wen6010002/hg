@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 @Component
 public class TextIdentify {
     private static final String DATE_PATTERN = "^\\d{4}-(0[1-9]|1[012])-(0[1-9]|[12]\\d|3[01])$";
+    private static final String DATE_PATTERN_2 = "^\\d{4}年(0[1-9]|1[012])月(0[1-9]|[12]\\d|3[01])日$";
     private static final String TIME_PATTERN = "^\\d{2}:\\d{2}:\\d{2}$";
 
     public static String ocrAnalysisTest(String videoPath, Double[] rectangleRange, Integer skip, Integer frameIndex) throws IOException {
@@ -146,6 +147,7 @@ public class TextIdentify {
         }
         Pattern pattern = Pattern.compile(DATE_PATTERN);
         Matcher matcher = pattern.matcher(date);
+
         return matcher.matches();
     }
 
@@ -226,7 +228,6 @@ public class TextIdentify {
         if (frameIndex > frameCount) {
             frameIndex = frameCount;
         }
-
 
         for (int i = 0; i < frameIndex; i++) {
             // 跳帧：每skip帧处理一次

@@ -1,5 +1,7 @@
 package cn.szhg.videoanalysisweb.videoHandler;
 
+import cn.hutool.core.date.StopWatch;
+import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -32,6 +34,7 @@ public class FFmpegWrapper {
                 "-c:v", "h264_nvenc",
                 "-b:v", "5M",
                 outputPath);
+        //usr/bin/ffmpeg  -hwaccel cuda -i /mydir/tduckUpload/792d35123fde4d9790e43186e781d294.mp4 -ss 00:00:30 -to 00:00:40 -c:v h264_nvenc -b:v 5M /mydir/output2.mp4
 
         try {
             // 启动进程
@@ -177,17 +180,27 @@ public class FFmpegWrapper {
 
     public static void main(String[] args) {
         // 示例调用
-        String ffmpegPath = "ffmpeg"; // 根据实际情况修改为绝对路径
-        String inputPath = "input.mp4";
-        String startTime = "00:00:30"; // 开始时间点
-        String endTime = "00:00:45"; // 结束时间点
-        String outputPath = "output.mp4";
+        String ffmpegPath = "ffmpeg.exe"; // 根据实际情况修改为绝对路径
+        String inputPath = "C:\\Users\\10045\\Desktop\\huangruisheng\\necessary\\tduckUpload\\792d35123fde4d9790e43186e781d294.mp4";
+        String startTime = "00:00:00"; // 开始时间点
+        String endTime = "00:01:00"; // 结束时间点
+        String outputPath = "C:\\Users\\10045\\Desktop\\huangruisheng\\necessary\\tduckUpload\\output.mp4";
+        String outputPath2 = "C:\\Users\\10045\\Desktop\\huangruisheng\\necessary\\tduckUpload\\output2.mp4";
+        StopWatch stopWatch1= StopWatch.create("test");
+        stopWatch1.start();
         VideoResult result = cutVideoWithCuda(ffmpegPath, inputPath, startTime, endTime, outputPath);
         System.out.println("FFmpeg process exited with code " + result.getExitCode() +
                 " and took " + result.getDurationMillis() + " milliseconds.");
         if (!result.getErrorLog().isEmpty()) {
             System.err.println("Errors occurred during video cutting:\n" + result.getErrorLog());
         }
+        stopWatch1.stop();
+        log.info("测试1： 开始时间: {},结束时间:{},地址:{},耗时:{}s", 0, 60, outputPath, stopWatch1.getTotalTimeSeconds());
+        StopWatch stopWatch2 = StopWatch.create("test");
+        stopWatch2.start();
+        VideoUtils.clipVideo(inputPath, outputPath2, 0, 60);
+        stopWatch2.stop();
+        log.info("测试1： 开始时间: {},结束时间:{},地址:{},耗时:{}s", 0, 60, outputPath2, stopWatch2.getTotalTimeSeconds());
     }
 
 }

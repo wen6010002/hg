@@ -9,14 +9,12 @@ import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
-import cn.szhg.videoanalysisweb.enums.TreasureVideoStatusEnum;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum;
 import cn.szhg.videoanalysisweb.result.Result;
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
 import cn.szhg.videoanalysisweb.storage.cloud.OssStorageFactory;
-import cn.szhg.videoanalysisweb.utils.LM;
 import cn.szhg.videoanalysisweb.utils.PageUtils;
 import cn.szhg.videoanalysisweb.utils.QueryWrapUtils;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
@@ -37,8 +35,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -91,7 +87,14 @@ public class TreasureVideoController {
             // 创建Resource对象
             Resource resource = new UrlResource(imageFile.toURI());
             // 获取视频时长
-            double videoDuration = VideoUtils.getVideoDuration("/mydir/tduckUpload/" + path);
+            String filePath="";
+            //判断是否是win
+            if (System.getProperty("os.name").toLowerCase().contains("win")) {
+                filePath = "C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\tduckUpload\\" + path;
+            } else {
+                filePath = "/mydir/tduckUpload/" + path;
+            }
+            double videoDuration = VideoUtils.getVideoDuration(filePath);
             String s = VideoUtils.formatDuration(videoDuration);
 
             if (resource.exists() || resource.isReadable()) {
@@ -234,7 +237,7 @@ public class TreasureVideoController {
     private final Onnx onnx;
     @GetMapping("/test")
     public Result<?> videoTest() throws Exception {
-        onnx.readVideo("/mydir/44.mp4",25);
+//        onnx.readVideo("/mydir/44.mp4",25,20,);
         // C:\Users\10045\ff\ffmpeg-7.0.2-essentials_build\ffmpeg-7.0.2-essentials_build\bin
         return Result.success();
     }

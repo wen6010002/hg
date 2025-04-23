@@ -26,7 +26,7 @@ public class YoloV8 extends Onnx {
 
     @Override
     public List<Output> postprocess(OrtSession.Result result, Mat img) throws OrtException {
-        float[][] outputData = ((float[][][])result.get(0).getValue())[0];
+        float[][] outputData = ((float[][][]) result.get(0).getValue())[0];
         outputData = ImageUtil.transposeMatrix(outputData);
         //int targetClassId=0;
         Map<Integer, List<float[]>> class2Bbox = new HashMap<>();
@@ -48,30 +48,29 @@ public class YoloV8 extends Onnx {
             // 检查坐标是否合法（防止无效框）
             if (bbox[0] >= bbox[2] || bbox[1] >= bbox[3]) continue;
 
-             //按类别存储边界框
+            //按类别存储边界框
             class2Bbox.putIfAbsent(label, new ArrayList<>());
             class2Bbox.get(label).add(bbox);
-            if(label==0){
+            if (label == 0) {
                 System.out.println("检测到stamp，置信度：" + conf);
             }
         }
-       List<Output>  outputList = new ArrayList<>();
-        for (Map.Entry<Integer, List<float[]>> entry : class2Bbox.entrySet()) {
-            List<float[]> bboxes = entry.getValue();
-            bboxes = ImageUtil.nonMaxSuppression(bboxes, this.nmsThreshold);
-            for (float[] x : bboxes) { //预处理进行了缩放，后处理要放大回来
+        List<Output> outputList = new ArrayList<>();
+        List<float[]> bboxes = class2Bbox.get(0);
+        bboxes = ImageUtil.nonMaxSuppression(bboxes, this.nmsThreshold);
+        for (float[] x : bboxes) { //预处理进行了缩放，后处理要放大回来
 
-                double x0 = (x[0] - this.dw) / this.ratio;
+            double x0 = (x[0] - this.dw) / this.ratio;
 
-                double y0 = (x[1] - this.dh) / this.ratio;
+            double y0 = (x[1] - this.dh) / this.ratio;
 
-                double x1 = (x[2] - this.dw) / this.ratio;
-               double y1 = (x[3] - this.dh) / this.ratio;
+            double x1 = (x[2] - this.dw) / this.ratio;
+            double y1 = (x[3] - this.dh) / this.ratio;
 
-                Output output = new DetectionOutput(1,(int)x0,(int)y0,(int)x1,(int)y1,entry.getKey(),x[4], labels[entry.getKey()]);
-               outputList.add(output);
-            }
+            DetectionOutput output = new DetectionOutput(1, (int) x0, (int) y0, (int) x1, (int) y1, 0, (double)x[4], labels[0]);
+            outputList.add(output);
         }
+
         return outputList;
 
     }

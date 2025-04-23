@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 
 /**
  * 视频浓缩系统文件Service接口

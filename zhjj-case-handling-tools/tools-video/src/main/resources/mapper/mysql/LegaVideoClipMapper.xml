@@ -11,7 +11,7 @@
 <!--            #{value}-->
 <!--        </foreach>-->
 <!--    </delete>-->
-    <select id="getVideoClipList" resultType="cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity">
+    <select id="getVideoClipList" resultType="cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity">
         select
             t1.*,
             t2.file_path as file_path

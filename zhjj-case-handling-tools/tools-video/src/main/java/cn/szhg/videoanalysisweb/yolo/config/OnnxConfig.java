@@ -1,12 +1,8 @@
 package cn.szhg.videoanalysisweb.yolo.config;
 
 
-import ai.onnxruntime.OrtException;
 import cn.szhg.videoanalysisweb.yolo.YoloV8;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
-import jakarta.annotation.PostConstruct;
-import org.opencv.core.Mat;
-import org.opencv.imgcodecs.Imgcodecs;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -39,14 +35,12 @@ public class OnnxConfig {
     }
 
 
-
     @Bean(name = "YoloV8Onnx")
     public Onnx YoloV8Onnx() throws Exception {
         // 加载模型(按需求修改需要加载的模型)
         String modelPath = copyModelToTempFile("model/stamp2.onnx");
         return new YoloV8(names, modelPath, false);
     }
-
 
 
 }

@@ -7,7 +7,7 @@ import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
-import cn.szhg.videoanalysisweb.entity.IDictEnum;
+import cn.szhg.videoanalysisweb.domain.entity.IDictEnum;
 import lombok.extern.slf4j.Slf4j;
 
 import java.beans.PropertyDescriptor;

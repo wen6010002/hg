@@ -5,7 +5,7 @@ import com.fasterxml.jackson.core.JsonStreamContext;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
-import cn.szhg.videoanalysisweb.entity.IDictEnum;
+import cn.szhg.videoanalysisweb.domain.entity.IDictEnum;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.jackson.JsonComponent;
 
