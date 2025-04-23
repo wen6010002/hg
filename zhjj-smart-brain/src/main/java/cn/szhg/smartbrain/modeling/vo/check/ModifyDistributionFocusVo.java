@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.vo.check;
 
 
+import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
@@ -8,19 +9,7 @@ import java.time.LocalDateTime;
 
 
 @Data
-public class ModifyDistributionFocusVo {
-
-    /** 线索号*/
-    @TableField(value = "id")
-    private String id;
-
-    /** 创建时间*/
-    @TableField(value = "create_time")
-    private String createTime;
-
-    /** 进出境标志 */
-    @TableField(value = "i_e_flag")
-    private String iEFlag;
+public class ModifyDistributionFocusVo extends ModelHomeVo {
 
     /** 运输方式*/
     @TableField(value = "traf_mode_cn")
@@ -59,22 +48,13 @@ public class ModifyDistributionFocusVo {
     @TableField(value = "problem_time")
     private String problemTime;
 
-
     /** 集中度 */
     @TableField(value = "concentration")
     private String concentration;
-
 
     /** 所属关区代码 */
     @TableField(value = "customs_code")
     private String customsCode;
 
-    /** 处理人*/
-    @TableField(value = "operator")
-    private String operator;
-
-    /** 线索状态 */
-    @TableField(value = "active")
-    private Integer active;
 }
 

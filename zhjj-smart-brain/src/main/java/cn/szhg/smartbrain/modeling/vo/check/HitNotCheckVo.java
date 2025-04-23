@@ -1,28 +1,19 @@
 package cn.szhg.smartbrain.modeling.vo.check;
 
 
+import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class HitNotCheckVo {
+public class HitNotCheckVo extends ModelHomeVo {
 
-    /** 进出境标志 */
-    @TableField(value = "i_e_flag")
-    private String iEFlag;
 
     /** 查验任务单号 */
     @TableField(value = "inspection_record_no")
     private String inspectionRecordNo;
 
-    /** 创建时间 */
-    @TableField(value = "start_time")
-    private String createTime;
-
-    /** 线索id*/
-    @TableField(value = "id")
-    private String id;
 
     /** 派单时间*/
     @TableField(value = "assign_time")
@@ -36,13 +27,5 @@ public class HitNotCheckVo {
     @TableField(value = "customs_code")
     private String customsCode;
 
-    /** 处理人*/
-    @TableField(value = "operator")
-    private String operator;
-
-    /** 线索状态 */
-    @TableField(value = "active")
-    @NotNull(message = "线索状态不能为空")
-    private Integer active;
 }
 
