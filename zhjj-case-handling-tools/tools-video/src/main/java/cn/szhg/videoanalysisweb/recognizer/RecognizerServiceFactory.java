@@ -25,6 +25,7 @@ import java.util.List;
 import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.*;
 
 @Slf4j
+@Component
 public class RecognizerServiceFactory {
 
 
@@ -35,14 +36,16 @@ public class RecognizerServiceFactory {
 
     private static final DefaultRecognizerServiceImpl DefaultRecognizerServiceImpl = new DefaultRecognizerServiceImpl();
 
-    private static final RecognizerService PlateRecognizerServiceImpl = getPlateRecognizerServiceImpl();
+    private static RecognizerService PlateRecognizerServiceImpl;
 
-    private static final RecognizerService SealRecognizerServiceImpl = getSealRecognizerServiceImpl();
+    private static RecognizerService SealRecognizerServiceImpl;
 
-    private static RecognizerService getPlateRecognizerServiceImpl() {
 
-        FFmpegService ffmpegServiceImpl = SpringUtil.getBean(FFmpegService.class);
-
+    @Autowired
+    public void setPlateRecognizerServiceImpl(FFmpegService ffmpegServiceImpl) {
+        if (PlateRecognizerServiceImpl != null) {
+            return;
+        }
         // 车牌识别服务
         RecognizerService PlateRecognizerServiceImpl = new DefaultRecognizerServiceImpl();
         //1. 初始化识别模块
@@ -58,12 +61,14 @@ public class RecognizerServiceFactory {
         PlateRecognizerServiceImpl.addResultModifier(new GenerateVideoFrameURLModifier(IMAGE_DIR));
         PlateRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(PLATE_URL_PATH));
         PlateRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(VIDEO_TEMP_DIR, ffmpegServiceImpl));
-        return PlateRecognizerServiceImpl;
+        RecognizerServiceFactory.PlateRecognizerServiceImpl = PlateRecognizerServiceImpl;
     }
 
-    private static RecognizerService getSealRecognizerServiceImpl() {
-        Onnx onnx = SpringUtil.getBean(Onnx.class);
-        FFmpegService ffmpegServiceImpl = SpringUtil.getBean(FFmpegService.class);
+    @Autowired
+    public void setSealRecognizerServiceImpl(Onnx onnx, FFmpegService ffmpegServiceImpl) {
+        if (SealRecognizerServiceImpl != null) {
+            return;
+        }
         // 印章识别服务
         RecognizerService SealRecognizerServiceImpl = new DefaultRecognizerServiceImpl();
         List<RecognizerModule> sealRecognizerModules = new ArrayList<>();
@@ -75,7 +80,7 @@ public class RecognizerServiceFactory {
         //3. 初始化修改器
         SealRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(PLATE_URL_PATH));
         SealRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(VIDEO_TEMP_DIR, ffmpegServiceImpl));
-        return SealRecognizerServiceImpl;
+        RecognizerServiceFactory.SealRecognizerServiceImpl = SealRecognizerServiceImpl;
     }
 
 
