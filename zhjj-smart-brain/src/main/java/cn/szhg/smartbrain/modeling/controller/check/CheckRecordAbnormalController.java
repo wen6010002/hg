@@ -24,7 +24,7 @@ public class CheckRecordAbnormalController {
 
 
     /**
-     * 解控前删单列表页
+     * 查验记录异常列表页
      * @return
      */
     @PostMapping ("/queryCheckRecordAbnormal")
@@ -34,7 +34,7 @@ public class CheckRecordAbnormalController {
 
 
     /**
-     * 解控前删单顶部数量统计
+     * 查验记录异常顶部数量统计
      * @return
      */
     @GetMapping ("/getCheckRecordAbnormalTop")
