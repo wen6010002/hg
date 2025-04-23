@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.analysis;
 
 import cn.hutool.core.date.StopWatch;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 import cn.szhg.videoanalysisweb.service.OCRCallService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
 import jakarta.annotation.PostConstruct;
@@ -19,8 +19,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static cn.szhg.videoanalysisweb.enums.TreasureVideoStatusEnum.VIDEO_HANDLING;
-import static cn.szhg.videoanalysisweb.enums.TreasureVideoStatusEnum.VIDEO_RESULT_FAILED;
+import static cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum.VIDEO_HANDLING;
+import static cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum.VIDEO_RESULT_FAILED;
 
 @Slf4j
 @Service

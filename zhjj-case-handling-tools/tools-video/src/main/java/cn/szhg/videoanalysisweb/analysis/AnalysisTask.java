@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.analysis;
 
 
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
