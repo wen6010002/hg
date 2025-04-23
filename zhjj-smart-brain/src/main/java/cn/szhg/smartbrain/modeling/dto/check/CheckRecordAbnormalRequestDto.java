@@ -9,7 +9,7 @@ public class CheckRecordAbnormalRequestDto extends ModelHomeDto {
     /** 查验科室*/
     private String deptName;
 
-    /** 查验人员1 */
+    /** 查验人员 */
     private String chkPerson;
 
 }

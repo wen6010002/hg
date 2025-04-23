@@ -3,6 +3,8 @@ package cn.szhg.smartbrain.modeling.dto;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 
 @Data
 public class HandlingCluesRequestDto {
@@ -22,7 +24,7 @@ public class HandlingCluesRequestDto {
     private Integer status;
 
     /** 处理时间*/
-    private String handleTime;
+    private LocalDateTime handleTime;
 
     /** 操作人*/
     private String handlePerson;
