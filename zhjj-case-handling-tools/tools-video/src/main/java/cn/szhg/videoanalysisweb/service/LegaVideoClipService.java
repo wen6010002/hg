@@ -1,17 +1,17 @@
 package cn.szhg.videoanalysisweb.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
 
-import cn.szhg.videoanalysisweb.dto.PlaceMapDto;
-import cn.szhg.videoanalysisweb.dto.PlaceTrajectoryDto;
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
+import cn.szhg.videoanalysisweb.domain.dto.PlaceMapDto;
+import cn.szhg.videoanalysisweb.domain.dto.PlaceTrajectoryDto;
+import cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity;
 import cn.szhg.videoanalysisweb.result.Result;
-import cn.szhg.videoanalysisweb.vo.PlaceMapVo;
-import cn.szhg.videoanalysisweb.vo.VideoChangeVo;
+import cn.szhg.videoanalysisweb.domain.vo.PlaceMapVo;
+import cn.szhg.videoanalysisweb.domain.vo.VideoChangeVo;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface LegaVideoClipService extends IService<LegaVideoClipEntity> {
@@ -36,14 +36,12 @@ public interface LegaVideoClipService extends IService<LegaVideoClipEntity> {
     // 根据caseId和车牌信息获取合并视频
     void saveMergeVideoByCaseIdAndPlate(String caseId, String plate);
 
-    void saveMergeVideoByVideoId(String videoId);
-
-    void deleteMergeVideoByCaseIdAndPlate(String caseId, String plate);
-
-    void deleteMergerVideoByVideoId(String videoId);
-
+    /**
+     * 根据caseId删除合并视频
+     * @param caseId caseId
+     * @throws IOException
+     */
     void deleteMergeVideoByCaseId(String caseId);
-
 
     void deleteFrameImageFileByCaseId(String caseId);
 
