@@ -4,6 +4,7 @@ package cn.szhg.auth.infrastructure.config;
 import cn.gov.customs.casp.sdk.h4a.sso.IPassportSSO;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.Ticket;
 import cn.szhg.auth.context.UseContext;
+import cn.szhg.base.utils.IPUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -30,7 +31,6 @@ public class MyPassPortSSO implements IPassportSSO {
     }
 
 
-
     /**
      * 销毁三统一系统登录后的token信息
      *
@@ -40,5 +40,10 @@ public class MyPassPortSSO implements IPassportSSO {
     @Override
     public void LogOut(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         System.out.println("======================自定义LogOut===================");
+    }
+
+    @Override
+    public String getRemoteAddr(HttpServletRequest request) {
+        return IPUtil.getIpAddress(request);
     }
 }

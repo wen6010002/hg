@@ -12,9 +12,9 @@ import cn.szhg.auth.domain.service.AuthService;
 import cn.szhg.auth.domain.vo.LoginVO;
 import cn.szhg.auth.infrastructure.exception.AuthErrorCode;
 import cn.szhg.auth.infrastructure.exception.AuthException;
-import cn.szhg.auth.util.IPUtil;
 import cn.szhg.base.exception.SystemException;
 import cn.szhg.base.response.SingleResponse;
+import cn.szhg.base.utils.IPUtil;
 import cn.szhg.limiter.SlidingWindowRateLimiter;
 import jakarta.annotation.PostConstruct;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -72,16 +72,18 @@ public class AuthServiceImpl implements AuthService {
         captcha = captcha.trim();
         Assert.isTrue(StringUtils.equalsIgnoreCase(captcha, loginParam.getCaptcha()), () -> new AuthException(AuthErrorCode.VERIFICATION_CODE_WRONG));
 
-        SingleResponse<UserInfo> userInfoResponse = userFacadeService.getUserInfoByUserName(loginParam.getUsername());
-
+        //2. 获取用户信息
+        SingleResponse<UserInfo> userInfoResponse = userFacadeService.getUserInfoByUsername(loginParam.getUsername());
         Assert.isTrue(userInfoResponse != null && userInfoResponse.getSuccess(), () -> new AuthException(AuthErrorCode.USER_NOT_EXIST));
         UserInfo userInfo = userInfoResponse.getData();
-        //登录
+
+        //3. 登录
         StpUtil.login(userInfo.getUserId(), new SaLoginModel().setIsLastingCookie(loginParam.getRememberMe())
                 .setTimeout(DEFAULT_LOGIN_SESSION_TIMEOUT));
+
         StpUtil.getSession().set(userInfo.getUserId(), userInfo);
         //删除验证码缓存
-        captchaBucket.delete();
+//        captchaBucket.delete();
         return new LoginVO(userInfo);
     }
 
@@ -102,7 +104,7 @@ public class AuthServiceImpl implements AuthService {
         Assert.isTrue(slidingWindowRateLimiter.tryAcquire(CAPTCHA_RESEND_KEK + customCode, 1, CAPTCHA_RESEND_TIME), () -> new SystemException(SEND_NOTICE_DUPLICATED));
 
         //3. 校验用户信息
-        SingleResponse<UserInfo> userInfoResponse = userFacadeService.getUserInfoByUserName(customCode);
+        SingleResponse<UserInfo> userInfoResponse = userFacadeService.getUserInfoByUsername(customCode);
         Assert.isTrue(userInfoResponse != null && userInfoResponse.getSuccess(), () -> new AuthException(AuthErrorCode.USER_NOT_EXIST));
         UserInfo userInfo = userInfoResponse.getData();
         Assert.isTrue(StringUtils.isNotBlank(userInfo.getUserSantongyiId()), () -> new AuthException(AuthErrorCode.USER_SANTONGYI_ID_NOT_EXIST));
