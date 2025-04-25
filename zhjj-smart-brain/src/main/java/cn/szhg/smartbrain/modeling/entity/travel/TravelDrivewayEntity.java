@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.entity.check;
+package cn.szhg.smartbrain.modeling.entity.travel;
 
 
 import cn.szhg.mysql.entity.BaseEntity;

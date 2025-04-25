@@ -31,8 +31,5 @@ public class CheckFocusRequestDto  extends ModelHomeDto {
     private String riskType;
 
 
-    /** 所属关区代码 */
-    private String customsCode;
-
 }
 
