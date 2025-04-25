@@ -6,20 +6,30 @@
 
 
     <select id="getMenhuMenu" resultType="cn.szhg.admin.domain.entity.SysMenu">
-        SELECT * FROM sys_menu
+        SELECT *
+        FROM sys_menu
         WHERE type = #{name}
-        AND is_show = 1
+          AND is_show = 1
         ORDER BY sort
     </select>
 
-    <select id="getMenuIdsByUserId" resultType="java.lang.String">
-        SELECT DISTINCT m.id
-        FROM sys_menu m
-        INNER JOIN sys_permission p ON m.id = p.menu_id
-        INNER JOIN sys_role_permission rp ON p.id = rp.permission_id
-        INNER JOIN sys_user_role ur ON rp.role_id = ur.role_id
-        WHERE ur.user_id = #{userId}
-        AND m.is_show = 1 and del_flag = '0' and m.type = #{type}
+
+    <select id="getMenuIdsByPermissionIds" resultType="java.lang.String">
+        select m.id
+        from sys_menu m
+        join sys_permission_menu p on m.id = p.menu_id
+        <where>
+            <if test="type != null and type != ''">
+                and m.type = #{type}
+            </if>
+            <if test="permissionIds != null and permissionIds.size() > 0">
+                and p.permission_id in
+                <foreach collection="permissionIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            and m.del_flag = '0' and p.del_flag = '0'
+        </where>
     </select>
 
 

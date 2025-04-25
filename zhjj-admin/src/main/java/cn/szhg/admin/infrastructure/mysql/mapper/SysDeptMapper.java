@@ -3,6 +3,8 @@ package cn.szhg.admin.infrastructure.mysql.mapper;
 import cn.szhg.admin.domain.entity.SysDept;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import java.util.List;
+
 /**
 * @author 30597
 * @description 针对表【sys_dept】的数据库操作Mapper
@@ -11,6 +13,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface SysDeptMapper extends BaseMapper<SysDept> {
 
+    List<SysDept> getByUserId(String userId);
 }
 
 

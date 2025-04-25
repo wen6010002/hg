@@ -1,8 +1,7 @@
 package cn.szhg.admin.domain.service;
 
-import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysMenu;
-import cn.szhg.admin.domain.vo.MenhuMenuVo;
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -15,6 +14,11 @@ import java.util.List;
 */
 public interface SysMenuService extends IService<SysMenu> {
 
+    /**
+     * 根据用户ID查询对应的菜单列表
+     * @param userId 用户ID
+     * @return 菜单列表
+     */
     List<MenhuMenuVo> getMenhuMenu(String userId);
 
     /**
@@ -30,4 +34,10 @@ public interface SysMenuService extends IService<SysMenu> {
      * @return 菜单列表
      */
     List<MenuInfo> getMenusByUserId(String userId, String type);
+    /**
+     * 根据角色ID查询对应的所有菜单
+     * @param roleId 角色id
+     * @return 菜单列表
+     */
+    List<MenuInfo> getMenusByRoleId(String roleId, String type);
 }

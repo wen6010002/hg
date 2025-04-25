@@ -1,10 +1,13 @@
 package cn.szhg.admin.domain.entity.convertor;
 
 import cn.szhg.admin.domain.entity.SysDept;
+import cn.szhg.api.admin.request.DeptPageQueryRequest;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;
+
+import java.util.List;
 
 /**
  * Description
@@ -18,5 +21,9 @@ public interface SysDeptConvertor {
 
     DeptInfo mapToVo(SysDept sysDept);
 
+    List<DeptInfo> mapToVo(List<SysDept> sysDepts);
+
     SysDept mapToEntity(DeptInfo deptInfo);
+
+    SysDept mapToEntity(DeptPageQueryRequest request);
 }

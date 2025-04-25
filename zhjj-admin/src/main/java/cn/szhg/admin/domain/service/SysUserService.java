@@ -2,7 +2,9 @@ package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
@@ -11,6 +13,19 @@ import com.baomidou.mybatisplus.extension.service.IService;
 * @createDate 2025-04-14 10:40:29
 */
 public interface SysUserService extends IService<SysUser> {
+    /**
+     * 根据用户名称获取用户ID
+     * @param username 用户名
+     * @return 用户ID
+     */
+    String getUserIdByUsername(String username);
+
+    /**
+     * 根据用户ID获取用户名称
+     * @param userId 用户ID
+     * @return 用户名
+     */
+    String getUsernameByUserId(String userId);
     /**
      * 分页查询
      *
@@ -34,9 +49,5 @@ public interface SysUserService extends IService<SysUser> {
      */
     SysUser findByUsername(String username);
 
-    /**
-     * 生成所有用户缓存信息
-     * @return Boolean
-     */
-    Boolean generateAllUserCacheInfo();
+
 }

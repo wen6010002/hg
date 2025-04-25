@@ -19,11 +19,9 @@ import java.util.List;
 public interface SysMenuConvertor {
     SysMenuConvertor INSTANCE = Mappers.getMapper(SysMenuConvertor.class);
 
-    DeptInfo mapToVo(SysMenu sysMenu);
+    MenuInfo mapToVo(SysMenu sysMenu);
 
     SysMenu mapToEntity(MenuInfo menuInfo);
-
-
 
     /**
      * 转换为VO

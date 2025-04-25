@@ -4,6 +4,7 @@ import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,11 +13,13 @@ import java.util.List;
  *
  * @TableName sys_menu
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName(value ="sys_menu")
 public class SysMenu extends BaseEntity implements Serializable {
     /**
      * 菜单类型
+     * @see cn.szhg.api.admin.constant.MenuTypeEnum
      */
     @TableField(value = "type")
     private String type;

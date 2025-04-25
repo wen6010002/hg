@@ -3,6 +3,8 @@ package cn.szhg.admin.domain.service.impl;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.service.SysPermissionService;
+import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
@@ -21,8 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author 30597
@@ -33,26 +33,28 @@ import java.util.concurrent.TimeUnit;
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         implements SysUserService {
 
-    @Autowired
-    private CacheManager cacheManager;
 
-    private Cache<String, SysUser> idUserCache;
-    private Cache<String, SysUser> usernameUserCache;
-
-    @PostConstruct
-    public void init() {
-        QuickConfig idQc = QuickConfig.newBuilder(CacheNameConstant.USER_INFO_CACHE_ID)
-                .cacheType(CacheType.REMOTE)
-                .expire(Duration.ofSeconds(CacheNameConstant.USER_INFO_CACHE_EXPIRE))
-                .build();
-        idUserCache = cacheManager.getOrCreateCache(idQc);
-
-        QuickConfig usernameQc = QuickConfig.newBuilder(CacheNameConstant.USER_INFO_CACHE_USERNAME)
-                .cacheType(CacheType.REMOTE)
-                .expire(Duration.ofSeconds(CacheNameConstant.USER_INFO_CACHE_EXPIRE))
-                .build();
-        usernameUserCache = cacheManager.getOrCreateCache(usernameQc);
+    @Override
+    @Cached(name = CacheNameConstant.USER_INFO_CACHE_ID, key = "#username", expire = CacheNameConstant.USER_INFO_CACHE_EXPIRE,cacheType = CacheType.BOTH)
+    public String getUserIdByUsername(String username) {
+        return this.lambdaQuery()
+                .select(SysUser::getId)
+                .eq(SysUser::getUsername, username)
+                .oneOpt()
+                .map(SysUser::getId)
+                .orElse(null);
     }
+
+    @Override
+    public String getUsernameByUserId(String userId) {
+        return this.lambdaQuery()
+                .select(SysUser::getUsername)
+                .eq(SysUser::getId, userId)
+                .oneOpt()
+                .map(SysUser::getUsername)
+                .orElse(null);
+    }
+
 
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
@@ -67,32 +69,18 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
     }
 
     @Override
-    @Cached(name = CacheNameConstant.USER_INFO_CACHE_ID, key = "#userId", expire = CacheNameConstant.USER_INFO_CACHE_EXPIRE, timeUnit = TimeUnit.SECONDS)
     public SysUser findById(String userId) {
         return this.getById(userId);
     }
 
     @Override
-    @Cached(name = CacheNameConstant.USER_INFO_CACHE_USERNAME, key = "#username", expire = CacheNameConstant.USER_INFO_CACHE_EXPIRE, timeUnit = TimeUnit.SECONDS)
     public SysUser findByUsername(String username) {
         LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SysUser::getUsername, username);
         return this.getOne(wrapper);
     }
 
-    @Override
-    public Boolean generateAllUserCacheInfo() {
-        List<SysUser> allUserList = this.list();
-        for (SysUser user : allUserList) {
-            if (user.getId() != null && !user.getId().isEmpty()) {
-                idUserCache.put(user.getId(), user);
-            }
-            if (user.getUsername() != null && !user.getUsername().isEmpty()) {
-                usernameUserCache.put(user.getUsername(), user);
-            }
-        }
-        return null;
-    }
+
 }
 
 

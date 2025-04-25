@@ -1,16 +1,26 @@
 package cn.szhg.admin.facade;
 
+import cn.szhg.admin.domain.entity.SysPermission;
+import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.service.SysPermissionService;
+import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.PermissionInfo;
+import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Description
@@ -22,6 +32,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class SysUserFacadeServiceImpl implements SysUserFacadeService {
     @Autowired
     private SysUserService sysUserService;
+    @Autowired
+    private SysPermissionService sysPermissionService;
+    @Autowired
+    private SysRoleService sysRoleService;
 
     @Override
     public SingleResponse<UserInfo> getUserInfoByUserId(String userId) {
@@ -31,25 +45,24 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
         if (sysUser == null) {
             return SingleResponse.fail(AdminErrorCode.USER_NOT_EXIST);
         }
-        return SingleResponse.of(SysUserConvertor.INSTANCE.mapToVo(sysUser));
+        return SingleResponse.of(convertor(sysUser));
     }
 
     @Override
-    public SingleResponse<UserInfo> getUserInfoByUserName(String username) {
+    public SingleResponse<UserInfo> getUserInfoByUsername(String username) {
         // 1.根据用户名查询用户信息
         SysUser sysUser = sysUserService.findByUsername(username);
         // 2.判断用户是否存在
         if (sysUser == null) {
             return SingleResponse.fail(AdminErrorCode.USER_NOT_EXIST);
         }
-        return SingleResponse.of(SysUserConvertor.INSTANCE.mapToVo(sysUser));
+        return SingleResponse.of(convertor(sysUser));
     }
 
     @Override
     public SingleResponse<UserInfo> getUserInfoByUserNameAndPassword(String username, String password) {
         // 1.根据用户名和密码查询用户信息
         SysUser sysUser = sysUserService.findByUsername(username);
-
         // 2.判断用户是否存在
         if (sysUser == null) {
             return SingleResponse.fail(AdminErrorCode.USER_NOT_EXIST);
@@ -58,8 +71,7 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
         if (!sysUser.getPassword().equals(password)) {
             return SingleResponse.fail(AdminErrorCode.USER_PASSWORD_ERROR);
         }
-
-        return SingleResponse.of(SysUserConvertor.INSTANCE.mapToVo(sysUser));
+        return SingleResponse.of(convertor(sysUser));
     }
 
     @Override
@@ -73,7 +85,10 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
             return response;
         }
         response.setSuccess(true);
-        response.setDatas(SysUserConvertor.INSTANCE.mapToVo(pageResponse.getDatas()));
+        List<UserInfo> userInfos = pageResponse.getDatas().stream()
+                .map(this::convertor)
+                .toList();
+        response.setDatas(userInfos);
         response.setCurrentPage(pageResponse.getCurrentPage());
         response.setPageSize(pageResponse.getPageSize());
         response.setTotal(pageResponse.getTotal());
@@ -81,15 +96,19 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
         return response;
     }
 
-    @Override
-    public SingleResponse<Boolean> generateAllUserCacheInfo() {
-        Boolean result = sysUserService.generateAllUserCacheInfo();
-        if (!result) {
-            return SingleResponse.fail(AdminErrorCode.USER_CACHE_GENERATE_FAIL);
+    public UserInfo convertor(SysUser sysUser) {
+        if (sysUser == null) {
+            return null;
         }
-        SingleResponse<Boolean> response = new SingleResponse<>();
-        response.setSuccess(true);
-        response.setData(result);
-        return response;
+        UserInfo userInfo = SysUserConvertor.INSTANCE.mapToVo(sysUser);
+        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByUserId(sysUser.getId());
+        if (permissions != null && !permissions.isEmpty()) {
+            userInfo.setPermissionList(permissions.stream().map(PermissionInfo::getName).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
+        }
+        List<RoleInfo> roles = sysRoleService.getRolesByUserId(sysUser.getId());
+        if (roles != null && !roles.isEmpty()) {
+            userInfo.setRoleList(roles.stream().map(RoleInfo::getName).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
+        }
+        return userInfo;
     }
 }

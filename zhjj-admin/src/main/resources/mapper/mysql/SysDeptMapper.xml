@@ -5,20 +5,20 @@
 <mapper namespace="cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper">
 
     <resultMap id="BaseResultMap" type="cn.szhg.admin.domain.entity.SysDept">
-            <id property="id" column="id" jdbcType="BIGINT"/>
-            <result property="deptSantongyiId" column="dept_santongyi_id" jdbcType="CHAR"/>
-            <result property="name" column="name" jdbcType="VARCHAR"/>
-            <result property="parentSantongyiId" column="parent_santongyi_id" jdbcType="CHAR"/>
-            <result property="parentId" column="parent_id" jdbcType="BIGINT"/>
-            <result property="sort" column="sort" jdbcType="INTEGER"/>
-            <result property="deptType" column="dept_type" jdbcType="CHAR"/>
-            <result property="deptAllPath" column="dept_all_path" jdbcType="VARCHAR"/>
-            <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
-            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
-            <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
-            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
-            <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
-            <result property="version" column="version" jdbcType="INTEGER"/>
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="deptSantongyiId" column="dept_santongyi_id" jdbcType="CHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="parentSantongyiId" column="parent_santongyi_id" jdbcType="CHAR"/>
+        <result property="parentId" column="parent_id" jdbcType="BIGINT"/>
+        <result property="sort" column="sort" jdbcType="INTEGER"/>
+        <result property="deptType" column="dept_type" jdbcType="CHAR"/>
+        <result property="deptAllPath" column="dept_all_path" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -28,4 +28,11 @@
         create_time,update_by,update_time,
         del_flag,version
     </sql>
+    <select id="getByUserId" resultType="cn.szhg.admin.domain.entity.SysDept">
+        select
+        distinct d.*
+        from sys_dept d
+        join sys_user_dept ud on d.id = ud.dept_id
+        where ud.user_id = #{userId}
+    </select>
 </mapper>
