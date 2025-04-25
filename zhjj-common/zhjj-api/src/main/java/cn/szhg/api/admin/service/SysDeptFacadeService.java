@@ -1,8 +1,11 @@
 package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.request.DeptPageQueryRequest;
+import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.base.entity.TreeNode;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 
@@ -20,23 +23,37 @@ public interface SysDeptFacadeService {
      * @param deptId 部门ID
      * @return 部门信息
      */
-    public SingleResponse<DeptInfo> getDeptInfo(String deptId);
+    SingleResponse<DeptInfo> getDeptInfo(String deptId);
 
+    /**
+     * 分页获取部门信息
+     *
+     * @param request 用户查询请求
+     * @return 用户信息列表
+     */
+    PageResponse<DeptInfo> pageQuery(DeptPageQueryRequest request);
     /**
      * 获取部门树
      *
-     * @param deptId 部门ID
      * @return 部门树
      */
-    public SingleResponse<TreeNode> getDeptTree(String deptId);
-
+    MultiResponse<TreeNode> getDeptTree();
 
     /**
-     * 获取部门树分页
+     * 根据用户id获取部门信息
      *
-     * @param request 分页请求
-     * @return 部门树分页
+     * @param userId 用户ID
+     * @return 部门信息
      */
-    public PageResponse<TreeNode> pageQuery(DeptPageQueryRequest request);
+    MultiResponse<DeptInfo> getDeptByUserId(String userId);
+
+    /**
+     * 根据用户名获取部门信息
+     *
+     * @param username 用户名
+     * @return 部门信息
+     */
+    MultiResponse<DeptInfo> getDeptByUsername(String username);
+
 
 }

@@ -25,6 +25,7 @@ public class MenuInfo implements Serializable {
 
     /**
      * 菜单类型
+     * @see cn.szhg.api.admin.constant.MenuTypeEnum
      */
     private String type;
 

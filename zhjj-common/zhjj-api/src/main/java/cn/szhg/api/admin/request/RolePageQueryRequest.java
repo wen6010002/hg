@@ -8,35 +8,31 @@ import lombok.EqualsAndHashCode;
  * 角色分页查询请求
  *
  * @author 30597
- * @since 2025-04-17 14:16
+ * @since 2025-04-17 14:25
  */
-@EqualsAndHashCode(callSuper = true)
 @Data
+@EqualsAndHashCode(callSuper = true)
 public class RolePageQueryRequest extends PageRequest {
-    private String roleId;
-    
+    /**
+     * 角色ID
+     */
+    private String id;
     /**
      * 角色名称
      */
     private String name;
-
-    /**
-     * 角色编码
-     */
-    private String code;
-
-    /**
-     * 是否系统角色
-     */
-    private Integer isSys;
-
     /**
      * 是否可用
      */
     private Integer usable;
 
     /**
-     * 备注
+     * 是否系统角色
      */
-    private String remarks;
+    private Integer isSys;
+    /**
+     * 角色编码
+     */
+    private String code;
+
 } 

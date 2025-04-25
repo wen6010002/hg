@@ -79,7 +79,7 @@ public class UserInfo implements Serializable {
     /**
      * 用户权限
      */
-    private String permission;
+    private String permissionList;
 
 
     /**

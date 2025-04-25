@@ -4,42 +4,60 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 权限信息
  *
  * @author 30597
- * @since 2025-04-18 11:43
+ * @since 2025-04-18 14:39
  */
 @Data
 public class PermissionInfo implements Serializable {
-
     @Serial
     private static final long serialVersionUID = 1L;
     
     /**
      * 权限ID
      */
-    private String permissionId;
-
+    private String id;
+    
     /**
      * 权限名称
      */
     private String name;
-
+    
     /**
-     * 权限标识
+     * 权限编码
      */
-    private String permit;
-
+    private String code;
+    
     /**
-     * 备注
+     * 权限类型
      */
-    private String remark;
-
+    private String type;
+    
     /**
-     * 创建时间
+     * 权限路径
      */
-    private LocalDateTime createTime;
+    private String path;
+    
+    /**
+     * 权限图标
+     */
+    private String icon;
+    
+    /**
+     * 权限排序
+     */
+    private Integer sort;
+    
+    /**
+     * 父级ID
+     */
+    private String parentId;
+    
+    /**
+     * 状态
+     */
+    private Integer status;
 } 

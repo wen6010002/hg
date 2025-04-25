@@ -16,15 +16,22 @@ public interface SysUserFacadeService {
      * @param userId 用户ID
      * @return 用户信息
      */
-    public SingleResponse<UserInfo> getUserInfoByUserId(String userId);
+    SingleResponse<UserInfo> getUserInfoByUserId(String userId);
 
+    /**
+     * 分页获取用户信息
+     *
+     * @param request 用户查询请求
+     * @return 用户信息列表
+     */
+    PageResponse<UserInfo> pageQuery(UserPageQueryRequest request);
     /**
      * 获取用户信息
      *
      * @param username 用户名
      * @return 用户信息
      */
-    public SingleResponse<UserInfo> getUserInfoByUserName(String username);
+    SingleResponse<UserInfo> getUserInfoByUsername(String username);
 
     /**
      * 获取用户信息
@@ -33,20 +40,9 @@ public interface SysUserFacadeService {
      * @param password 密码
      * @return 用户信息
      */
-    public SingleResponse<UserInfo> getUserInfoByUserNameAndPassword(String username, String password);
+    SingleResponse<UserInfo> getUserInfoByUserNameAndPassword(String username, String password);
 
-    /**
-     * 分页获取用户信息
-     *
-     * @param request 用户查询请求
-     * @return 用户信息列表
-     */
-    public PageResponse<UserInfo> pageQuery(UserPageQueryRequest request);
 
-    /**
-     * 生成用户缓存信息
-     *
-     */
-    public SingleResponse<Boolean> generateAllUserCacheInfo();
+
 
 }
