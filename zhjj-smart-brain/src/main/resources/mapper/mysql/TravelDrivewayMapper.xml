@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper">
 
-    <resultMap id="TravelDrivewayVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.TravelDrivewayVo">
+    <resultMap id="TravelDrivewayVoResultMap" type="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
@@ -27,7 +27,7 @@
         from zhjj_analysis_result.travel_vehicle_follow_clue
     </sql>
 
-    <select id="queryTravelDriveway" resultType="cn.szhg.smartbrain.modeling.vo.check.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
+    <select id="queryTravelDriveway" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
         <include refid="selectTravelDrivewayVo"/>
         <where>
             <if test="dto.active != null and dto.active != ''">
@@ -54,7 +54,7 @@
         </where>
         order by create_time desc
     </select>
-    <select id="queryTravelDrivewayOther" resultType="cn.szhg.smartbrain.modeling.vo.check.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
+    <select id="queryTravelDrivewayOther" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
         <include refid="selectTravelDrivewayVo"/>
         <where>
             <foreach item="item" index="index" collection="activeList"

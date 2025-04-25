@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.vo.check;
+package cn.szhg.smartbrain.modeling.vo.travel;
 
 
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;

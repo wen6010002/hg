@@ -1,11 +1,11 @@
-package cn.szhg.smartbrain.modeling.controller.check;
+package cn.szhg.smartbrain.modeling.controller.travel;
 
 
 import cn.szhg.base.result.ResponseEntity;
-import cn.szhg.smartbrain.modeling.dto.check.TravelDrivewayRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.TravelDrivewayVo;
+import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;

@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.dto.check;
+package cn.szhg.smartbrain.modeling.dto.travel;
 
 
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
