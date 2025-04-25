@@ -1,6 +1,7 @@
-package cn.szhg.auth.util;
+package cn.szhg.base.utils;
 
 
+import cn.szhg.base.constant.GatewayConstants;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
@@ -26,7 +27,10 @@ public class IPUtil {
      * @return
      */
     public static String getIpAddress(HttpServletRequest request) {
-        String ip = request.getHeader("x-forwarded-for");
+        String ip = request.getHeader(GatewayConstants.X_CLIENT_IP);
+        if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("x-forwarded-for");
+        }
         if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
             ip = request.getHeader("Proxy-Client-IP");
         }
