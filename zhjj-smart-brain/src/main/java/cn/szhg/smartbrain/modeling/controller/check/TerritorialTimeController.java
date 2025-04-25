@@ -24,7 +24,7 @@ public class TerritorialTimeController {
 
 
     /**
-     * 结关放行列表页
+     * 属地查检时效列表页
      * @return
      */
     @PostMapping ("/queryTerritorialTime")
@@ -34,7 +34,7 @@ public class TerritorialTimeController {
 
 
     /**
-     * 结关放行顶部数量统计
+     * 属地查检时效顶部数量统计
      * @return
      */
     @GetMapping ("/getTerritorialTimeTop")

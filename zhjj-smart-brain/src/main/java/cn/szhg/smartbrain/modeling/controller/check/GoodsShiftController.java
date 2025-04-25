@@ -24,7 +24,7 @@ public class GoodsShiftController {
 
 
     /**
-     * 结关放行列表页
+     * 通关漂移列表页
      * @return
      */
     @PostMapping ("/queryGoodsShift")
@@ -34,7 +34,7 @@ public class GoodsShiftController {
 
 
     /**
-     * 结关放行顶部数量统计
+     * 通关漂移顶部数量统计
      * @return
      */
     @GetMapping ("/getGoodsShiftTop")

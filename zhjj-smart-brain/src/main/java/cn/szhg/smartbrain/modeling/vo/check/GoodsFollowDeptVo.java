@@ -22,10 +22,6 @@ public class GoodsFollowDeptVo extends ModelHomeVo {
     /** 监管主体中文 */
     private String personName;
 
-    /** 归属海关 */
-    @TableField(value = "customs_code")
-    private String customsCode;
-
     /** 连续跟科次数 */
     @TableField(value = "rcount")
     private String rCount;
