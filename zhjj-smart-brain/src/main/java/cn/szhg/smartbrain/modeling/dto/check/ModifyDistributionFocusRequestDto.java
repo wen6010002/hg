@@ -23,7 +23,7 @@ public class ModifyDistributionFocusRequestDto extends ModelHomeDto {
 
     /** 集中度 */
     @TableField(value = "concentration")
-    private String concentration;
+    private Float concentration;
 
 }
 

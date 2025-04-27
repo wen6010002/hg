@@ -100,7 +100,7 @@ public class CheckFocusEntity extends BaseEntity {
 
     /** 集中度 */
     @TableField(value = "concentration")
-    private String concentration;
+    private Float concentration;
 
     /** 能力偏差值 */
     @TableField(value = "deviation")

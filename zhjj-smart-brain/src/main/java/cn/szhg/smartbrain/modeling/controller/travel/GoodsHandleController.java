@@ -24,7 +24,7 @@ public class GoodsHandleController {
 
 
     /**
-     * 小车道连续跟科列表页
+     * 物品处置列表页
      * @return
      */
     @PostMapping ("/queryGoodsHandle")
@@ -34,7 +34,7 @@ public class GoodsHandleController {
 
 
     /**
-     * 小车道连续跟科顶部数量统计
+     * 物品处置顶部数量统计
      * @return
      */
     @GetMapping ("/getGoodsHandleTop")

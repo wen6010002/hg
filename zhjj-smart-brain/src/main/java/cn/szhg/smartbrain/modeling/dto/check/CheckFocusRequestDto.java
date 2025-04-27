@@ -24,7 +24,7 @@ public class CheckFocusRequestDto  extends ModelHomeDto {
 
 
     /** 集中度 */
-    private String concentration;
+    private Float concentration;
 
 
     /** 风险类型*/

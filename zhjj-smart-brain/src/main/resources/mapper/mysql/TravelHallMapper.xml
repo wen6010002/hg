@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelHallMapper">
+
+    <resultMap id="TravelHallVoResultMap" type="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="dutyDept" column="duty_dept" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="teamSize" column="team_size" jdbcType="VARCHAR"/>
+        <result property="totalCount" column="total_count" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="count" column="count" jdbcType="VARCHAR"/>
+        <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+    <sql id="selectTravelHallVo">
+        select id,i_e_flag, DATE(create_time) as create_time,duty_dept,customs_code,active,operator,team_size,
+            total_count,count,concentration,concat(DATE(start_time),'~',DATE(end_time)) as problem_time
+        from zhjj_analysis_result.boatman_clue
+    </sql>
+
+    <select id="queryTravelHall" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo" resultMap="TravelHallVoResultMap">
+        <include refid="selectTravelHallVo"/>
+        <where>
+            <if test="dto.active != null and dto.active != ''">
+                and active = #{dto.active}
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                 id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.totalCount != null and dto.totalCount != ''">
+                and total_count >= ${dto.totalCount}
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= ${dto.concentration}
+            </if>
+            <if test="dto.dutyDept != null and dto.dutyDept != ''">
+                and duty_dept like concat('%', #{dto.dutyDept}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryTravelHallOther" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo" resultMap="TravelHallVoResultMap">
+        <include refid="selectTravelHallVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.totalCount != null and dto.totalCount != ''">
+                and total_count >= ${dto.totalCount}
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= ${dto.concentration}
+            </if>
+            <if test="dto.dutyDept != null and dto.dutyDept != ''">
+                and duty_dept like concat('%', #{dto.dutyDept}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.boatman_clue where active = '已处理'
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(*) from (
+                                 select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
+                                 where (dept_all_path like '%皇岗海关%旅检_科%'
+                                     or dept_all_path like '%沙头角海关%旅检一科%'
+                                     or dept_all_path like '%沙头角海关%旅检二科%'
+                                     or dept_all_path like '%沙头角海关%中英街旅检%科%'
+                                     or dept_all_path like '%深圳湾海关%旅检九科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十一科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十二科%'
+                                     or dept_all_path like '%文锦渡海关%旅检五科%'
+                                     or dept_all_path like '%文锦渡海关%旅检六科%')
+                                   and d.del_flag = 0
+                                 group by m.user_id
+                             ) ts
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(DISTINCT customs_code) from zhjj_analysis_result.boatman_clue
+    </select>
+</mapper>

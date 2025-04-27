@@ -19,7 +19,7 @@ public class DrivewayFocusRequestDto extends ModelHomeDto {
 
 
     /** 集中度 */
-    private String concentration;
+    private Float concentration;
 
     /** 风险类型*/
     private String riskType;
