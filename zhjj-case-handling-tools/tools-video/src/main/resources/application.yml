@@ -28,8 +28,8 @@ logging:
     com.baomidou.mybatisplus: DEBUG
 
 file-upload:
-  dir-path: /home/lichong/upload
-
+  dir-path: /mydir/tduckUpload
+  remote-url: http://127.0.0.1:9091/download
 video:
   metrics:
     frame-thresh: 30
