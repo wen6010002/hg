@@ -6,14 +6,12 @@ import cn.szhg.videoanalysisweb.recognizer.context.VideoConfigurationContext;
 
 import java.util.List;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.PLATE_URL_PATH;
-
 /**
  * 视频帧路径修改器
  */
 public class VideoFrameURLModifier implements ResultModifier {
 
-    private String urlPath;
+    private final String urlPath;
 
     public VideoFrameURLModifier(String urlPath) {
         this.urlPath = urlPath;
@@ -22,20 +20,19 @@ public class VideoFrameURLModifier implements ResultModifier {
     @Override
     public List<LegaVideoClipEntity> modify(List<LegaVideoClipEntity> clips) {
 
-        String caseId = VideoConfigurationContext.getConfiguration().getCaseId();
         for (int i = 0; i < clips.size(); i++) {
             LegaVideoClipEntity videoClip = clips.get(i);
             String startImageUrl = videoClip.getStartFrameUrl();
             String endImageUrl = videoClip.getEndFrameUrl();
             // 构造文件访问路径
             if (startImageUrl != null) {
-                String startPath = urlPath + caseId + "/" + FileUtil.getName(startImageUrl);
+                String startPath = urlPath + '/' + startImageUrl;
                 videoClip.setStartFrameUrl(startPath);
             } else {
                 videoClip.setStartFrameUrl("");
             }
             if (endImageUrl != null) {
-                String endPath = urlPath + caseId + "/" + FileUtil.getName(endImageUrl);
+                String endPath = urlPath + "/" + endImageUrl;
                 videoClip.setEndFrameUrl(endPath);
             } else {
                 videoClip.setEndFrameUrl("");

@@ -108,7 +108,7 @@ public abstract class Onnx {
     }
 
 
-    public List<Output> processimg(Mat img, Mat image) throws OrtException {
+    public List<Output> processimg(Mat img) throws OrtException {
 
         //letterbox方法,对图像预处理
         int[] shape = {img.rows(), img.cols()};
@@ -241,7 +241,7 @@ public abstract class Onnx {
 
             // 执行推理
             System.out.println("正在处理第 " + frameCount + " 帧");
-            List<Output> result = processimg(frame.clone(), frame);
+            List<Output> result = processimg(frame.clone());
             if (!result.isEmpty()) {
                 if (startFrame == null) { // 开始一个新的视频片段
                     startFrame = frameCount;

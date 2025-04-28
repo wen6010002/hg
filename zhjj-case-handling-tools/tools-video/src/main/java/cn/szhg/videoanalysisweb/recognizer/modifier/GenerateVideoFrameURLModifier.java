@@ -15,8 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.IMAGE_DIR;
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.PLATE_URL_PATH;
 
 /**
  * 生成视频帧图片URL并保存到视频帧信息中
@@ -24,12 +22,16 @@ import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.P
 @Slf4j
 public class GenerateVideoFrameURLModifier implements ResultModifier {
 
-    private String imageFileDir;
+    private final String uploadDir;
 
-    public GenerateVideoFrameURLModifier(String imageFileDir) {
-        this.imageFileDir = imageFileDir;
-        File dir = new File(imageFileDir);
-        FileUtil.mkdir(dir);
+    private final String module;
+
+    public GenerateVideoFrameURLModifier(String uploadDir, String module) {
+        this.uploadDir=uploadDir;
+        this.module=module;
+        if (!FileUtil.exist(uploadDir + '/' + module)) {
+            FileUtil.mkdir(uploadDir + '/' + module);
+        }
     }
 
     @Override
@@ -41,7 +43,7 @@ public class GenerateVideoFrameURLModifier implements ResultModifier {
         String caseId = VideoConfigurationContext.getConfiguration().getCaseId();
         double frameRate = VideoConfigurationContext.getConfiguration().getFrameRate();
         // 生成图片文件夹
-        String dir = imageFileDir + File.separator + caseId;
+        String dir = uploadDir + '/' + module + '/' + caseId;
         FileUtil.mkdir(dir);
         // 获取视频进出对应的图片
         //获取所有视频的开始帧和结束帧

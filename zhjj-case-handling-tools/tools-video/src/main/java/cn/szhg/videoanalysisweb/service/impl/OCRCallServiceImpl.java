@@ -32,7 +32,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.*;
 import static cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum.VIDEO_RESULT_SUCCESS;
 
 

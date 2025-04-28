@@ -2,6 +2,7 @@ package cn.szhg.videoanalysisweb.recognizer.module;
 
 import ai.onnxruntime.OrtException;
 import cn.hutool.core.io.FileUtil;
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
 import cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity;
 import cn.szhg.videoanalysisweb.domain.enums.CaseIdentifyType;
 import cn.szhg.videoanalysisweb.recognizer.context.VideoConfigurationContext;
@@ -14,19 +15,22 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.SEAL_DIR;
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.SEAL_URL_PATH;
 
 public class SealModule implements RecognizerModule {
 
     private Onnx onnx;
 
-    private String imageFileDir;
+    private String uploadDir;
 
-    public SealModule(Onnx onnx, String imageFileDir) {
+    private String module;
+
+    public SealModule(Onnx onnx, String uploadDir, String module) {
         this.onnx = onnx;
-        this.imageFileDir = imageFileDir;
-        FileUtil.mkdir(imageFileDir);
+        this.uploadDir = uploadDir;
+        this.module = module;
+        if (!FileUtil.exist(uploadDir + '/'+ module)) {
+            FileUtil.mkdir(uploadDir + '/' + module);
+        }
     }
 
     @Override
@@ -35,14 +39,14 @@ public class SealModule implements RecognizerModule {
             List<LegaVideoClipEntity> cliplist = new ArrayList<>();
             //在caseId下生成seal图像
             String caseId = VideoConfigurationContext.getConfiguration().getCaseId();
-            String dirPath = imageFileDir + File.separator + caseId;
+            String dirPath = uploadDir + '/' + module + '/' + caseId;
             FileUtil.mkdir(dirPath);
             List<VideoOutput> outputs = onnx.readVideo(videoPath, speed, (int) frameRate, dirPath);
             for (VideoOutput output : outputs) {
                 LegaVideoClipEntity legaVideoClipEntity = new LegaVideoClipEntity();
                 legaVideoClipEntity
-                        .setStartFrame(DateTimeValidator.secondsConvertToTime((int)(output.getStartFrame() / frameRate)))
-                        .setEndFrame(DateTimeValidator.secondsConvertToTime((int)(output.getEndFrame() / frameRate)))
+                        .setStartFrame(DateTimeValidator.secondsConvertToTime((int) (output.getStartFrame() / frameRate)))
+                        .setEndFrame(DateTimeValidator.secondsConvertToTime((int) (output.getEndFrame() / frameRate)))
                         .setStartFrameUrl(output.getStartFrameUrl())
                         .setEndFrameUrl(output.getEndFrameUrl())
                         .setConfidence(String.valueOf(output.getConfidence()))

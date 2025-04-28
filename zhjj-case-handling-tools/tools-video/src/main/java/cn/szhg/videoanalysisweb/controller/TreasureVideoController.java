@@ -5,6 +5,8 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -14,7 +16,6 @@ import cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum;
 import cn.szhg.videoanalysisweb.result.Result;
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
-import cn.szhg.videoanalysisweb.storage.cloud.OssStorageFactory;
 import cn.szhg.videoanalysisweb.utils.PageUtils;
 import cn.szhg.videoanalysisweb.utils.QueryWrapUtils;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
@@ -42,12 +43,13 @@ import java.util.*;
 @RestController
 @RequestMapping("/tduck-api/treasure/video")
 public class TreasureVideoController {
-    @Value("${file-upload.dir-path}")
-    private String dirPath;
+
 
     private final TreasureVideoService treasureVideoService;
 
     private final LegaVideoClipService legaVideoClipService;
+
+    private final UploadService uploadService;
 
 
     /**
@@ -80,21 +82,19 @@ public class TreasureVideoController {
             // 使用 IdUtil.simpleUUID() 生成一个简单的 UUID
             String str = IdUtil.simpleUUID();
             // 获取文件拓展名称
-            String path = str + CharUtil.DOT + FileUtil.extName(file.getOriginalFilename());
-            String url = OssStorageFactory.getStorageService().upload(file.getInputStream(), path);
-            url = url.replace(".mp4", ".jpg");
-            File imageFile = new File(url);
+            String videoName = str + CharUtil.DOT + FileUtil.extName(file.getOriginalFilename());
+            String videoPath = uploadService.upload(file, VideoModuleConstant.VIDEO_MODULE + "/" + videoName);
+            log.info("视频上传地址:{}", videoPath);
+            String imageName = str + CharUtil.DOT + "jpg";
+            String imagePath = uploadService.getUploadPath(VideoModuleConstant.VIDEO_MODULE + "/" + imageName);
+            VideoUtils.fetchFrame(videoPath, imagePath);
+            log.info("第一帧图片上传地址:{}", imagePath);
+
+            File imageFile = new File(imagePath);
             // 创建Resource对象
             Resource resource = new UrlResource(imageFile.toURI());
             // 获取视频时长
-            String filePath="";
-            //判断是否是win
-            if (System.getProperty("os.name").toLowerCase().contains("win")) {
-                filePath = "C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\tduckUpload\\" + path;
-            } else {
-                filePath = "/mydir/tduckUpload/" + path;
-            }
-            double videoDuration = VideoUtils.getVideoDuration(filePath);
+            double videoDuration = VideoUtils.getVideoDuration(videoPath);
             String s = VideoUtils.formatDuration(videoDuration);
 
             if (resource.exists() || resource.isReadable()) {
@@ -234,7 +234,8 @@ public class TreasureVideoController {
         }}, Wrappers.<TreasureVideoEntity>lambdaQuery().in(TreasureVideoEntity::getId, ids));
         return Result.success(result);
     }
-    private final Onnx onnx;
+
+
     @GetMapping("/test")
     public Result<?> videoTest() throws Exception {
 //        onnx.readVideo("/mydir/44.mp4",25,20,);

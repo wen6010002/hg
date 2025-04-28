@@ -10,30 +10,27 @@ import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 import cn.szhg.videoanalysisweb.videoservice.service.FFmpegService;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.File;
-import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.VIDEO_TEMP_DIR;
+import java.util.List;
 
 /**
- * 生成视频帧图片URL并保存到视频帧信息中
+ * 生成视频临时切片
  */
 @Slf4j
 public class GenerateTempVideoFileModifier implements ResultModifier {
 
-    private String tempVideoFileDir;
+    private final String uploadDir;
 
-    private FFmpegService ffmpegService;
+    private final String module;
 
-    public GenerateTempVideoFileModifier(String tempVideoFileDir, FFmpegService ffmpegService) {
-        this.tempVideoFileDir = tempVideoFileDir;
-        File dir = new File(tempVideoFileDir);
-        FileUtil.mkdir(dir);
+    private final FFmpegService ffmpegService;
+
+    public GenerateTempVideoFileModifier(String uploadDir, String module, FFmpegService ffmpegService) {
+        this.uploadDir= uploadDir;
+        this.module = module;
+        if (!FileUtil.exist(uploadDir + '/' + module)) {
+            FileUtil.mkdir(uploadDir + '/' + module);
+        }
         this.ffmpegService = ffmpegService;
     }
 
@@ -46,17 +43,18 @@ public class GenerateTempVideoFileModifier implements ResultModifier {
         double frameRate = VideoConfigurationContext.getConfiguration().getFrameRate();
         String caseId = VideoConfigurationContext.getConfiguration().getCaseId();
 
-        String dirPath = tempVideoFileDir + File.separator + caseId;
+        String dirPath = uploadDir + '/' + module + '/' + caseId;
         FileUtil.mkdir(dirPath);
         // 将帧数对应的图片URL添加到视频帧信息中
         for (int i = 0; i < clips.size(); i++) {
             LegaVideoClipEntity videoClip = clips.get(i);
             // 获取视频的时间和位置
-            int startSecond =DateTimeValidator.convertToSeconds(videoClip.getStartFrame());
+            int startSecond = DateTimeValidator.convertToSeconds(videoClip.getStartFrame());
             int endSecond = DateTimeValidator.convertToSeconds(videoClip.getEndFrame());
 
             StopWatch stopWatch = StopWatch.create("生成视频帧图片URL");
-            String tempFilePath = dirPath + File.separator + IdUtil.simpleUUID() + cn.hutool.core.util.CharUtil.DOT + "mp4";
+            String filename = IdUtil.simpleUUID() + cn.hutool.core.util.CharUtil.DOT + "mp4";
+            String tempFilePath = dirPath + '/' + filename;
             stopWatch.start();
 //            try {
 //                ffmpegService.cutVideoWithCuda(videoPath, videoClip.getStartFrame(), videoClip.getEndFrame(), tempFilePath);
@@ -70,7 +68,7 @@ public class GenerateTempVideoFileModifier implements ResultModifier {
 
             stopWatch.stop();
             log.info("开始时间: {},结束时间:{},地址:{},耗时:{}s", startSecond, endSecond, tempFilePath, stopWatch.getTotalTimeSeconds());
-            videoClip.setTempVideoFilePath(tempFilePath);
+            videoClip.setTempVideoFilePath(module + '/' + caseId + '/' + filename);
         }
         return clips;
     }

@@ -2,6 +2,7 @@ package cn.szhg.videoanalysisweb.controller;
 
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import cn.szhg.videoanalysisweb.domain.entity.TreasureCaseEntity;
@@ -31,6 +32,8 @@ public class TreasureCaseController {
 
     private final TreasureVideoService treasureVideoService;
 
+    private final UploadService uploadService;
+
     /**
      * 视频浓缩系统-新建专案并推理携带的视频  (需要caseId)
      */
@@ -38,14 +41,14 @@ public class TreasureCaseController {
     public Result<Boolean> submitTaskNewCaseAndAnalysisVideo(@RequestBody TreasureCaseEntity treasureCase) throws Exception {
 
         //判断是否是win
-        if (System.getProperty("os.name").toLowerCase().contains("win")) {
-            List<TreasureVideoEntity> fileList= treasureCase.getFileList().stream().map(treasureVideo -> {
-                String[]  splits= treasureVideo.getFilePath().split("/");
-                treasureVideo.setFilePath("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\tduckUpload\\"+splits[splits.length-1]);
-                return treasureVideo;
-            }).toList();
-            treasureCase.setFileList(fileList);
-        }
+//        if (System.getProperty("os.name").toLowerCase().contains("win")) {
+//            List<TreasureVideoEntity> fileList= treasureCase.getFileList().stream().map(treasureVideo -> {
+//                String[]  splits= treasureVideo.getFilePath().split("/");
+//                treasureVideo.setFilePath("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\tduckUpload\\"+splits[splits.length-1]);
+//                return treasureVideo;
+//            }).toList();
+//            treasureCase.setFileList(fileList);
+//        }
 
 
         // 存储基本信息

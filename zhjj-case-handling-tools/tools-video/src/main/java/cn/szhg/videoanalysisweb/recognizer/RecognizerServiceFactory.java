@@ -1,5 +1,6 @@
 package cn.szhg.videoanalysisweb.recognizer;
 
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
 import cn.szhg.videoanalysisweb.recognizer.filter.ConfidenceFilter;
 import cn.szhg.videoanalysisweb.recognizer.filter.FrameThreshFilter;
 import cn.szhg.videoanalysisweb.recognizer.filter.ProblemPlateFilter;
@@ -10,19 +11,16 @@ import cn.szhg.videoanalysisweb.recognizer.modifier.VideoFrameURLModifier;
 import cn.szhg.videoanalysisweb.recognizer.module.PlateModule;
 import cn.szhg.videoanalysisweb.recognizer.module.RecognizerModule;
 import cn.szhg.videoanalysisweb.recognizer.module.SealModule;
-import cn.szhg.videoanalysisweb.utils.SpringUtil;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import cn.szhg.videoanalysisweb.videoservice.service.FFmpegService;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.*;
 
 @Slf4j
 @Component
@@ -42,10 +40,12 @@ public class RecognizerServiceFactory {
 
 
     @Autowired
-    public void setPlateRecognizerServiceImpl(FFmpegService ffmpegServiceImpl) {
+    public void setPlateRecognizerServiceImpl(UploadService uploadService, FFmpegService ffmpegServiceImpl) {
         if (PlateRecognizerServiceImpl != null) {
             return;
         }
+        String uploadDir = uploadService.getUploadPath();
+        String remoteURL = uploadService.getRemoteUrl();
         // 车牌识别服务
         RecognizerService PlateRecognizerServiceImpl = new DefaultRecognizerServiceImpl();
         //1. 初始化识别模块
@@ -58,28 +58,31 @@ public class RecognizerServiceFactory {
         PlateRecognizerServiceImpl.addResultFilter(new ProblemPlateFilter());
         //3. 初始化修改器
         PlateRecognizerServiceImpl.addResultModifier(new PlateNameModifier());
-        PlateRecognizerServiceImpl.addResultModifier(new GenerateVideoFrameURLModifier(IMAGE_DIR));
-        PlateRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(PLATE_URL_PATH));
-        PlateRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(VIDEO_TEMP_DIR, ffmpegServiceImpl));
+        PlateRecognizerServiceImpl.addResultModifier(new GenerateVideoFrameURLModifier(uploadDir, VideoModuleConstant.IMAGE_MODULE));
+//        PlateRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(remoteURL));
+        PlateRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(uploadDir, VideoModuleConstant.VIDEO_TEMP_DIR, ffmpegServiceImpl));
         RecognizerServiceFactory.PlateRecognizerServiceImpl = PlateRecognizerServiceImpl;
     }
 
     @Autowired
-    public void setSealRecognizerServiceImpl(Onnx onnx, FFmpegService ffmpegServiceImpl) {
+    public void setSealRecognizerServiceImpl(UploadService uploadService, FFmpegService ffmpegServiceImpl) {
         if (SealRecognizerServiceImpl != null) {
             return;
         }
+        String uploadDir = uploadService.getUploadPath();
+        String remoteURL = uploadService.getRemoteUrl();
+        Onnx onnx = null;
         // 印章识别服务
         RecognizerService SealRecognizerServiceImpl = new DefaultRecognizerServiceImpl();
         List<RecognizerModule> sealRecognizerModules = new ArrayList<>();
-        sealRecognizerModules.add(new SealModule(onnx, IMAGE_DIR));
+        sealRecognizerModules.add(new SealModule(onnx, uploadDir, VideoModuleConstant.IMAGE_MODULE));
         SealRecognizerServiceImpl.init(sealRecognizerModules);
         //2. 初始化过滤器
         SealRecognizerServiceImpl.addResultFilter(new FrameThreshFilter(FRAME_THRESH));
         SealRecognizerServiceImpl.addResultFilter(new ConfidenceFilter(CONFIDENCE_THRESH));
         //3. 初始化修改器
-        SealRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(PLATE_URL_PATH));
-        SealRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(VIDEO_TEMP_DIR, ffmpegServiceImpl));
+//        SealRecognizerServiceImpl.addResultModifier(new VideoFrameURLModifier(remoteURL));
+        SealRecognizerServiceImpl.addResultModifier(new GenerateTempVideoFileModifier(uploadDir, VideoModuleConstant.VIDEO_TEMP_DIR, ffmpegServiceImpl));
         RecognizerServiceFactory.SealRecognizerServiceImpl = SealRecognizerServiceImpl;
     }
 

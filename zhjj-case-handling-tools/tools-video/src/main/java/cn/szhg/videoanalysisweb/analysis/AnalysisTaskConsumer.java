@@ -36,7 +36,7 @@ public class AnalysisTaskConsumer {
     private final TreasureVideoService treasureVideoService;
 
     @Autowired
-    public AnalysisTaskConsumer(AnalysisTaskQueue taskQueue, OCRCallService ocrCallService, OCRCallService ocrCallServiceImpl, TreasureVideoService treasureVideoService) {
+    public AnalysisTaskConsumer(AnalysisTaskQueue taskQueue, OCRCallService ocrCallServiceImpl, TreasureVideoService treasureVideoService) {
         this.taskQueue = taskQueue;
 
         this.ocrCallServiceImpl = ocrCallServiceImpl;

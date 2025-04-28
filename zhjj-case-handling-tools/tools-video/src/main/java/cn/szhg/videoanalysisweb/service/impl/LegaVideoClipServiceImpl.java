@@ -1,11 +1,12 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
 import cn.szhg.videoanalysisweb.domain.entity.TreasureCaseEntity;
 import cn.szhg.videoanalysisweb.domain.enums.CaseIdentifyType;
 import cn.szhg.videoanalysisweb.service.TreasureCaseService;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -37,20 +38,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-
-import static cn.szhg.videoanalysisweb.domain.constant.VideoPathOrDirConstants.*;
 
 @Service
 @Slf4j
@@ -63,6 +57,8 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
     @Lazy
     @Autowired
     public TreasureCaseService treasureCaseService;
+    @Autowired
+    public UploadService uploadService;
 
 
     @Override
@@ -99,6 +95,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
             );
         }
         List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        list.forEach(this::fillVO);
         // 获取list中LegaVideoClipEntity的start_time最大时间和最小时间 注入到placeMapVo的allEndTime 和allStartTime中
 
         // 获取list中LegaVideoClipEntity的start_time最大时间 返回 String
@@ -119,17 +116,24 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         return placeMapVo;
     }
 
+    private void fillVO(LegaVideoClipEntity legaVideoClipEntity) {
+        // 处理路径filePath，将/mydir/tduckUpload/18a642a6c5174665bf75900f1b7d20a2.mp4 转化为 /download/18a642a6c5174665bf75900f1b7d20a2.mp4
+        String filePath = legaVideoClipEntity.getFilePath();
+        if (filePath != null) {
+            String newFilePath = "/download/" + filePath;
+            legaVideoClipEntity.setFilePath(newFilePath);
+        }
+        String startFrameUrl = legaVideoClipEntity.getStartFrameUrl();
+        String endFrameUrl = legaVideoClipEntity.getEndFrameUrl();
+        legaVideoClipEntity.setStartFrameUrl(uploadService.getRemoteUrl(startFrameUrl));
+        legaVideoClipEntity.setEndFrameUrl(uploadService.getRemoteUrl(endFrameUrl));
+    }
+
     @Override
     public Result<List<LegaVideoClipEntity>> listLegaVideoClip(LegaVideoClipEntity videoClip) {
         List<LegaVideoClipEntity> list = baseMapper.getVideoClipList(videoClip);
-        // 处理路径filePath，将/mydir/tduckUpload/18a642a6c5174665bf75900f1b7d20a2.mp4 转化为 /download/18a642a6c5174665bf75900f1b7d20a2.mp4
-        for (LegaVideoClipEntity legaVideoClipEntity : list) {
-            String filePath = legaVideoClipEntity.getFilePath();
-            if (filePath != null && filePath.startsWith("/mydir/tduckUpload/")) {
-                String newFilePath = "/download/" + filePath.substring(filePath.lastIndexOf("/") + 1);
-                legaVideoClipEntity.setFilePath(newFilePath);
-            }
-        }
+        // 处理路径filePath，
+        list.forEach(this::fillVO);
         // 定义时间格式
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         // 对列表进行排序
@@ -193,6 +197,8 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
         LambdaQueryWrapper<LegaVideoClipEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.in(!videoIds.isEmpty(), LegaVideoClipEntity::getVideoId, videoIds);
         List<LegaVideoClipEntity> list = this.list(queryWrapper);
+        // 处理路径
+        list.forEach(this::fillVO);
 
         log.info("通过videoids 查询出所有的视频片段: {}", list);
         // 对list按video_id 分组
@@ -283,7 +289,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
                 w -> w.eq(LegaVideoClipEntity::getPlate, plate).or().eq(LegaVideoClipEntity::getPlateForeign, plate)
         );
         List<LegaVideoClipEntity> list = this.list(queryWrapper);
-
+        list.forEach(this::fillVO);
 
         for (LegaVideoClipEntity legaVideoClipEntity : list) {
             try {
@@ -292,7 +298,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
                 String endTime = legaVideoClipEntity.getEndTime();
                 String location = legaVideoClipEntity.getLocation();
                 String startFrameUrl = legaVideoClipEntity.getStartFrameUrl();
-                String endFrameUrl = legaVideoClipEntity.getEndFrameUrl();
+                String endFrameUrl =legaVideoClipEntity.getEndFrameUrl();
                 // 创建PlaceMapDto对象并添加到列表中
                 PlaceMapDto placeMapDto = new PlaceMapDto(startFrameUrl, time, location + "-进入");
                 PlaceMapDto placeMapDto2 = new PlaceMapDto(endFrameUrl, endTime, location + "-离开");
@@ -334,12 +340,12 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
 
     private String getVideoMergeFilePath(String caseId, String plate) {
         //判断合并文件目录夹是否存在
-        File caseDir = new File(VIDEO_MERGE_DIR + File.separator + caseId);
-        if (!caseDir.exists()) {
-            caseDir.mkdirs();
+        String casePath = uploadService.getUploadPath(VideoModuleConstant.VIDEO_MERGE_DIR + "/" + caseId);
+        if (!FileUtil.exist(casePath)) {
+            FileUtil.mkdir(casePath);
         }
         String filename = plate + ".mp4";
-        return VIDEO_MERGE_DIR + File.separator + caseId + File.separator + filename;
+        return uploadService.getUploadPath(casePath + "/" + filename);
     }
 
     @Override
@@ -381,7 +387,6 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
                 .contentLength(file.length())
                 .contentType((MediaType.parseMediaType("application/octet-stream")))
                 .body(resource);
-
     }
 
 
@@ -408,7 +413,9 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
             return;
         }
         String outFilePath = getVideoMergeFilePath(caseId, plate);
-        List<String> tempPaths = list.stream().map(LegaVideoClipEntity::getTempVideoFilePath).toList();
+        List<String> tempPaths = list.stream().map(
+                clip -> uploadService.getUploadPath(clip.getTempVideoFilePath())
+        ).toList();
         saveMergeVideoWithClips(outFilePath, tempPaths);
     }
 
@@ -416,7 +423,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
      * 合并视频
      *
      * @param outFilePath 文件输出路径
-     * @param paths        合并地址
+     * @param paths       合并地址
      */
     private void saveMergeVideoWithClips(String outFilePath, List<String> paths) {
         if (paths.isEmpty()) {
@@ -425,7 +432,7 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
 
         VideoUtils.mergeVideos(paths.toArray(new String[0]), outFilePath);
         log.info("合并后的视频地址: " + outFilePath);
-        for(String tempPath : paths) {
+        for (String tempPath : paths) {
             try {
                 FileUtil.del(tempPath);
             } catch (Exception e) {
@@ -438,15 +445,15 @@ public class LegaVideoClipServiceImpl extends ServiceImpl<LegaVideoClipMapper, L
 
     @Override
     public void deleteMergeVideoByCaseId(String caseId) {
-        Path dir = Paths.get(VIDEO_MERGE_DIR + File.separator + caseId);
-        FileUtil.del(dir);
+        // 删除合并视频
+        uploadService.remove(VideoModuleConstant.VIDEO_MERGE_DIR + "/" + caseId);
     }
 
 
     @Override
     public void deleteFrameImageFileByCaseId(String caseId) {
-        Path dir = Paths.get(IMAGE_DIR + File.separator + caseId);
-        FileUtil.del(dir);
+        //删除帧图片
+        uploadService.remove(VideoModuleConstant.IMAGE_MODULE + "/" + caseId);
     }
 
     @Override
