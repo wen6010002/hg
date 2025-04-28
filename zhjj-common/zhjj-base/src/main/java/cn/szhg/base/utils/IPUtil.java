@@ -48,4 +48,15 @@ public class IPUtil {
         }
         return ip;
     }
+
+    /**
+     * 获取真实请求地址
+     */
+    public static String getRequestURL(HttpServletRequest request) {
+        String requestURL = request.getHeader(GatewayConstants.X_REQUEST_URI);
+        if (requestURL == null || requestURL.length() == 0 || "unknown".equalsIgnoreCase(requestURL)) {
+            requestURL = request.getRequestURI();
+        }
+        return requestURL;
+    }
 }
