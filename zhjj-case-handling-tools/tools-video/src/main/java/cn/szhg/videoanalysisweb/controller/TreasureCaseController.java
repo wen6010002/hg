@@ -1,6 +1,8 @@
 package cn.szhg.videoanalysisweb.controller;
 
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
 import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 import cn.szhg.videoanalysisweb.storage.UploadService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +13,7 @@ import cn.szhg.videoanalysisweb.service.TreasureCaseService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,20 +44,20 @@ public class TreasureCaseController {
     public Result<Boolean> submitTaskNewCaseAndAnalysisVideo(@RequestBody TreasureCaseEntity treasureCase) throws Exception {
 
         //判断是否是win
-//        if (System.getProperty("os.name").toLowerCase().contains("win")) {
-//            List<TreasureVideoEntity> fileList= treasureCase.getFileList().stream().map(treasureVideo -> {
-//                String[]  splits= treasureVideo.getFilePath().split("/");
-//                treasureVideo.setFilePath("C:\\Users\\10045\\IdeaProjects\\szhg-zhjj3\\tduckUpload\\"+splits[splits.length-1]);
-//                return treasureVideo;
-//            }).toList();
-//            treasureCase.setFileList(fileList);
-//        }
+        List<TreasureVideoEntity> fileList = treasureCase.getFileList().stream().map(treasureVideo -> {
+            String filePath = treasureVideo.getFilePath();
+            if (StringUtils.isNotBlank(filePath)) {
+                treasureVideo.setFilePath(VideoModuleConstant.VIDEO_MODULE + '/' + FileUtil.getName(filePath));
+            }
+            return treasureVideo;
+        }).toList();
+        treasureCase.setFileList(fileList);
 
 
         // 存储基本信息
         String id = treasureCaseService.saveOrUpdateCaseInfo(treasureCase);
         // 注意放入队列和将数据插入到数据库中不能放在一个方法中不然可能会造成数据库数据不一致的问题
-        if (StrUtil.isNotBlank(id)){
+        if (StrUtil.isNotBlank(id)) {
             treasureVideoService.asyncAnalysisVideo(id);
         }
         return Result.success(Boolean.TRUE);
@@ -85,7 +88,7 @@ public class TreasureCaseController {
      * 返回解析视频的进度信息
      */
     @GetMapping("/info/{caseId}")
-    public Result<TreasureCaseEntity> caseInfo(@PathVariable("caseId") String caseId){
+    public Result<TreasureCaseEntity> caseInfo(@PathVariable("caseId") String caseId) {
         return Result.success(treasureCaseService.getCaseInfo(caseId));
     }
 
@@ -96,7 +99,6 @@ public class TreasureCaseController {
     public Result<String> update(@RequestBody TreasureCaseEntity treasureCase) throws Exception {
         return Result.success(treasureCaseService.saveOrUpdateCaseInfo(treasureCase));
     }
-
 
 
 }
