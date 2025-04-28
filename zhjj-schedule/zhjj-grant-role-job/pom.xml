@@ -41,5 +41,9 @@
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-mysql</artifactId>
         </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-rpc</artifactId>
+        </dependency>
     </dependencies>
 </project>

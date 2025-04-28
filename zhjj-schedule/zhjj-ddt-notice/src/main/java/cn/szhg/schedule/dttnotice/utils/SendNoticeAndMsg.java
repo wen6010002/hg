@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -18,25 +19,22 @@ import java.util.stream.Collectors;
 public class SendNoticeAndMsg {
 
     @DubboReference(version = "1.0.0")
-    private  NoticeFacadeService noticeFacadeService;
+    private NoticeFacadeService noticeFacadeService;
 
     private final UserMapper userMapper;
 
 
-
-
-
-    public Boolean sendMsg(){
+    public Boolean sendMsg() {
         // 查询 信息数据监督科 人员信息
-        List<Map<String,String>> peopleList = userMapper.queryXinxiShuJuJianDuKePeople();
+        List<Map<String, String>> peopleList = userMapper.queryXinxiShuJuJianDuKePeople();
         // 转化为 map key：santongyiid value：username
 
         Map<String, String> peopleMap = peopleList.stream().filter(i -> Arrays.asList(UserConstant.userNames).contains(i.get("id")))
                 .collect(Collectors.toMap(map -> map.get("id"), map -> map.get("username")));
         // 发送短信 给 信息数据监督科
-        peopleMap.forEach((String relUid,String username)->{
+        peopleMap.forEach((String relUid, String username) -> {
             log.info("发送了短信至" + relUid + " " + username);
-            log.info("内容为:" + "线索推送成功"+"线索推送成功");
+            log.info("内容为:" + "线索推送成功" + "线索推送成功");
             noticeFacadeService.sendH2012Notice(relUid, username, "智慧纪检：线索推送成功");
             noticeFacadeService.sendMsg(relUid, username, "智慧纪检：线索推送成功");
 //            msgFeignClient.sendMsgCode(username, relUid, "智慧纪检：线索推送成功");
@@ -50,7 +48,7 @@ public class SendNoticeAndMsg {
     /**
      * @Parm mapResult
      */
-    public void sendNotice(List<Map<String, String>> mapResult){
+    public void sendNotice(List<Map<String, String>> mapResult) {
         // 遍历模型
         for (Map<String, String> map : mapResult) {
             String model_code = map.get("model_code");
@@ -61,12 +59,12 @@ public class SendNoticeAndMsg {
             log.info("查询需要通知的人");
             List<Map<String, String>> notices = userMapper.PrepareNotice(model_code, customs_code);
             HashMap<String, String> finalMap = new HashMap<>();
-            finalMap.put("id","bb93eb63-43fb-4578-89e5-8c4da206e9f5");
-            finalMap.put("username","5398690");
-            finalMap.put("name",notices.get(0).get("name"));
+            finalMap.put("id", "bb93eb63-43fb-4578-89e5-8c4da206e9f5");
+            finalMap.put("username", "5398690");
+            finalMap.put("name", notices.get(0).get("name"));
             log.info(map.toString());
             // 发通知
-            if (notices.isEmpty()){
+            if (notices.isEmpty()) {
                 log.info("{} {}: 没有需要发送的通知", model_code, customs_code);
                 continue;
             }
@@ -75,8 +73,8 @@ public class SendNoticeAndMsg {
                 String id = notice.get("id");
                 String username = notice.get("username");
                 String name = notice.get("name");
-                String detailContent = (status.equals("0")?
-                        "智慧纪检提醒您，" + name + "有" + count + "条新线索未处理。":
+                String detailContent = (status.equals("0") ?
+                        "智慧纪检提醒您，" + name + "有" + count + "条新线索未处理。" :
                         "智慧大脑系统更新，自动排除" + name + "。线索" + count + "条");
                 log.info("发送了通知: 《" + detailContent + "》给" + id + " " + username);
                 //msgFeignClient.sendNotice(detailContent, detailContent, id, username);
