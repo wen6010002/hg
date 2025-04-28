@@ -11,4 +11,5 @@ public interface VideoModuleConstant {
     String VIDEO_TEMP_DIR = "temp";
     String VIDEO_MERGE_DIR = "merge";
     String IMAGE_MODULE = "images";
+    String CHUNK_TEMP_DIR = "chunk-tmp";
 }
