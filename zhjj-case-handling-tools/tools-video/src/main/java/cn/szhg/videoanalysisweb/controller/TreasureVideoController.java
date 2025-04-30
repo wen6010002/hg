@@ -108,6 +108,7 @@ public class TreasureVideoController {
             // 获取文件拓展名称
             String videoName = str + CharUtil.DOT + FileUtil.extName(file.getOriginalFilename());
             String videoPath = uploadService.upload(file, VideoModuleConstant.VIDEO_MODULE + "/" + videoName);
+
             log.info("视频上传地址:{}", videoPath);
             String imageName = str + CharUtil.DOT + "jpg";
             String imagePath = uploadService.getUploadPath(VideoModuleConstant.VIDEO_MODULE + "/" + imageName);
@@ -238,15 +239,8 @@ public class TreasureVideoController {
             @RequestParam("identifier") String identifier,
             @RequestParam("filename") String filename) throws IOException {
 
-        // 创建临时目录
-        File tempDir = new File(tempUploadDir, identifier);
-        if (!tempDir.exists()) {
-            tempDir.mkdirs();
-        }
 
-        // 保存分片
-        File chunkFile = new File(tempDir, String.valueOf(chunkNumber));
-        file.transferTo(chunkFile);
+        uploadService.upload(file,VideoModuleConstant.CHUNK_TEMP_DIR+'/'+identifier+'/'+String.valueOf(chunkNumber));
 
         return ResponseEntity.ok().build();
     }
@@ -255,7 +249,7 @@ public class TreasureVideoController {
     @PostMapping("/merge")
     public ResponseEntity<?> mergeChunks(@RequestBody MergeRequest request) throws Exception {
 
-        File tempDir = new File(tempUploadDir, request.getMd5());
+        String tempDir = uploadService.getUploadPath(VideoModuleConstant.CHUNK_TEMP_DIR+'/'+request.getMd5());
         // 使用 IdUtil.simpleUUID() 生成一个简单的 UUID
         String str = IdUtil.simpleUUID();
         // 获取文件拓展名称
@@ -282,7 +276,7 @@ public class TreasureVideoController {
         }
 
         // 删除临时目录
-        FileUtils.deleteDirectory(tempDir);
+        FileUtil.del(tempDir);
 
         String imageName = str + CharUtil.DOT + "jpg";
         String imagePath = finalUploadDir + "/" + imageName;

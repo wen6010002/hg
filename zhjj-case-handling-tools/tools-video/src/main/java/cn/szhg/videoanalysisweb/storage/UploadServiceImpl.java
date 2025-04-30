@@ -28,7 +28,7 @@ public class UploadServiceImpl implements UploadService {
     @PostConstruct
     public void init() {
         // 1. 归一化 '/'
-        dirPath = FileUtil.normalize(dirPath);
+        dirPath =FileUtil.getAbsolutePath(FileUtil.normalize(dirPath));
         // 判断目录是否存在，不存在时创建
         File dir = new File(dirPath);
         if (!FileUtil.exist(dir)) {
