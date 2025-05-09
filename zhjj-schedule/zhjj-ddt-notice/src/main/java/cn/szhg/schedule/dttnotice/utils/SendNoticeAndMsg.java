@@ -1,7 +1,12 @@
 package cn.szhg.schedule.dttnotice.utils;
 
 
+import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.service.SysUserDeptFacadeService;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.notice.service.NoticeFacadeService;
+import cn.szhg.base.response.MultiResponse;
+import cn.szhg.base.utils.RemoteCallWrapper;
 import cn.szhg.schedule.dttnotice.domain.constant.UserConstant;
 import cn.szhg.schedule.dttnotice.infrastructure.mysql.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -18,21 +23,29 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SendNoticeAndMsg {
 
-    @DubboReference(version = "1.0.0")
-    private NoticeFacadeService noticeFacadeService;
+
+    private final NoticeFacadeService noticeFacadeService;
+
+    private final SysUserDeptFacadeService sysUserDeptFacadeService;
+
+    private final SysUserFacadeService sysUserFacadeService;
 
     private final UserMapper userMapper;
 
 
     public Boolean sendMsg() {
         // 查询 信息数据监督科 人员信息
-        List<Map<String, String>> peopleList = userMapper.queryXinxiShuJuJianDuKePeople();
+        MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserDeptFacadeService::getUsersByDeptId, "1912039923256115201");
+        if (!userInfoList.getSuccess()) {
+            log.info("没有查询到信息数据监督科人员信息");
+            return Boolean.FALSE;
+        }
         // 转化为 map key：santongyiid value：username
-
-        Map<String, String> peopleMap = peopleList.stream().filter(i -> Arrays.asList(UserConstant.userNames).contains(i.get("id")))
-                .collect(Collectors.toMap(map -> map.get("id"), map -> map.get("username")));
+        Map<String, String> userMap = userInfoList.getDatas().stream()
+                .filter(i -> Arrays.asList(UserConstant.userNames).contains(i.getUserSantongyiId()))
+                .collect(Collectors.toMap(UserInfo::getUserSantongyiId, UserInfo::getUsername));
         // 发送短信 给 信息数据监督科
-        peopleMap.forEach((String relUid, String username) -> {
+        userMap.forEach((String relUid, String username) -> {
             log.info("发送了短信至" + relUid + " " + username);
             log.info("内容为:" + "线索推送成功" + "线索推送成功");
             noticeFacadeService.sendH2012Notice(relUid, username, "智慧纪检：线索推送成功");
@@ -58,28 +71,46 @@ public class SendNoticeAndMsg {
             // 查询需要通知的人
             log.info("查询需要通知的人");
             List<Map<String, String>> notices = userMapper.PrepareNotice(model_code, customs_code);
-            HashMap<String, String> finalMap = new HashMap<>();
-            finalMap.put("id", "bb93eb63-43fb-4578-89e5-8c4da206e9f5");
-            finalMap.put("username", "5398690");
-            finalMap.put("name", notices.get(0).get("name"));
-            log.info(map.toString());
-            // 发通知
+
+            List<String> ids = notices.stream()
+                    .map(i -> i.get("id"))
+                    .toList();
+            // 查询用户信息
+            MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserFacadeService::getUserInfoByUserIds, ids);
+            Map<String, UserInfo> userMap = userInfoList.getDatas().stream()
+                    .collect(Collectors.toMap(UserInfo::getUserId, u -> u));
+            // 使用交集补充用户信息
+            notices = notices.stream()
+                    .filter(i -> userMap.containsKey(i.get("id")))
+                    .peek(m -> {
+                        m.put("username", userMap.get(m.get("id")).getUsername());
+                        m.put("santongyiId", userMap.get(m.get("id")).getUserSantongyiId());
+                    })
+                    .collect(Collectors.toCollection(ArrayList::new));
             if (notices.isEmpty()) {
-                log.info("{} {}: 没有需要发送的通知", model_code, customs_code);
+                log.info("{} {}: 没有找到人", model_code, customs_code);
                 continue;
             }
+            HashMap<String, String> finalMap = new HashMap<>();
+            finalMap.put("santongyiId", "bb93eb63-43fb-4578-89e5-8c4da206e9f5");
+            finalMap.put("username", "5398690");
+
+            finalMap.put("name", Optional.of(notices).map(List::getFirst).map(m -> m.get("name")).orElse(""));
+            log.info(map.toString());
+
             notices.add(finalMap);
             for (Map<String, String> notice : notices) {
-                String id = notice.get("id");
+                String id = notice.get("santongyiId");
                 String username = notice.get("username");
                 String name = notice.get("name");
                 String detailContent = (status.equals("0") ?
                         "智慧纪检提醒您，" + name + "有" + count + "条新线索未处理。" :
+
                         "智慧大脑系统更新，自动排除" + name + "。线索" + count + "条");
                 log.info("发送了通知: 《" + detailContent + "》给" + id + " " + username);
-                //msgFeignClient.sendNotice(detailContent, detailContent, id, username);
                 noticeFacadeService.sendH2012Notice(id, username, detailContent);
             }
+
         }
 
     }

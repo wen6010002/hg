@@ -11,32 +11,32 @@
     </resultMap>
 
     <select id="SelectNotify" resultMap="mapResult1">
-        SELECT
-            model_code,
-            count,
-            customs_code,
-            STATUS,
-            version
-        FROM
-            zhjj_analysis_result.model_notify
-        WHERE
-            STATUS = 0 or STATUS = 2
+        SELECT model_code,
+               count,
+               customs_code,
+               STATUS,
+               version
+        FROM zhjj_analysis_result.model_notify
+        WHERE STATUS = 0
+           or STATUS = 2
     </select>
 
 
     <update id="UpdateNotify">
         UPDATE zhjj_analysis_result.model_notify
-        SET STATUS = 1, update_by=#{update_by}
-        WHERE
-            (STATUS = 0 ) and (version = 0 or version is null )
+        SET STATUS   = 1,
+            update_by=#{update_by}
+        WHERE (STATUS = 0)
+          and (version = 0 or version is null)
     </update>
 
 
     <update id="UpdateNotifyTwo">
         UPDATE zhjj_analysis_result.model_notify
-        SET STATUS = 3, update_by=#{update_by}
-        WHERE
-            (STATUS = 2 ) and (version = 0 or version is null )
+        SET STATUS   = 3,
+            update_by=#{update_by}
+        WHERE (STATUS = 2)
+          and (version = 0 or version is null)
     </update>
 
 
@@ -48,34 +48,25 @@
         <result property="name" column="name"/>
     </resultMap>
     <select id="PrepareNotice" resultMap="mapResult2">
-        SELECT
-            DISTINCT t3.user_santongyi_id,
-                     t3.username,
-                     t2.code,
-                     t1.customs_code,
-                     t2.name
-        FROM
-            zhjj_analysis_result.sys_user_model_custom t1
-                LEFT JOIN zhjj_analysis_result.sys_menu t2 ON t1.model_id = t2.id
-                LEFT JOIN zhjj_oa.sys_user t3 ON t1.user_id = t3.id
-        WHERE t2.del_flag = 0 and t3.del_flag = 0
-          and t2.code = #{model_code} and t1.customs_code = #{customs_code}
+        SELECT DISTINCT t1.user_id as user_santongyi_id,
+                        t2.code,
+                        t1.customs_code,
+                        t2.name
+        FROM zhjj_analysis_result.sys_user_model_custom t1
+                 LEFT JOIN zhjj_analysis_result.sys_menu t2 ON t1.model_id = t2.id
+        WHERE t2.del_flag = 0
+          and t2.code = #{model_code}
+          and t1.customs_code = #{customs_code}
 
     </select>
 
     <select id="SelectUserIdByStatus" resultType="java.lang.String">
-        SELECT
-            DISTINCT user_id
-        FROM
-            zhjj_analysis_result.sys_user_model_custom
-        WHERE
-            customs_code IN
-        (SELECT
-             customs_code
-         FROM
-             zhjj_analysis_result.model_notify
-         WHERE
-             status=0)
+        SELECT DISTINCT user_id
+        FROM zhjj_analysis_result.sys_user_model_custom
+        WHERE customs_code IN
+              (SELECT customs_code
+               FROM zhjj_analysis_result.model_notify
+               WHERE status = 0)
     </select>
 
     <resultMap id="mapResult3" type="java.util.HashMap">
@@ -85,25 +76,23 @@
 
     <select id="SelectUserListById" resultMap="mapResult3">
         SELECT
-            user_santongyi_id,username
+        user_santongyi_id,username
         FROM
-            sys_user
+        sys_user
         where
-            id IN
+        id IN
         <foreach collection="list" item="userId" index="index"
-                           open="(" close=")" separator=",">
+                 open="(" close=")" separator=",">
             #{userId}
         </foreach>
     </select>
 
-    <select id="queryXinxiShuJuJianDuKePeople" resultMap="mapResult3">
-        SELECT
-            DISTINCT sys_user.user_santongyi_id,
-                     sys_user.username
-        FROM
-            sys_user
-                JOIN sys_user_dept ON sys_user.id = sys_user_dept.user_id
-        WHERE
-            sys_user_dept.dept_id = '9cbd534cef0240a5a99518492a12fdea'  AND sys_user_dept.del_flag = 0
-    </select>
+<!--    <select id="queryXinxiShuJuJianDuKePeople" resultMap="mapResult3">-->
+<!--        SELECT DISTINCT sys_user.user_santongyi_id,-->
+<!--                        sys_user.username-->
+<!--        FROM sys_user-->
+<!--                 JOIN sys_user_dept ON sys_user.id = sys_user_dept.user_id-->
+<!--        WHERE sys_user_dept.dept_id = '9cbd534cef0240a5a99518492a12fdea'-->
+<!--          AND sys_user_dept.del_flag = 0-->
+<!--    </select>-->
 </mapper>

@@ -23,5 +23,5 @@ public interface UserMapper {
 
     List<Map<String,String>>  SelectUserListById(@Param("list") List<String> userNeedNoticeList);
 
-    List<Map<String,String>> queryXinxiShuJuJianDuKePeople();
+//    List<Map<String,String>> queryXinxiShuJuJianDuKePeople();
 }

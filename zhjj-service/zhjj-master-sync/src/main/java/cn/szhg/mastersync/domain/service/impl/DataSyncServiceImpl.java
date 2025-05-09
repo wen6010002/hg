@@ -224,7 +224,7 @@ public class DataSyncServiceImpl implements DataSyncService {
         int batchSize = 500;
         //新增
         for (int i = 0; i < insertDepts.size(); i += batchSize) {
-            int end = Math.min(i + batchSize, depts.size());
+            int end = Math.min(i + batchSize, insertDepts.size());
             List<SysDept> subList = insertDepts.subList(i, end);
             transactionTemplate.execute(status -> {
                 try {
@@ -242,7 +242,7 @@ public class DataSyncServiceImpl implements DataSyncService {
 
         //更新
         for (int i = 0; i < updateDepts.size(); i += batchSize) {
-            int end = Math.min(i + batchSize, depts.size());
+            int end = Math.min(i + batchSize, updateDepts.size());
             List<SysDept> subList = updateDepts.subList(i, end);
             transactionTemplate.execute(status -> {
                 try {
