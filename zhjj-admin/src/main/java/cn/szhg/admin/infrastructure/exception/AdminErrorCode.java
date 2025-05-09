@@ -16,7 +16,8 @@ public enum AdminErrorCode implements ErrorCode {
     USER_CACHE_GENERATE_FAIL("USER_CACHE_GENERATE_FAIL", "用户缓存生成失败"),
     ROLE_NOT_FOUND("ROLE_NOT_FOUND", "角色不存在"),
     PERMISSION_NOT_FOUND("PERMISSION_NOT_FOUND", "权限不存在"),
-    MENU_NOT_FOUND("MENU_NOT_FOUND", "菜单不存在");
+    MENU_NOT_FOUND("MENU_NOT_FOUND", "菜单不存在"),
+    USER_DEPT_NOT_EXIST("USER_DEPT_NOT_EXIST","用户部门消息不存在" );
     private String code;
 
     private String message;

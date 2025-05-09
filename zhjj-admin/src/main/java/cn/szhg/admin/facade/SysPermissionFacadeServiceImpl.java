@@ -34,41 +34,12 @@ public class SysPermissionFacadeServiceImpl implements SysPermissionFacadeServic
 
     @Autowired
     private SysPermissionService sysPermissionService;
-    @Autowired
-    private SysUserService sysUserService;
-
-
-    @Override
-    public MultiResponse<PermissionInfo> getPermissionInfoByUsername(String username){
-        // 1.根据用户名查询用户信息
-        String userId = sysUserService.getUserIdByUsername(username);
-        if (userId == null) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        // 2.根据用户ID查询权限信息
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByUserId(userId);
-        return MultiResponse.of(permissions);
-    }
 
     @Override
     public PageResponse<PermissionInfo> pageQuery(PermissionPageQueryRequest request) {
         return sysPermissionService.pageQuery(request);
     }
 
-    @Override
-    public MultiResponse<PermissionInfo> getPermissionInfoByUserId(String userId) {
-        // 1.根据用户ID查询权限信息
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByUserId(userId);
-        return MultiResponse.of(permissions);
-    }
-
-    @Override
-    public MultiResponse<PermissionInfo> getPermissionInfoByRoleId(String roleId) {
-        // 1.根据角色ID查询权限信息
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByRoleId(roleId);
-        // 2.转换为VO对象
-        return MultiResponse.of(permissions);
-    }
 
     @Override
     public SingleResponse<PermissionInfo> getPermissionInfoById(String permissionId) {
@@ -79,11 +50,5 @@ public class SysPermissionFacadeServiceImpl implements SysPermissionFacadeServic
             return SingleResponse.fail(AdminErrorCode.PERMISSION_NOT_FOUND);
         }
         return SingleResponse.of(SysPermissionConvertor.INSTANCE.mapToVo(permission));
-    }
-    @Override
-    public SingleResponse<Boolean> updateRolePermissions(String roleId, List<String> permissionIds) {
-        // 1.更新角色权限
-        boolean result = sysPermissionService.updateRolePermissions(roleId, permissionIds);
-        return SingleResponse.of(result);
     }
 }

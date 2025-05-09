@@ -1,6 +1,7 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.szhg.admin.domain.constant.CacheNameConstant;
+import cn.szhg.admin.domain.entity.SysUserDept;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.service.SysPermissionService;
@@ -19,10 +20,13 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.PostConstruct;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author 30597
@@ -32,45 +36,21 @@ import java.time.Duration;
 @Service
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         implements SysUserService {
-
-
-    @Override
-    @Cached(name = CacheNameConstant.USER_INFO_CACHE_ID, key = "#username", expire = CacheNameConstant.USER_INFO_CACHE_EXPIRE,cacheType = CacheType.BOTH)
-    public String getUserIdByUsername(String username) {
-        return this.lambdaQuery()
-                .select(SysUser::getId)
-                .eq(SysUser::getUsername, username)
-                .oneOpt()
-                .map(SysUser::getId)
-                .orElse(null);
-    }
-
-    @Override
-    public String getUsernameByUserId(String userId) {
-        return this.lambdaQuery()
-                .select(SysUser::getUsername)
-                .eq(SysUser::getId, userId)
-                .oneOpt()
-                .map(SysUser::getUsername)
-                .orElse(null);
-    }
-
-
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
         if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
             return PageResponse.empty();
         }
         Page<SysUser> page = new Page<>(request.getCurrentPage(), request.getPageSize());
-        SysUser result = SysUserConvertor.INSTANCE.mapToEntity(request);
-        QueryWrapper<SysUser> wrapper = new QueryWrapper<>(result);
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StringUtils.isNotBlank(request.getUserId()), SysUser::getId, request.getUserId());
+        wrapper.eq(StringUtils.isNotBlank(request.getUsername()), SysUser::getUsername, request.getUsername());
+        wrapper.like(StringUtils.isNotBlank(request.getRealname()), SysUser::getRealname, request.getRealname());
+        wrapper.like(StringUtils.isNotBlank(request.getPhone()), SysUser::getPhone, request.getPhone());
+        wrapper.like(StringUtils.isNotBlank(request.getRankName()), SysUser::getRankName, request.getRankName());
+        wrapper.like(StringUtils.isNotBlank(request.getPositionName()), SysUser::getPositionName, request.getPositionName());
         Page<SysUser> userPage = this.page(page, wrapper);
         return PageResponse.of(userPage.getRecords(), (int) userPage.getTotal(), request.getPageSize(), request.getCurrentPage());
-    }
-
-    @Override
-    public SysUser findById(String userId) {
-        return this.getById(userId);
     }
 
     @Override
@@ -80,6 +60,14 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         return this.getOne(wrapper);
     }
 
+    @Override
+    public List<SysUser> getUsersByUserSantongyiId(List<String> userSantongyiIds) {
+        if (userSantongyiIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return this.lambdaQuery().in(SysUser::getUserSantongyiId, userSantongyiIds).list();
+    }
 
 }
 

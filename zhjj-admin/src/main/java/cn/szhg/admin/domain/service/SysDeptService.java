@@ -19,6 +19,4 @@ public interface SysDeptService extends IService<SysDept> {
     List<TreeNode> getAllDeptTreeList();
 
     List<SysDept> getByUserId(String userId);
-
-    PageResponse<DeptInfo> pageQuery(DeptPageQueryRequest request);
 }

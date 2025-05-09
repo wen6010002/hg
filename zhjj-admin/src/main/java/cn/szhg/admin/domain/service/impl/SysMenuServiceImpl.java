@@ -5,6 +5,7 @@ import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
 import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.admin.domain.service.SysPermissionService;
+import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
@@ -39,7 +40,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         implements SysMenuService {
 
     @Autowired
-    private SysPermissionService sysPermissionService;
+    private SysRolePermissionService sysRolePermissionService;
 
     @Autowired
     private CacheManager cacheManager;
@@ -98,7 +99,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     @Override
     public List<String> getMenuIdsByUserId(String userId, String type) {
         // 1.查询用户对应的权限
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByUserId(userId);
+        List<PermissionInfo> permissions = sysRolePermissionService.getPermissionsByUserId(userId);
 
         if (permissions.isEmpty()) {
             return new ArrayList<>();
@@ -135,7 +136,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     @Override
     public List<MenuInfo> getMenusByRoleId(String roleId, String type) {
         // 1.查询角色对应的权限
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByRoleId(roleId);
+        List<PermissionInfo> permissions = sysRolePermissionService.getPermissionsByRoleId(roleId);
         List<String> permissionIds = permissions.stream()
                 .map(PermissionInfo::getId)
                 .collect(Collectors.toList());

@@ -14,11 +14,4 @@ import java.util.List;
 @Mapper
 public interface SysPermissionMapper extends BaseMapper<SysPermission> {
 
-    /**
-     * 根据角色ID获取权限Id列表
-     *
-     * @param roleIds 角色ID列表
-     * @return 权限列表
-     */
-    List<SysPermission> getPermissionIdsByRoleId(@Param("roleId") String roleId);
-} 
+}

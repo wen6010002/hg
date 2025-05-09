@@ -63,17 +63,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
         return this.baseMapper.getByUserId(userId);
     }
 
-    @Override
-    public PageResponse<DeptInfo> pageQuery(DeptPageQueryRequest request) {
-        if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
-            return PageResponse.empty();
-        }
-        Page<SysDept> page = new Page<>(request.getCurrentPage(), request.getPageSize());
-        SysDept query = SysDeptConvertor.INSTANCE.mapToEntity(request);
-        QueryWrapper<SysDept> queryWrapper = new QueryWrapper<>(query);
-        Page<SysDept> sysDeptPage = this.baseMapper.selectPage(page, queryWrapper);
-        return PageResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDeptPage.getRecords()), (int) sysDeptPage.getTotal(), request.getPageSize(), request.getCurrentPage());
-    }
+
 }
 
 

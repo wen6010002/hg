@@ -25,15 +25,5 @@
         create_time,create_by,update_time,
         update_by,del_flag,version
     </sql>
-    <select id="getRoleIdsByUserId" resultType="java.lang.String" parameterType="java.lang.String">
-        select distinct r.id
-        from sys_role r join sys_user_role ur on r.id = ur.role_id
-        where ur.user_id = #{userId}
-    </select>
-    <select id="getRolesByUserId" resultType="cn.szhg.admin.domain.entity.SysRole"
-            parameterType="java.lang.String">
-        select distinct r.*
-        from sys_role r join sys_user_role ur on r.id = ur.role_id
-        where ur.user_id = #{userId} and r.del_flag = '0'
-    </select>
+
 </mapper> 

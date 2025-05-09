@@ -29,24 +29,6 @@ public class SysRoleFacadeServiceImpl implements SysRoleFacadeService {
 
 
     @Override
-    public MultiResponse<RoleInfo> getRoleInfoByUserId(String userId) {
-        log.info("查询用户ID为{}的角色信息", userId);
-        // 1.根据用户ID查询角色信息
-        List<RoleInfo> roleInfos = sysRoleService.getRolesByUserId(userId);
-        // 目前先返回空结果
-        return MultiResponse.of(roleInfos);
-    }
-
-    @Override
-    public MultiResponse<RoleInfo> getRoleInfoByUsername(String username) {
-        log.info("查询用户名为{}的角色信息", username);
-        // 1.根据用户名查询角色信息
-        List<RoleInfo> roleInfos = sysRoleService.getRolesByUsername(username);
-        return MultiResponse.of(roleInfos);
-    }
-
-
-    @Override
     public SingleResponse<RoleInfo> getRoleInfoById(String roleId) {
         log.info("查询角色ID为{}的角色信息", roleId);
         // 查询角色信息
@@ -64,9 +46,5 @@ public class SysRoleFacadeServiceImpl implements SysRoleFacadeService {
         return sysRoleService.pageQuery(request);
     }
 
-    @Override
-    public SingleResponse<Boolean> updateUserRoles(String userId, List<String> roleIds){
-        boolean result = sysRoleService.updateUserRoles(userId, roleIds);
-        return SingleResponse.of(result);
-    }
+
 }

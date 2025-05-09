@@ -1,7 +1,14 @@
 package cn.szhg.admin.domain.service;
 
+import cn.szhg.admin.domain.entity.SysDept;
+import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.SysUserDept;
+import cn.szhg.api.admin.request.DeptPageQueryRequest;
+import cn.szhg.api.admin.response.data.UserDeptInfo;
+import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
 * @author 30597
@@ -9,5 +16,22 @@ import com.baomidou.mybatisplus.extension.service.IService;
 * @createDate 2025-04-14 10:40:01
 */
 public interface SysUserDeptService extends IService<SysUserDept> {
+
+    /**
+     * 根据用户ID获取部门列表
+     *
+     * @param userId 用户ID
+     * @return 部门列表
+     */
+    List<SysDept> getDeptsByUserId(String userId);
+
+    /**
+     * 根据部门ID获取用户列表
+     *
+     * @param deptId 部门ID
+     * @return 用户列表
+     */
+    List<SysUser> getUsersByDeptId(String deptId);
+
 
 }

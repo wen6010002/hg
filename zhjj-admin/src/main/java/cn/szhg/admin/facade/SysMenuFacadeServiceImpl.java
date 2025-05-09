@@ -46,18 +46,6 @@ public class SysMenuFacadeServiceImpl implements SysMenuFacadeService {
         return MultiResponse.of(sysMenuVoList);
     }
 
-    @Override
-    public MultiResponse<MenhuMenuVo> getMenhuMenusByUsername(String username) {
-        // 1.根据用户名查询用户ID
-        String userId = sysUserService.getUserIdByUsername(username);
-        if (userId == null) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        // 获取门户导航栏菜单并判断是否能进行访问
-        List<MenhuMenuVo> sysMenuVoList = sysMenuService.getMenhuMenu(userId);
-        return MultiResponse.of(sysMenuVoList);
-    }
-
 
     @Override
     public MultiResponse<MenuInfo> getMenuInfosByUserId(String userId, String type) {
@@ -66,16 +54,6 @@ public class SysMenuFacadeServiceImpl implements SysMenuFacadeService {
         return MultiResponse.of(menuInfoList);
     }
 
-    @Override
-    public MultiResponse<MenuInfo> getMenuInfosByUsername(String username, String type) {
-        String userId = sysUserService.getUserIdByUsername(username);
-        if (userId == null) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        // 获取用户菜单信息
-        List<MenuInfo> menuInfoList = sysMenuService.getMenusByUserId(userId, type);
-        return MultiResponse.of(menuInfoList);
-    }
 
     @Override
     public MultiResponse<MenuInfo> getMenuByRoleId(String roleId, String type) {

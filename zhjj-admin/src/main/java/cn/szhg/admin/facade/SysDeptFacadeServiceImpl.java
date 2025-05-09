@@ -31,46 +31,22 @@ public class SysDeptFacadeServiceImpl implements SysDeptFacadeService {
     @Autowired
     private SysUserService sysUserService;
 
+
     @Override
     public SingleResponse<DeptInfo> getDeptInfo(String deptId) {
         SysDept sysDept = sysDeptService.getById(deptId);
         if (sysDept == null) {
-            return SingleResponse.fail(AdminErrorCode.DEPT_NOT_FOUND);
+            return SingleResponse.fail( AdminErrorCode.DEPT_NOT_FOUND);
         }
-        return SingleResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDept));
+        DeptInfo deptInfo = SysDeptConvertor.INSTANCE.mapToVo(sysDept);
+        return SingleResponse.of(deptInfo);
     }
-
-    @Override
-    public PageResponse<DeptInfo> pageQuery(DeptPageQueryRequest request) {
-        //1, 获取部门消息
-        return sysDeptService.pageQuery(request);
-    }
-
 
     @Override
     public MultiResponse<TreeNode> getDeptTree() {
         return MultiResponse.of(sysDeptService.getAllDeptTreeList());
     }
 
-    @Override
-    public MultiResponse<DeptInfo> getDeptByUserId(String userId) {
-        List<SysDept> sysDepts = sysDeptService.getByUserId(userId);
-        if (sysDepts == null || sysDepts.isEmpty()) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
-    }
 
-    @Override
-    public MultiResponse<DeptInfo> getDeptByUsername(String username) {
-        String userId = sysUserService.getUserIdByUsername(username);
-        if (userId == null) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        List<SysDept> sysDepts = sysDeptService.getByUserId(userId);
-        if (sysDepts == null || sysDepts.isEmpty()) {
-            return MultiResponse.of(new ArrayList<>());
-        }
-        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
-    }
+
 }

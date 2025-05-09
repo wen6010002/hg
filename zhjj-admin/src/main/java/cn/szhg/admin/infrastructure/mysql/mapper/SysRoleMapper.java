@@ -16,19 +16,5 @@ import java.util.List;
 */
 @Mapper
 public interface SysRoleMapper extends BaseMapper<SysRole> {
-    /**
-     * 根据用户ID获取角色列表
-     *
-     * @param userId 用户ID
-     * @return 角色列表
-     */
-    List<SysRole> getRolesByUserId(@Param("userId") String userId);
 
-    /**
-     * 根据用户ID获取角色ID列表
-     *
-     * @param userId 用户ID
-     * @return 角色ID列表
-     */
-    List<String> getRoleIdsByUserId(String userId);
 } 

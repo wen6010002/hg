@@ -1,24 +1,22 @@
 package cn.szhg.admin.facade;
 
-import cn.szhg.admin.domain.entity.SysPermission;
-import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
-import cn.szhg.admin.domain.service.SysPermissionService;
-import cn.szhg.admin.domain.service.SysRoleService;
-import cn.szhg.admin.domain.service.SysUserService;
+import cn.szhg.admin.domain.service.*;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.PermissionInfo;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,19 +31,32 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
     @Autowired
     private SysUserService sysUserService;
     @Autowired
-    private SysPermissionService sysPermissionService;
+    private SysRolePermissionService sysRolePermissionService;
     @Autowired
-    private SysRoleService sysRoleService;
+    private SysUserRoleService sysUserRoleService;
 
     @Override
     public SingleResponse<UserInfo> getUserInfoByUserId(String userId) {
         // 1.根据userId查询用户信息
-        SysUser sysUser = sysUserService.findById(userId);
+        SysUser sysUser = sysUserService.getById(userId);
         // 2.判断用户是否存在
         if (sysUser == null) {
             return SingleResponse.fail(AdminErrorCode.USER_NOT_EXIST);
         }
         return SingleResponse.of(convertor(sysUser));
+    }
+
+    @Override
+    public MultiResponse<UserInfo> getUserInfoByUserIds(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return MultiResponse.of(new ArrayList<>());
+        }
+        List<SysUser> sysUsers = sysUserService.listByIds(userIds);
+        // 2.判断用户是否存在
+        List<UserInfo> userInfos = sysUsers.stream()
+                .map(this::convertor)
+                .collect(Collectors.toCollection(ArrayList::new));
+        return MultiResponse.of(userInfos);
     }
 
     @Override
@@ -101,11 +112,11 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
             return null;
         }
         UserInfo userInfo = SysUserConvertor.INSTANCE.mapToVo(sysUser);
-        List<PermissionInfo> permissions = sysPermissionService.getPermissionsByUserId(sysUser.getId());
+        List<PermissionInfo> permissions = sysRolePermissionService.getPermissionsByUserId(sysUser.getId());
         if (permissions != null && !permissions.isEmpty()) {
             userInfo.setPermissionList(permissions.stream().map(PermissionInfo::getName).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
         }
-        List<RoleInfo> roles = sysRoleService.getRolesByUserId(sysUser.getId());
+        List<RoleInfo> roles = sysUserRoleService.getRolesByUserId(sysUser.getId());
         if (roles != null && !roles.isEmpty()) {
             userInfo.setRoleList(roles.stream().map(RoleInfo::getName).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
         }
