@@ -35,7 +35,7 @@ public class XxlJobGrantHandler {
 
     private final ModelInfoMapper modelInfoMapper;
 
-    private final ISysUserModelCustomsService sysUserModelCustomsService;
+    private final ISysUserModelCustomsService sysUserModelCustomsServiceImpl;
 
     @Value("${jcs.leaders}")
     private String[] leaders;
@@ -47,7 +47,7 @@ public class XxlJobGrantHandler {
         TransactionStatus status = transactionManager.getTransaction(def);
         try {
             // 清空权限
-            sysUserModelCustomsService.truncateSysUserModelCustoms();
+            sysUserModelCustomsServiceImpl.truncateSysUserModelCustoms();
             // 查询模型信息
             List<ModelInfo> modelInfos = modelInfoMapper.selectListMyself();
             // 已下发
@@ -58,6 +58,9 @@ public class XxlJobGrantHandler {
             grantPaiZhuKe(issuedCollect);
             log.info("授权 信息数据监督科、主任、纪检监察一科权限");
             grantXinXiShuJuJianDuKe(modelInfos);
+            log.info("工业品中心");
+            List<ModelInfo> ckgz = modelInfos.stream().filter(modelInfo -> (modelInfo.getStatus() == 1 && modelInfo.getModelName().equals("出口管制实验室检测模型"))).collect(Collectors.toList());
+            grantSpecialPeople(ckgz);
             transactionManager.commit(status);
         } catch (Exception e) {
             log.info(String.valueOf(e));
@@ -67,6 +70,27 @@ public class XxlJobGrantHandler {
         log.info("结束");
         return new ReturnT<String>("执行成功");
     }
+
+
+    private void grantSpecialPeople(List<ModelInfo> modelInfos) {
+        // 查询信息数据监督科的人
+        List<String> specialPeople = new ArrayList<>();
+        specialPeople.add("5b903b2d937049feb13b03174d5daf50");
+        List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
+        modelInfos.forEach(modelInfo ->{
+            specialPeople.forEach(user_id->{
+                SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
+                sysUserModelCustoms.setUserId(user_id);
+                sysUserModelCustoms.setCreateBy("system");
+                sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                sysUserModelCustoms.setCustomsCode("5300");
+                sysUserModelCustomsList.add(sysUserModelCustoms);
+            });
+        });
+        log.info("批量插入");
+        sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
+    }
+
 
     private void grantPaiZhuZu(List<ModelInfo> issuedCollect) {
 
@@ -115,7 +139,7 @@ public class XxlJobGrantHandler {
             //userDeptMapper.updateCustomCodeByUserId(deptCustomCode.get(deptId), userIds);
             // 批量插入
             log.info("批量插入");
-            sysUserModelCustomsService.saveBatch(sysUserModelCustomsList);
+            sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
         });
     }
 
@@ -135,7 +159,7 @@ public class XxlJobGrantHandler {
             });
         });
         log.info("批量插入");
-        sysUserModelCustomsService.saveBatch(sysUserModelCustomsList);
+        sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
     private void grantPaiZhuKe(List<ModelInfo> modelInfos) {
@@ -178,7 +202,7 @@ public class XxlJobGrantHandler {
             });
         });
         log.info("批量插入");
-        sysUserModelCustomsService.saveBatch(sysUserModelCustomsList);
+        sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
 
