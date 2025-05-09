@@ -142,7 +142,7 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
                 .toList();
         //三级部门id
         List<String> deptIds = new ArrayList<>();
-        for (String parentId : deptNamesAt2rdDepth) {
+        for (String parentId : deptIdsAt2rdDepth) {
             List<String> deptNamesAt3rdDepth = deptNames.get(parentId);
             if (CollectionUtils.isEmpty(deptNamesAt3rdDepth)) {
                 continue;
