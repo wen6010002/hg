@@ -2,8 +2,11 @@ package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
+
+import java.util.List;
 
 /**
  * @author 30597
@@ -17,6 +20,17 @@ public interface SysUserFacadeService {
      * @return 用户信息
      */
     SingleResponse<UserInfo> getUserInfoByUserId(String userId);
+
+
+    /**
+     * 获取用户信息
+     *
+     * @param userIds 用户ID
+     * @return 用户信息
+     */
+    MultiResponse<UserInfo> getUserInfoByUserIds(List<String> userIds);
+
+
 
     /**
      * 分页获取用户信息
@@ -41,8 +55,6 @@ public interface SysUserFacadeService {
      * @return 用户信息
      */
     SingleResponse<UserInfo> getUserInfoByUserNameAndPassword(String username, String password);
-
-
 
 
 }

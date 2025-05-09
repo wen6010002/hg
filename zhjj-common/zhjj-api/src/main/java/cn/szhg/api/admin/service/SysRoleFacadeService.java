@@ -32,28 +32,5 @@ public interface SysRoleFacadeService {
      */
     PageResponse<RoleInfo> pageQuery(RolePageQueryRequest request);
 
-    /**
-     * 通过用户ID获取角色信息
-     *
-     * @param userId 用户ID
-     * @return 角色信息
-     */
-    MultiResponse<RoleInfo> getRoleInfoByUserId(String userId);
 
-    /**
-     * 通过用户名获取角色信息
-     *
-     * @param username 用户名
-     * @return 角色信息
-     */
-    MultiResponse<RoleInfo> getRoleInfoByUsername(String username);
-
-    /**
-     * 更新用户角色
-     *
-     * @param userId 用户ID
-     * @param roleIds 角色ID列表
-     * @return 是否成功
-     */
-    SingleResponse<Boolean> updateUserRoles(String userId, List<String> roleIds);
 }

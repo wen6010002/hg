@@ -38,44 +38,9 @@ public class UserInfo implements Serializable {
     private String username;
 
     /**
-     * 邮件
-     */
-    private String email;
-
-    /**
-     * 联系电话
-     */
-    private String phone;
-
-    /**
      * 用户的顺序值
      */
     private Integer sort;
-    /**
-     * 用户的行政级别
-     */
-    private String rankName;
-    /**
-     * 职务（领导）
-     */
-    private String positionName;
-
-    /**
-     * 用户的全路径
-     */
-    private String userAllPath;
-
-    /**
-     * 用户姓名的拼音
-     */
-    private String pingyinName;
-
-    /**
-     * 用户的创建时间
-     */
-    private LocalDateTime createTime;
-
-
     /**
      * 用户权限
      */

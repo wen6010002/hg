@@ -24,25 +24,12 @@ public class UserPageQueryRequest extends PageRequest {
      */
     private String username;
 
-    /**
-     * 密码
-     */
-    private String password;
-
-    /**
-     * 邮件
-     */
-    private String email;
 
     /**
      * 联系电话
      */
     private String phone;
 
-    /**
-     * 用户的顺序值
-     */
-    private Integer sort;
 
     /**
      * 用户的行政级别
@@ -54,20 +41,6 @@ public class UserPageQueryRequest extends PageRequest {
      */
     private String positionName;
 
-    /**
-     * 用户的全路径
-     */
-    private String userAllPath;
-
-    /**
-     * 用户在三统一的id
-     */
-    private String userSantongyiId;
-
-    /**
-     * 用户姓名的拼音
-     */
-    private String pingyinName;
-
+ 
 
 }

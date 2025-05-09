@@ -21,13 +21,9 @@ public interface SysMenuFacadeService {
      */
     SingleResponse<MenuInfo> getMenuById(String id);
 
-    /**
-     * 根据id获取菜单信息
-     */
-    MultiResponse<MenhuMenuVo> getMenhuMenusByUsername(String username);
 
     /**
-     * 根据用户ID查询对应的菜单ID列表
+     * 根据用户ID查询对应的门户列表
      *
      * @param userId 用户ID
      * @return 菜单ID列表
@@ -35,7 +31,7 @@ public interface SysMenuFacadeService {
     MultiResponse<MenhuMenuVo> getMenhuMenusByUserId(String userId);
 
     /**
-     * 根据用户ID查询对应的菜单ID列表
+     * 根据用户ID查询对应的菜单列表
      *
      * @param userId 用户ID
      * @param type   菜单类型
@@ -43,14 +39,6 @@ public interface SysMenuFacadeService {
      */
     MultiResponse<MenuInfo> getMenuInfosByUserId(String userId, String type);
 
-    /**
-     * 根据用户ID查询对应的菜单ID列表
-     *
-     * @param username 用户名
-     * @param type     菜单类型
-     * @return 菜单ID列表
-     */
-    MultiResponse<MenuInfo> getMenuInfosByUsername(String username, String type);
 
     /**
      * 根据角色id获取对应的菜单信息

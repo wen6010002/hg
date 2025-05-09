@@ -25,13 +25,7 @@ public interface SysDeptFacadeService {
      */
     SingleResponse<DeptInfo> getDeptInfo(String deptId);
 
-    /**
-     * 分页获取部门信息
-     *
-     * @param request 用户查询请求
-     * @return 用户信息列表
-     */
-    PageResponse<DeptInfo> pageQuery(DeptPageQueryRequest request);
+
     /**
      * 获取部门树
      *
@@ -39,21 +33,7 @@ public interface SysDeptFacadeService {
      */
     MultiResponse<TreeNode> getDeptTree();
 
-    /**
-     * 根据用户id获取部门信息
-     *
-     * @param userId 用户ID
-     * @return 部门信息
-     */
-    MultiResponse<DeptInfo> getDeptByUserId(String userId);
 
-    /**
-     * 根据用户名获取部门信息
-     *
-     * @param username 用户名
-     * @return 部门信息
-     */
-    MultiResponse<DeptInfo> getDeptByUsername(String username);
 
 
 }
