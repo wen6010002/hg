@@ -1,12 +1,8 @@
 package cn.szhg.api.admin.service;
 
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
-import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.DeptInfo;
-import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
-import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 
 /**
@@ -33,7 +29,14 @@ public interface SysDeptFacadeService {
      */
     MultiResponse<TreeNode> getDeptTree();
 
+    /**
+     * 获取派驻纪检组部门信息
+     * @return 派驻纪检组部门信息
+     */
+    MultiResponse<DeptInfo> getPaiZhuJiJianDeptInfos();
 
-
-
+    /**
+     * 获取派驻监督管理部门信息
+     */
+    MultiResponse<DeptInfo> getPaiZhuJianDuGuanLiDeptInfos();
 }

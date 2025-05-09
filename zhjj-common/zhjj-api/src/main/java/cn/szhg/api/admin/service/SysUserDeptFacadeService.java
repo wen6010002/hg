@@ -23,4 +23,6 @@ public interface SysUserDeptFacadeService {
     MultiResponse<UserInfo> getUsersByDeptId(String deptId);
 
 
+    MultiResponse<UserDeptInfo> getUserDeptsByDeptIds(List<String> deptIds);
+
 }
