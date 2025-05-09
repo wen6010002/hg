@@ -5,12 +5,10 @@ import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
-import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +34,7 @@ public class SysDeptFacadeServiceImpl implements SysDeptFacadeService {
     public SingleResponse<DeptInfo> getDeptInfo(String deptId) {
         SysDept sysDept = sysDeptService.getById(deptId);
         if (sysDept == null) {
-            return SingleResponse.fail( AdminErrorCode.DEPT_NOT_FOUND);
+            return SingleResponse.fail(AdminErrorCode.DEPT_NOT_FOUND);
         }
         DeptInfo deptInfo = SysDeptConvertor.INSTANCE.mapToVo(sysDept);
         return SingleResponse.of(deptInfo);
@@ -47,6 +45,17 @@ public class SysDeptFacadeServiceImpl implements SysDeptFacadeService {
         return MultiResponse.of(sysDeptService.getAllDeptTreeList());
     }
 
+    @Override
+    public MultiResponse<DeptInfo> getPaiZhuJiJianDeptInfos() {
+        List<SysDept> sysDepts = sysDeptService.getPaiZhuJiJianDeptInfos();
+        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
+    }
+
+    @Override
+    public MultiResponse<DeptInfo> getPaiZhuJianDuGuanLiDeptInfos() {
+        List<SysDept> sysDepts = sysDeptService.getPaiZhuJianDuGuanLiDeptInfos();
+        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
+    }
 
 
 }

@@ -1,17 +1,9 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.szhg.admin.domain.entity.SysDept;
-import cn.szhg.admin.domain.entity.convertor.SysDeptConvertor;
 import cn.szhg.admin.domain.service.SysDeptService;
-import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper;
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
-import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.base.entity.TreeNode;
-import cn.szhg.base.response.MultiResponse;
-import cn.szhg.base.response.PageResponse;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -59,8 +51,14 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
     }
 
     @Override
-    public List<SysDept> getByUserId(String userId) {
-        return this.baseMapper.getByUserId(userId);
+    public List<SysDept> getPaiZhuJiJianDeptInfos() {
+
+        return baseMapper.selectPaiZhuJiJianDeptInfos();
+    }
+
+    @Override
+    public List<SysDept> getPaiZhuJianDuGuanLiDeptInfos() {
+        return baseMapper.selectPaiZhuJianDuGuanLiDeptInfos();
     }
 
 

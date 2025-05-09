@@ -14,6 +14,10 @@ import java.util.List;
 public interface SysDeptMapper extends BaseMapper<SysDept> {
 
     List<SysDept> getByUserId(String userId);
+
+    List<SysDept> selectPaiZhuJiJianDeptInfos();
+
+    List<SysDept> selectPaiZhuJianDuGuanLiDeptInfos();
 }
 
 

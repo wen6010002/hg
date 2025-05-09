@@ -29,10 +29,26 @@
         del_flag,version
     </sql>
     <select id="getByUserId" resultType="cn.szhg.admin.domain.entity.SysDept">
-        select
-        distinct d.*
+        select distinct d.*
         from sys_dept d
-        join sys_user_dept ud on d.id = ud.dept_id
+                 join sys_user_dept ud on d.id = ud.dept_id
         where ud.user_id = #{userId}
+    </select>
+    <select id="selectPaiZhuJiJianDeptInfos" resultType="cn.szhg.admin.domain.entity.SysDept">
+        select *
+        from sys_dept
+        where name like '党委%'
+          and name like '%派驻纪检组%'
+          and parent_id = 1911712101872947201
+          and del_flag = '0'
+        order by sort
+    </select>
+    <select id="selectPaiZhuJianDuGuanLiDeptInfos" resultType="cn.szhg.admin.domain.entity.SysDept">
+        select *
+        from sys_dept
+        where name like '派驻监督管理_科'
+          and parent_id = 1911712102640504837
+          and del_flag = '0'
+        order by sort
     </select>
 </mapper>

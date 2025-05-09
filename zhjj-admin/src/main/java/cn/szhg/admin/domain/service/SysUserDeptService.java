@@ -33,5 +33,11 @@ public interface SysUserDeptService extends IService<SysUserDept> {
      */
     List<SysUser> getUsersByDeptId(String deptId);
 
-
+    /**
+     * 根据部门ID列表获取用户-部门信息
+     *
+     * @param deptIds 部门ID列表
+     * @return 用户-部门信息列表
+     */
+    List<SysUserDept> getUserDeptsByDeptIds(List<String> deptIds);
 }

@@ -8,6 +8,7 @@ import cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserDeptMapper;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
 import com.alicp.jetcache.CacheManager;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,15 @@ public class SysUserDeptServiceImpl extends ServiceImpl<SysUserDeptMapper, SysUs
         return sysUserMapper.selectBatchIds(userIds);
     }
 
+    @Override
+    public List<SysUserDept> getUserDeptsByDeptIds(List<String> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        LambdaQueryWrapper<SysUserDept> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(SysUserDept::getDeptId, deptIds);
+        return baseMapper.selectList(queryWrapper);
+    }
 
 
 }

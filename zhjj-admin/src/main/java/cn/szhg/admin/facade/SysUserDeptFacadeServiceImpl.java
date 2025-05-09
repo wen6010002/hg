@@ -2,8 +2,10 @@ package cn.szhg.admin.facade;
 
 import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.entity.SysUserDept;
 import cn.szhg.admin.domain.entity.convertor.SysDeptConvertor;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
+import cn.szhg.admin.domain.entity.convertor.SysUserDeptConvertor;
 import cn.szhg.admin.domain.service.*;
 import cn.szhg.api.admin.response.data.*;
 import cn.szhg.api.admin.service.SysUserDeptFacadeService;
@@ -51,6 +53,15 @@ public class SysUserDeptFacadeServiceImpl implements SysUserDeptFacadeService {
         return MultiResponse.of(userInfos);
     }
 
+
+    @Override
+    public MultiResponse<UserDeptInfo> getUserDeptsByDeptIds(List<String> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return MultiResponse.of(new ArrayList<>());
+        }
+        List<SysUserDept> sysUserDepts = userDeptService.getUserDeptsByDeptIds(deptIds);
+        return MultiResponse.of(SysUserDeptConvertor.INSTANCE.mapToVo(sysUserDepts));
+    }
 
 
     public UserInfo convertor(SysUser sysUser) {

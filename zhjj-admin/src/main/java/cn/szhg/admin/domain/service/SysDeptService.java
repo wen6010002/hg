@@ -1,10 +1,7 @@
 package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysDept;
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
-import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.base.entity.TreeNode;
-import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -18,5 +15,7 @@ public interface SysDeptService extends IService<SysDept> {
 
     List<TreeNode> getAllDeptTreeList();
 
-    List<SysDept> getByUserId(String userId);
+    List<SysDept> getPaiZhuJiJianDeptInfos();
+
+    List<SysDept> getPaiZhuJianDuGuanLiDeptInfos();
 }
