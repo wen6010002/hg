@@ -52,15 +52,6 @@
 
 
 
-    <insert id="insertGrant" parameterType="java.util.List">
-        INSERT INTO user (name, age, email)
-        VALUES
-        <foreach collection="list" item="userIds" separator=",">
-            (#{customCode}, #{userIds})
-        </foreach>
-    </insert>
-
-
 
 
 </mapper>

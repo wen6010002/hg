@@ -15,7 +15,6 @@ public interface UserDeptMapper extends BaseMapper<DeptIdAndUserId> {
     // 根据 userId 查 custom_code
     List<String> updateCustomCodeByUserId(String customCode, List<String> userIds);
 
-    Boolean insertGrant(String s, List<String> userIds);
 
 
     List<String> selectXinXiShuJuJianDuKe();
