@@ -37,6 +37,7 @@
         <module>zhjj-job-admin</module>
         <module>zhjj-notice</module>
         <module>zhjj-admin</module>
+        <module>zhjj-grant-role-schedule-old</module>
     </modules>
 
     <dependencyManagement>
