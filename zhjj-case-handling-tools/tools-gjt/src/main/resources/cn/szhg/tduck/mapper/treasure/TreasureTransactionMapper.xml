@@ -164,47 +164,49 @@
         left join treasure_relation
         ON treasure_relation.del_flag = '0'
         AND (
-        (treasure_transaction.name = treasure_relation.name AND treasure_transaction.trading_counterparty_name = treasure_relation.trading_counterparty_name)
+        (treasure_transaction.name = treasure_relation.name AND treasure_transaction.trading_counterparty_name =
+        treasure_relation.trading_counterparty_name)
         OR
-        (treasure_transaction.name = treasure_relation.trading_counterparty_name AND treasure_transaction.trading_counterparty_name = treasure_relation.name)
+        (treasure_transaction.name = treasure_relation.trading_counterparty_name AND
+        treasure_transaction.trading_counterparty_name = treasure_relation.name)
         )
 
-
-
-        <if test="entity.caseId != null and entity.caseId != ''">
+        <if test="entity!=null and entity.caseId != null and entity.caseId != ''">
             AND treasure_relation.case_id = #{entity.caseId}
         </if>
         WHERE treasure_transaction.del_flag = '0'
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_transaction.case_id = #{entity.caseId}
+        <if test="entity!=null">
+            <if test="entity.caseId != null and entity.caseId != ''">
+                AND treasure_transaction.case_id = #{entity.caseId}
+            </if>
+            <if test="entity.name != null ">
+                AND treasure_transaction.`name` like concat('%', #{entity.name}, '%')
+            </if>
+            <if test="entity.tradingCounterpartyName != null ">
+                AND treasure_transaction.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName},
+                '%')
+            </if>
+            <if test="entity.borrowFlag != null ">
+                AND treasure_transaction.borrow_flag like concat('%', #{entity.borrowFlag}, '%')
+            </if>
+            <if test="entity.currencyType != null ">
+                AND treasure_transaction.currency_type like concat('%', #{entity.currencyType}, '%')
+            </if>
+            <if test="entity.amount != null">
+                AND treasure_transaction.amount = #{entity.amount}
+            </if>
+            <if test="entity.importantDate != null">
+                AND treasure_transaction.important_date like concat('%', #{entity.importantDate}, '%')
+            </if>
         </if>
-        <if test="entity.name != null ">
-            AND treasure_transaction.`name` like concat('%', #{entity.name}, '%')
-        </if>
-        <if test="entity.tradingCounterpartyName != null ">
-            AND treasure_transaction.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')
-        </if>
-        <if test="entity.borrowFlag != null ">
-            AND treasure_transaction.borrow_flag like concat('%', #{entity.borrowFlag}, '%')
-        </if>
-        <if test="entity.currencyType != null ">
-            AND treasure_transaction.currency_type like concat('%', #{entity.currencyType}, '%')
-        </if>
-        <if test="entity.amount != null">
-            AND treasure_transaction.amount = #{entity.amount}
-        </if>
-        <if test="entity.importantDate != null">
-            AND treasure_transaction.important_date like concat('%', #{entity.importantDate}, '%')
-        </if>
-
         <if test="customWrapper != null and customWrapper != ''">
             AND ${customWrapper}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-          AND ( 0  ${shieldWrapper} )
+            AND ( 0 ${shieldWrapper} )
         </if>
         <if test="jointWrapper != null and jointWrapper != ''">
-            AND ( 0  ${jointWrapper} )
+            AND ( 0 ${jointWrapper} )
         </if>
 
     </select>

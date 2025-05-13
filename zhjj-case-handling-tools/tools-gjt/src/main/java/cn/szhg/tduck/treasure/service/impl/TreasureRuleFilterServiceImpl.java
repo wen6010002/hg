@@ -101,6 +101,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      */
     @Override
     public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterType, boolean enabled) {
+        System.out.println(caseId);
         return getFilterWrapper(caseId, null, filterType.getCode(), enabled);
     }
 

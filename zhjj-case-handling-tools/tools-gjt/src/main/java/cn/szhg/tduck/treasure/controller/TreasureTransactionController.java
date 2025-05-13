@@ -58,6 +58,7 @@ public class TreasureTransactionController {
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     public Result<?> pageQuery(Page<TreasureTransactionEntity> page, TreasureTransactionEntity transactionInfo) {
+        System.out.println(transactionInfo);
         PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
         LambdaQueryWrapper<TreasureTransactionEntity> wrapper = Wrappers.<TreasureTransactionEntity>lambdaQuery()
                 .eq(TreasureTransactionEntity::getCreateBy, SecurityUtils.getUserId())
@@ -500,6 +501,7 @@ public class TreasureTransactionController {
     @Operation(summary = "共同交易-分页查询")
     @GetMapping("/page/jointTransaction1")
     public Result<?> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
+        System.out.println(vo);
         PageUtils.setPageOrderByParams(page, vo.getParams());
         String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
         return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
@@ -513,6 +515,8 @@ public class TreasureTransactionController {
     public Result<?> pageQueryJointTransactionSummary1(Page<TransactionJointVO> page, TransactionJointVO vo) {
 //        PageUtils.setPageOrderByParams(page, vo.getParams());
 //        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
+
+        //System.out.println(vo);
 
         List<TransactionJointVO> result = transactionInfoService.getJointResult(vo);
         if (ObjectUtil.isNotEmpty(result)) {

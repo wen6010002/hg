@@ -6,6 +6,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
+import cn.szhg.tduck.common.util.SecurityUtils;
+import cn.szhg.tduck.police.entity.PeopleCensusEntity;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
@@ -62,6 +64,9 @@ public class RepeatListener {
 
     @Resource(name="asyncExecutor")
     private Executor asyncExecutor;
+
+
+
 
 
 
@@ -288,7 +293,7 @@ public class RepeatListener {
      * @param fileId
      * @param infoList
      */
-    private void saveData(String caseId, String fileId, List<TreasureTransactionEntity> infoList) {
+    private void  saveData(String caseId, String fileId, List<TreasureTransactionEntity> infoList) {
 
         TreasureFileEntity treasureFile=treasureFileService.getById(fileId);
         if (CollUtil.isNotEmpty(infoList)) {

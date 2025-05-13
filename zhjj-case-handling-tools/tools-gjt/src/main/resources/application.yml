@@ -33,9 +33,9 @@ server:
 ## 日志级别
 logging:
   level:
-    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: debug
-    org.springframework.web.socket: debug
-    cn.szhg.tduck: debug
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: error
+    org.springframework.web.socket: error
+    cn.szhg.tduck: error
 
 
 ### token配置
@@ -45,7 +45,7 @@ token:
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
   # 令牌有效期（默认30分钟）
-  expireTime: 30000
+  expireTime: 3000000
 
 ### 表单数据存储到哪里
 platform:
@@ -80,6 +80,8 @@ springdoc:
 ### 接口文档增强配置
 knife4j:
   enable: true
+  basic:
+    enable: false
   setting:
     language: zh_cn
     swagger-model-name: 实体类列表

@@ -22,7 +22,7 @@ import java.io.Serializable;
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @Schema(description = "系统实体类")
-public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
+public class  SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

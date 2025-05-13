@@ -5,6 +5,7 @@ import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
+import org.springframework.stereotype.Service;
 
 
 import java.io.InputStream;
@@ -15,7 +16,7 @@ import java.io.InputStream;
  * @author : smalljop
  * @since : 2018-10-18 13:57
  **/
-public abstract class OssStorageService {
+public abstract           class OssStorageService {
 
     /**
      * oss配置

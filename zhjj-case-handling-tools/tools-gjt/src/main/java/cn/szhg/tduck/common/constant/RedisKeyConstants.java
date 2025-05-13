@@ -10,7 +10,7 @@ public interface RedisKeyConstants {
     /**
      * redis的目录，方便与其他系统的redis存储区分*
      */
-    String REDIS_DIRECTORY = "tduck-treasure-redis-directory:";
+    String REDIS_DIRECTORY = "cn.szhg.tduck.treasure-redis-file:";
 
     /**
      * 系统环境配置

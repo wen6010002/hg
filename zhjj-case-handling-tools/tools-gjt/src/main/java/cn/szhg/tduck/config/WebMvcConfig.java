@@ -1,13 +1,11 @@
 package cn.szhg.tduck.config;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
 import cn.szhg.tduck.handle.LicenseInterceptor;
 
-import cn.szhg.tduck.storage.cloud.OssStorageConfig;
-import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.storage.enums.OssTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -20,6 +18,8 @@ import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import cn.szhg.tduck.storage.cloud.OssStorageFactory;
+import cn.szhg.tduck.storage.cloud.OssStorageConfig;
 
 import java.util.Collections;
 import java.util.List;
@@ -61,13 +61,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(@NotNull ResourceHandlerRegistry registry) {
         OssStorageConfig config = OssStorageFactory.getConfig();
-//        if (ObjectUtil.isNotNull(config) && OssStorageFactory.getConfig().getOssType() == OssTypeEnum.LOCAL) {
-//            // 文件上传
-//            String uploadFolder = config.getUploadFolder();
-//            uploadFolder = StringUtils.appendIfMissing(uploadFolder, CommonConstants.URL_SEPARATOR);
-//            registry.addResourceHandler(config.getAccessPathPattern())
-//                    .addResourceLocations("file:" + uploadFolder);
-//        }
+        if (ObjectUtil.isNotNull(config) && OssStorageFactory.getConfig().getOssType() == OssTypeEnum.LOCAL) {
+            // 文件上传
+            String uploadFolder = config.getUploadFolder();
+            uploadFolder = StringUtils.appendIfMissing(uploadFolder, CommonConstants.URL_SEPARATOR);
+            registry.addResourceHandler(config.getAccessPathPattern())
+                    .addResourceLocations("file:" + uploadFolder);
+        }
         //这句不要忘了，否则项目默认静态资源映射会失效
         registry.addResourceHandler("swagger-ui.html").addResourceLocations("classpath:/META-INF/resources/");
         // swagger 配置

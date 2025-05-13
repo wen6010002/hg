@@ -60,12 +60,10 @@ public class SysLoginController {
         else {
             System.out.println(loginBody.toString());
         }
-
-        System.out.println("登录开始");
         // 生成令牌
         try{
             String token = loginService.login(loginBody.getUsername(), PasswordUtils.decryptPassword(loginBody.getPassword()));
-            System.out.println("登录结束");
+            System.out.println("登录成功:"+token);
             return Result.success(token);
         }catch(Exception e){
             e.printStackTrace();

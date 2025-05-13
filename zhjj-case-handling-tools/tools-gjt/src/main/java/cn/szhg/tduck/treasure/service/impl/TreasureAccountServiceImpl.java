@@ -163,11 +163,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                         }
                         Map<String, Integer> map;
                         if (ObjectUtil.isNull(caffeineUtils.get("card",Map.class))){
-                             map=new ConcurrentHashMap<>();
+                            map=new ConcurrentHashMap<>();
                             map.put(key,1);
                             transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME+map.get(key));
                         }else {
-                             map=caffeineUtils.get("card",Map.class);
+                            map=caffeineUtils.get("card",Map.class);
                             if (map.containsKey(key)){
                                 transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME+map.get(key));
                             }else {

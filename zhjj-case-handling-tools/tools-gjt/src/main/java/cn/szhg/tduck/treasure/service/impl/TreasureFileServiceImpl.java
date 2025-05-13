@@ -9,6 +9,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
+import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
@@ -148,7 +149,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
              if (ObjectUtil.isNotNull(treasureTransactionDtos)&& !treasureTransactionDtos.isEmpty()){
                  TreasureTransactionDto treasureTransactionDto = treasureTransactionDtos.getFirst();
                  duplicate(treasureTransactionDto.getFileId(), treasureTransactionDto.getInfoList());
-                 return new RepeatDto(treasureTransactionDto.getCaseId(), treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
+                 return new RepeatDto(treasureTransactionDto.getCaseId(),treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
              }
              return null;
     }
@@ -478,6 +479,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             );
             //获取transformList中的ruleDict
             List<Map<String,String>> ruleDicts=transformList.stream().map(TreasureRuleTransformEntity::getRuleDict).toList();
+            /*for(Map<String,String> ruleDict:ruleDicts){
+                ruleDict.forEach((key, value) -> {
+                    System.out.println(key+":"+value);
+                });
+            }*/
             Integer successNum = 0;
             Integer failedNum = 0;
             // 获取文件
@@ -504,10 +510,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     }
                 }
                 // 转换规则匹配
-                if (CollUtil.isNotEmpty(excelHeadMap)) {
-                    boolean isMate = true;
+                if (CollUtil.isNotEmpty(excelHeadMap)){
+                    boolean isMate=true;
                     String transformId = "";
                     for (TreasureRuleTransformEntity treasureTransform : transformList) {
+                        // 主要规则匹配
                         System.out.println("treasureTransform  ==> name=" + treasureTransform.getName() + ";sort=" + treasureTransform.getSort());
                         Map<String, String> ruleDict = treasureTransform.getRuleDict();
                         isMate = true;
@@ -920,7 +927,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     public synchronized List<TreasureFileEntity>  getInfo(TreasureFileEntity treasureFile) throws IOException {
-        System.out.println("开始------------");
         //获取文件的信息:
         Workbook workbook = null;
         InputStream inputStream = null;
@@ -946,6 +952,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 treasureFileEntity.setFileId(fileIdAll);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
                 save(treasureFileEntity);
+                System.out.println("保存成功");
                 removeById(treasureFileEntity);
                 treasureFileEntities.add(treasureFileEntity);
             }
@@ -956,7 +963,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 workbook.close();
             }
         }
-        System.out.println("结束--------");
         return treasureFileEntities;
     }
 
