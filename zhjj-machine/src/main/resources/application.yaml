@@ -12,4 +12,5 @@ server:
 
 logging:
   level:
-    org.springframework.web: info
+    org.springframework.web: DEBUG
+    org.springframework.http: DEBUG

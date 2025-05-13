@@ -1,4 +1,4 @@
-package cn.szhg.mqtest.entity;
+package cn.szhg.machine.entity;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
