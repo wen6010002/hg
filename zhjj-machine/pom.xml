@@ -24,10 +24,7 @@
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
         <!--    Spring Boot Web   -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
+
         <dependency>
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-mq</artifactId>
@@ -38,6 +35,14 @@
             <artifactId>zhjj-base</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-config</artifactId>
+        </dependency>
 
 
     </dependencies>

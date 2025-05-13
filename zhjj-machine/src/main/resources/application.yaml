@@ -1,14 +1,14 @@
 spring:
   application:
-    name: mq-test
-
+    name: zhjj-machine
+  config:
+    import: classpath:cache.yml,classpath:stream.yml
 server:
   port: 9980
   tomcat:
     uri-encoding: utf-8
   error:
     include-stacktrace: never
-
 
 logging:
   level:
