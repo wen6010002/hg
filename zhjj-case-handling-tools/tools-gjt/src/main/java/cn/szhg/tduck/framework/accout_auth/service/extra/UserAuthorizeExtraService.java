@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -32,6 +33,7 @@ import java.util.Map;
  **/
 @Component
 @RequiredArgsConstructor
+@Service
 public class UserAuthorizeExtraService {
 
     private final UserAuthorizeService userAuthorizeService;

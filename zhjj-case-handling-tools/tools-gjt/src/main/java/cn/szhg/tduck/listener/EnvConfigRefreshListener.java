@@ -5,13 +5,14 @@ package cn.szhg.tduck.listener;
 import cn.szhg.tduck.common.constant.ConfigConstants;
 import cn.szhg.tduck.common.util.JsonUtils;
 import cn.szhg.tduck.framework.envconfig.entity.event.EnvConfigRefreshEvent;
+
+
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
-
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 //import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,7 +27,9 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class EnvConfigRefreshListener {
 
-    //private final StringRedisTemplate redisTemplate;
+    private final StringRedisTemplate redisTemplate;
+
+
 
     /**
      * 更新系统环境配置

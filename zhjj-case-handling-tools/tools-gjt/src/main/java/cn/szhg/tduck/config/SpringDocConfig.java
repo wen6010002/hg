@@ -11,8 +11,11 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.SpringDocConfiguration;
 import org.springdoc.core.customizers.OpenApiCustomiser;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.context.annotation.Bean;
@@ -28,7 +31,8 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 @Configuration
 @AutoConfigureBefore(SpringDocConfiguration.class)
-public class SpringDocConfig {
+@Slf4j
+public class SpringDocConfig implements ApplicationRunner {
 
     private final ServerProperties serverProperties;
 
@@ -80,4 +84,10 @@ public class SpringDocConfig {
         }
     }
 
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        String contextPath = serverProperties.getServlet().getContextPath();
+        Integer serverport=serverProperties.getPort();
+        System.out.println("API Document:http://127.0.0.1:"+serverport+contextPath+"/doc.html");
+    }
 }

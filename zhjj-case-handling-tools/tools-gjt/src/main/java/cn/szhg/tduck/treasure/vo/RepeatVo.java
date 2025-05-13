@@ -32,7 +32,6 @@ import java.util.Map;
 @ExcelIgnoreUnannotated
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)
-
 public class RepeatVo {
 
     /**

@@ -3,6 +3,7 @@ package cn.szhg.tduck.treasure.controller;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -43,6 +44,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -224,6 +226,7 @@ public class TreasureFileController {
             try {
                 url = OssStorageFactory.getStorageService().upload(file.getInputStream(), path);
             } catch (IOException e) {
+                log.debug("上传文件异常:{}",url);
                 throw new RuntimeException(e);
             }
 //            上传后把文件逻辑删除，在确定上传后文件逻辑恢复，没有恢复的物理删除
@@ -236,6 +239,14 @@ public class TreasureFileController {
             return Result.success(treasureFileEntities);
         }
         return Result.failed("上传文件异常，请联系管理员");
+    }
+
+
+    public class  printer implements Callable<String>{
+        @Override
+        public String call() throws Exception {
+            return "";
+        }
     }
 
 
@@ -260,6 +271,7 @@ public class TreasureFileController {
      */
 
     //在确定功能上实现一键上传，数据提取和治理
+
     @Operation(summary = "【数据上传】批量新增数据宝典文件  (需要caseId)")
     @Log(title = "数据宝典-文件管理", businessType = BusinessType.INSERT)
     @PostMapping("/batch/add")
@@ -287,6 +299,8 @@ public class TreasureFileController {
         }
         treasureFileService.deleteFile(null, null, SecurityUtils.getUserId());
 
+
+
         // 3.文件数据入库
         //批量获取fileList的id
         List<String> ids = fileList.stream().map(TreasureFileEntity::getId).collect(Collectors.toList());
@@ -308,12 +322,12 @@ public class TreasureFileController {
                 } catch (IOException e) {
                     e.printStackTrace();
                     throw  new RuntimeException(e);
-
                 }
             }, executor).thenApply((res) -> {
                 synchronized (names){
                     names.add(Thread.currentThread().threadId());
                 }
+                System.out.println("成功");
                 // 入库 开多条线程
                 return treasureFileService.asyncGovernData(uuid, fileId);
             }).thenAccept((result)->{
@@ -334,6 +348,9 @@ public class TreasureFileController {
                 for (String id :map.keySet()){
                     //根据id获取数据
                     List<TreasureTransactionEntity> infoLists= transactionInfoService.selectByFileId(id);
+                    for(TreasureTransactionEntity treasureTransactionEntity:infoLists){
+                        System.out.println(treasureTransactionEntity.getName());
+                    }
                     repeatListener.duplicateWithSql(caseId,id,infoLists);
                     caffeineUtils.put(id + "_status", 100);
 
@@ -360,7 +377,7 @@ public class TreasureFileController {
         for (String id : fileid) {
             caffeineUtils.put(id + "_status", 100);
         }
-
+        System.out.println(resultMap);
         return Result.success(resultMap);
 
     }
@@ -419,7 +436,8 @@ public class TreasureFileController {
         long extractNum = 0;
         List<String> fileIds = treasureFileService.list().stream().filter(i -> ObjectUtil.isNotNull(i.getCaseId()) && i.getCaseId().equals(caseId)).map(TreasureFileEntity::getFileId).distinct().collect(Collectors.toList());
         for (String fileId : fileIds) {
-            List<TreasureFileEntity> files = treasureFileService.list().stream().filter(i -> i.getFileId().equals(fileId)).collect(Collectors.toList());
+
+            List<TreasureFileEntity> files = treasureFileService.list().stream().filter(i->i.getFileId().equals(fileId)).collect(Collectors.toList());
             boolean flag=true;
             for (TreasureFileEntity file : files) {
                 if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())||file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())) {

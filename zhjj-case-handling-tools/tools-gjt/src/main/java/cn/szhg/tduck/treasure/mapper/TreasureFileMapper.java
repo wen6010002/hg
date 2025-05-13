@@ -1,5 +1,6 @@
 package cn.szhg.tduck.treasure.mapper;
 
+import cn.szhg.tduck.police.entity.PeopleCensusEntity;
 import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -44,4 +45,6 @@ public interface TreasureFileMapper extends BaseMapper<TreasureFileEntity> {
      * @return 删除结果
      */
     int deleteFile(@Param("id") String id, @Param("caseId") String caseId, @Param("createBy") String createBy);
+
+
 }

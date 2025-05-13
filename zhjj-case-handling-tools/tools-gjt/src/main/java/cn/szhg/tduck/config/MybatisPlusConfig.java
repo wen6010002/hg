@@ -63,11 +63,11 @@ public class MybatisPlusConfig {
         return paginationInnerInterceptor;
     }
 
-    /**
+   /* *//**
      * mybatis多数据支持配置
      *
      * @return DatabaseIdProvider
-     */
+     *//*
     @Bean
     public DatabaseIdProvider databaseIdProvider() {
         DatabaseIdProvider databaseIdProvider = new VendorDatabaseIdProvider();
@@ -80,6 +80,6 @@ public class MybatisPlusConfig {
         p.setProperty("DM DBMS", "dm");
         databaseIdProvider.setProperties(p);
         return databaseIdProvider;
-    }
+    }*/
 
 }

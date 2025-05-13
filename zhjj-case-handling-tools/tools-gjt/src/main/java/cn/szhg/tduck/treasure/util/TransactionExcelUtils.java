@@ -8,7 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
-//import com.github.pjfanning.xlsx.StreamingReader;
+import com.github.pjfanning.xlsx.StreamingReader;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -75,7 +75,7 @@ public class TransactionExcelUtils {
     private final static String BORROW_FLAG_DEFAULT_EXPENSE_STR = "出";
 
     private static final DataFormatter FORMATTER = new DataFormatter();
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
     /**
      * 获取IO流中的数据，组装成List<List<Object>>对象
@@ -173,9 +173,9 @@ public class TransactionExcelUtils {
 
 
     public static List<List<Object>> getExcelHeadByRules(InputStream in, String fileName) throws Exception {
-         List<List<Object>> excelLists= getListByExcelRowOf20(in, fileName);
-         //根据该行判断是否有表头关键字来判断其是否是表头行
-         List<List<Object>> resLists=new ArrayList<>();
+        List<List<Object>> excelLists= getListByExcelRowOf20(in, fileName);
+        //根据该行判断是否有表头关键字来判断其是否是表头行
+        List<List<Object>> resLists=new ArrayList<>();
 
 
         for (int i = 0; i <excelLists.size(); i++) {
@@ -185,7 +185,7 @@ public class TransactionExcelUtils {
                 resLists.add(excelLists.get(i));
             }
         }
-         return resLists;
+        return resLists;
 
     }
 
@@ -204,15 +204,15 @@ public class TransactionExcelUtils {
         String fileType = fileName.substring(fileName.lastIndexOf("."));
         if (EXCEL_2003L.equals(fileType)) {
             // 2003-
-                wb = new HSSFWorkbook(inStr);
+            wb = new HSSFWorkbook(inStr);
         } else if (EXCEL_2007U.equals(fileType)) {
             // 2007+
 //            wb=new XSSFWorkbook(inStr);
 //            wb = new SXSSFWorkbook(new XSSFWorkbook(inStr),1000);
-           /* wb = StreamingReader.builder()
+            wb = StreamingReader.builder()
                     .rowCacheSize(10000)
                     .bufferSize(2048)
-                    .open(inStr);*/
+                    .open(inStr);
         } else {
             log.warn("解析的文件格式有误！不是excel文件");
             throw new RuntimeException("解析的文件格式有误！不是excel文件");
@@ -311,36 +311,36 @@ public class TransactionExcelUtils {
             log.warn("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
             return excelHeadMap;
         }
-            // 读取treasureFile中指定的sheet
-            Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
-            if (ObjectUtil.isNotNull(sheet)) {
-                //表头字段可能不在第一行中，怎么判断该行有几列
-                //表头列
-                Row rowHead = null;
-                Iterator<Row> rowIterator = sheet.rowIterator();
-                while(rowIterator.hasNext()){
-                    Row row = rowIterator.next();
-                    if (row == null){
-                        continue;
-                    }
-                    //todo
-                    //判断该行是否有特定的信息足以判断其为标头字段
-                    if (countNonEmptyCells(row)>=7){
-                        rowHead=row;
-                        excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-
-                        if(ObjectUtil.isNotNull(excelHeadMap)){
-                            List<String> lists = excelHeadMap.keySet().stream().toList();
-                            if (lists.getFirst().contains(":")){
-                                continue;
-                            }
-                        }
-                        if (excelHeadMap != null) return excelHeadMap;
-                        break;
-                    }
+        // 读取treasureFile中指定的sheet
+        Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
+        if (ObjectUtil.isNotNull(sheet)) {
+            //表头字段可能不在第一行中，怎么判断该行有几列
+            //表头列
+            Row rowHead = null;
+            Iterator<Row> rowIterator = sheet.rowIterator();
+            while(rowIterator.hasNext()){
+                Row row = rowIterator.next();
+                if (row == null){
+                    continue;
                 }
+                //todo
+                //判断该行是否有特定的信息足以判断其为标头字段
+                if (countNonEmptyCells(row)>=7){
+                    rowHead=row;
+                    excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
 
+                    if(ObjectUtil.isNotNull(excelHeadMap)){
+                        List<String> lists = excelHeadMap.keySet().stream().toList();
+                        if (lists.getFirst().contains(":")){
+                            continue;
+                        }
+                    }
+                    if (excelHeadMap != null) return excelHeadMap;
+                    break;
+                }
             }
+
+        }
         return null;
     }
 
@@ -353,26 +353,26 @@ public class TransactionExcelUtils {
             return excelHeadMap;
         }
         //遍历sheet
-            Sheet sheet = work.getSheetAt(sheetNum);
-            if (ObjectUtil.isNotNull(sheet)) {
+        Sheet sheet = work.getSheetAt(sheetNum);
+        if (ObjectUtil.isNotNull(sheet)) {
 
-                //表头字段可能不在第一行中，怎么判断该行有几列
-                int rowNumbers = sheet.getPhysicalNumberOfRows();
-                //表头列
-                Row rowHead=null;
+            //表头字段可能不在第一行中，怎么判断该行有几列
+            int rowNumbers = sheet.getPhysicalNumberOfRows();
+            //表头列
+            Row rowHead=null;
 
-                //通过列数来判断是否为表头列
-                for (int j = 0; j < rowNumbers; j++){
-                    //判断该行是否有特定的信息足以判断其为标头字段
-                    if (countNonEmptyCells(sheet.getRow(j))>=7){
-                        rowHead=sheet.getRow(j);
-                        break;
-                    }
-
+            //通过列数来判断是否为表头列
+            for (int j = 0; j < rowNumbers; j++){
+                //判断该行是否有特定的信息足以判断其为标头字段
+                if (countNonEmptyCells(sheet.getRow(j))>=7){
+                    rowHead=sheet.getRow(j);
+                    break;
                 }
-                excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-                if (excelHeadMap != null) return excelHeadMap;
+
             }
+            excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
+            if (excelHeadMap != null) return excelHeadMap;
+        }
 
         return null;
     }
@@ -719,15 +719,15 @@ public class TransactionExcelUtils {
                 log.warn("getTransactionInfoListByReadExcelMultiple {}的Excel工作薄为空！", treasureFile.getFileName());
                 return infoList;
             }
-                // 在工作簿获取目标工作表
-                Sheet sheetAt = work.getSheetAt(treasureFile.getSheetNum());
-                //如果该sheet是空的，直接continue
-                if (ObjectUtil.isNull(sheetAt)) {
-                     return infoList;
-                }
-                // 获取到最后一行
-                //标记是否已跳过表头
-                boolean headerSkipped=false;
+            // 在工作簿获取目标工作表
+            Sheet sheetAt = work.getSheetAt(treasureFile.getSheetNum());
+            //如果该sheet是空的，直接continue
+            if (ObjectUtil.isNull(sheetAt)) {
+                return infoList;
+            }
+            // 获取到最后一行
+            //标记是否已跳过表头
+            boolean headerSkipped=false;
 //            Iterator<Row> rowIterator = sheet.rowIterator();
 //            while(rowIterator.hasNext()){
 //                Row row = rowIterator.next();
@@ -742,7 +742,7 @@ public class TransactionExcelUtils {
 //            }
             Iterator<Row> rowIterator = sheetAt.iterator();
             while (rowIterator.hasNext()) {
-                 Row row = rowIterator.next();
+                Row row = rowIterator.next();
                 //如果当前行的单元格数量少于5个
                 if (countNonEmptyCells(row)<5){
                     continue;
@@ -828,21 +828,21 @@ public class TransactionExcelUtils {
                         extracted(reflectMap, infoList, rowOne,null);
                     }
                 }else{
-                     int i=-1;
-                     Iterator<Row> rowIterator = sheetAt.iterator();
-                     while(rowIterator.hasNext()){
-                         i++;
-                         //怎么跳过i行
-                         Row row = rowIterator.next();
-                         if (i<startRow+1){
-                             continue;
-                         }
-                         if(ObjectUtil.isNotNull(endRow)&&i>=endRow-1){
-                             return infoList;
-                         }
-                         extracted(reflectMap, infoList, row,null);
+                    int i=-1;
+                    Iterator<Row> rowIterator = sheetAt.iterator();
+                    while(rowIterator.hasNext()){
+                        i++;
+                        //怎么跳过i行
+                        Row row = rowIterator.next();
+                        if (i<startRow+1){
+                            continue;
+                        }
+                        if(ObjectUtil.isNotNull(endRow)&&i>=endRow-1){
+                            return infoList;
+                        }
+                        extracted(reflectMap, infoList, row,null);
 
-                     }
+                    }
                 }
             }
         } catch (Exception e) {
@@ -1135,7 +1135,7 @@ public class TransactionExcelUtils {
                 if (!colList.isEmpty()) {
                     List<String> strList = new ArrayList<>();
                     for (Integer col : colList) {
-                         String cellValueStr = getCellValueStr(rowOne.getCell(col));
+                        String cellValueStr = getCellValueStr(rowOne.getCell(col));
                         if (cellValueStr.contains("-")){
                             if(cellValueStr.contains("--")){
                                 continue;

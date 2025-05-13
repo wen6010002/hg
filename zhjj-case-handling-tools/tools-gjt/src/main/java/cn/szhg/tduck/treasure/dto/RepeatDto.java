@@ -2,6 +2,7 @@ package cn.szhg.tduck.treasure.dto;
 
 
 
+import cn.szhg.tduck.police.entity.PeopleCensusEntity;
 import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,4 +20,5 @@ public class RepeatDto implements Serializable {
     private String fileId;
 
     private List<TreasureTransactionEntity> infoList;
+
 }

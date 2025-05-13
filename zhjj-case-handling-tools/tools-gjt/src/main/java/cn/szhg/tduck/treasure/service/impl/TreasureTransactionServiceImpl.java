@@ -68,6 +68,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public List<TreasureTransactionEntity> listQueryCustom(String wrapper, String shieldWrapper, String jointWrapper, QueryRequestVO request) {
+        System.out.println(shieldWrapper);
         return baseMapper.pageQueryCustom(wrapper, shieldWrapper, jointWrapper, request);
     }
 
@@ -858,8 +859,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     @Override
     public List<TransactionJointVO> getJointResult(TransactionJointVO vo) {
         //找出对应caseId的数据
-
         QueryRequestVO queryRequestVO = BeanUtil.copyProperties(vo, QueryRequestVO.class);
+
         String shieldWrapper = "";
         if (vo.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
