@@ -30,6 +30,11 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
     private SysUserRoleMapper sysUserRoleMapper;
 
     @Autowired
+    private SysProfileUserRoleMapper sysProfileUserRoleMapper;
+    @Autowired
+    private SysAnalysisUserRoleMapper sysAnalysisUserRoleMapper;
+
+    @Autowired
     private SysUserMapper sysUserMapper;
 
     @Autowired
@@ -39,8 +44,12 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
     @Autowired
     private NoticeFacadeService noticeFacadeService;
 
+
     @Override
     public List<String> getUserIdsByDeptIds(List<String> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         LambdaQueryWrapper<SysUserDept> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(SysUserDept::getUserId);
         wrapper.in(SysUserDept::getDeptId, deptIds);
@@ -49,6 +58,9 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
 
     @Override
     public List<SysUserDept> getUserDeptsByDeptIds(List<String> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         LambdaQueryWrapper<SysUserDept> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(SysUserDept::getDeptId, deptIds);
         return sysUserDeptMapper.selectList(wrapper);
@@ -56,6 +68,9 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
 
     @Override
     public List<String> getUserIdsByRoleIds(List<String> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         LambdaQueryWrapper<SysUserRole> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(SysUserRole::getUserId);
         wrapper.in(SysUserRole::getRoleId, roleIds);
@@ -65,42 +80,17 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<SysUser> getUserByUserIds(List<String> userIds) {
-        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(SysUser::getId, userIds);
-        return sysUserMapper.selectList(wrapper);
-    }
 
     @Override
-    public List<SysDept> getDeptsByUserIds(List<String> userIds) {
-        LambdaQueryWrapper<SysUserDept> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(SysUserDept::getUserId, userIds);
-        List<SysUserDept> userDepts = sysUserDeptMapper.selectList(wrapper);
-        if (CollectionUtils.isEmpty(userDepts)) {
-            return List.of();
-        }
-        List<String> deptIds = userDepts.stream()
-                .map(SysUserDept::getDeptId)
-                .distinct()
-                .collect(Collectors.toList());
-        return sysDeptMapper.selectBatchIds(deptIds);
-    }
-
-    @Override
-    public List<String> getAllRoleIds() {
-        LambdaQueryWrapper<SysRole> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(SysRole::getId);
-        return sysRoleMapper.selectList(wrapper).stream()
-                .map(SysRole::getId)
-                .distinct()
-                .collect(Collectors.toList());
+    public List<String> getPaiZhuJiJianZuUserIds() {
+        List<String> deptIds = sysDeptMapper.getPaiZhuJiJianZuDeptIds();
+        return getUserIdsByDeptIds(deptIds);
     }
 
     @Override
     public List<String> getUserIdsFromDeptAt3rdDepthByDeptNames(List<String> deptNames) {
         if (CollectionUtils.isEmpty(deptNames)) {
-            return List.of();
+            return new ArrayList<>();
         }
         //二级部门id
         LambdaQueryWrapper<SysDept> deptWrapper = new LambdaQueryWrapper<>();
@@ -164,10 +154,13 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
     @Override
     public void grantRolesToUsers(List<String> userIds, List<String> roleIds) {
         if (CollectionUtils.isEmpty(userIds) || CollectionUtils.isEmpty(roleIds)) {
+            log.warn("用户id或角色id为空");
             return;
         }
         userIds = userIds.stream().distinct().collect(Collectors.toList());
         roleIds = roleIds.stream().distinct().collect(Collectors.toList());
+
+        log.info("为角色id{}，授予角色数量{}", roleIds, userIds.size());
         // 批量插入用户-角色关系
         for (String userId : userIds) {
             for (String roleId : roleIds) {
@@ -205,12 +198,66 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
         grantRolesToUsers(userIds, roleIds);
     }
 
+
     @Override
     public void grantRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds) {
-        // 查询部门下所有人员
         List<SysUserDept> userDepts = getUserDeptsByDeptIds(deptIds);
-        // 授予角色
+        if (CollectionUtils.isEmpty(userDepts) || CollectionUtils.isEmpty(roleIds)) {
+            return;
+        }
         grantRolesToUsersByUserDepts(userDepts, roleIds);
+    }
+
+    @Override
+    public void grantProfileRolesToUsersByUserIds(List<String> userIds, List<String> roleIds) {
+        userIds = userIds.stream().distinct().collect(Collectors.toList());
+        roleIds = roleIds.stream().distinct().collect(Collectors.toList());
+        log.info("为角色id{}，授予角色数量{}", roleIds, userIds.size());
+        // 批量插入用户-角色关系
+        for (String userId : userIds) {
+            for (String roleId : roleIds) {
+                SysProfileUserRole userRole = new SysProfileUserRole();
+                userRole.setUserId(userId);
+                userRole.setRoleId(roleId);
+                sysProfileUserRoleMapper.insert(userRole);
+            }
+        }
+    }
+
+    @Override
+    public void grantProfileRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds) {
+
+        List<String> userIds = getUserIdsByDeptIds(deptIds);
+        if (CollectionUtils.isEmpty(userIds) || CollectionUtils.isEmpty(roleIds)) {
+            return;
+        }
+        grantProfileRolesToUsersByUserIds(userIds, roleIds);
+    }
+
+    @Override
+    public void grantAnalysisRolesToUsersByUserIds(List<String> userIds, List<String> roleIds) {
+        userIds = userIds.stream().distinct().collect(Collectors.toList());
+        roleIds = roleIds.stream().distinct().collect(Collectors.toList());
+        log.info("为角色id{}，授予角色数量{}", roleIds, userIds.size());
+        // 批量插入用户-角色关系
+        for (String userId : userIds) {
+            for (String roleId : roleIds) {
+                SysAnalysisUserRole userRole = new SysAnalysisUserRole();
+                userRole.setUserId(userId);
+                userRole.setRoleId(roleId);
+                sysAnalysisUserRoleMapper.insert(userRole);
+            }
+        }
+    }
+
+    @Override
+    public void grantAnalysisRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds) {
+        List<String> userIds = getUserIdsByDeptIds(deptIds);
+        if (CollectionUtils.isEmpty(userIds) || CollectionUtils.isEmpty(roleIds)) {
+            return;
+        }
+        // 批量插入用户-角色关系
+        grantAnalysisRolesToUsersByUserIds(userIds, roleIds);
     }
 
     /**
@@ -218,7 +265,7 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
      */
     @Override
     public void noticeUsers(List<String> userIds, NoticeType type) {
-        // 根据用户id获取用户消息
+//        // 根据用户id获取用户消息
         List<SysUser> users = getUserByUserIds(userIds);
         if (CollectionUtils.isEmpty(users)) {
             return;
@@ -227,13 +274,10 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
             case DELETE_ROLE -> {
                 for (SysUser user : users) {
                     Thread.ofVirtual().start(() -> {
-                        List<SysDept> depts = getDeptsByUserIds(List.of(user.getId()));
-
                         // 发送移除角色通知
-                        String message = String.format("[%s] %s 被取消党廉角色, 现在所在部门为: %s",
+                        String message = String.format("【%s】%s  被移除 党廉授权",
                                 Optional.of(user.getUsername()).orElse(""),
-                                Optional.of(user.getRealname()).orElse(""),
-                                depts.stream().map(SysDept::getDeptAllPath).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
+                                Optional.of(user.getRealname()).orElse(""));
                         log.info(message);
                         noticeFacadeService.sendMsg(user.getUserSantongyiId(), user.getUsername(), message);
                     });
@@ -243,6 +287,31 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
                 log.warn("未知通知类型: {}", type);
             }
         }
+    }
+
+    private List<SysUser> getUserByUserIds(List<String> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return new ArrayList<>();
+        }
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(SysUser::getId, userIds);
+        return sysUserMapper.selectList(wrapper);
+    }
+
+
+    @Override
+    public List<String> getUserIdsByUsernames(List<String> usernames) {
+        if (CollectionUtils.isEmpty(usernames)) {
+            return new ArrayList<>();
+        }
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(SysUser::getId);
+        wrapper.in(SysUser::getUsername, usernames);
+        List<SysUser> users = sysUserMapper.selectList(wrapper);
+        return users.stream()
+                .map(SysUser::getId)
+                .distinct()
+                .collect(Collectors.toList());
     }
 
 }

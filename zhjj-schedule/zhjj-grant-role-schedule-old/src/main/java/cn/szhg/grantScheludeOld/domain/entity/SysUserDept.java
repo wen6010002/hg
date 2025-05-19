@@ -1,9 +1,7 @@
 package cn.szhg.grantScheludeOld.domain.entity;
 
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -11,9 +9,10 @@ import java.time.LocalDateTime;
 
 /**
  * 用户-部门表
+ *
  * @TableName sys_user_dept
  */
-@TableName(value ="sys_user_dept")
+@TableName(value = "sys_user_dept")
 @Data
 public class SysUserDept implements Serializable {
     /**
@@ -73,6 +72,7 @@ public class SysUserDept implements Serializable {
     /**
      * 数据有效性标志
      */
+    @TableLogic(value = "0", delval = "1")
     @TableField(value = "del_flag")
     private String delFlag;
 
@@ -83,13 +83,13 @@ public class SysUserDept implements Serializable {
     private String userRankName;
 
     /**
-     * 
+     *
      */
     @TableField(value = "update_time")
     private LocalDateTime updateTime;
 
     /**
-     * 
+     *
      */
     @TableField(value = "create_time")
     private LocalDateTime createTime;

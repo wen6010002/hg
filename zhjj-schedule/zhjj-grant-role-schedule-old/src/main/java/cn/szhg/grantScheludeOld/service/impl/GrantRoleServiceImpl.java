@@ -6,6 +6,8 @@ import cn.szhg.grantScheludeOld.domain.constant.GrantRuleConstant;
 import cn.szhg.grantScheludeOld.domain.constant.NoticeType;
 import cn.szhg.grantScheludeOld.domain.entity.SysUserDept;
 import cn.szhg.grantScheludeOld.domain.entity.SysUserRole;
+import cn.szhg.grantScheludeOld.infrastructure.mysql.mapper.SysAnalysisUserRoleMapper;
+import cn.szhg.grantScheludeOld.infrastructure.mysql.mapper.SysProfileUserRoleMapper;
 import cn.szhg.grantScheludeOld.infrastructure.mysql.mapper.SysUserRoleMapper;
 import cn.szhg.grantScheludeOld.service.GrantRoleService;
 import cn.szhg.grantScheludeOld.service.UserRoleManageService;
@@ -16,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -24,6 +25,12 @@ public class GrantRoleServiceImpl implements GrantRoleService {
 
     @Autowired
     private SysUserRoleMapper sysUserRoleMapper;
+
+    @Autowired
+    private SysProfileUserRoleMapper sysProfileUserRoleMapper;
+
+    @Autowired
+    private SysAnalysisUserRoleMapper sysAnalysisUserRoleMapper;
 
     @Autowired
     private GrantConfig grantConfig;
@@ -40,35 +47,56 @@ public class GrantRoleServiceImpl implements GrantRoleService {
     public void executeGrant() {
         try {
             log.info("============================>开始执行授权操作");
-            // 1. 清除除党廉使用角色外的所有用户角色关系
+            // 1. 清除除党廉使用角色外的所有用户、大脑数据库、画像数据库角色关系,
+            log.info("清除除党廉使用角色外的所有用户、大脑数据库、画像数据库角色关系");
             clearUserRolesExceptDangLian();
 
             //2. 处理基础授权
             //2.1 监察室/信息数据监督科授权
+            log.info("处理基础授权");
+            log.info("处理监察室/信息数据监督科授权");
             grantJianChaShiXinXiGrant();
 
             //2.2 监察室/案件管理科授权
+            log.info("处理监察室/案件管理科授权");
             grantJianChaShiAnjianGrant();
 
-            //2.3 监察室/派驻监督科授权
-            userRoleManageService.grantRolesToUsersByDeptIds(DeptRoleConstant.DEPT_JCS_PAIZHU, List.of(DeptRoleConstant.ROLE_PAIZHU));
+            //2.3 监察室/派驻监督科授权 (派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)
+            log.info("处理监察室/派驻监督科授权(派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)");
+            grantJCSPaiZhuJianDuGrant();
 
-            //2.4 监察室/办案科授权
-            userRoleManageService.grantRolesToUsersByDeptIds(DeptRoleConstant.DEPT_JCS_BAAN, List.of(DeptRoleConstant.ROLE_BAAN));
+//            //2.4 监察室/办案科授权
+//            log.info("处理监察室/办案科授权");
+//            grantJCSPanAnZhuGrant();
+
             //2.5 监察室/主任授权
+            log.info("处理监察室/主任授权");
             grantJianChaShiLeaderGrant();
 
+            //2.6 处理派驻组授权
+            log.info("处理派驻组授权");
+            grantJCSPaiZhuZHu();
+
             //3. 授予巡查填报权限角色权限
+            log.info("处理巡查填报权限角色授权");
             grantXunChaTianBaoRole();
 
             // 4. 授予巡查审批权限角色权限
+            log.info("处理巡查审批权限角色授权");
             grantXunChaShenPiRole();
 
             // 5. 处理党廉使用角色特殊规则
+            log.info("处理党廉使用角色特殊规则");
             processDangLianSpecialRule();
 
+
             // 6. 处理深大管理员授权
+            log.info("处理深大管理员授权");
             grantShenDaAdmin();
+
+            //8.后勤管理中心
+            log.info("处理后勤管理中心授权");
+            grantHouQinRole();
 
             log.info("<=======================================授权操作执行完成");
         } catch (Exception e) {
@@ -86,9 +114,19 @@ public class GrantRoleServiceImpl implements GrantRoleService {
         String dangLianRoleId = DeptRoleConstant.ROLE_DANGLIAN;
 
         // 删除除党廉使用角色外的所有用户角色关系
-        LambdaQueryWrapper<SysUserRole> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ne(SysUserRole::getRoleId, dangLianRoleId);
-        sysUserRoleMapper.delete(wrapper);
+        List<SysUserRole> dangLianUserDepts = sysUserRoleMapper.selectList(
+                new LambdaQueryWrapper<SysUserRole>()
+                        .eq(SysUserRole::getRoleId, dangLianRoleId)
+        );
+        sysUserRoleMapper.truncate();
+        dangLianUserDepts.forEach(userDept -> {
+            sysUserRoleMapper.insert(userDept);
+        });
+
+        // 清空分析角色
+        sysAnalysisUserRoleMapper.truncate();
+        sysProfileUserRoleMapper.truncate();
+
     }
 
     /**
@@ -96,51 +134,103 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      */
     private void grantJianChaShiXinXiGrant() {
         List<SysUserDept> userDepts = userRoleManageService.getUserDeptsByDeptIds(List.of(DeptRoleConstant.DEPT_JCS_XINXI));
+        List<String> allUserIds = userDepts.stream()
+                .map(SysUserDept::getUserId)
+                .distinct()
+                .toList();
         //1.为全部任务授予信息数据监督科角色
-        userRoleManageService.grantRolesToUsersByUserDepts(userDepts, List.of(DeptRoleConstant.ROLE_XINXI));
+        userRoleManageService.grantRolesToUsers(allUserIds, DeptRoleConstant.ROLE_XINXI);
+        //2. 所有用户授予大脑角色
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(allUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
 
-        //2 .给前2名用户授予管理员权限
-        List<SysUserDept> userDeptsTop2 = userDepts.stream().filter(
-                userDept -> userDept.getUserSort().equals("000001") || userDept.getUserSort().equals("000002")
-        ).toList();
-        userRoleManageService.grantRolesToUsersByUserDepts(userDeptsTop2, List.of(DeptRoleConstant.ROLE_ADMIN));
+        //3.给前3名用户授予管理员权限
+        List<String> userDeptsTop2UserIds = userDepts.stream()
+                .filter(userDept -> userDept.getUserSort().equals("000001") || userDept.getUserSort().equals("000002") || userDept.getUserSort().equals("000003"))
+                .map(SysUserDept::getUserId)
+                .distinct()
+                .toList();
+
+        // 授予管理员权限
+        userRoleManageService.grantRolesToUsers(userDeptsTop2UserIds, DeptRoleConstant.ROLE_ADMIN);
+        // 授权画像
+        userRoleManageService.grantProfileRolesToUsersByUserIds(userDeptsTop2UserIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
     }
 
     /**
      * 处理监察室/案件管理科授权
      */
-    private void grantJianChaShiAnjianGrant() {
+    public void grantJianChaShiAnjianGrant() {
         List<SysUserDept> userDepts = userRoleManageService.getUserDeptsByDeptIds(List.of(DeptRoleConstant.DEPT_JCS_ANJIAN));
         //1.为全部任务授予案件管理科角色
         userRoleManageService.grantRolesToUsersByUserDepts(userDepts, List.of(DeptRoleConstant.ROLE_ANJIAN));
 
         //2.为科长授予画像角色
-        List<SysUserDept> keZhangDepts = userDepts.stream()
-                .filter(userDept -> userDept.getUserSort().equals("000001"))
+        List<String> keZhangUserIds = userDepts.stream()
+                .sorted(Comparator.comparing(SysUserDept::getUserSort))
+                .limit(1)
+                .map(SysUserDept::getUserId)
+                .distinct()
                 .toList();
-        userRoleManageService.grantRolesToUsersByUserDepts(keZhangDepts, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        // 授权画像
+        userRoleManageService.grantProfileRolesToUsersByUserIds(keZhangUserIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(keZhangUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
+    }
+
+    /**
+     * 处理监察室/派驻监督科授权
+     */
+    public void grantJCSPaiZhuJianDuGrant() {
+        //派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科
+        // 获取所有监察室/派驻监督科的用户ID
+        List<String> userIds = userRoleManageService.getUserIdsByDeptIds(DeptRoleConstant.DEPT_JCS_PAIZHU_JINDU);
+        userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHU_JIANDU_JIANCHA);
+
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU);
+
+    }
+
+    /**
+     * 处理监察室/办案科授权
+     */
+    public void grantJCSPanAnZhuGrant() {
+        userRoleManageService.grantRolesToUsersByDeptIds(DeptRoleConstant.DEPT_JCS_BAAN, List.of(DeptRoleConstant.ROLE_BAAN));
+    }
+
+    /**
+     * 处理监察室/派驻组授权
+     */
+    private void grantJCSPaiZhuZHu() {
+        List<String> userIds = userRoleManageService.getPaiZhuJiJianZuUserIds();
+
+        userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHUZHU);
+
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU);
     }
 
     /**
      * 处理巡查填报权限角色授权
      */
-    private void grantXunChaTianBaoRole() {
+    public void grantXunChaTianBaoRole() {
         // 获取所有巡查填报权限角色的用户ID
         List<String> needsUserIds = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNames(grantConfig.getXunChaTianBaoRoleDepartmentNameList());
         //授予当前所有巡查填报权限角色的用户ID
-        userRoleManageService.grantRolesToUsers(needsUserIds, List.of(DeptRoleConstant.ROLE_XUNCHASP));
+        userRoleManageService.grantRolesToUsers(needsUserIds, List.of(DeptRoleConstant.ROLE_XUNCHATB));
     }
 
     /**
      * 处理巡查审批权限角色授权
      */
-    private void grantXunChaShenPiRole() {
+    public void grantXunChaShenPiRole() {
         // 获取所有巡查审批权限角色的用户ID
         List<String> needsUserIds = new ArrayList<>();
         List<String> needIds1 = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNames(grantConfig.getXunChaShenPiRoleDepartmentNameList());
         needsUserIds.addAll(needIds1);
         List<String> needIds2 = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNamesAndParentDeptName(grantConfig.getXunChaShenPiRoleDepartmentNameListMap());
         needsUserIds.addAll(needIds2);
+        //获取派驻组用户id
+        List<String> jianJianZuUserIds = userRoleManageService.getPaiZhuJiJianZuUserIds();
+        //获取派驻组部门id
+        needsUserIds.addAll(jianJianZuUserIds);
         //授予当前所有巡查审批权限角色的用户ID
         userRoleManageService.grantRolesToUsers(needsUserIds, List.of(DeptRoleConstant.ROLE_XUNCHASP));
     }
@@ -148,15 +238,25 @@ public class GrantRoleServiceImpl implements GrantRoleService {
     /**
      * 处理监察室/主任授权
      */
-    private void grantJianChaShiLeaderGrant() {
+    public void grantJianChaShiLeaderGrant() {
         // 获取所有监察室领导
         List<SysUserDept> allUserDepts = userRoleManageService.getUserDeptsByDeptIds(List.of(DeptRoleConstant.DEPT_JCS_LEADER));
         //1. 处理主任授权
         List<SysUserDept> directors = allUserDepts.stream()
                 .filter(userDept -> userDept.getUserSort().equals("000001"))
                 .toList();
-        userRoleManageService.grantRolesToUsersByUserDepts(directors, List.of(DeptRoleConstant.ROLE_XINXI, DeptRoleConstant.ROLE_ANJIAN));
-
+        List<String> roleIds = new ArrayList<>();
+        roleIds.addAll(DeptRoleConstant.ROLE_XINXI);
+        roleIds.add(DeptRoleConstant.ROLE_ANJIAN);
+        List<String> directorsIds = directors.stream()
+                .map(SysUserDept::getUserId)
+                .distinct()
+                .toList();
+        userRoleManageService.grantRolesToUsers(directorsIds, List.of());
+        // 授权画像
+        userRoleManageService.grantProfileRolesToUsersByUserIds(directorsIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        // 授权大脑
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(directorsIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
         //2. 处理副主任授权
         List<SysUserDept> deputyDepts = allUserDepts.stream()
                 .filter(userDept -> !userDept.getUserSort().equals("000001"))
@@ -164,22 +264,27 @@ public class GrantRoleServiceImpl implements GrantRoleService {
         // 从配置中获取副主任权限配置
         //2.1 信息数据副主任授权
         List<String> deputyXinxiUserIds = new ArrayList<>(grantConfig.getJianchaXinjianFuZhuRenList());
-        List<SysUserDept> deputyXinxiDepts = deputyDepts.stream()
-                .filter(userDept -> deputyXinxiUserIds.contains(userDept.getUserId()))
+        List<String> deputyXinxiIds = deputyDepts.stream()
+                .map(SysUserDept::getUserId)
+                .filter(deputyXinxiUserIds::contains)
                 .toList();
-        userRoleManageService.grantRolesToUsersByUserDepts(deputyXinxiDepts, List.of(DeptRoleConstant.ROLE_XINXI));
+        userRoleManageService.grantRolesToUsers(deputyXinxiIds, DeptRoleConstant.ROLE_XINXI);
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyXinxiIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
         //2.2 案件管理副主任授权
         List<String> deputyAnJianUserIds = new ArrayList<>(grantConfig.getJianchaAnJianFuZhuRenList());
-        List<SysUserDept> deputyAnJianDepts = deputyDepts.stream()
-                .filter(userDept -> deputyAnJianUserIds.contains(userDept.getUserId()))
+        List<String> deputyAnJianDepts = deputyDepts.stream()
+                .map(SysUserDept::getUserId)
+                .filter(deputyAnJianUserIds::contains)
                 .toList();
-        userRoleManageService.grantRolesToUsersByUserDepts(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_ANJIAN));
+        userRoleManageService.grantRolesToUsers(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_ANJIAN));
+        userRoleManageService.grantProfileRolesToUsersByDeptIds(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyAnJianDepts, DeptRoleConstant.ROLE_DAONAO_XINXI);
     }
 
     /**
      * 处理党廉使用角色特殊规则
      */
-    private void processDangLianSpecialRule() {
+    public void processDangLianSpecialRule() {
         // 1. 获取所有应当授予党廉使用角色的用户ID
         List<String> needsUserIds = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNames(grantConfig.getDangLianRoleDepartmentNameList());
         // 2. 获取当前所有的党廉使用角色的用户ID
@@ -202,7 +307,17 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      */
     private void grantShenDaAdmin() {
         // 给深大管理员授所有权限
-        List<String> allRoleIds = userRoleManageService.getAllRoleIds();
-        userRoleManageService.grantRolesToUsers(Collections.singletonList(GrantRuleConstant.SHENDA_ADMIN_ID), allRoleIds);
+        List<String> userIds = userRoleManageService.getUserIdsByUsernames(List.of(GrantRuleConstant.SHENDA_ADMIN_USERNAME));
+        userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_ADMIN);
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
+        userRoleManageService.grantProfileRolesToUsersByUserIds(userIds, Collections.singletonList(DeptRoleConstant.ROLE_HUAXIANG));
+    }
+
+    /**
+     * 处理后勤管理中心授权
+     */
+    public void grantHouQinRole() {
+        List<String> userIds = userRoleManageService.getUserIdsByUsernames(List.of(GrantRuleConstant.HOU_QIN_USERNAME));
+        userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_HOUQIN);
     }
 }

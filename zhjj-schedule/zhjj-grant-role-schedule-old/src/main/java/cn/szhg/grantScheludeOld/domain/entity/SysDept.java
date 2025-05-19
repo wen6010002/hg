@@ -2,6 +2,7 @@ package cn.szhg.grantScheludeOld.domain.entity;
 
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -78,8 +79,8 @@ public class SysDept implements Serializable {
     /**
      * 
      */
-    @TableField(value = "create_date")
-    private LocalDateTime createDate;
+//    @TableField(value = "create_date")
+//    private LocalDateTime createDate;
 
     /**
      * 
@@ -90,12 +91,13 @@ public class SysDept implements Serializable {
     /**
      * 
      */
-    @TableField(value = "update_date")
-    private LocalDateTime updateDate;
+//    @TableField(value = "update_date")
+//    private LocalDateTime updateDate;
 
     /**
      * 
      */
+    @TableLogic(value = "0", delval = "1")
     @TableField(value = "del_flag")
     private String delFlag;
 

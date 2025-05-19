@@ -2,6 +2,7 @@ package cn.szhg.grantScheludeOld.domain.entity;
 
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -102,6 +103,7 @@ public class SysUser implements Serializable {
     /**
      * 
      */
+    @TableLogic(value = "0", delval = "1")
     @TableField(value = "del_flag")
     private String delFlag;
 

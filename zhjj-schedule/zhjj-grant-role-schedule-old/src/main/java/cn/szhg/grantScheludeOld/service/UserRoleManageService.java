@@ -4,7 +4,6 @@ import cn.szhg.grantScheludeOld.domain.constant.NoticeType;
 import cn.szhg.grantScheludeOld.domain.entity.SysDept;
 import cn.szhg.grantScheludeOld.domain.entity.SysUser;
 import cn.szhg.grantScheludeOld.domain.entity.SysUserDept;
-import cn.szhg.grantScheludeOld.domain.entity.SysUserRole;
 
 import java.util.List;
 import java.util.Map;
@@ -32,21 +31,15 @@ public interface UserRoleManageService {
 
 
     /**
-     * 根据用户ID查询用户信息
+     * 查询派驻纪检组的用户id
      */
-    List<SysUser> getUserByUserIds(List<String> userIds);
-
-    List<SysDept> getDeptsByUserIds(List<String> id);
-
-    /**
-     * 获取所有角色ID
-     */
-    List<String> getAllRoleIds();
+    List<String> getPaiZhuJiJianZuUserIds();
 
     /**
      * 根据部门名称获取第三级部门下所有的用户id
      */
     List<String> getUserIdsFromDeptAt3rdDepthByDeptNames(List<String> deptNames);
+
     /**
      * 根据部门名称获取二级部门下对应第三级部门下所有的用户id
      * <p>
@@ -74,8 +67,36 @@ public interface UserRoleManageService {
      */
     void grantRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds);
 
+
+    /**
+     * 为画像用户授予角色
+     *
+     * @param deptIds
+     * @param roleIds
+     */
+    void grantProfileRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds);
+    /**
+     * 为画像用户授予角色
+     *
+     * @param userIds 用户id
+     * @param roleIds 角色id
+     */
+    void grantProfileRolesToUsersByUserIds(List<String> userIds, List<String> roleIds);
+
+    void grantAnalysisRolesToUsersByUserIds(List<String> userIds, List<String> roleIds);
+
+    /**
+     * 为分析用户授予角色
+     *
+     * @param deptIds
+     * @param roleIds
+     */
+    void grantAnalysisRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds);
+
     /**
      * 通知用户
      */
     void noticeUsers(List<String> userIds, NoticeType type);
+
+    List<String> getUserIdsByUsernames(List<String> usernames);
 }

@@ -25,7 +25,6 @@ grant:
   xun-cha-tian-bao-role-department-name-list:
     - "人事政工科"
   xun-cha-shen-pi-role-department-name-list:
-    - "人事政工科"
     - "室领导"
     - "处领导"
     - "关领导"
@@ -42,5 +41,7 @@ grant:
       - "综合科"
     "巡察办":
       - "巡察科"
+  jiancha-an-jian-fu-zhu-ren-list:
+  jiancha-xinjian-fu-zhu-ren-list:
 
 
