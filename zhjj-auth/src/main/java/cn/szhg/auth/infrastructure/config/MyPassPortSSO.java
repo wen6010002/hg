@@ -30,8 +30,8 @@ public class MyPassPortSSO implements IPassportSSO {
     @Override
     public void Login(Ticket ticket, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, String s) {
         System.out.println("======================自定义Login===================");
-        System.out.println("关号:" + ticket.getLn());
-        UseContext.setCurrentCustomsCode(ticket.getLn());
+//        System.out.println("关号:" + ticket.getLn());
+//        UseContext.setCurrentCustomsCode(ticket.getLn());
 
     }
 

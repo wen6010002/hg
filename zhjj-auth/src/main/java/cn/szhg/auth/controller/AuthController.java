@@ -3,6 +3,8 @@ package cn.szhg.auth.controller;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.Ticket;
+import cn.gov.customs.casp.sdk.h4a.sso.passport.util.CookieCenter;
+import cn.gov.customs.casp.sdk.h4a.sso.passport.util.PassportManager;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.auth.context.UseContext;
@@ -48,18 +50,23 @@ public class AuthController {
     /**
      * 获取当前登录用户的关号
      * <p>
-     * filter拦截->自定义登录逻辑->获取关号->存入ThreadLocal->获取关号
+     * filter拦截->跳转到三统系统->MyPassPortSSO获取ticket->存入cookie->自定义登录回调->当前接口->获取cookie->返回关号
      *
      * @see LoginConfig#loggingFilter()
      * @see cn.szhg.auth.infrastructure.config.MyPassPortSSO#Login(Ticket, HttpServletRequest, HttpServletResponse, String)
      */
     @GetMapping("/getCustomsCode")
-    public Result<String> getCustomsCode() {
-        try {
-            return Result.success(UseContext.getCurrentCustomsCode());
-        } finally {
-            UseContext.removeCurrentCustomsCode();
+    public Result<String> getCustomsCode(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        // 登录成功后直接从cookies中获取关号
+        if (PassportManager.isLogin(httpServletRequest, httpServletResponse)) {
+            // 当登录成功后，通过cookie获取票据信息
+            CookieCenter cc = new CookieCenter(httpServletRequest, httpServletResponse);
+            Ticket t = cc.getCookies();
+            if (t != null) {
+                return Result.success(t.getLn());
+            }
         }
+        return Result.success(null);
     }
 
     @GetMapping("/sendCaptcha")
