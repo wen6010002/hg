@@ -1,12 +1,18 @@
 package cn.szhg.machine.service.impl;
 
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.machine.constant.MachineConstant;
-import cn.szhg.machine.entity.MessageEntity;
-import cn.szhg.machine.entity.MqRequestDTO;
+
+import cn.szhg.machine.domain.entity.HeadManifestExam;
+import cn.szhg.machine.domain.entity.HeadManifestExamQuery;
+import cn.szhg.machine.domain.entity.MessageEntity;
+import cn.szhg.machine.domain.entity.MqRequestDTO;
+import cn.szhg.machine.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
+import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
-import org.redisson.api.RMap;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RSet;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,10 +25,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.*;
 
-import static cn.szhg.machine.constant.MachineConstant.HTTP;
-
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MachineServiceImpl implements MachineService {
 
     private final RestTemplate restTemplate;
@@ -32,14 +37,23 @@ public class MachineServiceImpl implements MachineService {
     @Autowired
     private RedissonClient redissonClient;
 
+    private final  HeadManifestExamMapper headManifestExamMapper;
+
+
 
     @Override
     public Boolean promptMessage(MqRequestDTO mqRequestDTO) {
         // 存入到mq中
-        streamProducer.send("Machine", "xml", mqRequestDTO.getData().toString());
+        try{
+            streamProducer.send("Machine", "xml", mqRequestDTO.getData().toString());
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+//
 
         // 1. 从 Redis 获取 Set<String>
         RSet<String> redisSet = redissonClient.getSet(MachineConstant.MACHINE_KEY);
+
 
         // 如果 Set 为空或不存在，直接返回 false
         if (redisSet == null || redisSet.isEmpty()) {
@@ -48,8 +62,23 @@ public class MachineServiceImpl implements MachineService {
 
         // 2. 获取请求数据
         List<Map<String, Object>> dataList = mqRequestDTO.getData();
+
         if (dataList == null || dataList.isEmpty()) {
             return false;
+        }
+        // todo 将 dataList 转化为 EntryData 然后存入到数据库中 dataList keys  = A add redis
+        RSet<String> redisSet2 = redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
+        // 遍历 dataList，提取 ACC_STAIN_C 字段并存入 Redis Set
+        System.out.println("==>"+dataList);
+        log.debug("===> {}",dataList);
+        for (Map<String, Object> data : dataList) {
+            Object accStainCObj = data.get("ACC_STAIN_C");
+            System.out.println("===》"+accStainCObj);
+            log.debug("===> {}",accStainCObj);
+            if (accStainCObj != null) {
+                String accStainCStr = accStainCObj.toString();
+                redisSet2.add(accStainCStr);
+            }
         }
 
         // 3. 收集命中的关键字（使用 Set 去重）
@@ -94,11 +123,12 @@ public class MachineServiceImpl implements MachineService {
 
         return false;
     }
+
     @Override
     public HttpStatusCode sendMessage(MessageEntity messageEntity) {
 
         URI uri = UriComponentsBuilder.fromHttpUrl(messageEntity.getUrl())
-                .queryParam("data",messageEntity.getMessage())
+                .queryParam("data", messageEntity.getMessage())
                 .build()
                 .encode()
                 .toUri();
@@ -108,5 +138,27 @@ public class MachineServiceImpl implements MachineService {
         System.out.println("Status Code: " + response.getStatusCode());
         System.out.println("Response Body: " + response.getBody());
         return response.getStatusCode();
+    }
+
+    @Override
+    public PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery query) {
+        // 分页查询 todo 需要查询clickhous中的数据
+        // rediscent  get in ()
+        RSet<String> accStainCSet=redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
+
+        if(accStainCSet.isEmpty()){
+            return PageResponse.empty();
+        }
+        Set<String> entrySets= accStainCSet.readAll();
+        List<String> entryIds=entrySets.stream().toList();
+        System.out.println("entryIds:"+entryIds);
+        query.setEntryIds(entryIds);
+        //TODO
+//        PageHelper.startPage(page,size);
+        Integer offset=(page-1)*size;
+        List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(offset,size,query);
+        Integer total = headManifestExamMapper.count(query);
+        return PageResponse.of(headManifestExams,total,size,page);
+
     }
 }

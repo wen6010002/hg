@@ -1,4 +1,4 @@
-package cn.szhg.machine.entity;
+package cn.szhg.machine.domain.entity;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,7 +13,7 @@ public class MqRequestDTO {
     private String folderName;
     @JsonProperty("folder_create_time")
     private String folderCreateTime;
-    private List<Map<String,Object>>data;
+    private List<Map<String, Object>> data;
     @JsonProperty("sender_ip")
     private String senderIp;
 

@@ -3,6 +3,13 @@ spring:
     name: zhjj-machine
   config:
     import: classpath:cache.yml,classpath:stream.yml
+  autoconfigure:
+    exclude: org.apache.shardingsphere.spring.boot.ShardingSphereAutoConfiguration
+  datasource:
+    url: jdbc:clickhouse://${clickhouse.host}:${clickhouse.port}/${clickhouse.database}
+    username: ${clickhouse.username}
+    password: ${clickhouse.password}
+    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
 server:
   port: 9980
   tomcat:
@@ -14,3 +21,4 @@ logging:
   level:
     org.springframework.web: DEBUG
     org.springframework.http: DEBUG
+

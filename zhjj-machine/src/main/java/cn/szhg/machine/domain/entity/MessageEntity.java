@@ -1,4 +1,4 @@
-package cn.szhg.machine.entity;
+package cn.szhg.machine.domain.entity;
 
 import lombok.Data;
 
