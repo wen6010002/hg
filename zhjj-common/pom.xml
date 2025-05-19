@@ -19,6 +19,7 @@
         <module>zhjj-api</module>
         <module>zhjj-data-crypt</module>
         <module>zhjj-limiter</module>
+        <module>zhjj-mq</module>
     </modules>
     <parent>
         <groupId>cn.szhg</groupId>
