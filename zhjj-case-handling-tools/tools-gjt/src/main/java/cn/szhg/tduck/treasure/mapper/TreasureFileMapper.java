@@ -1,6 +1,6 @@
 package cn.szhg.tduck.treasure.mapper;
 
-import cn.szhg.tduck.police.entity.PeopleCensusEntity;
+
 import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
