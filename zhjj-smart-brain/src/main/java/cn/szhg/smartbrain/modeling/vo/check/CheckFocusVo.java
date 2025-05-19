@@ -48,7 +48,7 @@ public class CheckFocusVo extends ModelHomeVo {
     /** 监管主体中文拼接 */
     private String personName;
 
-    /** 问题开始时间 */
+    /** 问题时间 */
     @TableField(value = "problem_time")
     private String problemTime;
 
