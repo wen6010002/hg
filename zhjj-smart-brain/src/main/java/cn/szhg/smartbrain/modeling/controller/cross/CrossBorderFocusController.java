@@ -24,7 +24,7 @@ public class CrossBorderFocusController {
 
 
     /**
-     * 查验集中度列表页
+     * 电商查验集中度列表页
      * @return
      */
     @PostMapping ("/queryCrossBorderFocus")
@@ -34,7 +34,7 @@ public class CrossBorderFocusController {
 
 
     /**
-     * 查验集中度顶部数量统计
+     * 电商查验集中度顶部数量统计
      * @return
      */
     @GetMapping ("/getCrossBorderFocusTop")
