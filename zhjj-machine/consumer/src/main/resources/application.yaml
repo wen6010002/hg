@@ -1,15 +1,18 @@
 spring:
   application:
-    name: zhjj-machine
+    name: zhjj-machine-consumer
   config:
-    import: classpath:cache.yml,classpath:stream.yml
-  autoconfigure:
-    exclude: org.apache.shardingsphere.spring.boot.ShardingSphereAutoConfiguration
-  datasource:
-    url: jdbc:clickhouse://${clickhouse.host}:${clickhouse.port}/${clickhouse.database}
-    username: ${clickhouse.username}
-    password: ${clickhouse.password}
-    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+    import: classpath:cache.yml,classpath:stream.yml,classpath:mysql.yaml
+  cloud:
+    function:
+      definition: persistence
+    stream:
+      bindings:
+        persistence-in-0:
+          content-type: application/json
+          destination: machine-topic
+          group: machine-group
+          binder: rocketmq
 server:
   port: 9980
   tomcat:
