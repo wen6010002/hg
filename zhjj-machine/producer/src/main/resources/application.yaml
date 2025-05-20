@@ -1,17 +1,19 @@
 spring:
   application:
-    name: zhjj-machine
+    name: zhjj-machine-producer
   config:
-    import: classpath:cache.yml,classpath:stream.yml
-  autoconfigure:
-    exclude: org.apache.shardingsphere.spring.boot.ShardingSphereAutoConfiguration
-  datasource:
-    url: jdbc:clickhouse://${clickhouse.host}:${clickhouse.port}/${clickhouse.database}
-    username: ${clickhouse.username}
-    password: ${clickhouse.password}
-    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+    import: classpath:cache.yml,classpath:stream.yml,classpath:clickhouse.yml
+  cloud:
+    stream:
+      bindings:
+        Machine:
+          content-type: application/json
+          destination: machine-topic
+          group: machine-group
+          binder: rocketmq
+
 server:
-  port: 9980
+  port: 9981
   tomcat:
     uri-encoding: utf-8
   error:

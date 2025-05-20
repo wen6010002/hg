@@ -1,9 +1,9 @@
 spring:
   application:
-    name: zhjj-machine
+    name: zhjj-machine-producer
   config:
-#    import: classpath:base-zhjj.yml,classpath:config.yml
-    import: classpath:base-zhjj-ems.yml,classpath:config.yml
+    import: classpath:base-zhjj.yml,classpath:config.yml
+#    import: classpath:base-zhjj-ems.yml,classpath:config.yml
 
   cloud:
     nacos:
