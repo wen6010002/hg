@@ -79,7 +79,6 @@
                CHECK_CHIEF_RESULT
         FROM head_manifest_exam
         <include refid="queryCondition"/>
-        limit ${offset},${size}
     </select>
     <select id="count" resultType="java.lang.Integer" >
         SELECT  count(*)

@@ -14,5 +14,5 @@ public interface HeadManifestExamMapper {
 //
     Integer count(@Param("query")HeadManifestExamQuery query);
 
-    List<HeadManifestExam> selectList(Integer offset,Integer size,@Param("query") HeadManifestExamQuery query);
+    List<HeadManifestExam> selectList(@Param("query") HeadManifestExamQuery query);
 }

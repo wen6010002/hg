@@ -10,6 +10,7 @@ import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
+import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RSet;
@@ -153,9 +154,9 @@ public class MachineServiceImpl implements MachineService {
         System.out.println("entryIds:"+entryIds);
         query.setEntryIds(entryIds);
         //TODO
-//        PageHelper.startPage(page,size);
-        Integer offset=(page-1)*size;
-        List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(offset,size,query);
+        PageHelper.startPage(page,size);
+//        Integer offset=(page-1)*size;
+        List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(query);
         Integer total = headManifestExamMapper.count(query);
         return PageResponse.of(headManifestExams,total,size,page);
 
