@@ -18,7 +18,7 @@ public interface MenuNavigationMapper {
 
     List<SysMenusVo> getMenus(@Param("userId") String userId);
 
-    @Select("SELECT count(1) FROM zhjj_analysis_result.${tableName} WHERE active = '未处理' AND customs_code IN (${customsCodeList})")
+    @Select("SELECT count(1) FROM zhjj_analysis_result.${tableName} WHERE active = 0 AND customs_code IN (${customsCodeList})")
     int getUntreatedCount(@Param("tableName") String tableName, @Param("customsCodeList") String customsCodeList);
 
 

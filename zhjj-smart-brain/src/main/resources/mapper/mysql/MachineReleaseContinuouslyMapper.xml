@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineReleaseContinuouslyMapper">
+
+    <resultMap id="MachineReleaseContinuouslyVoResultMap" type="cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="personName" column="person_name" jdbcType="VARCHAR"/>
+        <result property="personType" column="person_type" jdbcType="VARCHAR"/>
+        <result property="followCount" column="follow_count" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="diffDays" column="diff_days" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="selectMachineReleaseContinuouslyVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,entity_name,entity_type,
+            person_type,follow_count,diff_days,
+            concat(start_time,' ',end_time) as problem_time,
+            concat(person_id,' ',person_name) as person_name
+        from zhjj_analysis_result.machine_release_continuously_clue
+    </sql>
+
+
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.machine_release_continuously_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.machine_release_continuously_clue
+    </select>
+    <select id="selectMachineReleaseContinuouslyOther" resultType="cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo" resultMap="MachineReleaseContinuouslyVoResultMap">
+        <include refid="selectMachineReleaseContinuouslyVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and (person_id like concat('%', #{dto.personName}, '%') or person_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.diffDays != null and dto.diffDays != ''">
+                and diff_days >= #{dto.diffDays}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectMachineReleaseContinuously" resultType="cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo" resultMap="MachineReleaseContinuouslyVoResultMap">
+        <include refid="selectMachineReleaseContinuouslyVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and (person_id like concat('%', #{dto.personName}, '%') or person_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.diffDays != null and dto.diffDays != ''">
+                and diff_days >= #{dto.diffDays}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+
+</mapper>

@@ -35,7 +35,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         /** 获取当前用户id*/
         // TODO: 2025/4/17  人员
 //        String userId = userEntity.getId();
-        String userId = "55a8c939251d4beab7996b440a2f5280";
+        String userId = "bb93eb6343fb457889e58c4da206e9f5";
         // 定义海关代码列表
         List<String> customsCodeConstantsList = CustomsConstants.CUSTOMS_CODE_LIST;
         List<String> customsCodeList = menuNavigationMapper.getCustomsCodeList(userId);
