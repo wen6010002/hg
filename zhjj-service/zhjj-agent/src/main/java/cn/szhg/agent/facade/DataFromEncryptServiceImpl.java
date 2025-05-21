@@ -32,7 +32,7 @@ import static cn.szhg.base.exception.BizErrorCode.REMOTE_CALL_RESPONSE_IS_NULL;
  * @since 2025-02-06 0:43
  */
 @Component
-@DubboService(actives = 30, version = "1.0.0")
+@DubboService(version = "1.0.0")
 @Slf4j
 public class DataFromEncryptServiceImpl implements DataFromEncryptService {
 

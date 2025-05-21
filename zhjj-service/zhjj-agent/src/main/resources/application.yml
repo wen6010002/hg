@@ -29,10 +29,6 @@ dubbo:
 
 
 app:
-  api-log:
-    enabled: true
   api-test:
-    enabled: true
-  security:
     enabled: true
 
