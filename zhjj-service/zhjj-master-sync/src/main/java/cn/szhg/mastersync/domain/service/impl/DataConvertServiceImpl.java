@@ -12,6 +12,7 @@ import cn.szhg.mastersync.domain.entity.sync.*;
 import cn.szhg.mastersync.domain.service.DataConvertService;
 import cn.szhg.mastersync.infrastructure.mysql.mapper.SysUserDeptMapper;
 import cn.szhg.mastersync.properties.ZkbhProperties;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.pinyin4j.PinyinHelper;
@@ -46,10 +47,12 @@ public class DataConvertServiceImpl implements DataConvertService {
     @Autowired
     private DataFromService dataFromInterface;
 
-    private final ExecutorService executorService = new ThreadPoolExecutor(Runtime.getRuntime().availableProcessors(), Runtime.getRuntime().availableProcessors() * 2,
-            60L, TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
+//    private final ExecutorService executorService = new ThreadPoolExecutor(Runtime.getRuntime().availableProcessors(), Runtime.getRuntime().availableProcessors() * 2,
+//            60L, TimeUnit.SECONDS,
+//            new LinkedBlockingQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
 
+
+    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     @Override
     public Map<String, List<OrganizationChildren>> getAllOrganizationChildren() {
@@ -127,7 +130,7 @@ public class DataConvertServiceImpl implements DataConvertService {
 
             SyncUserInfo user = new SyncUserInfo();
             // 设置id
-            user.setId(org.getUser_guid().replaceAll("-", ""));
+            user.setId(org.getUser_guid());
             // 设置姓名
             user.setRealname(org.getDisplay_name());
             // 设置关号
@@ -151,7 +154,7 @@ public class DataConvertServiceImpl implements DataConvertService {
             // 设置拼音名字
             user.setPingyinName(getPinYin(org.getLast_name()) + "_" + getPinYin(org.getFirst_name()));
             // 设置部门id
-            user.setDeptId(org.getParent_guid().replaceAll("-", ""));
+            user.setDeptId(org.getParent_guid());
             user.setCreateBy("admin");
 
             user.setCreateTime(LocalDateTime.now());
@@ -163,8 +166,8 @@ public class DataConvertServiceImpl implements DataConvertService {
 
             // 插入用户和部门的中间表中
             SyncUserDeptInfo userDept = new SyncUserDeptInfo();
-            userDept.setId(user.getId() + org.getParent_guid().replaceAll("-", ""));
-            userDept.setDeptId(org.getParent_guid().replaceAll("-", ""));
+            userDept.setId(user.getId() + org.getParent_guid());
+            userDept.setDeptId(org.getParent_guid());
             userDept.setUserId(user.getId());
             userDept.setUserSort(org.getInner_sort());
             userDept.setCreateBy("admin");
@@ -201,12 +204,12 @@ public class DataConvertServiceImpl implements DataConvertService {
             // 带有创建时间和更新时间
             SyncDeptInfo dept = new SyncDeptInfo();
             // 设置id
-            dept.setId(organizationChildren.getOrg_guid().replaceAll("-", ""));
+            dept.setId(organizationChildren.getOrg_guid());
             dept.setDeptSantongyiId(organizationChildren.getOrg_guid());
             // 设置部门名称
             dept.setName(organizationChildren.getDisplay_name());
             // 设置父部门id
-            dept.setParentId(organizationChildren.getParent_guid().replaceAll("-", ""));
+            dept.setParentId(organizationChildren.getParent_guid());
             dept.setParentSantongyiId(organizationChildren.getParent_guid());
             dept.setSort(organizationChildren.getInner_sort());
 
@@ -262,6 +265,18 @@ public class DataConvertServiceImpl implements DataConvertService {
                 .collect(Collectors.groupingBy(OrganizationChildren::getOrg_guid, CaseInsensitiveMap::new, Collectors.toSet())); // 获取所有的部门信息
 
         //2. 获取用户组信息，部门id-> 派驻纪检组信息
+        groupInfos.get(OrganizationChildrenType.GROUPS.getValue()).stream().limit(10).forEach(organizationChildren -> {
+            log.info("总的领导信息：{}", JSON.toJSONString(organizationChildren));
+        });
+        groupInfos.get(OrganizationChildrenType.GROUPS.getValue()).stream()// 过滤出符合条件的组派驻信息
+                .filter(organizationChildren ->
+                        StringUtils.isNotBlank(organizationChildren.getDisplay_name()) &&
+                                ApprovalDeptType.PAIZHU.getDeptList().stream().anyMatch(organizationChildren.getDisplay_name()::contains)).limit(10).forEach(organizationChildren -> {
+                    log.info("派驻纪检组部门信息：{}", JSON.toJSONString(organizationChildren));
+                });
+        userInfoMap.entrySet().stream().limit(10).forEach(entry -> {
+            log.info("用户组信息：{}:{}", entry.getKey(), JSON.toJSONString(entry.getValue().stream().limit(2).toList()));
+        });
         Map<String, List<OrganizationChildren>> collect = groupInfos.get(OrganizationChildrenType.GROUPS.getValue()).stream()
                 // 过滤出符合条件的组派驻信息
                 .filter(organizationChildren ->
@@ -277,6 +292,7 @@ public class DataConvertServiceImpl implements DataConvertService {
                     return org2Value - org1Value;
                 }).collect(Collectors.toList())));
 
+
         // 处理所有的组下的人员信息
         return collect.values().stream().map(groups -> {
             // 过滤出已经分配过的派驻领导信息
@@ -286,11 +302,11 @@ public class DataConvertServiceImpl implements DataConvertService {
                         // 获取每一组的部门名称
                         String displayName = organization.getDisplay_name().trim();
                         // 获取每一组的部门id
-                        String parent_guid = organization.getParent_guid().replaceAll("-", "");
+                        String parent_guid = organization.getParent_guid();
                         // 组路径
                         String deptAllPath = organization.getAll_path_name().substring(0, organization.getAll_path_name().lastIndexOf("\\"));
 
-                        List<UsersInGroups> groupUsers = userInfoMap.get(organization.getDisplay_name());
+                        List<UsersInGroups> groupUsers = userInfoMap.get(organization.getAll_path_name());
                         if (Objects.isNull(groupUsers)) {
                             log.error("组下没有用户信息：{}", displayName);
                             return Collections.<SyncApprovalInfo>emptyList();
@@ -323,14 +339,14 @@ public class DataConvertServiceImpl implements DataConvertService {
                             } else {
                                 SyncApprovalInfo approval = new SyncApprovalInfo();
                                 fliltMap.put(user.getPerson_id(), user);
-                                approval.setId(user.getUser_guid().replaceAll("-", "") + parent_guid);  // 设置id是用户id+部门id
+                                approval.setId(user.getUser_guid() + parent_guid);  // 设置id是用户id+部门id
                                 approval.setDeptId(parent_guid);  // 设置部门id
                                 approval.setSort(sort);  // 设置排序值
                                 approval.setCustomNumber(user.getPerson_id()); // 设置用户的关号
                                 approval.setRankCode(user.getRank_code());  // 设置用户的职级编码
                                 approval.setRankName(user.getRank_name());  // 设置用户的职级名称
                                 approval.setApprovalName(user.getDisplay_name()); // 设置用户的姓名
-                                approval.setUserId(user.getUser_guid().replaceAll("-", ""));
+                                approval.setUserId(user.getUser_guid());
                                 approval.setUserSantongyiId(user.getUser_guid());
                                 approval.setDeptAllPath(StringUtils.replace(deptPath, "\\\\", "\\"));  // 设置用户的路径
                                 approval.setUpdateBy("admin");
@@ -399,13 +415,13 @@ public class DataConvertServiceImpl implements DataConvertService {
                             //从parentOrgIdObj中获取部门id和部门的全路径名称
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                         } else if (displayName.equalsIgnoreCase("单位副局长组")) { // 当前职能部门或者隶属关下的各个科室的负责人
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "2";
                         }
@@ -416,7 +432,7 @@ public class DataConvertServiceImpl implements DataConvertService {
                             filterMap.put(user.getPerson_id(), user);
                             // 创建对象
                             SyncApprovalInfo approval = new SyncApprovalInfo();
-                            approval.setId(user.getUser_guid().replaceAll("-", "") + parentOrgId);  // 设置id是用户id+部门id
+                            approval.setId(user.getUser_guid() + parentOrgId);  // 设置id是用户id+部门id
                             approval.setUserSantongyiId(user.getUser_guid()); // 设置三统一的id
                             approval.setDeptId(parentOrgId);  // 设置部门id
                             approval.setSort(sort);  // 设置排序值
@@ -424,7 +440,7 @@ public class DataConvertServiceImpl implements DataConvertService {
                             approval.setRankCode(user.getRank_code());  // 设置用户的职级编码
                             approval.setRankName(user.getRank_name());  // 设置用户的职级名称
                             approval.setApprovalName(user.getDisplay_name()); // 设置用户的姓名
-                            approval.setUserId(user.getUser_guid().replaceAll("-", ""));
+                            approval.setUserId(user.getUser_guid());
                             approval.setDeptAllPath(StringUtils.replace(deptPath, "\\\\", "\\"));  // 设置用户的路径
 
                             approval.setUpdateBy("admin");
@@ -457,112 +473,112 @@ public class DataConvertServiceImpl implements DataConvertService {
                         if (displayName.equalsIgnoreCase("总关关领导")) {  // 深圳海关关领导
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("总关部门负责人")) {  // 当前职能部门或者隶属关的一把手
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("单位领导组")) {  // 当前职能部门或者隶属关所在的一级领导  主任或者副主任   关长或者副关长
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "2";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("总关部门科室负责人")) { // 当前职能部门或者隶属关下的各个科室的负责人
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "1";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("总关部门中层领导")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "2";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("三级机构负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("三级机构单位领导组")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "2";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("三级机构科室负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "1";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("三级机构中层领导")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "2";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("隶属关负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("隶属关科室负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "1";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("隶属关中层领导")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "2";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("事业单位负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "1";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("事业单位领导组")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid().replaceAll("-", ""); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
+                            parentOrgId = parentOrgIdObj == null ? "" : parentOrgIdObj.getParent_guid(); //设置部门id为当前用户所在的部门的父部门，人员需要挂在部门下
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name().substring(0, parentOrgIdObj.getAll_path_name().lastIndexOf("\\"));
                             sort = "2";
                             rankFlag = "1";
                         } else if (displayName.equalsIgnoreCase("事业单位科室负责人")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "1";
                             rankFlag = "0";
                         } else if (displayName.equalsIgnoreCase("事业单位中层领导")) {
                             Set<OrganizationChildren> collect1 = deptInfosMap.get(user.getParent_guid());
                             parentOrgIdObj = collect1 != null && !collect1.isEmpty() ? collect1.iterator().next() : null;
-                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid().replaceAll("-", "") : "";  // 设置部门id为当前用户所在的部门
+                            parentOrgId = user.getParent_guid() != null ? user.getParent_guid() : "";  // 设置部门id为当前用户所在的部门
                             deptPath = parentOrgIdObj == null ? "" : parentOrgIdObj.getAll_path_name();
                             sort = "2";
                             rankFlag = "0";
@@ -572,14 +588,14 @@ public class DataConvertServiceImpl implements DataConvertService {
                         } else {
                             filterMap.put(user.getPerson_id(), user);
                             SyncApprovalInfo approval = new SyncApprovalInfo();
-                            approval.setId(user.getUser_guid().replaceAll("-", "") + parentOrgId);  // 设置id是用户id+部门id
+                            approval.setId(user.getUser_guid() + parentOrgId);  // 设置id是用户id+部门id
                             approval.setDeptId(parentOrgId);  // 设置部门id
                             approval.setSort(sort);  // 设置排序值
                             approval.setCustomNumber(user.getPerson_id()); // 设置用户的关号
                             approval.setRankCode(user.getRank_code());  // 设置用户的职级编码
                             approval.setRankName(user.getRank_name());  // 设置用户的职级名称
                             approval.setApprovalName(user.getDisplay_name()); // 设置用户的姓名
-                            approval.setUserId(user.getUser_guid().replaceAll("-", ""));
+                            approval.setUserId(user.getUser_guid());
                             approval.setDeptAllPath(StringUtils.replace(deptPath, "\\\\", "\\"));  // 设置用户的路径
 
                             approval.setUpdateBy("admin");

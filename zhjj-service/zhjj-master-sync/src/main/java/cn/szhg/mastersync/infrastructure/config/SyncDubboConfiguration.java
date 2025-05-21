@@ -1,5 +1,6 @@
 package cn.szhg.mastersync.infrastructure.config;
 
+import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.api.sync.service.DataFromEncryptService;
 import cn.szhg.api.sync.service.DataFromService;
 import cn.szhg.crypt.CryptoUtils;
@@ -25,9 +26,19 @@ public class SyncDubboConfiguration {
     @Autowired
     private CryptoUtils.HybridDecryptor hybridDecryptor;
 
+    @DubboReference(version = "1.0.0")
+    private NoticeFacadeService noticeFacadeService;
+
+
     @Bean
     @ConditionalOnMissingBean(name = "dataFromService")
     public DataFromService dataFromService() {
         return new DataFromServerConsumerImpl(dataFromEncryptService, hybridEncryptor, hybridDecryptor);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "noticeFacadeService")
+    public NoticeFacadeService noticeFacadeService() {
+        return noticeFacadeService;
     }
 }

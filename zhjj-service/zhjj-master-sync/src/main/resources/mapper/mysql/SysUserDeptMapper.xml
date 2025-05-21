@@ -27,22 +27,6 @@
         create_by,create_time,update_by,
         update_time,del_flag,version
     </sql>
-    <select id="getIdByUserSantongyiIdAndDeptSantongyiId" resultType="java.lang.String">
-        SELECT id
-        FROM sys_user_dept
-        WHERE user_santongyi_id = #{userSantongyiId}
-          AND dept_santongyi_id = #{deptSantongyiId}
-          AND del_flag = '0'
-    </select>
-    <select id="selectIdsByUserSantongyiIdAndDeptSantongyiId"
-            resultType="cn.szhg.mastersync.domain.entity.master.SysUserDept"
-            parameterType="java.util.List">
-        SELECT id,user_santongyi_id,dept_santongyi_id
-        FROM sys_user_dept
-        WHERE (user_santongyi_id ,dept_santongyi_id ) in
-        <foreach collection="pair" item="item" separator="," open="(" close=")">
-            (#{item.userSantongyiId} , #{item.deptSantongyiId})
-        </foreach>
-        AND del_flag = '0'
-    </select>
+
+
 </mapper>

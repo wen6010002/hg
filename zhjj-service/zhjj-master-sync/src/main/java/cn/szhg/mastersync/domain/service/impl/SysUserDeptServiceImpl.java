@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class SysUserDeptServiceImpl extends ServiceImpl<SysUserDeptMapper, SysUserDept>
     implements SysUserDeptService {
 
+
 }
 
 

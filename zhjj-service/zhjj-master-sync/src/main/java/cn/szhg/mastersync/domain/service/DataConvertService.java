@@ -3,6 +3,7 @@ package cn.szhg.mastersync.domain.service;
 import cn.gov.customs.casp.sdk.h4a.entity.OrganizationChildren;
 import cn.gov.customs.casp.sdk.h4a.entity.UsersInGroups;
 import cn.szhg.mastersync.domain.constant.ApprovalDeptType;
+import cn.szhg.mastersync.domain.entity.master.SysUserDept;
 import cn.szhg.mastersync.domain.entity.sync.SyncApprovalInfo;
 import cn.szhg.mastersync.domain.entity.sync.SyncDeptInfo;
 import cn.szhg.mastersync.domain.entity.sync.SyncUserAndUserDept;
@@ -60,4 +61,5 @@ public interface DataConvertService {
      * @return 数据审批用户信息
      */
     List<SyncApprovalInfo> converToDataApprovalInfo(Map<String, List<OrganizationChildren>> groupInfos, Map<String, List<UsersInGroups>> userInfoMap);
+
 }

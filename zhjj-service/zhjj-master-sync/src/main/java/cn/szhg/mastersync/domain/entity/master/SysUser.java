@@ -111,7 +111,7 @@ public class SysUser extends BaseEntity {
         }
         //设置责程
         sysUser.setPositionName(approvalInfo.getRankName());
-        sysUser.setUserSantongyiId(approvalInfo.getUserSantongyiId());
+        sysUser.setUserSantongyiId(approvalInfo.getUserId());
         sysUser.setDelFlag(approvalInfo.getDelFlag());
         sysUser.setCreateBy(approvalInfo.getCreateBy());
         sysUser.setCreateTime(approvalInfo.getCreateTime());

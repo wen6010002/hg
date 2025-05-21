@@ -3,9 +3,7 @@ package cn.szhg.mastersync.domain.entity.master;
 import cn.szhg.mastersync.domain.entity.sync.SyncApprovalInfo;
 import cn.szhg.mastersync.domain.entity.sync.SyncUserDeptInfo;
 import cn.szhg.mysql.entity.BaseEntity;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -58,7 +56,7 @@ public class SysUserDept extends BaseEntity {
     @TableField(value = "user_rank_name")
     private String userRankName;
 
-    public static SysUserDept of(SyncUserDeptInfo syncUserDeptInfo){
+    public static SysUserDept fromSyncUserDeptInfo(SyncUserDeptInfo syncUserDeptInfo){
         SysUserDept sysUserDept = new SysUserDept();
         sysUserDept.setUserSantongyiId(syncUserDeptInfo.getUserId());
         sysUserDept.setDeptSantongyiId(syncUserDeptInfo.getDeptId());
