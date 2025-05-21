@@ -10,6 +10,7 @@ import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
+import com.alibaba.fastjson2.JSON;
 import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +46,7 @@ public class MachineServiceImpl implements MachineService {
     public Boolean promptMessage(MqRequestDTO mqRequestDTO) {
         // 存入到mq中
         try{
-            streamProducer.send("Machine", "xml", mqRequestDTO.getData().toString());
+            streamProducer.send("Machine", "xml", JSON.toJSONString(mqRequestDTO));
         }catch (Exception e){
             e.printStackTrace();
         }
