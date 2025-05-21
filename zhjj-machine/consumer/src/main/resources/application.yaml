@@ -10,11 +10,11 @@ spring:
       bindings:
         persistence-in-0:
           content-type: application/json
-          destination: machine-topic
+          destination: Machine
           group: machine-group
           binder: rocketmq
 server:
-  port: 9980
+  port: 9981
   tomcat:
     uri-encoding: utf-8
   error:
