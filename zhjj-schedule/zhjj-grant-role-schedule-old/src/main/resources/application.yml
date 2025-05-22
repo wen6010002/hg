@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-grant-schedule-old
   config:
-    import: classpath:mysql.yaml
+    import: classpath:mysql.yaml,classpath:job.yml
 
 server:
   port: 9405
@@ -43,5 +43,7 @@ grant:
       - "巡察科"
   jiancha-an-jian-fu-zhu-ren-list:
   jiancha-xinjian-fu-zhu-ren-list:
+  shen-da-admin-username-list: 5317901
+  hou-qin-admin-username-list: 5326631
 
 

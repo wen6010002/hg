@@ -18,17 +18,18 @@ public class GrantConfig {
     /**
      * 监察科信息数据监督科副主任用户列表
      */
-    private List<String> jianchaXinjianFuZhuRenList=List.of();
+    private List<String> jianchaXinjianFuZhuRenList = List.of();
 
     /**
      * 监察科案件管理科角色副主任用户列表
      */
-    private List<String> jianchaAnJianFuZhuRenList=List.of();
+    private List<String> jianchaAnJianFuZhuRenList = List.of();
 
     /**
      * 党廉使用角色所属的三级部门名称
      */
     private List<String> dangLianRoleDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领导", "信息数据监督科", "案件管理科", "分局领导");
+
 
     /**
      * 巡查填报权限所属的三级部门名称
@@ -50,10 +51,19 @@ public class GrantConfig {
     /**
      * 大脑组派驻所属的三级部门名称
      */
-    private List<String> analysisZuoPaiZhuDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领���", "分局领导", "信息数据监督科", "案件管理科");
+    private List<String> analysisZuoPaiZhuDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领导", "分局领导", "信息数据监督科", "案件管理科");
 
     /**
      * 画像组派驻所属的三级部门名称
      */
     private List<String> profileZuoPaiZhuDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领导", "分局领导", "信息数据监督科", "案件管理科");
+
+    /**
+     * 深大管理员
+     */
+    private List<String> shenDaAdminUsernameList = List.of("5317901");
+    /**
+     * 后勤管理员
+     */
+    private List<String> houQinAdminUsernameList = List.of("5326631");
 }

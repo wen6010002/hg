@@ -18,7 +18,10 @@ public class DeptRoleConstant {
      * 监察室/信息数据监督科
      */
     public static final String DEPT_JCS_XINXI = "9cbd534cef0240a5a99518492a12fdea";
-
+    /**
+     * 监察室(党委机关)/综合科
+     */
+    public static final List<String> DEPT_JCS_DANGWEI_ZHONGHEKE =List.of( "97647cfa4e034af0b9424accb39fc7e0") ;
     /**
      * 监察室/案件管理科
      */
@@ -94,6 +97,10 @@ public class DeptRoleConstant {
     public static final String ROLE_HUAXIANG = "fd21dac73e9c4f7292a333d262ae00cc";
 
     /**
+     * 综合科权限
+     */
+    public static final String ROLE_ZHONGHEKE = "7c4a9c304e3a4e048e307049a626000d";
+    /**
      * 管理员权限
      */
     public static final List<String> ROLE_ADMIN = List.of("1767119964227743745", "e200bd0293e34d26a1b89ffc0c41a9ff");
@@ -104,6 +111,7 @@ public class DeptRoleConstant {
     public static final List<String> ROLE_HOUQIN = List.of("1821388725004505090");
 
     public static final List<String> ROLE_ALL;
+
     static {
         List<String> roleList = new ArrayList<>();
         roleList.addAll(ROLE_XINXI);

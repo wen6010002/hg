@@ -96,7 +96,7 @@ public interface UserRoleManageService {
     /**
      * 通知用户
      */
-    void noticeUsers(List<String> userIds, NoticeType type);
+//    void noticeUsers(List<String> userIds, NoticeType type);
 
     List<String> getUserIdsByUsernames(List<String> usernames);
 }

@@ -2,7 +2,6 @@ package cn.szhg.grantScheludeOld.service.impl;
 
 import cn.szhg.grantScheludeOld.config.GrantConfig;
 import cn.szhg.grantScheludeOld.domain.constant.DeptRoleConstant;
-import cn.szhg.grantScheludeOld.domain.constant.GrantRuleConstant;
 import cn.szhg.grantScheludeOld.domain.constant.NoticeType;
 import cn.szhg.grantScheludeOld.domain.entity.SysUserDept;
 import cn.szhg.grantScheludeOld.domain.entity.SysUserRole;
@@ -77,6 +76,10 @@ public class GrantRoleServiceImpl implements GrantRoleService {
             log.info("处理派驻组授权");
             grantJCSPaiZhuZHu();
 
+            //2.7 处理监察室/综合科授权
+            log.info("处理监察室/综合科授权");
+            grantJCSDangWeiZhongHeKeGrant();
+
             //3. 授予巡查填报权限角色权限
             log.info("处理巡查填报权限角色授权");
             grantXunChaTianBaoRole();
@@ -103,6 +106,13 @@ public class GrantRoleServiceImpl implements GrantRoleService {
             log.error("授权操作执行失败", e);
             throw e;
         }
+    }
+
+    /**
+     * 处理监察室(党委纪检组)/综合科授权
+     */
+    private void grantJCSDangWeiZhongHeKeGrant() {
+        userRoleManageService.grantRolesToUsersByDeptIds(DeptRoleConstant.DEPT_JCS_DANGWEI_ZHONGHEKE, List.of(DeptRoleConstant.ROLE_ZHONGHEKE));
     }
 
 
@@ -296,8 +306,8 @@ public class GrantRoleServiceImpl implements GrantRoleService {
                 .toList();
         // 4. 取消这些人员的党廉使用角色
         userRoleManageService.removeRolesFromUsers(usersToRemove, List.of(DeptRoleConstant.ROLE_DANGLIAN));
-        //5. 记录下来 并发送通知
-        userRoleManageService.noticeUsers(usersToRemove, NoticeType.DELETE_ROLE);
+//        //5. 记录下来 并发送通知
+//        userRoleManageService.noticeUsers(usersToRemove, NoticeType.DELETE_ROLE);
 
     }
 
@@ -307,7 +317,7 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      */
     private void grantShenDaAdmin() {
         // 给深大管理员授所有权限
-        List<String> userIds = userRoleManageService.getUserIdsByUsernames(List.of(GrantRuleConstant.SHENDA_ADMIN_USERNAME));
+        List<String> userIds = userRoleManageService.getUserIdsByUsernames(grantConfig.getShenDaAdminUsernameList());
         userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_ADMIN);
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
         userRoleManageService.grantProfileRolesToUsersByUserIds(userIds, Collections.singletonList(DeptRoleConstant.ROLE_HUAXIANG));
@@ -317,7 +327,7 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      * 处理后勤管理中心授权
      */
     public void grantHouQinRole() {
-        List<String> userIds = userRoleManageService.getUserIdsByUsernames(List.of(GrantRuleConstant.HOU_QIN_USERNAME));
+        List<String> userIds = userRoleManageService.getUserIdsByUsernames(grantConfig.getHouQinAdminUsernameList());
         userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_HOUQIN);
     }
 }

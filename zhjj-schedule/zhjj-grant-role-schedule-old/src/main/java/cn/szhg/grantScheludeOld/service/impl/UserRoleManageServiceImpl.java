@@ -263,31 +263,31 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
     /**
      * 通知用户
      */
-    @Override
-    public void noticeUsers(List<String> userIds, NoticeType type) {
-//        // 根据用户id获取用户消息
-        List<SysUser> users = getUserByUserIds(userIds);
-        if (CollectionUtils.isEmpty(users)) {
-            return;
-        }
-        switch (type) {
-            case DELETE_ROLE -> {
-                for (SysUser user : users) {
-                    Thread.ofVirtual().start(() -> {
-                        // 发送移除角色通知
-                        String message = String.format("【%s】%s  被移除 党廉授权",
-                                Optional.of(user.getUsername()).orElse(""),
-                                Optional.of(user.getRealname()).orElse(""));
-                        log.info(message);
-                        noticeFacadeService.sendMsg(user.getUserSantongyiId(), user.getUsername(), message);
-                    });
-                }
-            }
-            default -> {
-                log.warn("未知通知类型: {}", type);
-            }
-        }
-    }
+//    @Override
+//    public void noticeUsers(List<String> userIds, NoticeType type) {
+////        // 根据用户id获取用户消息
+//        List<SysUser> users = getUserByUserIds(userIds);
+//        if (CollectionUtils.isEmpty(users)) {
+//            return;
+//        }
+//        switch (type) {
+//            case DELETE_ROLE -> {
+//                for (SysUser user : users) {
+//                    Thread.ofVirtual().start(() -> {
+//                        // 发送移除角色通知
+//                        String message = String.format("【%s】%s  被移除 党廉授权",
+//                                Optional.of(user.getUsername()).orElse(""),
+//                                Optional.of(user.getRealname()).orElse(""));
+//                        log.info(message);
+//                        noticeFacadeService.sendMsg(user.getUserSantongyiId(), user.getUsername(), message);
+//                    });
+//                }
+//            }
+//            default -> {
+//                log.warn("未知通知类型: {}", type);
+//            }
+//        }
+//    }
 
     private List<SysUser> getUserByUserIds(List<String> userIds) {
         if (CollectionUtils.isEmpty(userIds)) {
