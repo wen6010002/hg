@@ -6,6 +6,7 @@ import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @TableName sys_user
@@ -85,7 +86,7 @@ public class SysUser extends BaseEntity {
         sysUser.setUsername(userInfo.getUsername());
         sysUser.setEmail(userInfo.getEmail());
         sysUser.setPhone(userInfo.getPhone());
-        if (userInfo.getSort() != null) {
+        if (StringUtils.isNumeric(userInfo.getSort())) {
             sysUser.setSort(Integer.parseInt(userInfo.getSort()));
         }
         sysUser.setRankName(userInfo.getRankName());
@@ -106,7 +107,8 @@ public class SysUser extends BaseEntity {
         sysUser.setUsername(approvalInfo.getCustomNumber());
 //        sysUser.setEmail(approvalInfo.getEmail());
 //        sysUser.setPhone(approvalInfo.getPhone());
-        if (approvalInfo.getSort() != null) {
+        // 必须全部是包含数字 的字符串
+        if ( StringUtils.isNumeric(approvalInfo.getSort())) {
             sysUser.setSort(Integer.parseInt(approvalInfo.getSort()));
         }
         //设置责程

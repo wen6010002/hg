@@ -6,6 +6,7 @@ import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 用户-部门表
@@ -61,7 +62,7 @@ public class SysUserDept extends BaseEntity {
         sysUserDept.setUserSantongyiId(syncUserDeptInfo.getUserId());
         sysUserDept.setDeptSantongyiId(syncUserDeptInfo.getDeptId());
         sysUserDept.setUserSort(Integer.parseInt(syncUserDeptInfo.getUserSort()));
-        if (syncUserDeptInfo.getUserSort() != null) {
+        if (StringUtils.isNumeric(syncUserDeptInfo.getUserSort())) {
             sysUserDept.setUserSort((Integer.parseInt(syncUserDeptInfo.getUserSort())));
         }
         sysUserDept.setDeptSantongyiId(syncUserDeptInfo.getDeptId());
@@ -79,7 +80,7 @@ public class SysUserDept extends BaseEntity {
         SysUserDept sysUserDept = new SysUserDept();
         sysUserDept.setUserSantongyiId(syncApprovalInfo.getUserId());
         sysUserDept.setDeptSantongyiId(syncApprovalInfo.getDeptId());
-        if (syncApprovalInfo.getSort() != null) {
+        if (StringUtils.isNumeric(syncApprovalInfo.getSort())) {
             sysUserDept.setUserSort((Integer.parseInt(syncApprovalInfo.getSort())));
         }
         sysUserDept.setUserRankName(syncApprovalInfo.getRankName());

@@ -13,10 +13,10 @@ import cn.szhg.mastersync.domain.entity.master.SysUserDept;
 import cn.szhg.mastersync.domain.entity.master.SysUsersAndUserDepts;
 import cn.szhg.mastersync.domain.entity.sync.*;
 import cn.szhg.mastersync.domain.service.*;
+import cn.szhg.mastersync.infrastructure.properties.NoticeProperties;
 import cn.szhg.mastersync.infrastructure.mysql.mapper.SysDeptMapper;
 import cn.szhg.mastersync.infrastructure.mysql.mapper.SysUserDeptMapper;
 import cn.szhg.mastersync.infrastructure.mysql.mapper.SysUserMapper;
-import cn.szhg.mastersync.properties.ZkbhProperties;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +44,7 @@ public class DataSyncServiceImpl implements DataSyncService {
     private DataConvertService dataConvertService;
 
     @Autowired
-    private ZkbhProperties zkbhProperties;
+    private NoticeProperties noticeConfig;
 
 
     @Autowired
@@ -229,9 +229,7 @@ public class DataSyncServiceImpl implements DataSyncService {
             return;
         }
         log.warn("<=========================用户部门变更,共{}条数据", changeUserIds.size());
-        if (!changeUserIds.contains("5378240")) {
-            log.warn("不包含用户5378240");
-        }
+
         // 查询变更的用户信息
         LambdaQueryWrapper<SysUser> userEntityWrapper = new LambdaQueryWrapper<>();
         userEntityWrapper.in(SysUser::getId, changeUserIds);
@@ -245,13 +243,14 @@ public class DataSyncServiceImpl implements DataSyncService {
                 .collect(Collectors.toMap(SysDept::getId, SysDept::getDeptAllPath));
 
         // 需要发送通知的部门
-        List<String> filterDeptName = List.of("监察室", "纪检组", "综合科", "人事政工", "巡察科", "领导");
         // 需要通知的部门id
         Set<String> needNoticeDeptIds = depts.stream()
-                .filter(dept -> filterDeptName.stream().anyMatch(dept.getDeptAllPath()::contains))
+                .filter(dept -> noticeConfig.getFilterDeptName().stream().anyMatch(dept.getDeptAllPath()::contains))
                 .map(SysDept::getId)
                 .collect(Collectors.toSet());
 
+
+        StringBuilder messageBuilder = new StringBuilder();
         for (SysUser user : users) {
             String userId = user.getId();
             String userSantongyiId = user.getUserSantongyiId();
@@ -264,12 +263,12 @@ public class DataSyncServiceImpl implements DataSyncService {
             Set<String> newDeptIds = getNewUserDeptSetByUserId.getOrDefault(userId, new HashSet<>());
             Set<String> oldDeptIds = getOldUserDeptSetByUserId.getOrDefault(userId, new HashSet<>());
             // 新旧部门都不在需要通知的范围内，则跳过
-            if(needNoticeDeptIds.stream().noneMatch(oldDeptIds::contains) && needNoticeDeptIds.stream().noneMatch(newDeptIds::contains)) {
+            if (needNoticeDeptIds.stream().noneMatch(oldDeptIds::contains) && needNoticeDeptIds.stream().noneMatch(newDeptIds::contains)) {
                 continue;
             }
             // 计算新增的部门
             List<String> addDeptNames = newDeptIds.stream()
-                    .filter(id-> !oldDeptIds.contains(id))
+                    .filter(id -> !oldDeptIds.contains(id))
                     .map(getDeptNameByDeptId::get)
                     .filter(Objects::nonNull)
                     .distinct()
@@ -283,7 +282,6 @@ public class DataSyncServiceImpl implements DataSyncService {
                     .toList();
 
             // 发送通知
-            StringBuilder messageBuilder = new StringBuilder();
             messageBuilder.append("【").append(username).append("】").append(realname);
             if (!deleteDeptNames.isEmpty()) {
                 messageBuilder.append("\n调出:").append(String.join(",", deleteDeptNames));
@@ -291,10 +289,32 @@ public class DataSyncServiceImpl implements DataSyncService {
             if (!addDeptNames.isEmpty()) {
                 messageBuilder.append("\n调入:").append(String.join(",", addDeptNames));
             }
-            log.warn("用户部门变更通知:{}", messageBuilder.toString());
-            if ("5378240".equals(username)) {
-                noticeFacadeService.sendMsg(userSantongyiId, username, messageBuilder.toString());
+            messageBuilder.append("\n");
+        }
+        log.warn("用户部门变更通知:{}", messageBuilder.toString());
+        List<String> noticeUsernames = noticeConfig.getUsernames();
+        if (noticeUsernames.isEmpty()) {
+            log.warn("<=========================没有需要通知的用户");
+            return;
+        }
+
+        List<SysUser> noticeUsers = sysUserMapper.selectList(
+                new LambdaQueryWrapper<SysUser>()
+                        .in(SysUser::getUsername, noticeUsernames)
+                        .select(SysUser::getId, SysUser::getUserSantongyiId, SysUser::getUsername, SysUser::getRealname));
+        for (SysUser user : noticeUsers) {
+            String userId = user.getId();
+            String userSantongyiId = user.getUserSantongyiId();
+            String username = user.getUsername();
+            String realname = Optional.ofNullable(user.getRealname()).orElse("");
+            if (StringUtils.isBlank(userSantongyiId) || StringUtils.isBlank(username)) {
+                continue;
             }
+            // 发送通知
+            Thread.ofVirtual().start(() -> {
+                log.info("<=========================发送通知给用户:【{}】 {}", username, realname);
+                noticeFacadeService.sendH2012Notice(userSantongyiId, username, messageBuilder.toString());
+            });
         }
 
     }
@@ -318,8 +338,7 @@ public class DataSyncServiceImpl implements DataSyncService {
     /**
      * 同步组派驻信息
      */
-    private SysUsersAndUserDepts syncPaizhuFromSanTongYiFomal
-    (Map<String, List<OrganizationChildren>> groupInfos) {
+    private SysUsersAndUserDepts syncPaizhuFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos) {
         // 先远程获取数据
         Map<String, List<UsersInGroups>> paizuUsersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.PAIZHU);
 

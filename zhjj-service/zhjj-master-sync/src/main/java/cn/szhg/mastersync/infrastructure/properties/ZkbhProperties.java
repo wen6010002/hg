@@ -1,4 +1,4 @@
-package cn.szhg.mastersync.properties;
+package cn.szhg.mastersync.infrastructure.properties;
 
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;

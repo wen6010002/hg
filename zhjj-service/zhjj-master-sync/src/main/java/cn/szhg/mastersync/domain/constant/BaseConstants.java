@@ -2,7 +2,7 @@ package cn.szhg.mastersync.domain.constant;
 
 
 
-import cn.szhg.mastersync.properties.ZkbhProperties;
+import cn.szhg.mastersync.infrastructure.properties.ZkbhProperties;
 import cn.szhg.mastersync.utils.SpringUtil;
 
 import java.util.*;

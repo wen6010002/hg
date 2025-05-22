@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 
@@ -61,7 +62,7 @@ public class SysDept extends BaseEntity {
         sysDept.setDeptSantongyiId(syncDeptInfo.getDeptSantongyiId());
         sysDept.setName(syncDeptInfo.getName());
         sysDept.setParentSantongyiId(syncDeptInfo.getParentSantongyiId());
-        if(syncDeptInfo.getSort()!=null) {
+        if(StringUtils.isNumeric(syncDeptInfo.getSort())) {
             sysDept.setSort(Integer.parseInt(syncDeptInfo.getSort()));
         }
         sysDept.setDeptType(syncDeptInfo.getDeptType());

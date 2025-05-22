@@ -11,7 +11,7 @@ import cn.szhg.mastersync.domain.entity.master.SysUserDept;
 import cn.szhg.mastersync.domain.entity.sync.*;
 import cn.szhg.mastersync.domain.service.DataConvertService;
 import cn.szhg.mastersync.infrastructure.mysql.mapper.SysUserDeptMapper;
-import cn.szhg.mastersync.properties.ZkbhProperties;
+import cn.szhg.mastersync.infrastructure.properties.ZkbhProperties;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
