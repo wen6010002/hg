@@ -9,9 +9,15 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "app")
 public class AppProperty {
     private final ApiTest apiTest = new ApiTest();
+    private final ApiSecurity apiSecurity = new ApiSecurity();
+
 
     @Data
     public static class ApiTest {
+        private boolean enabled = true;
+    }
+    @Data
+    public static class ApiSecurity {
         private boolean enabled = true;
     }
 

@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 public class NotifyConfig {
     @Bean
     public NotifyService notifyService() {
+
         return new NotifyService(NotifyService.WSDL_LOCATION);
     }
 

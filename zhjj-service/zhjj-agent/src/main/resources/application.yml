@@ -31,4 +31,5 @@ dubbo:
 app:
   api-test:
     enabled: true
-
+  api-security:
+    enabled: false
