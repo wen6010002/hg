@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:clickhouse://${clickhouse.host}:${clickhouse.port}/${clickhouse.database}
-    username: ${clickhouse.username}
-    password: ${clickhouse.password}
+    url: jdbc:clickhouse://localhost:8123/default
+    username: default
+    password: 123456
     driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
 
 # MyBatis配置

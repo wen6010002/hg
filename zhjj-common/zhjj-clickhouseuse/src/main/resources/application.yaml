@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:clickhouse://localhost:8123/default
+    username: default
+    password: 123456
+    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+
+# MyBatis配置
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true # 将数据库字段的下划线命名转换为驼峰命名
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # MyBatis日志输出实现类
+  mapper-locations: classpath:mapper/*.xml # MyBatis映射文件所在的位置，这里是使用XML的配置方式时需要配置的部分

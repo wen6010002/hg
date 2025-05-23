@@ -38,6 +38,7 @@
         <module>zhjj-notice</module>
         <module>zhjj-admin</module>
        <module>zhjj-machine</module>
+        <module>zhjj-common/zhjj-clickhouseuse</module>
     </modules>
 
     <dependencyManagement>
