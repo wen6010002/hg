@@ -1,7 +1,9 @@
 package cn.szhg.test.service.impl;
 
-import cn.szhg.test.eneity.Tercher;
 import cn.szhg.test.infrastructure.clickhouse.mapper.Terchermapper;
+import cn.szhg.test.eneity.Tercher;
+
+
 import cn.szhg.test.service.SaveTercherService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

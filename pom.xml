@@ -39,6 +39,7 @@
         <module>zhjj-admin</module>
        <module>zhjj-machine</module>
         <module>zhjj-common/zhjj-clickhouseuse</module>
+        <module>zhjj-customs-business</module>
     </modules>
 
     <dependencyManagement>
