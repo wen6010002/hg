@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.UnpackingRiskAnalysisMapper">
+
+    <resultMap id="UnpackingRiskAnalysisVoResultMap" type="cn.szhg.smartbrain.modeling.vo.nonlaw.UnpackingRiskAnalysisVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="bidCompany" column="bid_company" jdbcType="VARCHAR"/>
+        <result property="riskType" column="risk_type" jdbcType="VARCHAR"/>
+        <result property="riskDepartment" column="risk_department" jdbcType="VARCHAR"/>
+        <result property="numberOfProcurement" column="number_of_procurement" jdbcType="VARCHAR"/>
+        <result property="timePeriod" column="time_period" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectUnpackingRiskAnalysisVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            bid_company,risk_type,risk_department,number_of_procurement,time_period
+        from zhjj_analysis_result.unpacking_risk_analysis_model_clue
+    </sql>
+
+
+
+    <select id="queryUnpackingRiskAnalysisOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.UnpackingRiskAnalysisVo" resultMap="UnpackingRiskAnalysisVoResultMap">
+        <include refid="selectUnpackingRiskAnalysisVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and bid_company like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.riskType != null and dto.riskType != ''">
+                and risk_type like concat('%', #{dto.riskType}, '%')
+            </if>
+            <if test="dto.department != null and dto.department != ''">
+                and risk_department like concat('%', #{dto.department}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and time_period between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryUnpackingRiskAnalysis"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.UnpackingRiskAnalysisVo" resultMap="UnpackingRiskAnalysisVoResultMap">
+        <include refid="selectUnpackingRiskAnalysisVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and bid_company like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.riskType != null and dto.riskType != ''">
+                and risk_type like concat('%', #{dto.riskType}, '%')
+            </if>
+            <if test="dto.department != null and dto.department != ''">
+                and risk_department like concat('%', #{dto.department}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and time_period between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.unpacking_risk_analysis_model_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.unpacking_risk_analysis_model_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.unpacking_risk_analysis_model_clue
+    </select>
+
+
+</mapper>
