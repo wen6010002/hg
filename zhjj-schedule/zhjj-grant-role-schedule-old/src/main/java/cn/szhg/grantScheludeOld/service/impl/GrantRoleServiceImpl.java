@@ -287,7 +287,7 @@ public class GrantRoleServiceImpl implements GrantRoleService {
                 .filter(deputyAnJianUserIds::contains)
                 .toList();
         userRoleManageService.grantRolesToUsers(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_ANJIAN));
-        userRoleManageService.grantProfileRolesToUsersByDeptIds(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        userRoleManageService.grantProfileRolesToUsersByUserIds(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_HUAXIANG));
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyAnJianDepts, DeptRoleConstant.ROLE_DAONAO_XINXI);
     }
 

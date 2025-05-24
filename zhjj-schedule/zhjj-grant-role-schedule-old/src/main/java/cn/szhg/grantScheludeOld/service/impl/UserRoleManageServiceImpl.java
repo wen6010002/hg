@@ -224,15 +224,6 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
         }
     }
 
-    @Override
-    public void grantProfileRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds) {
-
-        List<String> userIds = getUserIdsByDeptIds(deptIds);
-        if (CollectionUtils.isEmpty(userIds) || CollectionUtils.isEmpty(roleIds)) {
-            return;
-        }
-        grantProfileRolesToUsersByUserIds(userIds, roleIds);
-    }
 
     @Override
     public void grantAnalysisRolesToUsersByUserIds(List<String> userIds, List<String> roleIds) {
@@ -250,15 +241,7 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
         }
     }
 
-    @Override
-    public void grantAnalysisRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds) {
-        List<String> userIds = getUserIdsByDeptIds(deptIds);
-        if (CollectionUtils.isEmpty(userIds) || CollectionUtils.isEmpty(roleIds)) {
-            return;
-        }
-        // 批量插入用户-角色关系
-        grantAnalysisRolesToUsersByUserIds(userIds, roleIds);
-    }
+
 
     /**
      * 通知用户

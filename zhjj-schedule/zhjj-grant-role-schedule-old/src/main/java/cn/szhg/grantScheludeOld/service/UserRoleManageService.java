@@ -71,27 +71,20 @@ public interface UserRoleManageService {
     /**
      * 为画像用户授予角色
      *
-     * @param deptIds
-     * @param roleIds
-     */
-    void grantProfileRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds);
-    /**
-     * 为画像用户授予角色
-     *
      * @param userIds 用户id
      * @param roleIds 角色id
      */
     void grantProfileRolesToUsersByUserIds(List<String> userIds, List<String> roleIds);
 
+    /**
+     * 为大脑用户授予角色
+     *
+     * @param userIds 用户id
+     * @param roleIds 角色id
+     */
     void grantAnalysisRolesToUsersByUserIds(List<String> userIds, List<String> roleIds);
 
-    /**
-     * 为分析用户授予角色
-     *
-     * @param deptIds
-     * @param roleIds
-     */
-    void grantAnalysisRolesToUsersByDeptIds(List<String> deptIds, List<String> roleIds);
+
 
     /**
      * 通知用户
