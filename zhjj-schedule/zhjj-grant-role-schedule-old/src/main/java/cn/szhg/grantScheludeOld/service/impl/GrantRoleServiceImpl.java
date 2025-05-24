@@ -272,22 +272,24 @@ public class GrantRoleServiceImpl implements GrantRoleService {
                 .filter(userDept -> !userDept.getUserSort().equals("000001"))
                 .toList();
         //2.1 信息数据副主任授权
-        List<String> deputyXinxiUserIds = new ArrayList<>(grantConfig.getJianchaXinjianFuZhuRenList());
-        List<String> deputyXinxiIds = deputyDepts.stream()
+        List<String> deputyXinxiUsernames = new ArrayList<>(grantConfig.getJianchaXinjianFuZhuRenList());
+        List<String> deputyXinxiUserIds= userRoleManageService.getUserIdsByUsernames(deputyXinxiUsernames);
+        deputyXinxiUserIds= deputyDepts.stream()
                 .map(SysUserDept::getUserId)
                 .filter(deputyXinxiUserIds::contains)
                 .toList();
-        userRoleManageService.grantRolesToUsers(deputyXinxiIds, DeptRoleConstant.ROLE_XINXI);
-        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyXinxiIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
+        userRoleManageService.grantRolesToUsers(deputyXinxiUserIds, DeptRoleConstant.ROLE_XINXI);
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyXinxiUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
         //2.2 案件管理副主任授权
-        List<String> deputyAnJianUserIds = new ArrayList<>(grantConfig.getJianchaAnJianFuZhuRenList());
-        List<String> realDeputAnJianUserIds = deputyDepts.stream()
+        List<String> deputyAnJianUsernames = new ArrayList<>(grantConfig.getJianchaAnJianFuZhuRenList());
+        List<String> deputyAnJianUserIds = userRoleManageService.getUserIdsByUsernames(deputyAnJianUsernames);
+        deputyAnJianUserIds = deputyDepts.stream()
                 .map(SysUserDept::getUserId)
                 .filter(deputyAnJianUserIds::contains)
                 .toList();
-        userRoleManageService.grantRolesToUsers(realDeputAnJianUserIds, List.of(DeptRoleConstant.ROLE_ANJIAN));
-        userRoleManageService.grantProfileRolesToUsersByUserIds(realDeputAnJianUserIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
-        userRoleManageService.grantAnalysisRolesToUsersByUserIds(realDeputAnJianUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
+        userRoleManageService.grantRolesToUsers(deputyAnJianUserIds, List.of(DeptRoleConstant.ROLE_ANJIAN));
+        userRoleManageService.grantProfileRolesToUsersByUserIds(deputyAnJianUserIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyAnJianUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
     }
 
     /**

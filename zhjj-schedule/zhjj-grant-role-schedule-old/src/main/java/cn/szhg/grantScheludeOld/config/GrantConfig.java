@@ -16,12 +16,12 @@ public class GrantConfig {
 
 
     /**
-     * 监察科信息数据监督科副主任用户列表
+     * 监察科信息数据监督科副主任用户列表（用户关号）
      */
     private List<String> jianchaXinjianFuZhuRenList = List.of();
 
     /**
-     * 监察科案件管理科角色副主任用户列表
+     * 监察科案件管理科角色副主任用户列表（用户关号）
      */
     private List<String> jianchaAnJianFuZhuRenList = List.of();
 
@@ -62,11 +62,11 @@ public class GrantConfig {
     private List<String> profileZuoPaiZhuDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领导", "分局领导", "信息数据监督科", "案件管理科");
 
     /**
-     * 深大管理员
+     * 深大管理员（用户关号）
      */
     private List<String> shenDaAdminUsernameList = List.of("5317901");
     /**
-     * 后勤管理员
+     * 后勤管理员（用户关号）
      */
     private List<String> houQinAdminUsernameList = List.of("5326631");
 }
