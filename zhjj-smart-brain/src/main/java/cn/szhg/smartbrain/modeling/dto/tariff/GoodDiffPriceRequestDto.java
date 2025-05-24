@@ -19,7 +19,7 @@ public class GoodDiffPriceRequestDto {
     private String companyName;
 
     /** 商品名称*/
-    private String gName;
+    private String goodsName;
 
     /** 所属关区代码 */
     private String customsCode;

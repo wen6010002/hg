@@ -45,8 +45,8 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and full_proc_er like concat('%', #{dto.personName}, '%')
             </if>
-            <if test="dto.gName != null and dto.gName != ''">
-                and g_name like concat('%', #{dto.gName}, '%')
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -68,8 +68,8 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and full_proc_er like concat('%', #{dto.personName}, '%')
             </if>
-            <if test="dto.gName != null and dto.gName != ''">
-                and g_name like concat('%', #{dto.gName}, '%')
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

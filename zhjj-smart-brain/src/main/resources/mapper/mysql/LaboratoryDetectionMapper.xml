@@ -46,8 +46,8 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and create_by_name like concat('%', #{dto.personName}, '%')
             </if>
-            <if test="dto.gName != null and dto.gName != ''">
-                and g_name like concat('%', #{dto.gName}, '%')
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
                 and d_date between #{dto.startTime} and #{dto.endTime}
@@ -75,8 +75,8 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and create_by_name like concat('%', #{dto.personName}, '%')
             </if>
-            <if test="dto.gName != null and dto.gName != ''">
-                and g_name like concat('%', #{dto.gName}, '%')
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
                 and d_date between #{dto.startTime} and #{dto.endTime}

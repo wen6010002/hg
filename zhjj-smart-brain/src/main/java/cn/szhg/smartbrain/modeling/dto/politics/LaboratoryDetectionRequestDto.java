@@ -10,7 +10,7 @@ public class LaboratoryDetectionRequestDto extends ModelHomeDto {
 
 
     /** 商品名称 */
-    private String gName;
+    private String goodsName;
 
     /** 贸易国 */
     private String tradeCountryCn;
