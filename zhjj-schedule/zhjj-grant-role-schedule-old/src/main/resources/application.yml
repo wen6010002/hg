@@ -22,6 +22,7 @@ grant:
     - "信息数据监督科"
     - "案件管理科"
     - "分局领导"
+  dang-lian-role-department-id-list:
   xun-cha-tian-bao-role-department-name-list:
     - "人事政工科"
   xun-cha-shen-pi-role-department-name-list:

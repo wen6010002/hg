@@ -29,7 +29,10 @@ public class GrantConfig {
      * 党廉使用角色所属的三级部门名称
      */
     private List<String> dangLianRoleDepartmentNameList = List.of("人事政工科", "综合科", "室领导", "处领导", "关领导", "局领导", "信息数据监督科", "案件管理科", "分局领导");
-
+    /**
+     * 党廉使用角色所属的部门id
+     */
+    private List<String> dangLianRoleDepartmentIdList = List.of();
 
     /**
      * 巡查填报权限所属的三级部门名称

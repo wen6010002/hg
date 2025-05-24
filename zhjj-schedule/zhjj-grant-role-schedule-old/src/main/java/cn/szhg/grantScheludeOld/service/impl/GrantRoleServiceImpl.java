@@ -296,7 +296,11 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      */
     public void processDangLianSpecialRule() {
         // 1. 获取所有应当授予党廉使用角色的用户ID
-        List<String> needsUserIds = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNames(grantConfig.getDangLianRoleDepartmentNameList());
+        List<String> needsUserIdsByDeptNames = userRoleManageService.getUserIdsFromDeptAt3rdDepthByDeptNames(grantConfig.getDangLianRoleDepartmentNameList());
+        List<String> needsUserIdsByDeptIds = userRoleManageService.getUserIdsByDeptIds(grantConfig.getDangLianRoleDepartmentIdList());
+        List<String> needsUserIds = new ArrayList<>();
+        needsUserIds.addAll(needsUserIdsByDeptNames);
+        needsUserIds.addAll(needsUserIdsByDeptIds);
         // 2. 获取当前所有的党廉使用角色的用户ID
         List<String> currentUserIds = userRoleManageService.getUserIdsByRoleIds(List.of(DeptRoleConstant.ROLE_DANGLIAN));
         // 3. 找出需要取消党廉使用角色的人员
