@@ -67,7 +67,6 @@ public class MachineServiceImpl implements MachineService {
         if (dataList == null || dataList.isEmpty()) {
             return false;
         }
-        // todo 将 dataList 转化为 EntryData 然后存入到数据库中 dataList keys  = A add redis
         RSet<String> redisSet2 = redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
         // 遍历 dataList，提取 ACC_STAIN_C 字段并存入 Redis Set
         System.out.println("==>"+dataList);
@@ -121,6 +120,11 @@ public class MachineServiceImpl implements MachineService {
 
             return true;
         }
+        // todo 添加查询 企业信用来提示是否是失信企业和高级认证企业
+
+        // todo 添加 卸货区域方位提示
+
+        // todo 显示界面报关单齐不齐 进行提示🔔
 
         return false;
     }
@@ -143,7 +147,7 @@ public class MachineServiceImpl implements MachineService {
 
     @Override
     public PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery query) {
-        // 分页查询 todo 需要查询clickhous中的数据
+        // 分页查询
         // rediscent  get in ()
         RSet<String> accStainCSet=redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
 
@@ -154,9 +158,7 @@ public class MachineServiceImpl implements MachineService {
         List<String> entryIds=entrySets.stream().toList();
         System.out.println("entryIds:"+entryIds);
         query.setEntryIds(entryIds);
-        //TODO
         PageHelper.startPage(page,size);
-//        Integer offset=(page-1)*size;
         List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(query);
         Integer total = headManifestExamMapper.count(query);
         return PageResponse.of(headManifestExams,total,size,page);

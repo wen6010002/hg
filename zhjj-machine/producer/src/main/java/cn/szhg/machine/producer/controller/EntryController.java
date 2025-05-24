@@ -33,7 +33,7 @@ public class EntryController {
     }
 
 
-    // 分页查询 todo
+    // 分页查询
     @GetMapping("/page")
     public Result<PageResponse<HeadManifestExam>> page(@RequestParam(defaultValue = "1") Integer page, @RequestParam(defaultValue = "10") Integer size, HeadManifestExamQuery headManifestExam) {
         PageResponse<HeadManifestExam> pageResponse = machineService.page(page, size, headManifestExam);

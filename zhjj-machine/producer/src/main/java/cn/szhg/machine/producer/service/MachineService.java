@@ -11,8 +11,9 @@ import org.springframework.http.HttpStatusCode;
 public interface MachineService {
 
 
-    public Boolean promptMessage(MqRequestDTO mqRequestDTO);
-    public HttpStatusCode sendMessage(MessageEntity messageEntity);
+     Boolean promptMessage(MqRequestDTO mqRequestDTO);
+
+     HttpStatusCode sendMessage(MessageEntity messageEntity);
 
     PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery headManifestExam);
 }
