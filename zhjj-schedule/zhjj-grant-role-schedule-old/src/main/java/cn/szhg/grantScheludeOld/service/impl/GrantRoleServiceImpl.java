@@ -249,9 +249,9 @@ public class GrantRoleServiceImpl implements GrantRoleService {
      * 处理监察室/主任授权
      */
     public void grantJianChaShiLeaderGrant() {
-        // 获取所有监察室领导
+        // 1.获取所有监察室领导
         List<SysUserDept> allUserDepts = userRoleManageService.getUserDeptsByDeptIds(List.of(DeptRoleConstant.DEPT_JCS_LEADER));
-        //1. 处理主任授权
+        //1.1 处理主任授权
         List<SysUserDept> directors = allUserDepts.stream()
                 .filter(userDept -> userDept.getUserSort().equals("000001"))
                 .toList();
@@ -262,16 +262,15 @@ public class GrantRoleServiceImpl implements GrantRoleService {
                 .map(SysUserDept::getUserId)
                 .distinct()
                 .toList();
-        userRoleManageService.grantRolesToUsers(directorsIds, List.of());
+        userRoleManageService.grantRolesToUsers(directorsIds, roleIds);
         // 授权画像
         userRoleManageService.grantProfileRolesToUsersByUserIds(directorsIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
         // 授权大脑
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(directorsIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
-        //2. 处理副主任授权
+        //2 处理副主任授权
         List<SysUserDept> deputyDepts = allUserDepts.stream()
                 .filter(userDept -> !userDept.getUserSort().equals("000001"))
                 .toList();
-        // 从配置中获取副主任权限配置
         //2.1 信息数据副主任授权
         List<String> deputyXinxiUserIds = new ArrayList<>(grantConfig.getJianchaXinjianFuZhuRenList());
         List<String> deputyXinxiIds = deputyDepts.stream()
@@ -282,13 +281,13 @@ public class GrantRoleServiceImpl implements GrantRoleService {
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyXinxiIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
         //2.2 案件管理副主任授权
         List<String> deputyAnJianUserIds = new ArrayList<>(grantConfig.getJianchaAnJianFuZhuRenList());
-        List<String> deputyAnJianDepts = deputyDepts.stream()
+        List<String> realDeputAnJianUserIds = deputyDepts.stream()
                 .map(SysUserDept::getUserId)
                 .filter(deputyAnJianUserIds::contains)
                 .toList();
-        userRoleManageService.grantRolesToUsers(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_ANJIAN));
-        userRoleManageService.grantProfileRolesToUsersByUserIds(deputyAnJianDepts, List.of(DeptRoleConstant.ROLE_HUAXIANG));
-        userRoleManageService.grantAnalysisRolesToUsersByUserIds(deputyAnJianDepts, DeptRoleConstant.ROLE_DAONAO_XINXI);
+        userRoleManageService.grantRolesToUsers(realDeputAnJianUserIds, List.of(DeptRoleConstant.ROLE_ANJIAN));
+        userRoleManageService.grantProfileRolesToUsersByUserIds(realDeputAnJianUserIds, List.of(DeptRoleConstant.ROLE_HUAXIANG));
+        userRoleManageService.grantAnalysisRolesToUsersByUserIds(realDeputAnJianUserIds, DeptRoleConstant.ROLE_DAONAO_XINXI);
     }
 
     /**
