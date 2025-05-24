@@ -1,0 +1,24 @@
+package cn.szhg.smartbrain.modeling.dto.politics;
+
+
+import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
+import lombok.Data;
+
+
+@Data
+public class LaboratoryDetectionRequestDto extends ModelHomeDto {
+
+
+    /** 商品名称 */
+    private String gName;
+
+    /** 贸易国 */
+    private String tradeCountryCn;
+
+    /** 检测人 */
+    private String personName;
+
+    /** 检测机构 */
+    private String testOrgName;
+}
+
