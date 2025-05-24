@@ -123,23 +123,23 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
         }
         //二级部门id
         LambdaQueryWrapper<SysDept> deptWrapper = new LambdaQueryWrapper<>();
-        deptWrapper.select(SysDept::getId);
+        deptWrapper.select(SysDept::getId, SysDept::getName);
         deptWrapper.eq(SysDept::getParentId, DeptRoleConstant.SHENZHEN_HAIGUAN_DEPT_ID);
         deptWrapper.in(SysDept::getName, deptNamesAt2rdDepth);
-        List<String> deptIdsAt2rdDepth = sysDeptMapper.selectList(deptWrapper).stream()
-                .map(SysDept::getId)
-                .distinct()
-                .toList();
+        List<SysDept> deptsAt2rdDepth = sysDeptMapper.selectList(deptWrapper);
         //三级部门id
         List<String> deptIds = new ArrayList<>();
-        for (String parentId : deptIdsAt2rdDepth) {
-            List<String> deptNamesAt3rdDepth = deptNames.get(parentId);
+        for (SysDept parentDept : deptsAt2rdDepth) {
+            if( StringUtils.isBlank(parentDept.getId()) || StringUtils.isBlank(parentDept.getName())) {
+                continue;
+            }
+            List<String> deptNamesAt3rdDepth = deptNames.get(parentDept.getName());
             if (CollectionUtils.isEmpty(deptNamesAt3rdDepth)) {
                 continue;
             }
             LambdaQueryWrapper<SysDept> deptWrapperAt3rdDepth = new LambdaQueryWrapper<>();
             deptWrapperAt3rdDepth.select(SysDept::getId);
-            deptWrapperAt3rdDepth.eq(SysDept::getParentId, parentId);
+            deptWrapperAt3rdDepth.eq(SysDept::getParentId, parentDept.getId());
             deptWrapperAt3rdDepth.in(SysDept::getName, deptNamesAt3rdDepth);
             List<String> deptIdsAt3rdDepth = sysDeptMapper.selectList(deptWrapperAt3rdDepth).stream()
                     .map(SysDept::getId)
