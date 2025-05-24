@@ -50,7 +50,7 @@
                 and antecedents like concat('%', #{dto.companyName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and stsrt_time between #{dto.startTime} and #{dto.endTime}
+                and start_time between #{dto.startTime} and #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -70,7 +70,7 @@
                 and antecedents like concat('%', #{dto.companyName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and stsrt_time between #{dto.startTime} and #{dto.endTime}
+                and start_time between #{dto.startTime} and #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

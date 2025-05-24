@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.RatingAnomalyMapper">
+
+    <resultMap id="RatingAnomalyVoResultMap" type="cn.szhg.smartbrain.modeling.vo.nonlaw.RatingAnomalyVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="bidCompany" column="bid_company" jdbcType="VARCHAR"/>
+        <result property="projectName" column="project_name" jdbcType="VARCHAR"/>
+        <result property="subjectScore" column="subject_score" jdbcType="VARCHAR"/>
+        <result property="objectScore" column="object_score" jdbcType="VARCHAR"/>
+        <result property="biddingTime" column="bidding_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectRatingAnomalyVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            bid_company,project_name,subject_score,object_score,bidding_time
+        from zhjj_analysis_result.rating_anomaly_model_clue
+    </sql>
+
+
+
+    <select id="queryRatingAnomalyOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.RatingAnomalyVo" resultMap="RatingAnomalyVoResultMap">
+        <include refid="selectRatingAnomalyVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and bid_company like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.projectName != null and dto.projectName != ''">
+                and project_name like concat('%', #{dto.projectName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and bidding_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryRatingAnomaly"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.RatingAnomalyVo" resultMap="RatingAnomalyVoResultMap">
+        <include refid="selectRatingAnomalyVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and bid_company like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.projectName != null and dto.projectName != ''">
+                and project_name like concat('%', #{dto.projectName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and bidding_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.rating_anomaly_model_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.rating_anomaly_model_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.rating_anomaly_model_clue
+    </select>
+
+
+</mapper>
