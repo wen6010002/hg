@@ -47,12 +47,12 @@ public class DataConvertServiceImpl implements DataConvertService {
     @Autowired
     private DataFromService dataFromInterface;
 
-//    private final ExecutorService executorService = new ThreadPoolExecutor(Runtime.getRuntime().availableProcessors(), Runtime.getRuntime().availableProcessors() * 2,
-//            60L, TimeUnit.SECONDS,
-//            new LinkedBlockingQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
+    private final ExecutorService executorService = new ThreadPoolExecutor(Runtime.getRuntime().availableProcessors()+3, Runtime.getRuntime().availableProcessors() * 3,
+            120L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
 
 
-    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
+//    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     @Override
     public Map<String, List<OrganizationChildren>> getAllOrganizationChildren() {

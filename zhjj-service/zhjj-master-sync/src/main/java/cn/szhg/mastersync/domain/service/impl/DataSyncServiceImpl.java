@@ -178,7 +178,9 @@ public class DataSyncServiceImpl implements DataSyncService {
         CompletableFuture.allOf(syncFutures.toArray(new CompletableFuture[0])).join();
         List<SysUsersAndUserDepts> allUserDepts = syncFutures.stream().map(CompletableFuture::join).toList();
         List<SysUser> allNewUsers = allUserDepts.stream().flatMap(userDept -> userDept.getUsers().stream()).toList();
-        List<SysUserDept> allNewUserDeptsList = allUserDepts.stream().flatMap(userDept -> userDept.getUserDepts().stream()).toList();
+
+        // 用户部门信息插入用户部门信息
+        List<SysUserDept> allNewUserDeptsList = syncFutures.getFirst().join().getUserDepts();
 
         log.warn("<=========================同步用户部门中间表信息,共{}条数据", allNewUserDeptsList.size());
 
@@ -342,29 +344,29 @@ public class DataSyncServiceImpl implements DataSyncService {
         // 先远程获取数据
         Map<String, List<UsersInGroups>> paizuUsersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.PAIZHU);
 
-        log.warn("<=========================派驻组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
-        if (!paizuUsersInGroups.values().isEmpty()) {
-            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
-                log.warn("<=========================派驻组信息:{}", JSON.toJSONString(usersInGroups));
-            });
-        }
+//        log.warn("<=========================派驻组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
+//        if (!paizuUsersInGroups.values().isEmpty()) {
+//            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
+//                log.warn("<=========================派驻组信息:{}", JSON.toJSONString(usersInGroups));
+//            });
+//        }
         // 再将数据进行转换
         List<SyncApprovalInfo> approvalInfos = dataConvertService.convertToPaizhuApprovalInfo(groupInfos, paizuUsersInGroups);
         List<SysUser> approvals = approvalInfos.stream().map(SysUser::fromSyncApprovalInfo).toList();
         List<SysUserDept> userDepts = approvalInfos.stream().map(SysUserDept::fromSyncApprovalInfo).toList();
-        log.warn("<=========================转换后派驻组信息,共{}条数据", approvals.size());
-        // 打印
-        if (!approvals.isEmpty()) {
-            approvals.stream().limit(10).forEach(sysUser -> {
-                log.warn("<=========================派驻组信息:{}", sysUser);
-            });
-        }
-        log.warn("<=========================派驻组部门信息,共{}条数据", userDepts.size());
-        if (!userDepts.isEmpty()) {
-            userDepts.stream().limit(10).forEach(sysUserDept -> {
-                log.warn("<=========================派驻组部门信息:{}", sysUserDept);
-            });
-        }
+//        log.warn("<=========================转换后派驻组信息,共{}条数据", approvals.size());
+//        // 打印
+//        if (!approvals.isEmpty()) {
+//            approvals.stream().limit(10).forEach(sysUser -> {
+//                log.warn("<=========================派驻组信息:{}", sysUser);
+//            });
+//        }
+//        log.warn("<=========================派驻组部门信息,共{}条数据", userDepts.size());
+//        if (!userDepts.isEmpty()) {
+//            userDepts.stream().limit(10).forEach(sysUserDept -> {
+//                log.warn("<=========================派驻组部门信息:{}", sysUserDept);
+//            });
+//        }
         //只更新或新增用户表
         this.syncUsers(approvals);
         return new SysUsersAndUserDepts(approvals, userDepts);
@@ -376,29 +378,29 @@ public class DataSyncServiceImpl implements DataSyncService {
     private SysUsersAndUserDepts syncDataFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos) {
         // 先远程获取数据
         Map<String, List<UsersInGroups>> paizuUsersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.LEADER);
-        log.warn("<=========================领导组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
-        if (!paizuUsersInGroups.values().isEmpty()) {
-            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
-                log.warn("<=========================领导组信息:{}", JSON.toJSONString(usersInGroups));
-            });
-        }
+//        log.warn("<=========================领导组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
+//        if (!paizuUsersInGroups.values().isEmpty()) {
+//            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
+//                log.warn("<=========================领导组信息:{}", JSON.toJSONString(usersInGroups));
+//            });
+//        }
         // 再将数据进行转换
         List<SyncApprovalInfo> approvalInfos = dataConvertService.converToDataApprovalInfo(groupInfos, paizuUsersInGroups);
         List<SysUser> approvals = approvalInfos.stream().map(SysUser::fromSyncApprovalInfo).toList();
         List<SysUserDept> userDepts = approvalInfos.stream().map(SysUserDept::fromSyncApprovalInfo).toList();
 
-        log.warn("<=========================领导组信息,共{}条数据", approvals.size());
-        if (!approvals.isEmpty()) {
-            approvals.stream().limit(10).forEach(sysUser -> {
-                log.warn("<=========================领导组信息:{}", sysUser);
-            });
-        }
-        log.warn("<=========================领导组部门信息,共{}条数据", userDepts.size());
-        if (!userDepts.isEmpty()) {
-            userDepts.stream().limit(10).forEach(sysUserDept -> {
-                log.warn("<=========================领导组部门信息:{}", sysUserDept);
-            });
-        }
+//        log.warn("<=========================领导组信息,共{}条数据", approvals.size());
+//        if (!approvals.isEmpty()) {
+//            approvals.stream().limit(10).forEach(sysUser -> {
+//                log.warn("<=========================领导组信息:{}", sysUser);
+//            });
+//        }
+//        log.warn("<=========================领导组部门信息,共{}条数据", userDepts.size());
+//        if (!userDepts.isEmpty()) {
+//            userDepts.stream().limit(10).forEach(sysUserDept -> {
+//                log.warn("<=========================领导组部门信息:{}", sysUserDept);
+//            });
+//        }
         // 只更新或新增用户表
         this.syncUsers(approvals);
         return new SysUsersAndUserDepts(approvals, userDepts);
@@ -598,6 +600,7 @@ public class DataSyncServiceImpl implements DataSyncService {
         //2.获取部门三统一id
         List<String> deptSantongyiIds = newUserDepts.stream().map(SysUserDept::getDeptSantongyiId).distinct().toList();
         Map<String, String> getDeptIdByDeptSantongyiId = this.getDeptIdByDeptSantongyiIdMap(deptSantongyiIds);
+
 
         // 1. 查出原先所有的用户部门中间表，
         //2.  以部门为key,对信息进行分组 三统一部门id->三统一用户id->当前的中间表的id
