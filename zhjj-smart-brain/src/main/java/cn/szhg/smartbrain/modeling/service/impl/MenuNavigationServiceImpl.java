@@ -41,6 +41,8 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         String userId = "bb93eb6343fb457889e58c4da206e9f5";
         // 定义海关代码列表
         List<String> customsCodeConstantsList = CustomsConstants.CUSTOMS_CODE_LIST;
+
+        // todo 获取 customs_code
         List<String> customsCodeList = menuNavigationMapper.getCustomsCodeList(userId);
 
         if (customsCodeList.contains("5300")) {
@@ -48,6 +50,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         }
 
         /** 获取当前人员对应菜单权限*/
+        // todo 使用 rpc 来调用 查询 sys_user_model_custom 得到权限关区号码
         List<String> powerDataList = menuNavigationMapper.getPowerDataList(userId);
         List<SysMenusVo> sysMenusEntities = powerDataList.contains("5300")
                 ? menuNavigationMapper.getMenusAdmin(userId)
