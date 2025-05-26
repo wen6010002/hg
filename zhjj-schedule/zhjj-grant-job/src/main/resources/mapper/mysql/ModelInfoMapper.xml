@@ -24,7 +24,7 @@
             t1.status as status
         FROM
             zhjj_analysis_result.model_info t1
-            LEFT JOIN zhjj_analysis_result.sys_menu t2 ON t1.id = t2.model_id
+            LEFT JOIN sys_auth.sys_menu t2 ON t1.id = t2.info_id
         WHERE
             t1.del_flag = 0
             AND t2.del_flag = 0

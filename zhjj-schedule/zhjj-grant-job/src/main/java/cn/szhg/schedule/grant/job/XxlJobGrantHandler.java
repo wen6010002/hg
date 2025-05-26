@@ -7,18 +7,15 @@ import cn.szhg.api.admin.service.SysUserDeptFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.utils.RemoteCallWrapper;
 import cn.szhg.schedule.grant.domain.constant.DeptCustomCodeConstant;
-import cn.szhg.schedule.grant.domain.dto.DeptIdAndUserId;
 import cn.szhg.schedule.grant.domain.entity.ModelInfo;
 import cn.szhg.schedule.grant.domain.entity.SysUserModelCustoms;
 import cn.szhg.schedule.grant.infrastructure.mysql.mapper.ModelInfoMapper;
-import cn.szhg.schedule.grant.infrastructure.mysql.mapper.UserDeptMapper;
 import cn.szhg.schedule.grant.service.ISysUserModelCustomsService;
 
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Component;
@@ -26,7 +23,6 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
-import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,7 +35,7 @@ import static cn.szhg.schedule.grant.domain.constant.DeptCustomCodeConstant.dept
 public class XxlJobGrantHandler {
     private final DataSourceTransactionManager transactionManager;
 
-    private final UserDeptMapper userDeptMapper;
+
 
     private final  SysUserDeptFacadeService userDeptFacadeService;
 
@@ -93,7 +89,7 @@ public class XxlJobGrantHandler {
         // 查询信息数据监督科的人
         List<String> specialPeople = new ArrayList<>();
         //TODO 修改监督科的人
-        specialPeople.add("5b903b2d937049feb13b03174d5daf50");
+        specialPeople.add("7320325844772065280");
         List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
         modelInfos.forEach(modelInfo -> {
             specialPeople.forEach(user_id -> {
@@ -105,7 +101,7 @@ public class XxlJobGrantHandler {
                 sysUserModelCustomsList.add(sysUserModelCustoms);
             });
         });
-        log.info("批量插入");
+        log.info("批量插入:{}",sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
@@ -138,8 +134,6 @@ public class XxlJobGrantHandler {
             ArrayList<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
             // 过滤出上线的模型
             userIds.forEach(user_id -> {
-                log.info("用户");
-                log.info(user_id);
                 issuedCollect.forEach(modelInfo -> {
                     // 派驻组多个 todo 可以优化一下
                     if (deptCustomCode.get(deptId).contains(",")) {
@@ -164,14 +158,15 @@ public class XxlJobGrantHandler {
             });
             //userDeptMapper.updateCustomCodeByUserId(deptCustomCode.get(deptId), userIds);
             // 批量插入
-            log.info("批量插入");
+            log.info("批量插入:{}",sysUserModelCustomsList.size());
             sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
         });
     }
 
     private void grantXinXiShuJuJianDuKe(List<ModelInfo> modelInfos) {
-        // 查询信息数据监督科的人
-        List<String> xinXiShuJuJianDuKeDeptIds = List.of("1911712102640504842", "1911712102640504840");
+        // TODO 查询信息数据监督科的人 1912039923256115201
+//        List<String> xinXiShuJuJianDuKeDeptIds = List.of("1911712102640504842", "1911712102640504840");
+        List<String> xinXiShuJuJianDuKeDeptIds = List.of( "1912039923256115201");
         List<String> xinXiShuJuJianDuKe = RemoteCallWrapper.call(userDeptFacadeService::getUserDeptsByDeptIds, xinXiShuJuJianDuKeDeptIds, true)
                 .getDatas().stream()
                 .map(UserDeptInfo::getUserId)
@@ -189,7 +184,7 @@ public class XxlJobGrantHandler {
                 sysUserModelCustomsList.add(sysUserModelCustoms);
             });
         });
-        log.info("批量插入");
+        log.info("批量插入:{}",sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
@@ -207,7 +202,7 @@ public class XxlJobGrantHandler {
                 .map(DeptInfo::getId)
                 .toList();
         List<UserDeptInfo> paiZhuKe = RemoteCallWrapper.call(userDeptFacadeService::getUserDeptsByDeptIds, deptIds, true).getDatas();
-        log.info(String.valueOf(paiZhuKe));
+//        log.info(String.valueOf(paiZhuKe));
         List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
         modelInfos.forEach(modelInfo -> {
             paiZhuKe.forEach(userDept -> {
@@ -232,7 +227,7 @@ public class XxlJobGrantHandler {
                         resultSet = new HashSet<>();
                     }
                 }
-                log.info(String.valueOf(resultSet));
+//                log.info(String.valueOf(resultSet));
                 resultSet.forEach(i -> {
                     SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                     sysUserModelCustoms.setUserId(userDept.getUserId());
@@ -243,7 +238,7 @@ public class XxlJobGrantHandler {
                 });
             });
         });
-        log.info("批量插入");
+        log.info("批量插入:{}",sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
