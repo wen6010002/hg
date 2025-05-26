@@ -3,10 +3,7 @@ package cn.szhg.machine.producer.service.impl;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.machine.producer.constant.MachineConstant;
 
-import cn.szhg.machine.producer.domain.entity.HeadManifestExam;
-import cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery;
-import cn.szhg.machine.producer.domain.entity.MessageEntity;
-import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
+import cn.szhg.machine.producer.domain.entity.*;
 import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
@@ -38,16 +35,15 @@ public class MachineServiceImpl implements MachineService {
     @Autowired
     private RedissonClient redissonClient;
 
-    private final  HeadManifestExamMapper headManifestExamMapper;
-
+    private final HeadManifestExamMapper headManifestExamMapper;
 
 
     @Override
     public Boolean promptMessage(MqRequestDTO mqRequestDTO) {
         // 存入到mq中
-        try{
+        try {
             streamProducer.send("Machine", "xml", JSON.toJSONString(mqRequestDTO));
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 //
@@ -69,12 +65,8 @@ public class MachineServiceImpl implements MachineService {
         }
         RSet<String> redisSet2 = redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
         // 遍历 dataList，提取 ACC_STAIN_C 字段并存入 Redis Set
-        System.out.println("==>"+dataList);
-        log.debug("===> {}",dataList);
         for (Map<String, Object> data : dataList) {
             Object accStainCObj = data.get("ACC_STAIN_C");
-            System.out.println("===》"+accStainCObj);
-            log.debug("===> {}",accStainCObj);
             if (accStainCObj != null) {
                 String accStainCStr = accStainCObj.toString();
                 redisSet2.add(accStainCStr);
@@ -120,9 +112,15 @@ public class MachineServiceImpl implements MachineService {
 
             return true;
         }
+        List<String> entryIds = dataList.stream()
+                .map(map -> map.get("ENTRY_ID"))
+                .filter(Objects::nonNull)
+                .map(Object::toString)
+                .toList();
         // todo 添加查询 企业信用来提示是否是失信企业和高级认证企业
 
         // todo 添加 卸货区域方位提示
+        List<TradeCreditWithAreaReal> tradeCreditWithAreaReals = headManifestExamMapper.selectTradeCreditWithAreaReal(entryIds);
 
         // todo 显示界面报关单齐不齐 进行提示🔔
 
@@ -149,19 +147,19 @@ public class MachineServiceImpl implements MachineService {
     public PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery query) {
         // 分页查询
         // rediscent  get in ()
-        RSet<String> accStainCSet=redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
+        RSet<String> accStainCSet = redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
 
-        if(accStainCSet.isEmpty()){
+        if (accStainCSet.isEmpty()) {
             return PageResponse.empty();
         }
-        Set<String> entrySets= accStainCSet.readAll();
-        List<String> entryIds=entrySets.stream().toList();
-        System.out.println("entryIds:"+entryIds);
+        Set<String> entrySets = accStainCSet.readAll();
+        List<String> entryIds = entrySets.stream().toList();
+        System.out.println("entryIds:" + entryIds);
         query.setEntryIds(entryIds);
-        PageHelper.startPage(page,size);
+        PageHelper.startPage(page, size);
         List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(query);
         Integer total = headManifestExamMapper.count(query);
-        return PageResponse.of(headManifestExams,total,size,page);
+        return PageResponse.of(headManifestExams, total, size, page);
 
     }
 }

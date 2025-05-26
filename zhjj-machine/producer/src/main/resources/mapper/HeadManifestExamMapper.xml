@@ -37,7 +37,7 @@
             <!-- 单条件查询 entryId 查的是INSPECTION_RECORD_NO  -->
 
             <if test="query.entryId != null and query.entryId.trim() != ''">
-                AND INSPECTION_RECORD_NO like contat('%',#{entryId},'%')
+                AND INSPECTION_RECORD_NO like contat('%',#{query.entryId},'%')
             </if>
 
             <!-- 多值查询 -->
@@ -50,73 +50,89 @@
         </where>
     </sql>
 
-    <select id="selectList" resultMap="HeadmanifestExamResultMap" parameterType="cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery">
+    <select id="selectList" resultMap="HeadmanifestExamResultMap"
+            parameterType="cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery">
         SELECT ENTRY_ID,
-               INSPECTION_RECORD_NO,
-               MANIFEST_ID,
-               MR_CONTA_ID,
-               TRAF_MODE_CN,
-               I_E_FLAG,
-               I_E_DATE,
-               I_E_PORT_CN,
-               DECLEAR_TIME,
-               DECL_PORT_CN,
-               AGENT_NAME,
-               TRADE_NAME,
-               VE_LICENSE_NO_FULL,
-               CHECK_FIRST_TIME,
-               CHECK_FIRST_NOTES,
-               CHECK_FIRST_RESULT,
-               CHECK_SECOND_TIME,
-               CHECK_SECOND_NOTES,
-               CHECK_SECOND_RESULT,
-               CHECK_PERSON1_CODE,
-               CHECK_PERSON2_CODE,
-               CHECK_CHIEF_CODE,
-               CHECK_CHIEF_NAME,
-               CHECK_CHIEF_DATE,
-               CHECK_CHIEF_NOTES,
-               CHECK_CHIEF_RESULT
+        INSPECTION_RECORD_NO,
+        MANIFEST_ID,
+        MR_CONTA_ID,
+        TRAF_MODE_CN,
+        I_E_FLAG,
+        I_E_DATE,
+        I_E_PORT_CN,
+        DECLEAR_TIME,
+        DECL_PORT_CN,
+        AGENT_NAME,
+        TRADE_NAME,
+        VE_LICENSE_NO_FULL,
+        CHECK_FIRST_TIME,
+        CHECK_FIRST_NOTES,
+        CHECK_FIRST_RESULT,
+        CHECK_SECOND_TIME,
+        CHECK_SECOND_NOTES,
+        CHECK_SECOND_RESULT,
+        CHECK_PERSON1_CODE,
+        CHECK_PERSON2_CODE,
+        CHECK_CHIEF_CODE,
+        CHECK_CHIEF_NAME,
+        CHECK_CHIEF_DATE,
+        CHECK_CHIEF_NOTES,
+        CHECK_CHIEF_RESULT
         FROM head_manifest_exam
         <include refid="queryCondition"/>
     </select>
-    <select id="count" resultType="java.lang.Integer" >
-        SELECT  count(*)
+    <select id="count" resultType="java.lang.Integer">
+        SELECT count(*)
         FROM head_manifest_exam
         <include refid="queryCondition"/>
     </select>
     <select id="selectListByIds" resultMap="HeadmanifestExamResultMap"
             parameterType="java.util.List">
         SELECT ENTRY_ID,
-               INSPECTION_RECORD_NO,
-               MANIFEST_ID,
-               MR_CONTA_ID,
-               TRAF_MODE_CN,
-               I_E_FLAG,
-               I_E_DATE,
-               I_E_PORT_CN,
-               DECLEAR_TIME,
-               DECL_PORT_CN,
-               AGENT_NAME,
-               TRADE_NAME,
-               VE_LICENSE_NO_FULL,
-               CHECK_FIRST_TIME,
-               CHECK_FIRST_NOTES,
-               CHECK_FIRST_RESULT,
-               CHECK_SECOND_TIME,
-               CHECK_SECOND_NOTES,
-               CHECK_SECOND_RESULT,
-               CHECK_PERSON1_CODE,
-               CHECK_PERSON2_CODE,
-               CHECK_CHIEF_CODE,
-               CHECK_CHIEF_NAME,
-               CHECK_CHIEF_DATE,
-               CHECK_CHIEF_NOTES,
-               CHECK_CHIEF_RESULT
+        INSPECTION_RECORD_NO,
+        MANIFEST_ID,
+        MR_CONTA_ID,
+        TRAF_MODE_CN,
+        I_E_FLAG,
+        I_E_DATE,
+        I_E_PORT_CN,
+        DECLEAR_TIME,
+        DECL_PORT_CN,
+        AGENT_NAME,
+        TRADE_NAME,
+        VE_LICENSE_NO_FULL,
+        CHECK_FIRST_TIME,
+        CHECK_FIRST_NOTES,
+        CHECK_FIRST_RESULT,
+        CHECK_SECOND_TIME,
+        CHECK_SECOND_NOTES,
+        CHECK_SECOND_RESULT,
+        CHECK_PERSON1_CODE,
+        CHECK_PERSON2_CODE,
+        CHECK_CHIEF_CODE,
+        CHECK_CHIEF_NAME,
+        CHECK_CHIEF_DATE,
+        CHECK_CHIEF_NOTES,
+        CHECK_CHIEF_RESULT
         FROM head_manifest_exam
         <!-- 多值查询 -->
         <if test="entryIds!=null and entryIds.size()>0">
             where INSPECTION_RECORD_NO IN
+            <foreach collection="entryIds" item="entryId" open="(" separator="," close=")">
+                #{entryId}
+            </foreach>
+        </if>
+    </select>
+    <resultMap id="TradeCreditWithAreaRealMap" type="cn.szhg.machine.producer.domain.entity.TradeCreditWithAreaReal">
+        <result column="TRADE_NAME_CREDIT" property="tradeNameCredit"/>
+        <result column="AREA_REAL" property="areaReal"/>
+    </resultMap>
+    <select id="selectTradeCreditWithAreaReal"
+            resultMap="TradeCreditWithAreaRealMap">
+        select TRADE_NAME_CREDIT, AREA_REAL
+        from head_manifest_exam
+        <if test="entryIds!=null and entryIds.size()>0">
+            where ENTRY_ID IN
             <foreach collection="entryIds" item="entryId" open="(" separator="," close=")">
                 #{entryId}
             </foreach>
