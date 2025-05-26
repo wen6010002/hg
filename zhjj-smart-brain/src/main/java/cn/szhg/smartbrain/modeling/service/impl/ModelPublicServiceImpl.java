@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.lang.UUID;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
+
 
 @Service
 @Slf4j
@@ -43,7 +44,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         handlingCluesRequestNew.setOperateReason(handlingCluesRequestDto.getOperateReason());
         handlingCluesRequestNew.setProblemId(handlingCluesRequestDto.getProblemId());
         handlingCluesRequestNew.setHandleTime(LocalDateTime.now());
-        handlingCluesRequestNew.setUuid(getUUIDWithoutDashes());
+        handlingCluesRequestNew.setUuid(UUID.randomUUID().toString().replace("-", ""));
 
         /**
          * 更新线索状态
@@ -131,7 +132,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                 withDrawNew.setOperateReason(currentUser);
                 withDrawNew.setProblemId(operateRecordRequestDto.getProblemId());
                 withDrawNew.setHandleTime(LocalDateTime.now());
-                withDrawNew.setUuid(getUUIDWithoutDashes());
+                withDrawNew.setUuid(UUID.randomUUID().toString().replace("-", ""));
 
                 modelPublicMapper.addClue(withDrawNew);
 

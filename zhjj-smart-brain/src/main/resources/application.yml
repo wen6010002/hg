@@ -5,8 +5,8 @@ spring:
       import: classpath:mysql.yaml,classpath:cache.yml
 server:
   port: 9091
-#  servlet:
-#    context-path: /zhjj-smart-brain
+  servlet:
+    context-path: /zhjj-smart-brain
 
 
 
