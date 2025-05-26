@@ -59,7 +59,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     * 获取线索具体信息，为总记录表提供数据
     **/
     @Override
-    public AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+    public AllCluesEntity createGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
@@ -74,13 +74,11 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(goodsFollowDeptEntity.getCustomsCode());
         allCluesEntityNew.setAscription(goodsFollowDeptEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(goodsFollowDeptEntity.getStartTime());
-        allCluesEntityNew.setEndTime(goodsFollowDeptEntity.getEndTime());
+        allCluesEntityNew.setStartTime(goodsFollowDeptEntity.getStartTime().toString());
+        allCluesEntityNew.setEndTime(goodsFollowDeptEntity.getEndTime().toString());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(getUUIDWithoutDashes());
-        // TODO: 2025/5/26  操作人
-        allCluesEntityNew.setCreateBy(getUUIDWithoutDashes());
-
+        allCluesEntityNew.setCreateBy(handlePerson);
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;

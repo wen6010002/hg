@@ -83,11 +83,11 @@ public class CheckFocusEntity extends BaseEntity {
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
-    private String startTime;
+    private LocalDateTime startTime;
 
     /** 问题结束时间  */
     @TableField(value = "end_time")
-    private String endTime;
+    private LocalDateTime endTime;
 
     /** 问题主体中文 */
     @TableField(value = "regulatory_object_name")

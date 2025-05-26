@@ -61,7 +61,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     }
 
     @Override
-    public AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+    public AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
         QueryWrapper<CheckFocusEntity> queryWrapper = new QueryWrapper<>();
@@ -75,12 +75,11 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(checkFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(checkFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime());
-        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime());
+        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime().toString());
+        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime().toString());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(getUUIDWithoutDashes());
-        // TODO: 2025/5/26  操作人
-        allCluesEntityNew.setCreateBy(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
 
         allCluesEntityNew.setCreateTime(handleTime);
 

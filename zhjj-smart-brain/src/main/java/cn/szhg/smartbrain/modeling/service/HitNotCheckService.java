@@ -14,5 +14,5 @@ public interface HitNotCheckService {
 
     DataTopVo getHitNotCheckTop();
 
-    AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime);
+    AllCluesEntity createHitEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson);
 }

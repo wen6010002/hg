@@ -15,5 +15,5 @@ public interface CheckFocusService {
 
     DataTopVo getCheckFocusTop();
 
-    AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime);
+    AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson);
 }

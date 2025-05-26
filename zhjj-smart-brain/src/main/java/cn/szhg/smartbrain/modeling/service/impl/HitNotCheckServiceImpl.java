@@ -62,7 +62,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
     }
 
     @Override
-    public AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+    public AllCluesEntity createHitEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
@@ -81,8 +81,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         allCluesEntityNew.setEndTime(" ");
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(getUUIDWithoutDashes());
-        // TODO: 2025/5/26  操作人
-        allCluesEntityNew.setCreateBy(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
 
         allCluesEntityNew.setCreateTime(handleTime);
 

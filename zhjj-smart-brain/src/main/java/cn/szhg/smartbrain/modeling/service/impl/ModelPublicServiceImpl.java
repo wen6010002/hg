@@ -6,10 +6,7 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
-import cn.szhg.smartbrain.modeling.service.CheckFocusService;
-import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
-import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
+import cn.szhg.smartbrain.modeling.service.*;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
@@ -39,6 +36,8 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     @Autowired
     private HitNotCheckService hitNotCheckService;
 
+    @Autowired
+    private ModifyDistributionFocusService modifyDistributionFocusService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -83,7 +82,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         try{
             AllCluesEntity allCluesEntityNew = createModelEntity(handlingCluesRequestDto.getModelCode(),
                     handlingCluesRequestDto.getProblemId(),handlingCluesRequestDto.getOperateReason(),
-                    handlingCluesRequestNew.getHandleTime());
+                    handlingCluesRequestNew.getHandleTime(),handlingCluesRequestNew.getHandlePerson());
             modelPublicMapper.addAllClue(allCluesEntityNew);
         }catch (Exception e){
             log.error("添加处理记录到总表失败：{}", e.getMessage());
@@ -159,19 +158,19 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     /**
      * 获取不同模型的具体实体，添加到总记录表中
      */
-    private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+    private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
         try {
             switch (modelCode) {
                 case "GoodsFollowDept":
-                    return goodsFollowDeptService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                    return goodsFollowDeptService.createGoodsEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "ManFocus":
-                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                    return checkFocusService.createCheckEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "HitNotCheck":
-                    return hitNotCheckService.createModelEntity(modelCode,problemId,operateReason,handleTime);
-//                case "ManFocus":
-//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                    return hitNotCheckService.createHitEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ModifyDistributionFocus":
+                    return modifyDistributionFocusService.createModifyEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
 //                case "ManFocus":
 //                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
 //                case "ManFocus":

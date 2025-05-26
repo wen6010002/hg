@@ -15,5 +15,5 @@ public interface GoodsFollowDeptService {
 
     DataTopVo getGoodsFollowDeptTop();
 
-    AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime);
+    AllCluesEntity createGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson);
 }
