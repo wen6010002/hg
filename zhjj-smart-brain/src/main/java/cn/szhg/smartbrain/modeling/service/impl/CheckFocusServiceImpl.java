@@ -1,18 +1,24 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -52,6 +58,33 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+
+        QueryWrapper<CheckFocusEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", problemId);
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectOne(queryWrapper);
+        allCluesEntityNew.setClueId(checkFocusEntity.getId());
+        allCluesEntityNew.setIEFlag(checkFocusEntity.getIEFlag());
+        allCluesEntityNew.setStatus(checkFocusEntity.getActive());
+        allCluesEntityNew.setEntityName(checkFocusEntity.getRegulatoryObjectName());
+        allCluesEntityNew.setEntityType(checkFocusEntity.getRegulatoryObjectType());
+        allCluesEntityNew.setModelCode(modelCode);
+        allCluesEntityNew.setCustomCode(checkFocusEntity.getCustomsCode());
+        allCluesEntityNew.setAscription(checkFocusEntity.getSupervisoryObjectName());
+        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime());
+        allCluesEntityNew.setRemark(operateReason);
+        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        // TODO: 2025/5/26  操作人
+        allCluesEntityNew.setCreateBy(getUUIDWithoutDashes());
+
+        allCluesEntityNew.setCreateTime(handleTime);
+
+        return allCluesEntityNew;
     }
 
 }

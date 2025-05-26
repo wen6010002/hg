@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
@@ -21,8 +22,6 @@ public interface ModelPublicMapper {
 
     void addClue(@Param("dto") HandlingCluesRequestDto handlingCluesRequestNew);
 
-//    List<AllCluesEntity> selectHandleClue(@Param("modelCode") String modelCode, @Param("problemId") String problemId);
-
     List<ModelVersionEntity> getModelVersion(@Param("modelCode") String modelCode);
 
     List<ModelProcessVo> getModelProcess(@Param("modelCode") String modelCode);
@@ -31,4 +30,5 @@ public interface ModelPublicMapper {
 
     String selectRecentOperator(@Param("dto") OperateRecordRequestDto operateRecordRequestDto);
 
+    void addAllClue(@Param("dto") AllCluesEntity allCluesEntityNew);
 }

@@ -2,11 +2,14 @@ package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
+import cn.szhg.smartbrain.modeling.service.CheckFocusService;
+import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
+import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
-import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
@@ -16,14 +19,26 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
 @Slf4j
 public class ModelPublicServiceImpl implements ModelPublicService {
 
+
     @Autowired
     private ModelPublicMapper modelPublicMapper;
+
+    @Autowired
+    private GoodsFollowDeptService goodsFollowDeptService;
+
+    @Autowired
+    private CheckFocusService checkFocusService;
+
+    @Autowired
+    private HitNotCheckService hitNotCheckService;
+
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -65,18 +80,17 @@ public class ModelPublicServiceImpl implements ModelPublicService {
          * 添加到总处理记录
          */
         // TODO: 2025/4/18 需要完成所有模型表的实体类
-//        try{
-//            List<AllCluesEntity> allCluesEntityNew =  modelPublicMapper.selectHandleClue(handlingCluesRequestNew.getModelCode(),handlingCluesRequestNew.getProblemId());
-//
-//            modelPublicMapper.addClue(handlingCluesRequestNew);
-//        }catch (Exception e){
-//            log.error("添加处理记录到总表失败：{}", e.getMessage());
-//            throw new RuntimeException("添加处理记录到总表失败:"+e.getMessage());
-//        }
+        try{
+            AllCluesEntity allCluesEntityNew = createModelEntity(handlingCluesRequestDto.getModelCode(),
+                    handlingCluesRequestDto.getProblemId(),handlingCluesRequestDto.getOperateReason(),
+                    handlingCluesRequestNew.getHandleTime());
+            modelPublicMapper.addAllClue(allCluesEntityNew);
+        }catch (Exception e){
+            log.error("添加处理记录到总表失败：{}", e.getMessage());
+            throw new RuntimeException("添加处理记录到总表失败:"+e.getMessage());
+        }
         return Boolean.TRUE;
     }
-
-
 
     /**
      * 获取模型版本更新信息
@@ -141,4 +155,35 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
         return Boolean.FALSE;
     }
+
+    /**
+     * 获取不同模型的具体实体，添加到总记录表中
+     */
+    private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime) {
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+        try {
+            switch (modelCode) {
+                case "GoodsFollowDept":
+                    return goodsFollowDeptService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                case "ManFocus":
+                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                case "HitNotCheck":
+                    return hitNotCheckService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+//                case "ManFocus":
+//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+//                case "ManFocus":
+//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+//                case "ManFocus":
+//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+
+            }
+            return allCluesEntityNew;
+        }catch (Exception e) {
+            log.error("添加总记录表失败：{}", e.getMessage());
+            throw new RuntimeException("添加总记录表失败：" + e.getMessage());
+        }
+
+    }
+
 }
