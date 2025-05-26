@@ -56,7 +56,7 @@ public class SysRolePermissionServiceImpl extends ServiceImpl<SysRolePermissionM
         if (permissions != null) {
             return permissions;
         }
-        permissions = SysPermissionConvertor.INSTANCE.mapToVo(this.baseMapper.getPermissionIdsByRoleId(roleId));
+        permissions = SysPermissionConvertor.INSTANCE.mapToVo(this.baseMapper.getPermissionsByRoleId(roleId));
         roleSysPermissionCache.put(roleId, permissions);
         return permissions;
     }

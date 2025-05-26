@@ -19,6 +19,6 @@ public interface SysRolePermissionMapper extends BaseMapper<SysRolePermission> {
      * @param roleId 角色ID
      * @return 权限列表
      */
-    List<SysPermission> getPermissionIdsByRoleId(@Param("roleId") String roleId);
+    List<SysPermission> getPermissionsByRoleId(@Param("roleId") String roleId);
 
 } 
