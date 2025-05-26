@@ -57,6 +57,9 @@ public class SysMenu extends BaseEntity implements Serializable {
     private Integer isShow;
 
 
+    @TableField(value = "info_id")
+    private String infoId;
+
     /**
      * 路由
      */

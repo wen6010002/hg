@@ -39,7 +39,7 @@
         from sys_dept
         where name like '党委%'
           and name like '%派驻纪检组%'
-          and parent_id = 1911712101872947201
+          and parent_id = 1912039922245287937
           and del_flag = '0'
         order by sort
     </select>
@@ -47,7 +47,7 @@
         select *
         from sys_dept
         where name like '派驻监督管理_科'
-          and parent_id = 1911712102640504837
+          and parent_id = 1912039923251920904
           and del_flag = '0'
         order by sort
     </select>
