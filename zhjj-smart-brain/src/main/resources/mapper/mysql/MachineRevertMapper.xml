@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineRevertMapper">
+
+    <resultMap id="MachineRevertVoResultMap" type="cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="personName" column="person_name" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="selectMachineRevertVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,entity_name,entity_type,
+               check_chief_code as person_name,problem_time
+        from zhjj_analysis_result.machine_revert_clue
+    </sql>
+
+
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.machine_revert_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.machine_revert_clue
+    </select>
+    <select id="selectMachineRevertOther" resultType="cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo" resultMap="MachineRevertVoResultMap">
+        <include refid="selectMachineRevertVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and problem_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_chief_code like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectMachineRevert" resultType="cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo" resultMap="MachineRevertVoResultMap">
+        <include refid="selectMachineRevertVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and problem_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_chief_code like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+
+</mapper>

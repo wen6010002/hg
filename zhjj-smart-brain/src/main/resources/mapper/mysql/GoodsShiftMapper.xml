@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsShiftMapper">
+
+    <resultMap id="GoodsShiftVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.GoodsShiftVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="person" column="person" jdbcType="VARCHAR"/>
+        <result property="problemMonth" column="problem_month" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="oldCustomsCode" column="old_customs_code" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectGoodsShiftVo">
+        select id, DATE(create_time) as create_time,customs_code,active,person,entity_type,entity_name,
+            operator,old_customs_code,concat(start_month,'~',end_month) as problem_month
+        from zhjj_analysis_result.goods_shift_clue
+    </sql>
+
+
+
+    <select id="queryGoodsShiftOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsShiftVo" resultMap="GoodsShiftVoResultMap">
+        <include refid="selectGoodsShiftVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != '' ">
+                and entity_type =  #{dto.entityType}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.person != null and dto.person != ''">
+                and person like concat('%', #{dto.person}, '%')
+            </if>
+            <if test="dto.oldCustomsCode != null and dto.oldCustomsCode != ''">
+                and old_customs_code = #{dto.oldCustomsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryGoodsShift"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsShiftVo" resultMap="GoodsShiftVoResultMap">
+        <include refid="selectGoodsShiftVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != '' ">
+                and entity_type =  #{dto.entityType}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.person != null and dto.person != ''">
+                and person like concat('%', #{dto.person}, '%')
+            </if>
+            <if test="dto.oldCustomsCode != null and dto.oldCustomsCode != ''">
+                and old_customs_code = #{dto.oldCustomsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.goods_shift_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.goods_shift_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct person_code) from zhjj_analysis_result.goods_shift_clue
+    </select>
+
+
+</mapper>

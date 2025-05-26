@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.FinalClearanceMapper">
+
+    <resultMap id="FinalClearanceVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="assignDeptName" column="assign_dept_name" jdbcType="VARCHAR"/>
+        <result property="assignPerson" column="assign_person" jdbcType="VARCHAR"/>
+        <result property="genralName" column="genral_name" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="releaseTime" column="release_time" jdbcType="VARCHAR"/>
+        <result property="completeOn" column="complete_on" jdbcType="VARCHAR"/>
+        <result property="timeDiff" column="time_diff" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectFinalClearanceVo">
+        select id, i_e_flag, DATE(create_time) as create_time, assign_dept_name, assign_person,customs_code,active,
+            release_time,genral_name,operator,complete_on,time_diff
+        from zhjj_analysis_result.laboratory_report_advance_release_clue
+    </sql>
+
+
+
+    <select id="queryFinalClearanceOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo" resultMap="FinalClearanceVoResultMap">
+        <include refid="selectFinalClearanceVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and release_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.assignPerson != null and dto.assignPerson != ''">
+                and assign_person like concat('%', #{dto.assignPerson}, '%')
+            </if>
+            <if test="dto.assignDeptName != null and dto.assignDeptName != ''">
+                and assign_dept_name like concat('%', #{dto.assignDeptName}, '%')
+            </if>
+            <if test="dto.genralName != null and dto.genralName != ''">
+                and genral_name like concat('%', #{dto.genralName}, '%')
+            </if>
+            <if test="dto.timeDiff != null and dto.timeDiff != ''">
+                and time_diff >= ${dto.timeDiff}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryFinalClearance"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo" resultMap="FinalClearanceVoResultMap">
+        <include refid="selectFinalClearanceVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and release_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.assignPerson != null and dto.assignPerson != ''">
+                and assign_person like concat('%', #{dto.assignPerson}, '%')
+            </if>
+            <if test="dto.assignDeptName != null and dto.assignDeptName != ''">
+                and assign_dept_name like concat('%', #{dto.assignDeptName}, '%')
+            </if>
+            <if test="dto.genralName != null and dto.genralName != ''">
+                and genral_name like concat('%', #{dto.genralName}, '%')
+            </if>
+            <if test="dto.timeDiff != null and dto.timeDiff != ''">
+                and time_diff >= ${dto.timeDiff}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.laboratory_report_advance_release_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.laboratory_report_advance_release_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct assign_person) from zhjj_analysis_result.laboratory_report_advance_release_clue
+    </select>
+
+
+</mapper>

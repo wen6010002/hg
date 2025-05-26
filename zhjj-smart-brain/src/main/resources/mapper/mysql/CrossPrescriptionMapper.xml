@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossPrescriptionMapper">
+
+    <resultMap id="CrossPrescriptionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="billNo" column="bill_no" jdbcType="VARCHAR"/>
+        <result property="logisticsName" column="logistics_name" jdbcType="VARCHAR"/>
+        <result property="arrivalTime" column="arrival_time" jdbcType="VARCHAR"/>
+        <result property="checkDate" column="check_date" jdbcType="VARCHAR"/>
+        <result property="operateUserOne" column="operate_user_one" jdbcType="VARCHAR"/>
+        <result property="operateUserOther" column="operate_user_other" jdbcType="VARCHAR"/>
+        <result property="chkDeptName" column="chk_dept_name" jdbcType="VARCHAR"/>
+        <result property="trafMode" column="traf_mode" jdbcType="VARCHAR"/>
+        <result property="examMinute" column="exam_minute" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="selectCrossPrescriptionVo">
+        select id, DATE(create_time) as create_time, bill_no, logistics_name,
+            arrival_time, check_date,operate_user_one,operate_user_other,customs_code,active,operator,
+            chk_dept_name,traf_mode,exam_minute
+        from zhjj_analysis_result.e_prescription_clue
+    </sql>
+
+
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.e_prescription_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.e_prescription_clue
+    </select>
+    <select id="selectCrossPrescriptionOther" resultType="cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo" resultMap="CrossPrescriptionVoResultMap">
+        <include refid="selectCrossPrescriptionVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and arrival_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.checkPerson != null and dto.checkPerson != ''">
+                and (operate_user_one like concat('%', #{dto.checkPerson}, '%') or operate_user_other like concat('%', #{dto.checkPerson}, '%'))
+            </if>
+            <if test="dto.examMinute != null and dto.examMinute != ''">
+                and examMinute >= #{dto.examMinute}
+            </if>
+
+            <if test="dto.chkDeptName != null and dto.chkDeptName != ''">
+                and chk_dept_name like concat('%', #{dto.chkDeptName}, '%')
+            </if>
+            <if test="dto.logisticsName != null and dto.logisticsName != ''">
+                and logistics_name like concat('%', #{dto.logisticsName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectCrossPrescription" resultType="cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo" resultMap="CrossPrescriptionVoResultMap">
+        <include refid="selectCrossPrescriptionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and arrival_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+
+            <if test="dto.checkPerson != null and dto.checkPerson != ''">
+                and (operate_user_one like concat('%', #{dto.checkPerson}, '%') or operate_user_other like concat('%', #{dto.checkPerson}, '%'))
+            </if>
+            <if test="dto.examMinute != null and dto.examMinute != ''">
+                and examMinute >= #{dto.examMinute}
+            </if>
+
+            <if test="dto.chkDeptName != null and dto.chkDeptName != ''">
+                and chk_dept_name like concat('%', #{dto.chkDeptName}, '%')
+            </if>
+            <if test="dto.logisticsName != null and dto.logisticsName != ''">
+                and logistics_name like concat('%', #{dto.logisticsName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+
+</mapper>

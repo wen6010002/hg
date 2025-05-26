@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.LaboratoryDetectionMapper">
+
+    <resultMap id="LaboratoryDetectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="genralName" column="genral_name" jdbcType="VARCHAR"/>
+        <result property="tradeCountryCn" column="trade_country_cn" jdbcType="VARCHAR"/>
+        <result property="inspectDeptName" column="inspect_dept_name" jdbcType="VARCHAR"/>
+        <result property="dDate" column="d_date" jdbcType="VARCHAR"/>
+        <result property="createByName" column="create_by_name" jdbcType="VARCHAR"/>
+        <result property="testOrgName" column="test_org_name" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectLaboratoryDetectionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            entry_id,genral_name,trade_country_cn,inspect_dept_name,d_date,create_by_name,test_org_name
+        from zhjj_analysis_result.laboratory_detection_clue
+    </sql>
+
+
+
+    <select id="queryLaboratoryDetectionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo" resultMap="LaboratoryDetectionVoResultMap">
+        <include refid="selectLaboratoryDetectionVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.testOrgName != null and dto.testOrgName != ''">
+                and test_org_name like concat('%', #{dto.testOrgName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and create_by_name like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and d_date between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryLaboratoryDetection"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo" resultMap="LaboratoryDetectionVoResultMap">
+        <include refid="selectLaboratoryDetectionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.testOrgName != null and dto.testOrgName != ''">
+                and test_org_name like concat('%', #{dto.testOrgName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and create_by_name like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and d_date between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.laboratory_detection_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.laboratory_detection_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.laboratory_detection_clue
+    </select>
+
+
+</mapper>

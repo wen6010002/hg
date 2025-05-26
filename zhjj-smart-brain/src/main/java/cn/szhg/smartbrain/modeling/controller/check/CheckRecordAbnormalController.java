@@ -1,0 +1,44 @@
+package cn.szhg.smartbrain.modeling.controller.check;
+
+
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
+import cn.szhg.smartbrain.modeling.service.CheckRecordAbnormalService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.CheckRecordAbnormalVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 模型分析模块
+ */
+@RequestMapping("CheckSupervise")
+@RestController
+public class CheckRecordAbnormalController {
+
+    @Autowired
+    private CheckRecordAbnormalService CheckRecordAbnormalService;
+
+
+    /**
+     * 查验记录异常列表页
+     * @return
+     */
+    @PostMapping ("/queryCheckRecordAbnormal")
+    public ResponseEntity<Page<CheckRecordAbnormalVo>> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, @Validated @RequestBody CheckRecordAbnormalRequestDto CheckRecordAbnormalRequestDto) {
+        return ResponseEntity.ok(CheckRecordAbnormalService.queryCheckRecordAbnormal(page,CheckRecordAbnormalRequestDto));
+    }
+
+
+    /**
+     * 查验记录异常顶部数量统计
+     * @return
+     */
+    @GetMapping ("/getCheckRecordAbnormalTop")
+    public ResponseEntity<DataTopVo> getCheckRecordAbnormalTop() {
+        return ResponseEntity.ok(CheckRecordAbnormalService.getCheckRecordAbnormalTop());
+    }
+}

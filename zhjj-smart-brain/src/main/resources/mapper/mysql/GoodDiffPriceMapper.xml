@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffPriceMapper">
+
+    <resultMap id="GoodDiffPriceVoResultMap" type="cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo">
+        <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="fullProcEr" column="full_proc_er" jdbcType="VARCHAR"/>
+        <result property="rechkComm" column="rechk_comm" jdbcType="VARCHAR"/>
+        <result property="stepId" column="step_id" jdbcType="VARCHAR"/>
+        <result property="tradeName" column="trade_name" jdbcType="VARCHAR"/>
+        <result property="gName" column="g_name" jdbcType="VARCHAR"/>
+        <result property="gModel" column="g_model" jdbcType="VARCHAR"/>
+        <result property="qty" column="qty" jdbcType="VARCHAR"/>
+        <result property="usdPrice" column="usd_price" jdbcType="VARCHAR"/>
+        <result property="otherAvg" column="other_avg" jdbcType="VARCHAR"/>
+        <result property="taxAppend" column="tax_append" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectGoodDiffPriceVo">
+        select entry_id, DATE(create_time) as create_time,customs_code,active,operator,
+            full_proc_er,rechk_comm,step_id,trade_name,g_name,g_model,qty,usd_price,other_avg,tax_append
+        from zhjj_analysis_result.goods_lowprice_clue
+    </sql>
+
+
+
+    <select id="queryGoodDiffPriceOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo" resultMap="GoodDiffPriceVoResultMap">
+        <include refid="selectGoodDiffPriceVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.entryId != null and dto.entryId != ''">
+                and entry_id like concat('%', #{dto.entryId}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and trade_name like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and full_proc_er like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryGoodDiffPrice"
+            resultType="cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo" resultMap="GoodDiffPriceVoResultMap">
+        <include refid="selectGoodDiffPriceVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.entryId != null and dto.entryId != ''">
+                and entry_id like concat('%', #{dto.entryId}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and trade_name like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and full_proc_er like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.goods_lowprice_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.goods_lowprice_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct entry_id) from zhjj_analysis_result.goods_lowprice_clue
+    </select>
+
+
+</mapper>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper">
+
+    <resultMap id="HitNotCheckVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="inspection_record_no" jdbcType="VARCHAR"/>
+        <result property="assignTime" column="assign_time" jdbcType="VARCHAR"/>
+        <result property="cfCreateTime" column="cf_create_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectHitNotCheckVo">
+        select id, i_e_flag, DATE(create_time) as create_time, inspection_record_no,assign_time,
+            customs_code,active,operator,cf_create_time
+        from zhjj_analysis_result.hit_not_check_clue
+    </sql>
+    <select id="queryHitNotCheckOther" resultType="cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo" resultMap="HitNotCheckVoResultMap">
+        <include refid="selectHitNotCheckVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and cf_create_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+                and inspection_record_no like concat('%', #{dto.inspectionRecordNo}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryHitNotCheck" resultType="cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo" resultMap="HitNotCheckVoResultMap">
+        <include refid="selectHitNotCheckVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and cf_create_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+                and inspection_record_no like concat('%', #{dto.inspectionRecordNo}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.hit_not_check_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.hit_not_check_clue
+    </select>
+
+
+</mapper>

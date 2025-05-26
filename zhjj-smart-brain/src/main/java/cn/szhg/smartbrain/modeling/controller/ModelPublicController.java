@@ -1,0 +1,99 @@
+package cn.szhg.smartbrain.modeling.controller;
+
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
+import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
+import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
+import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
+import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 模型公共模块
+ */
+@RequestMapping("ModelAnalysis")
+@RestController
+public class ModelPublicController {
+
+    @Autowired
+    private ModelPublicService modelPublicService;
+
+    /**
+     * 线索处理查看历史记录
+     * @return
+     */
+    @PostMapping("/getHistoryResult")
+    public ResponseEntity<List<OperateRecordVo>> getHistoryResult(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
+        return ResponseEntity.ok(modelPublicService.getHistoryResult(operateRecordRequestDto));
+    }
+
+    /**
+     * 线索处理
+     * 0  已处理
+     * 1  未处理
+     * 2  了结
+     * 3  转核实
+     * 4  重点关注
+     * 5  暂存
+     * @return
+     */
+    @PostMapping("/HandlingClues")
+    public ResponseEntity<Boolean> HandlingClues(@Validated @RequestBody HandlingCluesRequestDto handlingCluesRequestDto) {
+        return ResponseEntity.ok(modelPublicService.HandlingClues(handlingCluesRequestDto));
+    }
+
+    /**
+     * 模型版本
+     * @return
+     */
+    @GetMapping("/getModelVersion")
+    public ResponseEntity<List<ModelVersionEntity>> getModelVersion(@RequestParam("modelCode") String modelCode ) {
+        return ResponseEntity.ok(modelPublicService.getModelVersion(modelCode));
+    }
+
+
+    /**
+     * 模型原理
+     * @return
+     */
+    @GetMapping("/getModelProcess")
+    public ResponseEntity<List<ModelProcessVo>> getModelProcess(@RequestParam("modelCode") String modelCode) {
+        return ResponseEntity.ok(modelPublicService.getModelProcess(modelCode));
+    }
+
+    /**
+     * 模型参考指引
+     * 目前只有：
+     * HitNotCheck（中控未查验模型）
+     * ControlDeleteOrder（解控前删单模型）
+     * FinalClearance（报关未出结关放行模型）
+     * TravelDriveway（小车道跟科模型）
+     * DrivewayFocus（车道集中模型）
+     * GoodsHandle（物品处置模型）
+     * DisclosureWork（主动披露稽查分析模型）
+     * @return
+     */
+    @GetMapping("/getModelReference")
+    public ResponseEntity<List<ModelReferenceVo>> getModelReference(@RequestParam("modelCode") String modelCode) {
+        return ResponseEntity.ok(modelPublicService.getModelReference(modelCode));
+    }
+
+    /**
+     * 模型线索撤回
+     * @return
+     */
+
+    @PostMapping("/withDrawClue")
+    public ResponseEntity<Boolean> withdrawClue(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
+        return ResponseEntity.ok(modelPublicService.withdrawClue(operateRecordRequestDto));
+    }
+
+
+}

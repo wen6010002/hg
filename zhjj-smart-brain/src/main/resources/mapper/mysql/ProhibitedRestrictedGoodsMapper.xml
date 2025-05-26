@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ProhibitedRestrictedGoodsMapper">
+
+    <resultMap id="ProhibitedRestrictedGoodsVoResultMap" type="cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="gName" column="g_name" jdbcType="VARCHAR"/>
+        <result property="tradeCountryCn" column="trade_country_cn" jdbcType="VARCHAR"/>
+        <result property="gModel" column="g_model" jdbcType="VARCHAR"/>
+        <result property="dDate" column="d_date" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectProhibitedRestrictedGoodsVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            entry_id,g_name,trade_country_cn,g_model,d_date
+        from zhjj_analysis_result.prohibit_restrict_goods_clue
+    </sql>
+
+
+
+    <select id="queryProhibitedRestrictedGoodsOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo" resultMap="ProhibitedRestrictedGoodsVoResultMap">
+        <include refid="selectProhibitedRestrictedGoodsVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and d_date between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryProhibitedRestrictedGoods"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo" resultMap="ProhibitedRestrictedGoodsVoResultMap">
+        <include refid="selectProhibitedRestrictedGoodsVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and d_date between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.prohibit_restrict_goods_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.prohibit_restrict_goods_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.prohibit_restrict_goods_clue
+    </select>
+
+
+</mapper>

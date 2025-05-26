@@ -1,0 +1,37 @@
+package cn.szhg.smartbrain.modeling.vo.check;
+
+
+import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
+import com.baomidou.mybatisplus.annotation.TableField;
+import lombok.Data;
+
+
+
+@Data
+public class ControlDeleteOrderVo extends ModelHomeVo {
+
+    /** 申报企业*/
+    @TableField(value = "agent_name")
+    private String agentName;
+
+    /** 经营企业 */
+    @TableField(value = "trade_name")
+    private String tradeName;
+
+    /** 解控时间*/
+    @TableField(value = "release_time")
+    private String releaseTime;
+
+    /** 操作时间*/
+    @TableField(value = "op_time")
+    private String opTime;
+
+    /** 操作人*/
+    private String handelUserName;
+
+    /** 任务单创建时间*/
+    @TableField(value = "cf_create_time")
+    private String cfCreateTime;
+
+}
+

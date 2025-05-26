@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TerritorialTimeMapper">
+
+    <resultMap id="TerritorialTimeVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="manChkTimeEnd" column="man_chk_time_end" jdbcType="VARCHAR"/>
+        <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
+        <result property="maxCompleteOn" column="max_complete_on" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="checkProcessTime" column="check_process_time" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectTerritorialTimeVo">
+        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,check_dept_name,max_complete_on,
+            operator,check_process_time,man_chk_time_end
+        from zhjj_analysis_result.territorial_work_clue
+    </sql>
+
+
+
+    <select id="queryTerritorialTimeOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo" resultMap="TerritorialTimeVoResultMap">
+        <include refid="selectTerritorialTimeVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and man_chk_time_end between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.checkDeptName != null and dto.checkDeptName != ''">
+                and check_dept_name like concat('%', #{dto.checkDeptName}, '%')
+            </if>
+            <if test="dto.checkProcessTime != null and dto.checkProcessTime != ''">
+                and check_process_time >= ${dto.checkProcessTime}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryTerritorialTime"
+            resultType="cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo" resultMap="TerritorialTimeVoResultMap">
+        <include refid="selectTerritorialTimeVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and man_chk_time_end between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.checkDeptName != null and dto.checkDeptName != ''">
+                and check_dept_name like concat('%', #{dto.checkDeptName}, '%')
+            </if>
+            <if test="dto.checkProcessTime != null and dto.checkProcessTime != ''">
+                and check_process_time >= ${dto.checkProcessTime}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.territorial_work_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.territorial_work_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct assign_person_code) from zhjj_analysis_result.territorial_work_clue
+    </select>
+
+
+</mapper>

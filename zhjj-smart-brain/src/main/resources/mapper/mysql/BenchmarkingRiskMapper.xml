@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.BenchmarkingRiskMapper">
+
+    <resultMap id="BenchmarkingRiskVoResultMap" type="cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="antecedents" column="antecedents" jdbcType="VARCHAR"/>
+        <result property="consequents" column="consequents" jdbcType="VARCHAR"/>
+        <result property="antecedentsSupports" column="antecedents_supports" jdbcType="VARCHAR"/>
+        <result property="consequentsSupports" column="consequents_supports" jdbcType="VARCHAR"/>
+        <result property="antecedentsWinningRate" column="antecedents_winning_rate" jdbcType="VARCHAR"/>
+        <result property="consequentsWinningRate" column="consequents_winning_rate" jdbcType="VARCHAR"/>
+        <result property="firstCount" column="firstCount" jdbcType="VARCHAR"/>
+        <result property="secondCount" column="secondCount" jdbcType="VARCHAR"/>
+        <result property="firstRate" column="firstRate" jdbcType="VARCHAR"/>
+        <result property="secondRate" column="secondRate" jdbcType="VARCHAR"/>
+        <result property="confidence" column="confidence" jdbcType="VARCHAR"/>
+        <result property="lift" column="lift" jdbcType="VARCHAR"/>
+        <result property="similarityOfDocuments" column="similarity_of_documents" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectBenchmarkingRiskVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            antecedents,consequents,antecedents_supports,consequents_supports,antecedents_winning_rate,
+            consequents_winning_rate,firstCount,secondCount,firstRate,secondRate,confidence,lift,similarity_of_documents,
+            concat(start_time,' ',end_time) as problem_time
+        from zhjj_analysis_result.benchmarking_risk_model_clue
+    </sql>
+
+
+
+    <select id="queryBenchmarkingRiskOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo" resultMap="BenchmarkingRiskVoResultMap">
+        <include refid="selectBenchmarkingRiskVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and antecedents like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryBenchmarkingRisk"
+            resultType="cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo" resultMap="BenchmarkingRiskVoResultMap">
+        <include refid="selectBenchmarkingRiskVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and antecedents like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.benchmarking_risk_model_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.benchmarking_risk_model_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.benchmarking_risk_model_clue
+    </select>
+
+
+</mapper>

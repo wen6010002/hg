@@ -1,0 +1,44 @@
+package cn.szhg.smartbrain.modeling.controller.travel;
+
+
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
+import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 模型分析模块
+ */
+@RequestMapping("CheckSupervise")
+@RestController
+public class TravelDrivewayController {
+
+    @Autowired
+    private TravelDrivewayService TravelDrivewayService;
+
+
+    /**
+     * 小车道连续跟科列表页
+     * @return
+     */
+    @PostMapping ("/queryTravelDriveway")
+    public ResponseEntity<Page<TravelDrivewayVo>> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Validated @RequestBody TravelDrivewayRequestDto TravelDrivewayRequestDto) {
+        return ResponseEntity.ok(TravelDrivewayService.queryTravelDriveway(page,TravelDrivewayRequestDto));
+    }
+
+
+    /**
+     * 小车道连续跟科顶部数量统计
+     * @return
+     */
+    @GetMapping ("/getTravelDrivewayTop")
+    public ResponseEntity<DataTopVo> getTravelDrivewayTop() {
+        return ResponseEntity.ok(TravelDrivewayService.getTravelDrivewayTop());
+    }
+}

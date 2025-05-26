@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MailCrossBorderFocusMapper">
+
+    <resultMap id="MailCrossBorderFocusVoResultMap" type="cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="mailObject" column="mail_object" jdbcType="VARCHAR"/>
+        <result property="checkDept" column="check_dept" jdbcType="VARCHAR"/>
+        <result property="checkMan" column="check_man" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="totalMailCount" column="total_mail_count" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="totalCatchCount" column="total_catch_count" jdbcType="VARCHAR"/>
+        <result property="mailCount" column="mail_count" jdbcType="VARCHAR"/>
+        <result property="catchCount" column="catch_count" jdbcType="VARCHAR"/>
+        <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
+        <result property="checkScore" column="check_score" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="riskType" column="risk_type" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectMailCrossBorderFocusVo">
+        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,operator,
+            mail_object,check_dept,check_man,total_mail_count,total_catch_count,mail_count,catch_count,concentration,check_score,risk_type,
+            concat(DATE(start_time),'~',DATE(end_time)) as problem_time
+        from zhjj_analysis_result.mail_chk_focus_clue
+    </sql>
+
+
+
+    <select id="queryMailCrossBorderFocusOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo" resultMap="MailCrossBorderFocusVoResultMap">
+        <include refid="selectMailCrossBorderFocusVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.mailObject != null and dto.mailObject != ''">
+                and mail_object like concat('%', #{dto.mailObject}, '%')
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= ${dto.concentration}
+            </if>
+            <if test="dto.checkMan != null and dto.checkMan != ''">
+                and check_man like concat('%', #{dto.checkMan}, '%')
+            </if>
+            <if test="dto.mailCount != null and dto.mailCount != ''">
+                and mail_count >= ${dto.mailCount}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryMailCrossBorderFocus"
+            resultType="cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo" resultMap="MailCrossBorderFocusVoResultMap">
+        <include refid="selectMailCrossBorderFocusVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.mailObject != null and dto.mailObject != ''">
+                and mail_object like concat('%', #{dto.mailObject}, '%')
+            </if>
+            <if test="dto.concentration != null and dto.concentration != ''">
+                and concentration >= ${dto.concentration}
+            </if>
+            <if test="dto.checkMan != null and dto.checkMan != ''">
+                and check_man like concat('%', #{dto.checkMan}, '%')
+            </if>
+            <if test="dto.mailCount != null and dto.mailCount != ''">
+                and mail_count >= ${dto.mailCount}
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.mail_chk_focus_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.mail_chk_focus_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct mail_object) from zhjj_analysis_result.mail_chk_focus_clue
+    </select>
+
+
+</mapper>

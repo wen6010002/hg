@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DisclosureWorkMapper">
+
+    <resultMap id="DisclosureWorkVoResultMap" type="cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="companyName" column="company_name" jdbcType="VARCHAR"/>
+        <result property="person" column="person" jdbcType="VARCHAR"/>
+        <result property="deptName" column="dept_name" jdbcType="VARCHAR"/>
+        <result property="jcJobNo" column="jc_job_no" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectDisclosureWorkVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            etps_nm as company_name,oper_role_nm as dept_name,jc_job_no,
+            concat(oper_no,' ',oper_nm) as person
+        from zhjj_analysis_result.disclosure_work_clue
+    </sql>
+
+
+
+    <select id="queryDisclosureWorkOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo" resultMap="DisclosureWorkVoResultMap">
+        <include refid="selectDisclosureWorkVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and etps_nm like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and (oper_no like concat('%', #{dto.personName}, '%') or oper_nm like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryDisclosureWork"
+            resultType="cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo" resultMap="DisclosureWorkVoResultMap">
+        <include refid="selectDisclosureWorkVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and etps_nm like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and (oper_no like concat('%', #{dto.personName}, '%') or oper_nm like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.disclosure_work_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.disclosure_work_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.disclosure_work_clue
+    </select>
+
+
+</mapper>

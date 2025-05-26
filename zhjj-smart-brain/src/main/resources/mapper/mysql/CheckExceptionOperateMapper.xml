@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckExceptionOperateMapper">
+
+    <resultMap id="CheckExceptionOperateVoResultMap" type="cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="companyName" column="company_name" jdbcType="VARCHAR"/>
+        <result property="companyNo" column="company_no" jdbcType="VARCHAR"/>
+        <result property="beginJobTime" column="begin_job_time" jdbcType="VARCHAR"/>
+        <result property="handleDept" column="handle_dept" jdbcType="VARCHAR"/>
+        <result property="handlePersonName" column="handle_person_name" jdbcType="VARCHAR"/>
+        <result property="riskType" column="risk_type" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectCheckExceptionOperateVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            enterprise_name as company_name, etps_no as company_no,begin_job_time,handle_dept,
+            concat(handle_person_no,' ',handle_name) as handle_person_name,risk_type
+        from zhjj_analysis_result.jc_job_clue
+    </sql>
+
+
+
+    <select id="queryCheckExceptionOperateOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo" resultMap="CheckExceptionOperateVoResultMap">
+        <include refid="selectCheckExceptionOperateVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and etps_nm like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and (handle_person_no like concat('%', #{dto.personName}, '%') or handle_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and begin_job_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryCheckExceptionOperate"
+            resultType="cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo" resultMap="CheckExceptionOperateVoResultMap">
+        <include refid="selectCheckExceptionOperateVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                and etps_nm like concat('%', #{dto.companyName}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and (handle_person_no like concat('%', #{dto.personName}, '%') or handle_name like concat('%', #{dto.personName}, '%'))
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and begin_job_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.jc_job_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.jc_job_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.jc_job_clue
+    </select>
+
+
+</mapper>

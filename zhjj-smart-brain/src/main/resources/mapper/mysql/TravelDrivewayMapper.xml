@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper">
+
+    <resultMap id="TravelDrivewayVoResultMap" type="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="deptName" column="dept_name" jdbcType="VARCHAR"/>
+        <result property="deptType" column="dept_type" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="rCount" column="rcount" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+    <sql id="selectTravelDrivewayVo">
+        select id, i_e_flag, DATE(create_time) as create_time,rcount,
+            customs_code,active,operator,
+            regulatory_object as entity_name,
+            regulatory_object_type as entity_type,
+            supervisory_object as dept_name,
+            supervisory_object_type as dept_type,
+            concat(DATE(start_time),'~',DATE(end_time)) as problem_time
+        from zhjj_analysis_result.travel_vehicle_follow_clue
+    </sql>
+
+    <select id="queryTravelDriveway" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
+        <include refid="selectTravelDrivewayVo"/>
+        <where>
+            <if test="dto.active != null and dto.active != ''">
+                and active = #{dto.active}
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                 id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and regulatory_object like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+            <if test="dto.rcount != null and dto.rcount != ''">
+                and rcount >= ${dto.rCount}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryTravelDrivewayOther" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
+        <include refid="selectTravelDrivewayVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.active != null and dto.active != ''">
+                and active = #{dto.active}
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                and start_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and regulatory_object like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.iEFlag != null and dto.iEFlag != ''">
+                and i_e_flag = #{dto.iEFlag}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+            <if test="dto.rcount != null and dto.rcount != ''">
+                and rcount >= ${dto.rCount}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.travel_vehicle_follow_clue where active = '已处理'
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(*) from (
+                                 select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
+                                 where (dept_all_path like '%皇岗海关%旅检_科%'
+                                     or dept_all_path like '%沙头角海关%旅检一科%'
+                                     or dept_all_path like '%沙头角海关%旅检二科%'
+                                     or dept_all_path like '%沙头角海关%中英街旅检%科%'
+                                     or dept_all_path like '%深圳湾海关%旅检九科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十一科%'
+                                     or dept_all_path like '%深圳湾海关%旅检十二科%'
+                                     or dept_all_path like '%文锦渡海关%旅检五科%'
+                                     or dept_all_path like '%文锦渡海关%旅检六科%')
+                                   and d.del_flag = 0
+                                 group by m.user_id
+                             ) ts
+    </select>
+    <select id="selectCarsNum" resultType="java.lang.Integer">
+        select count(DISTINCT regulatory_object) from zhjj_analysis_result.travel_vehicle_follow_clue
+    </select>
+</mapper>

@@ -1,0 +1,44 @@
+package cn.szhg.smartbrain.modeling.controller.check;
+
+
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
+import cn.szhg.smartbrain.modeling.service.TerritorialTimeService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 模型分析模块
+ */
+@RequestMapping("CheckSupervise")
+@RestController
+public class TerritorialTimeController {
+
+    @Autowired
+    private TerritorialTimeService TerritorialTimeService;
+
+
+    /**
+     * 属地查检时效列表页
+     * @return
+     */
+    @PostMapping ("/queryTerritorialTime")
+    public ResponseEntity<Page<TerritorialTimeVo>> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, @Validated @RequestBody TerritorialTimeRequestDto TerritorialTimeRequestDto) {
+        return ResponseEntity.ok(TerritorialTimeService.queryTerritorialTime(page,TerritorialTimeRequestDto));
+    }
+
+
+    /**
+     * 属地查检时效顶部数量统计
+     * @return
+     */
+    @GetMapping ("/getTerritorialTimeTop")
+    public ResponseEntity<DataTopVo> getTerritorialTimeTop() {
+        return ResponseEntity.ok(TerritorialTimeService.getTerritorialTimeTop());
+    }
+}
