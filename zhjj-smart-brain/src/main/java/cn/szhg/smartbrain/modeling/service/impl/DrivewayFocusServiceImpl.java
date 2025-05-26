@@ -1,18 +1,24 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.travel.DrivewayFocusEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -20,20 +26,20 @@ import java.util.List;
 public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Autowired
-    private DrivewayFocusMapper DrivewayFocusMapper;
+    private DrivewayFocusMapper drivewayFocusMapper;
 
     @Override
     public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto DrivewayFocusRequestDto) {
         if (DrivewayFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
             // 当 active 为 -1 时，设置为 0, 4, 5, 6
             List<String> activeList = CustomsConstants.getUnActiveList();
-            return DrivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
+            return drivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
         } else if (DrivewayFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
             // 当 active 为 -2 时，设置为 1, 3
             List<String> activeList = CustomsConstants.getReActiveList();
-            return DrivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
+            return drivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
         }else {
-            return DrivewayFocusMapper.selectDrivewayFocus(page,DrivewayFocusRequestDto);
+            return drivewayFocusMapper.selectDrivewayFocus(page,DrivewayFocusRequestDto);
         }
     }
 
@@ -41,9 +47,9 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public DataTopVo getDrivewayFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(DrivewayFocusMapper.selectHandleNum());
-            dataTopVoNew.setCustomsNum(DrivewayFocusMapper.selectCarsNum());
-            dataTopVoNew.setPersonNum(DrivewayFocusMapper.selectPersonNum());
+            dataTopVoNew.setHandleNum(drivewayFocusMapper.selectHandleNum());
+            dataTopVoNew.setCustomsNum(drivewayFocusMapper.selectCarsNum());
+            dataTopVoNew.setPersonNum(drivewayFocusMapper.selectPersonNum());
 
 
             return dataTopVoNew;
@@ -51,6 +57,32 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createDriveFocusEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+
+        QueryWrapper<DrivewayFocusEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", problemId);
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectOne(queryWrapper);
+        allCluesEntityNew.setClueId(drivewayFocusEntity.getId());
+        allCluesEntityNew.setIEFlag(drivewayFocusEntity.getIEFlag());
+        allCluesEntityNew.setStatus(drivewayFocusEntity.getActive());
+        allCluesEntityNew.setEntityName(drivewayFocusEntity.getRegulatoryObjectName());
+        allCluesEntityNew.setEntityType(drivewayFocusEntity.getRegulatoryObjectType());
+        allCluesEntityNew.setModelCode(modelCode);
+        allCluesEntityNew.setCustomCode(drivewayFocusEntity.getCustomsCode());
+        allCluesEntityNew.setAscription(drivewayFocusEntity.getSupervisoryObjectName());
+        allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime().toString());
+        allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setRemark(operateReason);
+        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
+
+        allCluesEntityNew.setCreateTime(handleTime);
+
+        return allCluesEntityNew;
     }
 
 }

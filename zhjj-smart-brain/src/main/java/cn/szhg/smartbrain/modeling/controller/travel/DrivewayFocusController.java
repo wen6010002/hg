@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class DrivewayFocusController {
 
     @Autowired
-    private DrivewayFocusService DrivewayFocusService;
+    private DrivewayFocusService drivewayFocusService;
 
 
     /**
@@ -29,7 +29,7 @@ public class DrivewayFocusController {
      */
     @PostMapping ("/queryDrivewayFocus")
     public ResponseEntity<Page<DrivewayFocusVo>> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, @Validated @RequestBody DrivewayFocusRequestDto DrivewayFocusRequestDto) {
-        return ResponseEntity.ok(DrivewayFocusService.queryDrivewayFocus(page,DrivewayFocusRequestDto));
+        return ResponseEntity.ok(drivewayFocusService.queryDrivewayFocus(page,DrivewayFocusRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class DrivewayFocusController {
      */
     @GetMapping ("/getDrivewayFocusTop")
     public ResponseEntity<DataTopVo> getDrivewayFocusTop() {
-        return ResponseEntity.ok(DrivewayFocusService.getDrivewayFocusTop());
+        return ResponseEntity.ok(drivewayFocusService.getDrivewayFocusTop());
     }
 }

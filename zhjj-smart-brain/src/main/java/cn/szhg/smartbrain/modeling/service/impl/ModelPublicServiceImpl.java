@@ -53,6 +53,18 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private GoodsShiftService goodsShiftService;
+
+    @Autowired
+    private TravelDrivewayService travelDrivewayService;
+
+    @Autowired
+    private DrivewayFocusService drivewayFocusService;
+
+    @Autowired
+    private GoodsHandleService goodsHandleService;
+
+    @Autowired
+    private TravelHallService travelHallService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -196,6 +208,14 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return controlDeleteOrderService.createConDelEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "GoodsShiftClue":
                     return goodsShiftService.createShiftEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TravelDriveway":
+                    return travelDrivewayService.createDrivewayEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "DrivewayFocus":
+                    return drivewayFocusService.createDriveFocusEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "GoodsHandle":
+                    return goodsHandleService.createGoodsHandleEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TravelHall":
+                    return travelHallService.createHallEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
 
             }
             return allCluesEntityNew;
