@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class GoodsShiftController {
 
     @Autowired
-    private GoodsShiftService GoodsShiftService;
+    private GoodsShiftService goodsShiftService;
 
 
     /**
@@ -29,7 +29,7 @@ public class GoodsShiftController {
      */
     @PostMapping ("/queryGoodsShift")
     public ResponseEntity<Page<GoodsShiftVo>> queryGoodsShift(Page<GoodsShiftRequestDto> page, @Validated @RequestBody GoodsShiftRequestDto GoodsShiftRequestDto) {
-        return ResponseEntity.ok(GoodsShiftService.queryGoodsShift(page,GoodsShiftRequestDto));
+        return ResponseEntity.ok(goodsShiftService.queryGoodsShift(page,GoodsShiftRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class GoodsShiftController {
      */
     @GetMapping ("/getGoodsShiftTop")
     public ResponseEntity<DataTopVo> getGoodsShiftTop() {
-        return ResponseEntity.ok(GoodsShiftService.getGoodsShiftTop());
+        return ResponseEntity.ok(goodsShiftService.getGoodsShiftTop());
     }
 }

@@ -38,6 +38,21 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private ModifyDistributionFocusService modifyDistributionFocusService;
+
+    @Autowired
+    private CheckRecordAbnormalService checkRecordAbnormalService;
+
+    @Autowired
+    private FinalClearanceService FinalClearanceService;
+
+    @Autowired
+    private TerritorialTimeService territorialTimeService;
+
+    @Autowired
+    private ControlDeleteOrderService controlDeleteOrderService;
+
+    @Autowired
+    private GoodsShiftService goodsShiftService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -171,10 +186,16 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return hitNotCheckService.createHitEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "ModifyDistributionFocus":
                     return modifyDistributionFocusService.createModifyEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
-//                case "ManFocus":
-//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
-//                case "ManFocus":
-//                    return checkFocusService.createModelEntity(modelCode,problemId,operateReason,handleTime);
+                case "CheckRecordAbnormal":
+                    return checkRecordAbnormalService.createCheckRaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "FinalClearance":
+                    return FinalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TerritorialTime":
+                    return territorialTimeService.createTerritorEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ControlDeleteOrder":
+                    return controlDeleteOrderService.createConDelEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "GoodsShiftClue":
+                    return goodsShiftService.createShiftEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
 
             }
             return allCluesEntityNew;

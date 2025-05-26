@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class TerritorialTimeController {
 
     @Autowired
-    private TerritorialTimeService TerritorialTimeService;
+    private TerritorialTimeService territorialTimeService;
 
 
     /**
@@ -29,7 +29,7 @@ public class TerritorialTimeController {
      */
     @PostMapping ("/queryTerritorialTime")
     public ResponseEntity<Page<TerritorialTimeVo>> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, @Validated @RequestBody TerritorialTimeRequestDto TerritorialTimeRequestDto) {
-        return ResponseEntity.ok(TerritorialTimeService.queryTerritorialTime(page,TerritorialTimeRequestDto));
+        return ResponseEntity.ok(territorialTimeService.queryTerritorialTime(page,TerritorialTimeRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class TerritorialTimeController {
      */
     @GetMapping ("/getTerritorialTimeTop")
     public ResponseEntity<DataTopVo> getTerritorialTimeTop() {
-        return ResponseEntity.ok(TerritorialTimeService.getTerritorialTimeTop());
+        return ResponseEntity.ok(territorialTimeService.getTerritorialTimeTop());
     }
 }

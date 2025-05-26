@@ -1,18 +1,24 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckRecordAbnormalMapper;
 import cn.szhg.smartbrain.modeling.service.CheckRecordAbnormalService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckRecordAbnormalVo;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -50,5 +56,31 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createCheckRaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+
+        QueryWrapper<CheckRecordAbnormalEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", problemId);
+        CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectOne(queryWrapper);
+        allCluesEntityNew.setClueId(checkRecordAbnormalEntity.getId());
+        allCluesEntityNew.setIEFlag(checkRecordAbnormalEntity.getIEFlag());
+        allCluesEntityNew.setStatus(checkRecordAbnormalEntity.getActive());
+        allCluesEntityNew.setEntityName(checkRecordAbnormalEntity.getEntryId());
+        allCluesEntityNew.setEntityType("报关单号");
+        allCluesEntityNew.setModelCode(modelCode);
+        allCluesEntityNew.setCustomCode(checkRecordAbnormalEntity.getCustomsCode());
+        allCluesEntityNew.setAscription(checkRecordAbnormalEntity.getManChkPerson1()+" "+checkRecordAbnormalEntity.getManChkPerson2()+" "+checkRecordAbnormalEntity.getChief());
+        allCluesEntityNew.setStartTime(checkRecordAbnormalEntity.getManChkTimeStart().toString());
+        allCluesEntityNew.setEndTime(checkRecordAbnormalEntity.getManChkTimeEnd().toString());
+        allCluesEntityNew.setRemark(operateReason);
+        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
+
+        allCluesEntityNew.setCreateTime(handleTime);
+
+        return allCluesEntityNew;
     }
 }

@@ -16,7 +16,7 @@ public class TerritorialTimeEntity extends BaseEntity {
 
     /** 查验任务单号 */
     @TableField(value = "record_no")
-    private String record_no;
+    private String recordNo;
 
     /** 进出境标志 */
     @TableField(value = "i_e_flag")
