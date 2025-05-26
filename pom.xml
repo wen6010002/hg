@@ -35,10 +35,8 @@
         <module>zhjj-schedule</module>
         <module>zhjj-case-handling-tools</module>
         <module>zhjj-job-admin</module>
-        <module>zhjj-notice</module>
         <module>zhjj-admin</module>
        <module>zhjj-machine</module>
-        <module>zhjj-common/zhjj-clickhouseuse</module>
         <module>zhjj-customs-business</module>
     </modules>
 
