@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -76,7 +76,7 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
         allCluesEntityNew.setStartTime(checkRecordAbnormalEntity.getManChkTimeStart().toString());
         allCluesEntityNew.setEndTime(checkRecordAbnormalEntity.getManChkTimeEnd().toString());
         allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
 
         allCluesEntityNew.setCreateTime(handleTime);

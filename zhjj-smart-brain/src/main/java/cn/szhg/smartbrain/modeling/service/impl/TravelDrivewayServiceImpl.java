@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
 @Slf4j
@@ -74,7 +74,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         allCluesEntityNew.setStartTime(travelDrivewayEntity.getStartTime().toString());
         allCluesEntityNew.setEndTime(travelDrivewayEntity.getEndTime().toString());
         allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
         allCluesEntityNew.setCreateTime(handleTime);
 

@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -80,7 +80,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime().toString());
         allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime().toString());
         allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
         allCluesEntityNew.setCreateTime(handleTime);
 

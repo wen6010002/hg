@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -77,7 +77,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
         allCluesEntityNew.setStartTime(finalClearanceEntity.getReleaseTime().toString());
         allCluesEntityNew.setEndTime(finalClearanceEntity.getCompleteOn().toString());
         allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
 
         allCluesEntityNew.setCreateTime(handleTime);
