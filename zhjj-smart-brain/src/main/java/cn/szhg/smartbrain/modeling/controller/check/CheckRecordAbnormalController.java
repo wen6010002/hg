@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class CheckRecordAbnormalController {
 
     @Autowired
-    private CheckRecordAbnormalService CheckRecordAbnormalService;
+    private CheckRecordAbnormalService checkRecordAbnormalService;
 
 
     /**
@@ -29,7 +29,7 @@ public class CheckRecordAbnormalController {
      */
     @PostMapping ("/queryCheckRecordAbnormal")
     public ResponseEntity<Page<CheckRecordAbnormalVo>> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, @Validated @RequestBody CheckRecordAbnormalRequestDto CheckRecordAbnormalRequestDto) {
-        return ResponseEntity.ok(CheckRecordAbnormalService.queryCheckRecordAbnormal(page,CheckRecordAbnormalRequestDto));
+        return ResponseEntity.ok(checkRecordAbnormalService.queryCheckRecordAbnormal(page,CheckRecordAbnormalRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class CheckRecordAbnormalController {
      */
     @GetMapping ("/getCheckRecordAbnormalTop")
     public ResponseEntity<DataTopVo> getCheckRecordAbnormalTop() {
-        return ResponseEntity.ok(CheckRecordAbnormalService.getCheckRecordAbnormalTop());
+        return ResponseEntity.ok(checkRecordAbnormalService.getCheckRecordAbnormalTop());
     }
 }

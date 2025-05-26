@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class TravelHallController {
 
     @Autowired
-    private TravelHallService TravelHallService;
+    private TravelHallService travelHallService;
 
 
     /**
@@ -29,7 +29,7 @@ public class TravelHallController {
      */
     @PostMapping ("/queryTravelHall")
     public ResponseEntity<Page<TravelHallVo>> queryTravelHall(Page<TravelHallRequestDto> page, @Validated @RequestBody TravelHallRequestDto TravelHallRequestDto) {
-        return ResponseEntity.ok(TravelHallService.queryTravelHall(page,TravelHallRequestDto));
+        return ResponseEntity.ok(travelHallService.queryTravelHall(page,TravelHallRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class TravelHallController {
      */
     @GetMapping ("/getTravelHallTop")
     public ResponseEntity<DataTopVo> getTravelHallTop() {
-        return ResponseEntity.ok(TravelHallService.getTravelHallTop());
+        return ResponseEntity.ok(travelHallService.getTravelHallTop());
     }
 }

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.entity;
 
 
+import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -10,15 +11,19 @@ import java.time.LocalDateTime;
 
 @Data
 @TableName("all_clue")
-public class AllCluesEntity {
-
-    /** 主键*/
-    @TableField(value = "id")
-    private String id;
+public class AllCluesEntity  extends BaseEntity {
 
     /** 线索id*/
     @TableField(value = "clue_id")
     private String clueId;
+
+    /** 进出境标志*/
+    @TableField(value = "i_e_flag")
+    private String iEFlag;
+
+    /** 线索状态*/
+    @TableField(value = "status")
+    private Integer status;
 
     /** 主体类型*/
     @TableField(value = "entity_type")
@@ -32,36 +37,23 @@ public class AllCluesEntity {
     @TableField(value = "custom_code")
     private String customCode;
 
-    /**线索归属关员*/
+    /**线索归属单位*/
     @TableField(value = "ascription")
     private String ascription;
 
     /** 线索开始时间*/
     @TableField(value = "start_time")
-    private LocalDateTime startTime;
+    private String startTime;
 
     /** 线索结束时间*/
     @TableField(value = "end_time")
-    private LocalDateTime endTime;
-
-
-    /** 处理记录创建人*/
-    @TableField(value = "create_by")
-    private String createBy;
-
-    /** 处理记录创建时间*/
-    @TableField(value = "create_time")
-    private LocalDateTime createTime;
-
-    /** 处理记录更新时间*/
-    @TableField(value = "update_time")
-    private LocalDateTime updateTime;
-
-    /** 处理备注*/
-    @TableField(value = "remarks")
-    private String remarks;
+    private String endTime;
 
     /** 模型代码*/
     @TableField(value = "model_code")
     private String modelCode;
+
+    /** 处理备注*/
+    @TableField(value = "remark")
+    private String remark;
 }

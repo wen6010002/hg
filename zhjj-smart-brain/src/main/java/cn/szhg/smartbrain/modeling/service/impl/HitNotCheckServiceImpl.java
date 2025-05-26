@@ -1,18 +1,25 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper;
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
+import me.ahoo.cosid.machine.MachineIdGuarder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
@@ -52,5 +59,32 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createHitEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+
+        QueryWrapper<HitNotCheckEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", problemId);
+        HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectOne(queryWrapper);
+        allCluesEntityNew.setClueId(hitNotCheckEntity.getId());
+        allCluesEntityNew.setIEFlag(hitNotCheckEntity.getIEFlag());
+        allCluesEntityNew.setStatus(hitNotCheckEntity.getActive());
+        allCluesEntityNew.setEntityName(hitNotCheckEntity.getInspectionRecordNo());
+        allCluesEntityNew.setEntityType("查验任务单号");
+        allCluesEntityNew.setModelCode(modelCode);
+        allCluesEntityNew.setCustomCode(hitNotCheckEntity.getCustomsCode());
+        allCluesEntityNew.setAscription(" ");
+        allCluesEntityNew.setStartTime(" ");
+        allCluesEntityNew.setEndTime(" ");
+        allCluesEntityNew.setRemark(operateReason);
+        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
+
+        allCluesEntityNew.setCreateTime(handleTime);
+
+        return allCluesEntityNew;
     }
 }

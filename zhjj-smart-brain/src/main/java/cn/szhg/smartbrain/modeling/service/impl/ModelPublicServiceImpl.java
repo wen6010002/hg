@@ -1,15 +1,12 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.lang.UUID;
-import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
-import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.service.*;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
@@ -20,15 +17,54 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
 @Slf4j
 public class ModelPublicServiceImpl implements ModelPublicService {
 
+
     @Autowired
     private ModelPublicMapper modelPublicMapper;
 
+    @Autowired
+    private GoodsFollowDeptService goodsFollowDeptService;
+
+    @Autowired
+    private CheckFocusService checkFocusService;
+
+    @Autowired
+    private HitNotCheckService hitNotCheckService;
+
+    @Autowired
+    private ModifyDistributionFocusService modifyDistributionFocusService;
+
+    @Autowired
+    private CheckRecordAbnormalService checkRecordAbnormalService;
+
+    @Autowired
+    private FinalClearanceService FinalClearanceService;
+
+    @Autowired
+    private TerritorialTimeService territorialTimeService;
+
+    @Autowired
+    private ControlDeleteOrderService controlDeleteOrderService;
+
+    @Autowired
+    private GoodsShiftService goodsShiftService;
+
+    @Autowired
+    private TravelDrivewayService travelDrivewayService;
+
+    @Autowired
+    private DrivewayFocusService drivewayFocusService;
+
+    @Autowired
+    private GoodsHandleService goodsHandleService;
+
+    @Autowired
+    private TravelHallService travelHallService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -44,43 +80,43 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         handlingCluesRequestNew.setOperateReason(handlingCluesRequestDto.getOperateReason());
         handlingCluesRequestNew.setProblemId(handlingCluesRequestDto.getProblemId());
         handlingCluesRequestNew.setHandleTime(LocalDateTime.now());
-        handlingCluesRequestNew.setUuid(UUID.randomUUID().toString().replace("-", ""));
+        handlingCluesRequestNew.setUuid(getUUIDWithoutDashes());
 
         /**
          * 更新线索状态
          */
-        try {
-            modelPublicMapper.updateClue(handlingCluesRequestNew);
-        } catch (Exception e) {
+        try{
+             modelPublicMapper.updateClue(handlingCluesRequestNew);
+        }catch (Exception e){
             log.error("线索更新失败：{}", e.getMessage());
-            throw new RuntimeException("线索更新失败:" + e.getMessage());
+            throw new RuntimeException("线索更新失败:"+e.getMessage());
         }
 
         /**
          * 添加处理记录
          */
-        try {
+        try{
             modelPublicMapper.addClue(handlingCluesRequestNew);
-        } catch (Exception e) {
+        }catch (Exception e){
             log.error("添加处理记录失败：{}", e.getMessage());
-            throw new RuntimeException("添加处理记录失败：" + e.getMessage());
+            throw new RuntimeException("添加处理记录失败："+e.getMessage());
         }
 
         /**
          * 添加到总处理记录
          */
         // TODO: 2025/4/18 需要完成所有模型表的实体类
-//        try{
-//            List<AllCluesEntity> allCluesEntityNew =  modelPublicMapper.selectHandleClue(handlingCluesRequestNew.getModelCode(),handlingCluesRequestNew.getProblemId());
-//
-//            modelPublicMapper.addClue(handlingCluesRequestNew);
-//        }catch (Exception e){
-//            log.error("添加处理记录到总表失败：{}", e.getMessage());
-//            throw new RuntimeException("添加处理记录到总表失败:"+e.getMessage());
-//        }
+        try{
+            AllCluesEntity allCluesEntityNew = createModelEntity(handlingCluesRequestDto.getModelCode(),
+                    handlingCluesRequestDto.getProblemId(),handlingCluesRequestDto.getOperateReason(),
+                    handlingCluesRequestNew.getHandleTime(),handlingCluesRequestNew.getHandlePerson());
+            modelPublicMapper.addAllClue(allCluesEntityNew);
+        }catch (Exception e){
+            log.error("添加处理记录到总表失败：{}", e.getMessage());
+            throw new RuntimeException("添加处理记录到总表失败:"+e.getMessage());
+        }
         return Boolean.TRUE;
     }
-
 
     /**
      * 获取模型版本更新信息
@@ -117,22 +153,20 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     public Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto) {
         String operator = modelPublicMapper.selectRecentOperator(operateRecordRequestDto);
         // TODO: 2025/4/18 获取当前登录人员
-        String currentUserId = (String) StpUtil.getLoginId();
-        UserInfo userInfo = (UserInfo) StpUtil.getSession().get(currentUserId);
-        String currentUser = "%s %s.".formatted(userInfo.getUsername(), userInfo.getRealname());
-        log.info("当前操作人:" + currentUser);
-        log.info("线索最新操作人:" + operator);
+        String currentUser = "5303181 曹彬彬";
+        log.info("当前操作人:"+currentUser);
+        log.info("线索最新操作人:"+operator);
         if (operator.equals("system") || currentUser.equals(operator)) {
             try {
                 HandlingCluesRequestDto withDrawNew = new HandlingCluesRequestDto();
                 // TODO: 2025/4/18  操作人
-                withDrawNew.setHandlePerson(currentUser);
+
                 withDrawNew.setModelCode(operateRecordRequestDto.getModelCode());
                 withDrawNew.setStatus(HandelStatus.WITHDRAW.getCode());
                 withDrawNew.setOperateReason(currentUser);
                 withDrawNew.setProblemId(operateRecordRequestDto.getProblemId());
                 withDrawNew.setHandleTime(LocalDateTime.now());
-                withDrawNew.setUuid(UUID.randomUUID().toString().replace("-", ""));
+                withDrawNew.setUuid(getUUIDWithoutDashes());
 
                 modelPublicMapper.addClue(withDrawNew);
 
@@ -147,4 +181,49 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
         return Boolean.FALSE;
     }
+
+    /**
+     * 获取不同模型的具体实体，添加到总记录表中
+     */
+    private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+        try {
+            switch (modelCode) {
+                case "GoodsFollowDept":
+                    return goodsFollowDeptService.createGoodsEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ManFocus":
+                    return checkFocusService.createCheckEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "HitNotCheck":
+                    return hitNotCheckService.createHitEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ModifyDistributionFocus":
+                    return modifyDistributionFocusService.createModifyEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "CheckRecordAbnormal":
+                    return checkRecordAbnormalService.createCheckRaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "FinalClearance":
+                    return FinalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TerritorialTime":
+                    return territorialTimeService.createTerritorEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ControlDeleteOrder":
+                    return controlDeleteOrderService.createConDelEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "GoodsShiftClue":
+                    return goodsShiftService.createShiftEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TravelDriveway":
+                    return travelDrivewayService.createDrivewayEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "DrivewayFocus":
+                    return drivewayFocusService.createDriveFocusEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "GoodsHandle":
+                    return goodsHandleService.createGoodsHandleEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "TravelHall":
+                    return travelHallService.createHallEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+
+            }
+            return allCluesEntityNew;
+        }catch (Exception e) {
+            log.error("添加总记录表失败：{}", e.getMessage());
+            throw new RuntimeException("添加总记录表失败：" + e.getMessage());
+        }
+
+    }
+
 }

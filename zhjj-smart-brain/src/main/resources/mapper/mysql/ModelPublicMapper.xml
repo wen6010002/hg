@@ -36,6 +36,10 @@
         insert into zhjj_analysis_result.operate_record('id','state','operate_reason','operate','operate_time','clue_id','model_code')
         values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode})
     </insert>
+    <insert id="addAllClue">
+        insert into zhjj_analysis_result.all_clue('id','clue_id','entity_type','entity_name','custom_code','start_time','end_time','i_e_flag','status','ascription','create_by','create_time','model_code','remark')
+        values (#{dto.id},#{dto.clueId},#{dto.entityType},#{dto.entityName},#{dto.customCode},#{dto.startTime},#{dto.endTime},#{dto.iEFlag},#{dto.status},#{dto.ascription},#{dto.createBy},#{dto.createTime},#{dto.modelCode},#{dto.remark})
+    </insert>
     <update id="updateClue">
         update zhjj_analysis_result.${dto.modelCode} set active = #{dto.status},operator = #{dto.handlePerson},update_time = #{dto.handleTime},operator = #{dto.handlePerson} where id = #{dto.problemId}
     </update>
