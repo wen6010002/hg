@@ -3,9 +3,12 @@ package cn.szhg.smartbrain.modeling.controller;
 
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.service.MenuNavigationService;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
+import cn.szhg.smartbrain.modeling.vo.MenuWithUntreatedCountVO;
 import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +29,8 @@ public class MenuNavigationController {
      * @return
      */
     @GetMapping("/getSysMenus")
-    public ResponseEntity<List<SysMenusVo>> getSysMenus() {
+    @SaCheckLogin
+    public ResponseEntity<List<MenuWithUntreatedCountVO>> getSysMenus() {
         return ResponseEntity.ok(menuNavigationService.getSysMenus());
     }
 

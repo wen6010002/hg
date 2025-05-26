@@ -2,9 +2,11 @@ spring:
   application:
     name: zhjj-smart-brain
   config:
-      import: classpath:mysql.yaml
+      import: classpath:mysql.yaml,classpath:cache.yml
 server:
   port: 9091
+#  servlet:
+#    context-path: /zhjj-smart-brain
 
 
 

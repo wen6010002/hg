@@ -1,5 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
@@ -24,6 +27,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private ModelPublicMapper modelPublicMapper;
+
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -44,21 +48,21 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         /**
          * 更新线索状态
          */
-        try{
-             modelPublicMapper.updateClue(handlingCluesRequestNew);
-        }catch (Exception e){
+        try {
+            modelPublicMapper.updateClue(handlingCluesRequestNew);
+        } catch (Exception e) {
             log.error("线索更新失败：{}", e.getMessage());
-            throw new RuntimeException("线索更新失败:"+e.getMessage());
+            throw new RuntimeException("线索更新失败:" + e.getMessage());
         }
 
         /**
          * 添加处理记录
          */
-        try{
+        try {
             modelPublicMapper.addClue(handlingCluesRequestNew);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("添加处理记录失败：{}", e.getMessage());
-            throw new RuntimeException("添加处理记录失败："+e.getMessage());
+            throw new RuntimeException("添加处理记录失败：" + e.getMessage());
         }
 
         /**
@@ -75,7 +79,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 //        }
         return Boolean.TRUE;
     }
-
 
 
     /**
@@ -113,14 +116,16 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     public Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto) {
         String operator = modelPublicMapper.selectRecentOperator(operateRecordRequestDto);
         // TODO: 2025/4/18 获取当前登录人员
-        String currentUser = "5303181 曹彬彬";
-        log.info("当前操作人:"+currentUser);
-        log.info("线索最新操作人:"+operator);
+        String currentUserId = (String) StpUtil.getLoginId();
+        UserInfo userInfo = (UserInfo) StpUtil.getSession().get(currentUserId);
+        String currentUser = "%s %s.".formatted(userInfo.getUsername(), userInfo.getRealname());
+        log.info("当前操作人:" + currentUser);
+        log.info("线索最新操作人:" + operator);
         if (operator.equals("system") || currentUser.equals(operator)) {
             try {
                 HandlingCluesRequestDto withDrawNew = new HandlingCluesRequestDto();
                 // TODO: 2025/4/18  操作人
-
+                withDrawNew.setHandlePerson(currentUser);
                 withDrawNew.setModelCode(operateRecordRequestDto.getModelCode());
                 withDrawNew.setStatus(HandelStatus.WITHDRAW.getCode());
                 withDrawNew.setOperateReason(currentUser);

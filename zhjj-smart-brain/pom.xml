@@ -30,6 +30,10 @@
         </dependency>
         <dependency>
             <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
             <artifactId>zhjj-api</artifactId>
         </dependency>
         <dependency>
