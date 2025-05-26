@@ -59,6 +59,8 @@ public class MenuInfo implements Serializable {
      */
     private String component;
 
+    private String infoId;
+
     /**
      * 创建时间
      */
