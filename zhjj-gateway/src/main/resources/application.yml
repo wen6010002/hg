@@ -30,13 +30,14 @@ spring:
           uri: lb://zhjj-warning
           predicates:
               - Path=/warning/**
-#        - id: zhjj-oa
-#          uri: lb://zhjj-oa
+        - id: zhjj-smart-brain
+          uri: lb://zhjj-smart-brain
+          predicates:
+            - Path=/zhjj-smart-brain/**
+
+#        - id: zhjj-admin
+#          uri: lb://zhjj-admin
 #          predicates:
 #            - Path=/admin/**
-        - id: zhjj-admin
-          uri: lb://zhjj-admin
-          predicates:
-            - Path=/admin/**
 server:
   port: 8081
