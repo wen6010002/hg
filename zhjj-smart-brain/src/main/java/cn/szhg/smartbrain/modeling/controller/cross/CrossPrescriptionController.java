@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class CrossPrescriptionController {
 
     @Autowired
-    private CrossPrescriptionService CrossPrescriptionService;
+    private CrossPrescriptionService crossPrescriptionService;
 
 
     /**
@@ -29,7 +29,7 @@ public class CrossPrescriptionController {
      */
     @PostMapping ("/queryCrossPrescription")
     public ResponseEntity<Page<CrossPrescriptionVo>> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, @Validated @RequestBody CrossPrescriptionRequestDto CrossPrescriptionRequestDto) {
-        return ResponseEntity.ok(CrossPrescriptionService.queryCrossPrescription(page,CrossPrescriptionRequestDto));
+        return ResponseEntity.ok(crossPrescriptionService.queryCrossPrescription(page,CrossPrescriptionRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class CrossPrescriptionController {
      */
     @GetMapping ("/getCrossPrescriptionTop")
     public ResponseEntity<DataTopVo> getCrossPrescriptionTop() {
-        return ResponseEntity.ok(CrossPrescriptionService.getCrossPrescriptionTop());
+        return ResponseEntity.ok(crossPrescriptionService.getCrossPrescriptionTop());
     }
 }

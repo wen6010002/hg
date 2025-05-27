@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class MailCrossBorderFocusController {
 
     @Autowired
-    private MailCrossBorderFocusService MailCrossBorderFocusService;
+    private MailCrossBorderFocusService mailCrossBorderFocusService;
 
 
     /**
@@ -29,7 +29,7 @@ public class MailCrossBorderFocusController {
      */
     @PostMapping ("/queryMailCrossBorderFocus")
     public ResponseEntity<Page<MailCrossBorderFocusVo>> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, @Validated @RequestBody MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto) {
-        return ResponseEntity.ok(MailCrossBorderFocusService.queryMailCrossBorderFocus(page,MailCrossBorderFocusRequestDto));
+        return ResponseEntity.ok(mailCrossBorderFocusService.queryMailCrossBorderFocus(page,MailCrossBorderFocusRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class MailCrossBorderFocusController {
      */
     @GetMapping ("/getMailCrossBorderFocusTop")
     public ResponseEntity<DataTopVo> getMailCrossBorderFocusTop() {
-        return ResponseEntity.ok(MailCrossBorderFocusService.getMailCrossBorderFocusTop());
+        return ResponseEntity.ok(mailCrossBorderFocusService.getMailCrossBorderFocusTop());
     }
 }
