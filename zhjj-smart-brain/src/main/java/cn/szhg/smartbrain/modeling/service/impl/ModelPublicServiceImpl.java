@@ -1,5 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -43,7 +45,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     private CheckRecordAbnormalService checkRecordAbnormalService;
 
     @Autowired
-    private FinalClearanceService FinalClearanceService;
+    private FinalClearanceService finalClearanceService;
 
     @Autowired
     private TerritorialTimeService territorialTimeService;
@@ -72,9 +74,12 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Override
     public Boolean HandlingClues(HandlingCluesRequestDto handlingCluesRequestDto) {
+        /** 获取当前登录用户信息*/
+        String userId = (String) StpUtil.getLoginId();
+        UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
+
         HandlingCluesRequestDto handlingCluesRequestNew = new HandlingCluesRequestDto();
-        // TODO: 2025/4/17  操作人
-        handlingCluesRequestNew.setHandlePerson(handlingCluesRequestDto.getHandlePerson());
+        handlingCluesRequestNew.setHandlePerson(user.getUsername()+ " " +user.getRealname());
         handlingCluesRequestNew.setModelCode(handlingCluesRequestDto.getModelCode());
         handlingCluesRequestNew.setStatus(handlingCluesRequestDto.getStatus());
         handlingCluesRequestNew.setOperateReason(handlingCluesRequestDto.getOperateReason());
@@ -152,18 +157,18 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     @Override
     public Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto) {
         String operator = modelPublicMapper.selectRecentOperator(operateRecordRequestDto);
-        // TODO: 2025/4/18 获取当前登录人员
-        String currentUser = "5303181 曹彬彬";
+        /** 获取当前登录用户信息*/
+        String userId = (String) StpUtil.getLoginId();
+        UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
+        String currentUser = user.getUsername()+ " " +user.getRealname();
         log.info("当前操作人:"+currentUser);
         log.info("线索最新操作人:"+operator);
         if (operator.equals("system") || currentUser.equals(operator)) {
             try {
                 HandlingCluesRequestDto withDrawNew = new HandlingCluesRequestDto();
-                // TODO: 2025/4/18  操作人
-
+                withDrawNew.setHandlePerson(currentUser);
                 withDrawNew.setModelCode(operateRecordRequestDto.getModelCode());
                 withDrawNew.setStatus(HandelStatus.WITHDRAW.getCode());
-                withDrawNew.setOperateReason(currentUser);
                 withDrawNew.setProblemId(operateRecordRequestDto.getProblemId());
                 withDrawNew.setHandleTime(LocalDateTime.now());
                 withDrawNew.setUuid(UUID.randomUUID().toString().replace("-", ""));
@@ -201,7 +206,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                 case "CheckRecordAbnormal":
                     return checkRecordAbnormalService.createCheckRaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "FinalClearance":
-                    return FinalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                    return finalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "TerritorialTime":
                     return territorialTimeService.createTerritorEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "ControlDeleteOrder":
