@@ -30,9 +30,7 @@
     <select id="queryTravelDriveway" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo" resultMap="TravelDrivewayVoResultMap">
         <include refid="selectTravelDrivewayVo"/>
         <where>
-            <if test="dto.active != null and dto.active != ''">
-                and active = #{dto.active}
-            </if>
+            active = #{dto.active}
             <if test="dto.id != null and dto.id != ''">
                  id like concat('%', #{dto.id}, '%')
             </if>

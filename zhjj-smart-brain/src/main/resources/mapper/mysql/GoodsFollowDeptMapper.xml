@@ -29,9 +29,7 @@
     <select id="queryGoodsFollowDept" resultType="cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo" resultMap="GoodsFollowDeptVoResultMap">
         <include refid="selectGoodsFollowDeptVo"/>
         <where>
-            <if test="dto.active != null">
-                 active = #{dto.active}
-            </if>
+            active = #{dto.active}
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>

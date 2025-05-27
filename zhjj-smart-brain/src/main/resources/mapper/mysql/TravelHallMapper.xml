@@ -25,9 +25,7 @@
     <select id="queryTravelHall" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo" resultMap="TravelHallVoResultMap">
         <include refid="selectTravelHallVo"/>
         <where>
-            <if test="dto.active != null and dto.active != ''">
-                and active = #{dto.active}
-            </if>
+            active = #{dto.active}
             <if test="dto.id != null and dto.id != ''">
                  id like concat('%', #{dto.id}, '%')
             </if>
