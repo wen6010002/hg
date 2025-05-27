@@ -101,16 +101,12 @@ public class MachineServiceImpl implements MachineService {
                 break;
             }
         }
-
+        MessageEntity messageEntity = new MessageEntity();
+        messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
         // 4. 如果有命中项，执行发送逻辑
         if (!matchedKeywords.isEmpty()) {
-
-            MessageEntity messageEntity = new MessageEntity();
-            messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
             messageEntity.setMessage("包含关键字: " + String.join(", ", matchedKeywords));
             this.sendMessage(messageEntity);
-
-            return true;
         }
         List<String> entryIds = dataList.stream()
                 .map(map -> map.get("ENTRY_ID"))
@@ -120,25 +116,19 @@ public class MachineServiceImpl implements MachineService {
         
         // 获取发货人名称并查询企业信用等级
         for (Map<String, Object> data : dataList) {
-            Object consignorNameObj = data.get("CONSIGNOR_NAME");
+            String consignorNameObj = data.get("CONSIGNOR_NAME").toString();
+            System.out.println(consignorNameObj);
             if (consignorNameObj != null) {
                 String consignorName = consignorNameObj.toString();
                 // 查询企业信用等级
-                List<TradeCreditWithAreaReal> creditInfo = headManifestExamMapper.selectTradeCreditWithAreaReal(Collections.singletonList(consignorName));
+                Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
                 
-                if (!creditInfo.isEmpty()) {
-                    TradeCreditWithAreaReal credit = creditInfo.get(0);
-                    String tradeNameCredit = credit.getTradeNameCredit();
-                    
+                if (creditInfo != null) {
                     // 根据信用等级发送消息
-                    if ("1".equals(tradeNameCredit)) {
-                        MessageEntity messageEntity = new MessageEntity();
-                        messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
+                    if ("1".equals(creditInfo)) {
                         messageEntity.setMessage("高级认证企业: " + consignorName);
                         this.sendMessage(messageEntity);
-                    } else if ("5".equals(tradeNameCredit)) {
-                        MessageEntity messageEntity = new MessageEntity();
-                        messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
+                    } else if ("5".equals(creditInfo)) {
                         messageEntity.setMessage("失信企业: " + consignorName);
                         this.sendMessage(messageEntity);
                     }
@@ -147,7 +137,7 @@ public class MachineServiceImpl implements MachineService {
         }
 
         //  添加 卸货区域方位提示
-        List<TradeCreditWithAreaReal> tradeCreditWithAreaReals = headManifestExamMapper.selectTradeCreditWithAreaReal(entryIds);
+        //List<TradeCreditWithAreaReal> tradeCreditWithAreaReals = headManifestExamMapper.selectTradeCreditWithAreaReal(entryIds);
 
    
 

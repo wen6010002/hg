@@ -138,5 +138,8 @@
             </foreach>
         </if>
     </select>
+    <select id="selectTradeNameCredit" resultType="java.lang.Integer" parameterType="java.lang.String">
+        select TRADE_NAME_CREDIT from head_manifest_exam where TRADE_NAME = #{tradeName}  and TRADE_NAME_CREDIT is not null  order by I_E_DATE  limit 1
+    </select>
 
 </mapper>

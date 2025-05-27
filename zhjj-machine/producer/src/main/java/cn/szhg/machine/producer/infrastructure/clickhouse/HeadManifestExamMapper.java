@@ -32,6 +32,7 @@ public interface HeadManifestExamMapper {
      */
     List<TradeCreditWithAreaReal> selectTradeCreditWithAreaReal(List<String> entryIds);
 
+    Integer selectTradeNameCredit(String tradeName);
 
 
     /**
