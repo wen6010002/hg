@@ -97,6 +97,24 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private CrossPrescriptionService crossPrescriptionService;
+
+    @Autowired
+    private DisclosureWorkService disclosureWorkService;
+
+    @Autowired
+    private CheckExceptionOperateService checkExceptionOperateService;
+
+    @Autowired
+    private BenchmarkingRiskService benchmarkingRiskService;
+
+    @Autowired
+    private UnpackingRiskAnalysisService unpackingRiskAnalysisService;
+
+    @Autowired
+    private PriceDeviationRiskService priceDeviationRiskService;
+
+    @Autowired
+    private RatingAnomalyService ratingAnomalyService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -269,6 +287,18 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return crossBorderFocusService.createBorderEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "CrossPrescription":
                     return crossPrescriptionService.createPrescriptionEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "DisclosureWork":
+                    return disclosureWorkService.createDisclosureEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "CheckExceptionOperate":
+                    return checkExceptionOperateService.createExceptionEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "BenchmarkingRisk":
+                    return benchmarkingRiskService.createBencharEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "UnpackingRiskAnalysis":
+                    return unpackingRiskAnalysisService.createUnpackEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "PriceDeviationRisk":
+                    return priceDeviationRiskService.createPriceDeviaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "RatingAnomaly":
+                    return ratingAnomalyService.createRatingEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 default:
                     log.error("未知的模型代码：{}", modelCode);
                     throw new RuntimeException("未知的模型代码：" + modelCode);

@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class DisclosureWorkController {
 
     @Autowired
-    private DisclosureWorkService DisclosureWorkService;
+    private DisclosureWorkService disclosureWorkService;
 
 
     /**
@@ -29,7 +29,7 @@ public class DisclosureWorkController {
      */
     @PostMapping ("/queryDisclosureWork")
     public ResponseEntity<Page<DisclosureWorkVo>> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, @Validated @RequestBody DisclosureWorkRequestDto DisclosureWorkRequestDto) {
-        return ResponseEntity.ok(DisclosureWorkService.queryDisclosureWork(page,DisclosureWorkRequestDto));
+        return ResponseEntity.ok(disclosureWorkService.queryDisclosureWork(page,DisclosureWorkRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class DisclosureWorkController {
      */
     @GetMapping ("/getDisclosureWorkTop")
     public ResponseEntity<DataTopVo> getDisclosureWorkTop() {
-        return ResponseEntity.ok(DisclosureWorkService.getDisclosureWorkTop());
+        return ResponseEntity.ok(disclosureWorkService.getDisclosureWorkTop());
     }
 }

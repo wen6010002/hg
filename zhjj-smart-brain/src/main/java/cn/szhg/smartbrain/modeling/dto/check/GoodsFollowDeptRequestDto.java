@@ -16,6 +16,5 @@ public class GoodsFollowDeptRequestDto extends ModelHomeDto {
 
     /** 连续跟科次数 */
     private Integer rcount;
-
 }
 

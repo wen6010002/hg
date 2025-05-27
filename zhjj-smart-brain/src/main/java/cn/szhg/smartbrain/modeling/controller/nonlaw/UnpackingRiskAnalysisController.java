@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class UnpackingRiskAnalysisController {
 
     @Autowired
-    private UnpackingRiskAnalysisService UnpackingRiskAnalysisService;
+    private UnpackingRiskAnalysisService unpackingRiskAnalysisService;
 
 
     /**
@@ -29,7 +29,7 @@ public class UnpackingRiskAnalysisController {
      */
     @PostMapping ("/queryUnpackingRiskAnalysis")
     public ResponseEntity<Page<UnpackingRiskAnalysisVo>> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, @Validated @RequestBody UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto) {
-        return ResponseEntity.ok(UnpackingRiskAnalysisService.queryUnpackingRiskAnalysis(page,UnpackingRiskAnalysisRequestDto));
+        return ResponseEntity.ok(unpackingRiskAnalysisService.queryUnpackingRiskAnalysis(page,UnpackingRiskAnalysisRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class UnpackingRiskAnalysisController {
      */
     @GetMapping ("/getUnpackingRiskAnalysisTop")
     public ResponseEntity<DataTopVo> getUnpackingRiskAnalysisTop() {
-        return ResponseEntity.ok(UnpackingRiskAnalysisService.getUnpackingRiskAnalysisTop());
+        return ResponseEntity.ok(unpackingRiskAnalysisService.getUnpackingRiskAnalysisTop());
     }
 }
