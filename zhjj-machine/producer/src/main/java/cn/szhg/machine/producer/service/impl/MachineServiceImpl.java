@@ -108,27 +108,26 @@ public class MachineServiceImpl implements MachineService {
             messageEntity.setMessage("包含关键字: " + String.join(", ", matchedKeywords));
             this.sendMessage(messageEntity);
         }
-        List<String> entryIds = dataList.stream()
-                .map(map -> map.get("ENTRY_ID"))
-                .filter(Objects::nonNull)
-                .map(Object::toString)
-                .toList();
-        
+//        List<String> entryIds = dataList.stream()
+//                .map(map -> map.get("ENTRY_ID"))
+//                .filter(Objects::nonNull)
+//                .map(Object::toString)
+//                .toList();
+
         // 获取发货人名称并查询企业信用等级
         for (Map<String, Object> data : dataList) {
-            String consignorNameObj = data.get("CONSIGNOR_NAME").toString();
-            System.out.println(consignorNameObj);
+            Object consignorNameObj = data.get("CONSIGNOR_NAME");
             if (consignorNameObj != null) {
                 String consignorName = consignorNameObj.toString();
                 // 查询企业信用等级
                 Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
-                
+
                 if (creditInfo != null) {
                     // 根据信用等级发送消息
-                    if ("1".equals(creditInfo)) {
+                    if (creditInfo == 1) {
                         messageEntity.setMessage("高级认证企业: " + consignorName);
                         this.sendMessage(messageEntity);
-                    } else if ("5".equals(creditInfo)) {
+                    } else if (creditInfo == 5) {
                         messageEntity.setMessage("失信企业: " + consignorName);
                         this.sendMessage(messageEntity);
                     }
@@ -136,10 +135,33 @@ public class MachineServiceImpl implements MachineService {
             }
         }
 
-        //  添加 卸货区域方位提示
-        //List<TradeCreditWithAreaReal> tradeCreditWithAreaReals = headManifestExamMapper.selectTradeCreditWithAreaReal(entryIds);
+        //  添加 卸货区域方位提示 获取 ACC_STAIN_C 的最后一位数  最后一位是1.3.5.7提示"如需标记卸货区域则为左侧卸通"；最后一位是2.4.6.8的话提示"……，右侧卸通"；最后一位是0.9的话提示"……，中间卸通"
+        for (Map<String, Object> data : dataList) {
+            Object accStainCObj = data.get("ACC_STAIN_C");
+            if (accStainCObj != null) {
+                String accStainC = accStainCObj.toString();
+                if (!accStainC.isEmpty()) {
+                    // 获取最后一位数字
+                    char lastDigit = accStainC.charAt(accStainC.length() - 1);
 
-   
+                    // 根据最后一位数字判断卸货区域
+                    String areaMessage = "";
+                    if (lastDigit == '1' || lastDigit == '3' || lastDigit == '5' || lastDigit == '7') {
+                        areaMessage = "如需标记卸货区域则为“左”侧卸通";
+                    } else if (lastDigit == '2' || lastDigit == '4' || lastDigit == '6' || lastDigit == '8') {
+                        areaMessage = "如需标记卸货区域则为“右”侧卸通";
+                    } else if (lastDigit == '0' || lastDigit == '9') {
+                        areaMessage = "如需标记卸货区域则为“中间”卸通";
+                    }
+
+                    // 如果有区域提示信息，发送消息
+                    if (!areaMessage.isEmpty()) {
+                        messageEntity.setMessage(areaMessage);
+                        this.sendMessage(messageEntity);
+                    }
+                }
+            }
+        }
 
         return false;
     }
