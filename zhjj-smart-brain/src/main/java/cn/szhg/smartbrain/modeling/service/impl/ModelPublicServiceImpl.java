@@ -67,6 +67,15 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private TravelHallService travelHallService;
+
+    @Autowired
+    private MachineRevertService machineRevertService;
+
+    @Autowired
+    private ImageFocusService imageFocusService;
+
+    @Autowired
+    private MachineReleaseContinuouslyService machineReleaseContinuouslyService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -221,6 +230,12 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return goodsHandleService.createGoodsHandleEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "TravelHall":
                     return travelHallService.createHallEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "MachineUpdate":
+                    return machineRevertService.createMaupEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ImageFocus":
+                    return imageFocusService.createImageEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "MachineReleaseContinuously":
+                    return machineReleaseContinuouslyService.createMaReEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
 
             }
             return allCluesEntityNew;

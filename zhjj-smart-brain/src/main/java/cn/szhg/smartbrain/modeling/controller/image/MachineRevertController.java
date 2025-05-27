@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class MachineRevertController {
 
     @Autowired
-    private MachineRevertService MachineRevertService;
+    private MachineRevertService machineRevertService;
 
 
     /**
@@ -29,7 +29,7 @@ public class MachineRevertController {
      */
     @PostMapping ("/queryMachineRevert")
     public ResponseEntity<Page<MachineRevertVo>> queryMachineRevert(Page<MachineRevertRequestDto> page, @Validated @RequestBody MachineRevertRequestDto MachineRevertRequestDto) {
-        return ResponseEntity.ok(MachineRevertService.queryMachineRevert(page,MachineRevertRequestDto));
+        return ResponseEntity.ok(machineRevertService.queryMachineRevert(page,MachineRevertRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class MachineRevertController {
      */
     @GetMapping ("/getMachineRevertTop")
     public ResponseEntity<DataTopVo> getMachineRevertTop() {
-        return ResponseEntity.ok(MachineRevertService.getMachineRevertTop());
+        return ResponseEntity.ok(machineRevertService.getMachineRevertTop());
     }
 }

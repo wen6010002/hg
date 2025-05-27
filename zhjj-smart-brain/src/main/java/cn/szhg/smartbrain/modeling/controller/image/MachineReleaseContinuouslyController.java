@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class MachineReleaseContinuouslyController {
 
     @Autowired
-    private MachineReleaseContinuouslyService MachineReleaseContinuouslyService;
+    private MachineReleaseContinuouslyService machineReleaseContinuouslyService;
 
 
     /**
@@ -29,7 +29,7 @@ public class MachineReleaseContinuouslyController {
      */
     @PostMapping ("/queryMachineReleaseContinuously")
     public ResponseEntity<Page<MachineReleaseContinuouslyVo>> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, @Validated @RequestBody MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto) {
-        return ResponseEntity.ok(MachineReleaseContinuouslyService.queryMachineReleaseContinuously(page,MachineReleaseContinuouslyRequestDto));
+        return ResponseEntity.ok(machineReleaseContinuouslyService.queryMachineReleaseContinuously(page,MachineReleaseContinuouslyRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class MachineReleaseContinuouslyController {
      */
     @GetMapping ("/getMachineReleaseContinuouslyTop")
     public ResponseEntity<DataTopVo> getMachineReleaseContinuouslyTop() {
-        return ResponseEntity.ok(MachineReleaseContinuouslyService.getMachineReleaseContinuouslyTop());
+        return ResponseEntity.ok(machineReleaseContinuouslyService.getMachineReleaseContinuouslyTop());
     }
 }

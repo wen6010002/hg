@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class ImageFocusController {
 
     @Autowired
-    private ImageFocusService ImageFocusService;
+    private ImageFocusService imageFocusService;
 
 
     /**
@@ -29,7 +29,7 @@ public class ImageFocusController {
      */
     @PostMapping ("/queryImageFocus")
     public ResponseEntity<Page<ImageFocusVo>> queryImageFocus(Page<ImageFocusRequestDto> page, @Validated @RequestBody ImageFocusRequestDto ImageFocusRequestDto) {
-        return ResponseEntity.ok(ImageFocusService.queryImageFocus(page,ImageFocusRequestDto));
+        return ResponseEntity.ok(imageFocusService.queryImageFocus(page,ImageFocusRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class ImageFocusController {
      */
     @GetMapping ("/getImageFocusTop")
     public ResponseEntity<DataTopVo> getImageFocusTop() {
-        return ResponseEntity.ok(ImageFocusService.getImageFocusTop());
+        return ResponseEntity.ok(imageFocusService.getImageFocusTop());
     }
 }

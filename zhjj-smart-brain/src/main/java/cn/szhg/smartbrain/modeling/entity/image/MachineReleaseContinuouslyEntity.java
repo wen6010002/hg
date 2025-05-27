@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 
 @Data
 @TableName("machine_release_continuously_clue")
@@ -46,13 +48,13 @@ public class MachineReleaseContinuouslyEntity extends BaseEntity {
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
-    private String startTime;
+    private LocalDate startTime;
 
 
 
     /** 问题结束时间 */
     @TableField(value = "end_time")
-    private String endTime;
+    private LocalDate endTime;
 
     /** 连续天数*/
     @TableField(value = "diff_days")
