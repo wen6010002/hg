@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class FinalClearanceController {
 
     @Autowired
-    private FinalClearanceService FinalClearanceService;
+    private FinalClearanceService finalClearanceService;
 
 
     /**
@@ -29,7 +29,7 @@ public class FinalClearanceController {
      */
     @PostMapping ("/queryFinalClearance")
     public ResponseEntity<Page<FinalClearanceVo>> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Validated @RequestBody FinalClearanceRequestDto FinalClearanceRequestDto) {
-        return ResponseEntity.ok(FinalClearanceService.queryFinalClearance(page,FinalClearanceRequestDto));
+        return ResponseEntity.ok(finalClearanceService.queryFinalClearance(page,FinalClearanceRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class FinalClearanceController {
      */
     @GetMapping ("/getFinalClearanceTop")
     public ResponseEntity<DataTopVo> getFinalClearanceTop() {
-        return ResponseEntity.ok(FinalClearanceService.getFinalClearanceTop());
+        return ResponseEntity.ok(finalClearanceService.getFinalClearanceTop());
     }
 }

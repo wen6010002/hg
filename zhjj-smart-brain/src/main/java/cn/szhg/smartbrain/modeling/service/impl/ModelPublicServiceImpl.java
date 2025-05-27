@@ -43,7 +43,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     private CheckRecordAbnormalService checkRecordAbnormalService;
 
     @Autowired
-    private FinalClearanceService FinalClearanceService;
+    private FinalClearanceService finalClearanceService;
 
     @Autowired
     private TerritorialTimeService territorialTimeService;
@@ -201,7 +201,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                 case "CheckRecordAbnormal":
                     return checkRecordAbnormalService.createCheckRaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "FinalClearance":
-                    return FinalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                    return finalClearanceService.createFinalEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "TerritorialTime":
                     return territorialTimeService.createTerritorEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "ControlDeleteOrder":
