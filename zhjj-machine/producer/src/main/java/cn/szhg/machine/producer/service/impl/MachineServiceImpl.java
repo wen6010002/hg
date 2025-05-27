@@ -108,33 +108,6 @@ public class MachineServiceImpl implements MachineService {
             messageEntity.setMessage("包含关键字: " + String.join(", ", matchedKeywords));
             this.sendMessage(messageEntity);
         }
-//        List<String> entryIds = dataList.stream()
-//                .map(map -> map.get("ENTRY_ID"))
-//                .filter(Objects::nonNull)
-//                .map(Object::toString)
-//                .toList();
-
-        // 获取发货人名称并查询企业信用等级
-        for (Map<String, Object> data : dataList) {
-            Object consignorNameObj = data.get("CONSIGNOR_NAME");
-            if (consignorNameObj != null) {
-                String consignorName = consignorNameObj.toString();
-                // 查询企业信用等级
-                Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
-
-                if (creditInfo != null) {
-                    // 根据信用等级发送消息
-                    if (creditInfo == 1) {
-                        messageEntity.setMessage("高级认证企业: " + consignorName);
-                        this.sendMessage(messageEntity);
-                    } else if (creditInfo == 5) {
-                        messageEntity.setMessage("失信企业: " + consignorName);
-                        this.sendMessage(messageEntity);
-                    }
-                }
-            }
-        }
-
         //  添加 卸货区域方位提示 获取 ACC_STAIN_C 的最后一位数  最后一位是1.3.5.7提示"如需标记卸货区域则为左侧卸通"；最后一位是2.4.6.8的话提示"……，右侧卸通"；最后一位是0.9的话提示"……，中间卸通"
         for (Map<String, Object> data : dataList) {
             Object accStainCObj = data.get("ACC_STAIN_C");
@@ -162,6 +135,29 @@ public class MachineServiceImpl implements MachineService {
                 }
             }
         }
+
+
+        // 获取发货人名称并查询企业信用等级
+//        for (Map<String, Object> data : dataList) {
+//            Object consignorNameObj = data.get("CONSIGNOR_NAME");
+//            if (consignorNameObj != null) {
+//                String consignorName = consignorNameObj.toString();
+//                // 查询企业信用等级
+//                Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
+//
+//                if (creditInfo != null) {
+//                    // 根据信用等级发送消息
+//                    if (creditInfo == 1) {
+//                        messageEntity.setMessage("高级认证企业: " + consignorName);
+//                        this.sendMessage(messageEntity);
+//                    } else if (creditInfo == 5) {
+//                        messageEntity.setMessage("失信企业: " + consignorName);
+//                        this.sendMessage(messageEntity);
+//                    }
+//                }
+//            }
+//        }
+//
 
         return false;
     }

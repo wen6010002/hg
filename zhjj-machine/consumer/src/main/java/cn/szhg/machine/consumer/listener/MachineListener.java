@@ -1,6 +1,7 @@
 package cn.szhg.machine.consumer.listener;
 
 import cn.szhg.machine.consumer.domain.entity.EntryData;
+import cn.szhg.machine.consumer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.consumer.domain.service.EntryDataService;
 import cn.szhg.stream.param.MessageBody;
 import com.alibaba.fastjson2.JSON;
@@ -34,9 +35,9 @@ public class MachineListener {
     Consumer<MessageBody> persistence() {
         return msg -> {
             String payload = msg.getBody();
-
-            List<EntryData> entryDataList = parse(payload);
-
+            MqRequestDTO dto=JSON.parseObject(payload,MqRequestDTO.class);
+            List<EntryData> entryDataList = dto!=null? dto.getData():null;
+            System.out.println(entryDataList);
             if (entryDataList == null || entryDataList.isEmpty()) {
                 log.warn("No data to save");
                 return;

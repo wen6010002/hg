@@ -86,6 +86,8 @@ public class EntryData {
     @JsonProperty("MANIFEST_TRANSFER")
     private String manifestTransfer;
 
+
+
     @JsonProperty("FLAG")
     private String flag;
 
