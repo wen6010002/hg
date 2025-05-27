@@ -15,5 +15,5 @@ public interface MachineService {
 
      HttpStatusCode sendMessage(MessageEntity messageEntity);
 
-    PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery headManifestExam);
+     PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery headManifestExam);
 }

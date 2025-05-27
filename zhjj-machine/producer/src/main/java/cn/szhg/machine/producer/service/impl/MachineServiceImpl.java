@@ -117,12 +117,39 @@ public class MachineServiceImpl implements MachineService {
                 .filter(Objects::nonNull)
                 .map(Object::toString)
                 .toList();
-        // todo 添加查询 企业信用来提示是否是失信企业和高级认证企业
+        
+        // 获取发货人名称并查询企业信用等级
+        for (Map<String, Object> data : dataList) {
+            Object consignorNameObj = data.get("CONSIGNOR_NAME");
+            if (consignorNameObj != null) {
+                String consignorName = consignorNameObj.toString();
+                // 查询企业信用等级
+                List<TradeCreditWithAreaReal> creditInfo = headManifestExamMapper.selectTradeCreditWithAreaReal(Collections.singletonList(consignorName));
+                
+                if (!creditInfo.isEmpty()) {
+                    TradeCreditWithAreaReal credit = creditInfo.get(0);
+                    String tradeNameCredit = credit.getTradeNameCredit();
+                    
+                    // 根据信用等级发送消息
+                    if ("1".equals(tradeNameCredit)) {
+                        MessageEntity messageEntity = new MessageEntity();
+                        messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
+                        messageEntity.setMessage("高级认证企业: " + consignorName);
+                        this.sendMessage(messageEntity);
+                    } else if ("5".equals(tradeNameCredit)) {
+                        MessageEntity messageEntity = new MessageEntity();
+                        messageEntity.setUrl(MachineConstant.HTTP + mqRequestDTO.getSenderIp() + MachineConstant.URI);
+                        messageEntity.setMessage("失信企业: " + consignorName);
+                        this.sendMessage(messageEntity);
+                    }
+                }
+            }
+        }
 
-        // todo 添加 卸货区域方位提示
+        //  添加 卸货区域方位提示
         List<TradeCreditWithAreaReal> tradeCreditWithAreaReals = headManifestExamMapper.selectTradeCreditWithAreaReal(entryIds);
 
-        // todo 显示界面报关单齐不齐 进行提示🔔
+   
 
         return false;
     }
