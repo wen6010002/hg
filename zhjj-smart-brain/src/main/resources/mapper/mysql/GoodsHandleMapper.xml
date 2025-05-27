@@ -75,7 +75,7 @@
         order by create_time desc
     </select>
     <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.travel_goods_disposal_clue where active = '已处理'
+        select count(1) from zhjj_analysis_result.travel_goods_disposal_clue where active = 1
     </select>
     <select id="selectPersonNum" resultType="java.lang.Integer">
         select count(*) from (

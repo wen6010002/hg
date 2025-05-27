@@ -15,6 +15,7 @@ public class GoodsFollowDeptRequestDto extends ModelHomeDto {
     private String entityType;
 
     /** 连续跟科次数 */
-    private Integer rcount;
+    private Integer rCount;
+
 }
 
