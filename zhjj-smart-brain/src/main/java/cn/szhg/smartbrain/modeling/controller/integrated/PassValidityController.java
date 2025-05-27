@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class PassValidityController {
 
     @Autowired
-    private PassValidityService PassValidityService;
+    private PassValidityService passValidityService;
 
 
     /**
@@ -29,7 +29,7 @@ public class PassValidityController {
      */
     @PostMapping ("/queryPassValidity")
     public ResponseEntity<Page<PassValidityVo>> queryPassValidity(Page<PassValidityRequestDto> page, @Validated @RequestBody PassValidityRequestDto PassValidityRequestDto) {
-        return ResponseEntity.ok(PassValidityService.queryPassValidity(page,PassValidityRequestDto));
+        return ResponseEntity.ok(passValidityService.queryPassValidity(page,PassValidityRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class PassValidityController {
      */
     @GetMapping ("/getPassValidityTop")
     public ResponseEntity<DataTopVo> getPassValidityTop() {
-        return ResponseEntity.ok(PassValidityService.getPassValidityTop());
+        return ResponseEntity.ok(passValidityService.getPassValidityTop());
     }
 }

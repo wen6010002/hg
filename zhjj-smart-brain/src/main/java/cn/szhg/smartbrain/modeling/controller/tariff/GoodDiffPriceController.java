@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class GoodDiffPriceController {
 
     @Autowired
-    private GoodDiffPriceService GoodDiffPriceService;
+    private GoodDiffPriceService goodDiffPriceService;
 
 
     /**
@@ -29,7 +29,7 @@ public class GoodDiffPriceController {
      */
     @PostMapping ("/queryGoodDiffPrice")
     public ResponseEntity<Page<GoodDiffPriceVo>> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, @Validated @RequestBody GoodDiffPriceRequestDto GoodDiffPriceRequestDto) {
-        return ResponseEntity.ok(GoodDiffPriceService.queryGoodDiffPrice(page,GoodDiffPriceRequestDto));
+        return ResponseEntity.ok(goodDiffPriceService.queryGoodDiffPrice(page,GoodDiffPriceRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class GoodDiffPriceController {
      */
     @GetMapping ("/getGoodDiffPriceTop")
     public ResponseEntity<DataTopVo> getGoodDiffPriceTop() {
-        return ResponseEntity.ok(GoodDiffPriceService.getGoodDiffPriceTop());
+        return ResponseEntity.ok(goodDiffPriceService.getGoodDiffPriceTop());
     }
 }

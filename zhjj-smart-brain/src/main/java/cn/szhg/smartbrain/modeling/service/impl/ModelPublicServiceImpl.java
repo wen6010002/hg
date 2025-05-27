@@ -76,6 +76,18 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private MachineReleaseContinuouslyService machineReleaseContinuouslyService;
+
+    @Autowired
+    private GoodDiffCodeService goodDiffCodeService;
+
+    @Autowired
+    private GoodDiffPriceService goodDiffPriceService;
+
+    @Autowired
+    private PassValidityService passValidityService;
+
+    @Autowired
+    private ImageExceptionOperateService imageExceptionOperateService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -200,8 +212,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 获取不同模型的具体实体，添加到总记录表中
      */
     private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
         try {
             switch (modelCode) {
                 case "GoodsFollowDept":
@@ -236,14 +246,21 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return imageFocusService.createImageEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "MachineReleaseContinuously":
                     return machineReleaseContinuouslyService.createMaReEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
-
+                case "GoodDiffCode":
+                    return goodDiffCodeService.createGoodsCodeEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "GoodDiffPrice":
+                    return goodDiffPriceService.createGoodsPriceEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "PassAnalysis":
+                    return passValidityService.createPaAnaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ImageExceptionOperate":
+                    return imageExceptionOperateService.createImageExceptionEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                default:
+                    log.error("未知的模型代码：{}", modelCode);
+                    throw new RuntimeException("未知的模型代码：" + modelCode);
             }
-            return allCluesEntityNew;
         }catch (Exception e) {
             log.error("添加总记录表失败：{}", e.getMessage());
             throw new RuntimeException("添加总记录表失败：" + e.getMessage());
         }
-
     }
-
 }
