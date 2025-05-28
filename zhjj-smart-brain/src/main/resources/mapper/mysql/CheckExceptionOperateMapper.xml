@@ -43,8 +43,11 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and (handle_person_no like concat('%', #{dto.personName}, '%') or handle_name like concat('%', #{dto.personName}, '%'))
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and begin_job_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and begin_job_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and begin_job_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -66,8 +69,11 @@
             <if test="dto.personName != null and dto.personName != ''">
                 and (handle_person_no like concat('%', #{dto.personName}, '%') or handle_name like concat('%', #{dto.personName}, '%'))
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and begin_job_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and begin_job_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and begin_job_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

@@ -26,8 +26,11 @@
             <if test="dto.id != null and dto.id != ''">
                  id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_date between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_date <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_date <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.entityName != null and dto.entityName != ''">
                 and problem_entity like concat('%', #{dto.entityName}, '%')
@@ -54,8 +57,11 @@
             <if test="dto.id != null and dto.id != ''">
                 id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_date between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_date <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_date <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.entityName != null and dto.entityName != ''">
                 and problem_entity like concat('%', #{dto.entityName}, '%')

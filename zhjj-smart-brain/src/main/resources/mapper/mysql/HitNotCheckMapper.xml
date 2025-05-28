@@ -30,8 +30,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and cf_create_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and cf_create_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and cf_create_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
                 and inspection_record_no like concat('%', #{dto.inspectionRecordNo}, '%')
@@ -52,8 +55,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and cf_create_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and cf_create_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and cf_create_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
                 and inspection_record_no like concat('%', #{dto.inspectionRecordNo}, '%')

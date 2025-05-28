@@ -51,8 +51,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
 
             <if test="dto.personName != null and dto.personName != ''">
@@ -82,10 +85,12 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and (regulatory_object like concat('%', #{dto.personName}, '%') or regulatory_object_name like concat('%', #{dto.personName}, '%'))
             </if>

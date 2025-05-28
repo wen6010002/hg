@@ -35,8 +35,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and man_chk_time_end between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and man_chk_time_end <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and man_chk_time_end <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.checkDeptName != null and dto.checkDeptName != ''">
                 and check_dept_name like concat('%', #{dto.checkDeptName}, '%')
@@ -61,8 +64,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and man_chk_time_end between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and man_chk_time_end <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and man_chk_time_end <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.checkDeptName != null and dto.checkDeptName != ''">
                 and check_dept_name like concat('%', #{dto.checkDeptName}, '%')

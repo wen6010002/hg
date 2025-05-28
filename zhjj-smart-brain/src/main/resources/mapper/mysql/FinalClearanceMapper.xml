@@ -37,8 +37,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and release_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and release_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and release_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.assignPerson != null and dto.assignPerson != ''">
                 and assign_person like concat('%', #{dto.assignPerson}, '%')
@@ -69,8 +72,11 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and release_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and release_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and release_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.assignPerson != null and dto.assignPerson != ''">
                 and assign_person like concat('%', #{dto.assignPerson}, '%')

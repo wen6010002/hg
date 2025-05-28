@@ -39,10 +39,12 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and problem_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and problem_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and problem_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and check_chief_code like concat('%', #{dto.personName}, '%')
             </if>
@@ -62,10 +64,12 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and problem_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and problem_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and problem_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and check_chief_code like concat('%', #{dto.personName}, '%')
             </if>
