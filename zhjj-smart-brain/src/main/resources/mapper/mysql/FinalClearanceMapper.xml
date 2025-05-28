@@ -55,8 +55,8 @@
             <if test="dto.timeDiff != null and dto.timeDiff != ''">
                 and time_diff >= ${dto.timeDiff}
             </if>
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -90,8 +90,8 @@
             <if test="dto.timeDiff != null and dto.timeDiff != ''">
                 and time_diff >= ${dto.timeDiff}
             </if>
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
