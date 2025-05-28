@@ -1,6 +1,6 @@
-package cn.szhg.test.service;
+package cn.szhg.bus.domain.service;
 
-import cn.szhg.test.eneity.Tercher;
+import cn.szhg.bus.eneity.Tercher;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 public interface SaveTercherService extends IService<Tercher> {
