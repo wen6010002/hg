@@ -3,13 +3,15 @@ package cn.szhg.machine.producer.infrastructure.clickhouse;
 import cn.szhg.machine.producer.domain.entity.HeadManifestExam;
 import cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery;
 import cn.szhg.machine.producer.domain.entity.TradeCreditWithAreaReal;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 @Mapper
-public interface HeadManifestExamMapper {
+public interface HeadManifestExamMapper extends BaseMapper<HeadManifestExam> {
 
     List<HeadManifestExam> selectListByIds(List<String> entryIds);
 
@@ -19,7 +21,7 @@ public interface HeadManifestExamMapper {
      * @param query
      * @return
      */
-    List<HeadManifestExam> selectList(@Param("query") HeadManifestExamQuery query);
+    Page<HeadManifestExam> selectList(Page<HeadManifestExam> page,@Param("query") HeadManifestExamQuery query);
 
 
     /**
