@@ -115,6 +115,15 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private RatingAnomalyService ratingAnomalyService;
+
+    @Autowired
+    private ProhibitedRestrictedGoodsService prohibitedRestrictedGoodsService;
+
+    @Autowired
+    private LaboratoryDetectionService laboratoryDetectionService;
+
+    @Autowired
+    private ExportControlCheckService exportControlCheckService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -299,6 +308,12 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                     return priceDeviationRiskService.createPriceDeviaEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 case "RatingAnomaly":
                     return ratingAnomalyService.createRatingEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ProhibitedRestrictedGoods":
+                    return prohibitedRestrictedGoodsService.createProhibGoodsEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "LaboratoryDetection":
+                    return laboratoryDetectionService.createLabDeteEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
+                case "ExportControlCheck":
+                    return exportControlCheckService.createExportCheckEntity(modelCode,problemId,operateReason,handleTime,handlePerson);
                 default:
                     log.error("未知的模型代码：{}", modelCode);
                     throw new RuntimeException("未知的模型代码：" + modelCode);

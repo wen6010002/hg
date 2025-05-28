@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProhibitedRestrictedGoodsController {
 
     @Autowired
-    private ProhibitedRestrictedGoodsService ProhibitedRestrictedGoodsService;
+    private ProhibitedRestrictedGoodsService prohibitedRestrictedGoodsService;
 
 
     /**
@@ -29,7 +29,7 @@ public class ProhibitedRestrictedGoodsController {
      */
     @PostMapping ("/queryProhibitedRestrictedGoods")
     public ResponseEntity<Page<ProhibitedRestrictedGoodsVo>> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, @Validated @RequestBody ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto) {
-        return ResponseEntity.ok(ProhibitedRestrictedGoodsService.queryProhibitedRestrictedGoods(page,ProhibitedRestrictedGoodsRequestDto));
+        return ResponseEntity.ok(prohibitedRestrictedGoodsService.queryProhibitedRestrictedGoods(page,ProhibitedRestrictedGoodsRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class ProhibitedRestrictedGoodsController {
      */
     @GetMapping ("/getProhibitedRestrictedGoodsTop")
     public ResponseEntity<DataTopVo> getProhibitedRestrictedGoodsTop() {
-        return ResponseEntity.ok(ProhibitedRestrictedGoodsService.getProhibitedRestrictedGoodsTop());
+        return ResponseEntity.ok(prohibitedRestrictedGoodsService.getProhibitedRestrictedGoodsTop());
     }
 }

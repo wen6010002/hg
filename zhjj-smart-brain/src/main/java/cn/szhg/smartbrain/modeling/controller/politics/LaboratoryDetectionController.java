@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class LaboratoryDetectionController {
 
     @Autowired
-    private LaboratoryDetectionService LaboratoryDetectionService;
+    private LaboratoryDetectionService laboratoryDetectionService;
 
 
     /**
@@ -29,7 +29,7 @@ public class LaboratoryDetectionController {
      */
     @PostMapping ("/queryLaboratoryDetection")
     public ResponseEntity<Page<LaboratoryDetectionVo>> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Validated @RequestBody LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto) {
-        return ResponseEntity.ok(LaboratoryDetectionService.queryLaboratoryDetection(page,LaboratoryDetectionRequestDto));
+        return ResponseEntity.ok(laboratoryDetectionService.queryLaboratoryDetection(page,LaboratoryDetectionRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class LaboratoryDetectionController {
      */
     @GetMapping ("/getLaboratoryDetectionTop")
     public ResponseEntity<DataTopVo> getLaboratoryDetectionTop() {
-        return ResponseEntity.ok(LaboratoryDetectionService.getLaboratoryDetectionTop());
+        return ResponseEntity.ok(laboratoryDetectionService.getLaboratoryDetectionTop());
     }
 }
