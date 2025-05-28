@@ -9,7 +9,6 @@ import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RSet;
