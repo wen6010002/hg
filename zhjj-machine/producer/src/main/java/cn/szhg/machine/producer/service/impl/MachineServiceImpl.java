@@ -8,6 +8,7 @@ import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper
 import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.stream.producer.StreamProducer;
 import com.alibaba.fastjson2.JSON;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -196,10 +197,8 @@ public class MachineServiceImpl implements MachineService {
         List<String> entryIds = entrySets.stream().toList();
         System.out.println("entryIds:" + entryIds);
         query.setEntryIds(entryIds);
-        PageHelper.startPage(page, size);
-        List<HeadManifestExam> headManifestExams = headManifestExamMapper.selectList(query);
-        Integer total = headManifestExamMapper.count(query);
-        return PageResponse.of(headManifestExams, total, size, page);
+        Page<HeadManifestExam> result = headManifestExamMapper.selectList(new Page<>(page, size), query);
+        return PageResponse.of(result.getRecords(), (int) result.getTotal(), size, page);
 
     }
 }
