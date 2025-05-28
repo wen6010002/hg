@@ -138,26 +138,31 @@ public class MachineServiceImpl implements MachineService {
 
 
         // 获取发货人名称并查询企业信用等级
-//        for (Map<String, Object> data : dataList) {
-//            Object consignorNameObj = data.get("CONSIGNOR_NAME");
-//            if (consignorNameObj != null) {
-//                String consignorName = consignorNameObj.toString();
-//                // 查询企业信用等级
-//                Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
-//
-//                if (creditInfo != null) {
-//                    // 根据信用等级发送消息
-//                    if (creditInfo == 1) {
-//                        messageEntity.setMessage("高级认证企业: " + consignorName);
-//                        this.sendMessage(messageEntity);
-//                    } else if (creditInfo == 5) {
-//                        messageEntity.setMessage("失信企业: " + consignorName);
-//                        this.sendMessage(messageEntity);
-//                    }
-//                }
-//            }
-//        }
-//
+        for (Map<String, Object> data : dataList) {
+            Object consignorNameObj = data.get("CONSIGNOR_NAME");
+            System.out.println("consignorNameObj");
+            System.out.println(consignorNameObj);
+            System.out.println(consignorNameObj);
+            System.out.println(consignorNameObj);
+            System.out.println(consignorNameObj);
+            if (consignorNameObj != null) {
+                String consignorName = consignorNameObj.toString();
+                // 查询企业信用等级
+                Integer creditInfo = headManifestExamMapper.selectTradeNameCredit(consignorName);
+
+                if (creditInfo != null) {
+                    // 根据信用等级发送消息
+                    if (creditInfo == 1) {
+                        messageEntity.setMessage("高级认证企业: " + consignorName);
+                        this.sendMessage(messageEntity);
+                    } else if (creditInfo == 5) {
+                        messageEntity.setMessage("失信企业: " + consignorName);
+                        this.sendMessage(messageEntity);
+                    }
+                }
+            }
+        }
+
 
         return false;
     }
