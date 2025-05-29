@@ -1,0 +1,44 @@
+package cn.szhg.smartbrain.modeling.controller.animalplant;
+
+
+import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
+import cn.szhg.smartbrain.modeling.service.ConcentrationInspectionService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 模型分析模块
+ */
+@RequestMapping("CheckSupervise")
+@RestController
+public class ConcentrationInspectionController {
+
+    @Autowired
+    private ConcentrationInspectionService concentrationInspectionService;
+
+
+    /**
+     * 动植检连续跟科列表页
+     * @return
+     */
+    @PostMapping ("/queryConcentrationInspection")
+    public ResponseEntity<Page<ConcentrationInspectionVo>> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, @Validated @RequestBody ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationInspection(page,ConcentrationInspectionRequestDto));
+    }
+
+
+    /**
+     * 动植检连续跟科部数量统计
+     * @return
+     */
+    @GetMapping ("/getConcentrationInspectionTop")
+    public ResponseEntity<DataTopVo> getConcentrationInspectionTop() {
+        return ResponseEntity.ok(concentrationInspectionService.getConcentrationInspectionTop());
+    }
+}
