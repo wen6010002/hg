@@ -24,7 +24,7 @@ public class PrescriptionInspectionController {
 
 
     /**
-     * 动植检取样送检列表页
+     * 动植检查验时效列表页
      * @return
      */
     @PostMapping ("/queryPrescriptionInspection")
@@ -34,7 +34,7 @@ public class PrescriptionInspectionController {
 
 
     /**
-     * 动植检取样送检部数量统计
+     * 动植检查验时效部数量统计
      * @return
      */
     @GetMapping ("/getPrescriptionInspectionTop")

@@ -17,7 +17,7 @@ public class PrescriptionInspectionRequestDto extends ModelHomeDto {
     /** 商品名称 */
     private String goodsName;
 
-    /** 商品名称 */
+    /** 任务单数量 */
     private Integer recordTotal;
 
     /** 查验人*/
