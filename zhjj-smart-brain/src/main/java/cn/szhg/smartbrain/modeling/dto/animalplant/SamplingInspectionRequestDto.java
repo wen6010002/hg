@@ -21,7 +21,7 @@ public class SamplingInspectionRequestDto extends ModelHomeDto {
     /** 查获率*/
     private Double caughtRatio;
 
-    /** 非指令取样查获率*/
+    /** 查验人*/
     private String personName;
 
     /** 偏差值*/

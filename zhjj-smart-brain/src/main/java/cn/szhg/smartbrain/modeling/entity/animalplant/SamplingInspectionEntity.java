@@ -8,7 +8,7 @@ import lombok.Data;
 
 
 @Data
-@TableName("anipla_sampling_clue")
+@TableName("animal_plant_sampling_clue")
 public class SamplingInspectionEntity extends BaseEntity {
 
     /** 商品编码 */

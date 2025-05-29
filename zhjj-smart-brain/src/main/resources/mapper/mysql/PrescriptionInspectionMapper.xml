@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PrescriptionInspectionMapper">
+
+    <resultMap id="PrescriptionInspectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="codeTs" column="code_ts" jdbcType="VARCHAR"/>
+        <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
+        <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
+        <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
+        <result property="checkPerson" column="check_person" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="recordTotal" column="record_total" jdbcType="VARCHAR"/>
+        <result property="nonSampleAverage" column="non_sample_average" jdbcType="VARCHAR"/>
+        <result property="nonAllSampleAverage" column="non_all_sample_average" jdbcType="VARCHAR"/>
+        <result property="nonSampleRatio" column="non_sample_ratio" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectPrescriptionInspectionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            code_ts,code_name,country_cn,check_dept_name,check_person,record_total,
+            entity_name,entity_type,non_sample_average,non_all_sample_average,non_sample_ratio
+        from zhjj_analysis_result.animal_plant_prescription_clue
+    </sql>
+
+
+
+    <select id="queryPrescriptionInspectionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo" resultMap="PrescriptionInspectionVoResultMap">
+        <include refid="selectPrescriptionInspectionVo"/>
+        <where>
+            <foreach item="item" index="index" collection="activeList"
+                     open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_person like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.checkDept != null and dto.checkDept != ''">
+                and check_dept_name like concat('%', #{dto.checkDept}, '%')
+            </if>
+            <if test="dto.recordTotal != null and dto.recordTotal != '' ">
+                and record_total <![CDATA[ >= ]]> #{dto.recordTotal}
+            </if>
+            <if test="dto.nonSampleRatio != null and dto.nonSampleRatio != '' ">
+                and non_sample_ratio <![CDATA[ >= ]]> #{dto.nonSampleRatio}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryPrescriptionInspection"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo" resultMap="PrescriptionInspectionVoResultMap">
+        <include refid="selectPrescriptionInspectionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_person like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.checkDept != null and dto.checkDept != ''">
+                and check_dept_name like concat('%', #{dto.checkDept}, '%')
+            </if>
+            <if test="dto.recordTotal != null and dto.recordTotal != '' ">
+                and record_total <![CDATA[ >= ]]> #{dto.recordTotal}
+            </if>
+            <if test="dto.nonSampleRatio != null and dto.nonSampleRatio != '' ">
+                and non_sample_ratio <![CDATA[ >= ]]> #{dto.nonSampleRatio}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectHandleNum" resultType="java.lang.Integer">
+        select count(1) from zhjj_analysis_result.animal_plant_prescription_clue where active = 1
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.animal_plant_prescription_clue
+    </select>
+    <select id="selectPersonNum" resultType="java.lang.Integer">
+        select count(distinct id) from zhjj_analysis_result.animal_plant_prescription_clue
+    </select>
+
+
+</mapper>

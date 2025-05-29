@@ -72,7 +72,7 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
         allCluesEntityNew.setEntityType(samplingInspectionEntity.getEntityType());
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(samplingInspectionEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
+        allCluesEntityNew.setAscription(samplingInspectionEntity.getCheckDeptName()+" "+samplingInspectionEntity.getCheckPerson());
         allCluesEntityNew.setStartTime(" ");
         allCluesEntityNew.setEndTime(" ");
         allCluesEntityNew.setRemark(operateReason);

@@ -29,7 +29,7 @@
         select id, DATE(create_time) as create_time,customs_code,active,operator,
             code_ts,code_name,country_cn,check_dept_name,check_person,difference,
             entity_name,entity_type,ins_total,caught_ins_total,not_samp_ins_total,caught_ratio,not_sample_ratio,all_not_sample_ratio
-        from zhjj_analysis_result.anipla_sampling_clue
+        from zhjj_analysis_result.animal_plant_sampling_clue
     </sql>
 
 
@@ -102,13 +102,13 @@
         order by create_time desc
     </select>
     <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.anipla_sampling_clue where active = 1
+        select count(1) from zhjj_analysis_result.animal_plant_sampling_clue where active = 1
     </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
-        select count(distinct customs_code) from zhjj_analysis_result.anipla_sampling_clue
+        select count(distinct customs_code) from zhjj_analysis_result.animal_plant_sampling_clue
     </select>
     <select id="selectPersonNum" resultType="java.lang.Integer">
-        select count(distinct id) from zhjj_analysis_result.anipla_sampling_clue
+        select count(distinct id) from zhjj_analysis_result.animal_plant_sampling_clue
     </select>
 
 
