@@ -28,12 +28,47 @@
         </dependency>
         <dependency>
             <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
             <artifactId>zhjj-web</artifactId>
         </dependency>
         <dependency>
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-config</artifactId>
         </dependency>
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-rpc</artifactId>
+        </dependency>
     </dependencies>
-
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
+                <configuration>
+                    <mainClass>cn.szhg.ZhjjCustomsBusinessApplication</mainClass>
+                    <skip>false</skip>
+                    <includeSystemScope>true</includeSystemScope> <!-- 打包 将外部jar包打包进项目中 -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

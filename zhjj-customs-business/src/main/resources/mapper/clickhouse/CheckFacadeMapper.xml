@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper">
+
+    <resultMap id="BenchmarkingRiskVoResultMap" type="cn.szhg.entity.HeadManifestExamEntity">
+        <result property="entryId" column="ENTRY_ID" jdbcType="VARCHAR"/>
+        <result property="manifestId" column="MANIFEST_ID" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO" jdbcType="VARCHAR"/>
+        <result property="agentName" column="AGENT_NAME" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectBenchmarkingRiskVo">
+        select ENTRY_ID,MANIFEST_ID,INSPECTION_RECORD_NO,AGENT_NAME
+        from gbase.head_manifest_exam
+    </sql>
+
+
+    <select id="selectPersonName" resultType="java.lang.Integer">
+        select count(distinct ENTRY_ID) from gbase.head_manifest_exam
+    </select>
+
+
+</mapper>

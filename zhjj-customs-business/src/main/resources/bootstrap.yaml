@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-customs-business
   config:
-    import: classpath:base-zhjj.yml,classpath:config.yml
+    import: classpath:base-zhjj.yml,classpath:config.yml,classpath:rpc.yml
   #    import: classpath:base-zhjj-ems.yml,classpath:config.yml
 
   cloud:
