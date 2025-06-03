@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.config;
 
 import cn.szhg.api.admin.service.SysMenuFacadeService;
 import cn.szhg.api.admin.service.SysUserModelCustomFacadeService;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,14 @@ public class DubboConfig {
     private SysMenuFacadeService sysMenuFacadeService;
     @DubboReference(version = "1.0.0")
     private SysUserModelCustomFacadeService sysUserModelCustomFacadeService;
+    @DubboReference(version = "1.0.0")
+    private CheckFacadeService checkFacadeService;
+
+    @Bean
+    @ConditionalOnMissingBean(name = "checkFacadeService")
+    public CheckFacadeService checkFacadeService() {
+        return checkFacadeService;
+    }
 
 
     @Bean

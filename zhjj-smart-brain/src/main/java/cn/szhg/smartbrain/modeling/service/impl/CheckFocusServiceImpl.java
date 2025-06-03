@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
@@ -27,6 +28,9 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Autowired
     private CheckFocusMapper checkFocusMapper;
 
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
         if (checkFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -48,9 +52,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         try {
             dataTopVoNew.setHandleNum(checkFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(checkFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -27,6 +28,9 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     @Autowired
     private ImageFocusMapper imageFocusMapper;
 
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
     @Override
     public Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto ImageFocusRequestDto) {
         if (ImageFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -48,9 +52,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         try {
             dataTopVoNew.setHandleNum(imageFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(imageFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

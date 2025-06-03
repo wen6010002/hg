@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.PassValidityRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -26,6 +27,8 @@ public class PassValidityServiceImpl implements PassValidityService {
 
     @Autowired
     private PassValidityMapper passValidityMapper;
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto PassValidityRequestDto) {
@@ -48,9 +51,7 @@ public class PassValidityServiceImpl implements PassValidityService {
         try {
             dataTopVoNew.setHandleNum(passValidityMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(passValidityMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

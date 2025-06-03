@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -27,6 +28,9 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     @Autowired
     private CrossPrescriptionMapper crossPrescriptionMapper;
 
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
     @Override
     public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto CrossPrescriptionRequestDto) {
         if (CrossPrescriptionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -48,9 +52,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
         try {
             dataTopVoNew.setHandleNum(crossPrescriptionMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(crossPrescriptionMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

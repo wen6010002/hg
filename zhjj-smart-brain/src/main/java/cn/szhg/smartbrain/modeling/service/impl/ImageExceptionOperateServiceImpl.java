@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.ImageExceptionOperateRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -27,6 +28,9 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
     @Autowired
     private ImageExceptionOperateMapper imageExceptionOperateMapper;
 
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
     @Override
     public Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto) {
         if (ImageExceptionOperateRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -48,9 +52,7 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
         try {
             dataTopVoNew.setHandleNum(imageExceptionOperateMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(imageExceptionOperateMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

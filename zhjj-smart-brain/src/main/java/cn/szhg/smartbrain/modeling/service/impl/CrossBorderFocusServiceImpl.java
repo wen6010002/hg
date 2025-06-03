@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -26,6 +27,8 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
 
     @Autowired
     private CrossBorderFocusMapper crossBorderFocusMapper;
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto CrossBorderFocusRequestDto) {
@@ -48,9 +51,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
         try {
             dataTopVoNew.setHandleNum(crossBorderFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(crossBorderFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

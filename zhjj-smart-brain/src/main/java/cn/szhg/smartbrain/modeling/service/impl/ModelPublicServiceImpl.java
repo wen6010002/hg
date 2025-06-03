@@ -167,7 +167,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         /**
          * 添加到总处理记录
          */
-        // TODO: 2025/4/18 需要完成所有模型表的实体类
         try{
             AllCluesEntity allCluesEntityNew = createModelEntity(handlingCluesRequestDto.getModelCode(),
                     handlingCluesRequestDto.getProblemId(),handlingCluesRequestDto.getOperateReason(),

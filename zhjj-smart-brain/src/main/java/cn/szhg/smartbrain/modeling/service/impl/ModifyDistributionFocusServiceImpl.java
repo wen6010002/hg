@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
@@ -28,6 +29,9 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     @Autowired
     private ModifyDistributionFocusMapper modifyDistributionFocusMapper;
 
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
 
     @Override
     public Page<ModifyDistributionFocusVo> queryModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto) {
@@ -50,9 +54,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         try {
             dataTopVoNew.setHandleNum(modifyDistributionFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(modifyDistributionFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {

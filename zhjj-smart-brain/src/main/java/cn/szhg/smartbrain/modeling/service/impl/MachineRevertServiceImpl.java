@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.image.MachineRevertRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -26,6 +27,8 @@ public class MachineRevertServiceImpl implements MachineRevertService {
 
     @Autowired
     private MachineRevertMapper machineRevertMapper;
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<MachineRevertVo> queryMachineRevert(Page<MachineRevertRequestDto> page, MachineRevertRequestDto MachineRevertRequestDto) {
@@ -48,9 +51,7 @@ public class MachineRevertServiceImpl implements MachineRevertService {
         try {
             dataTopVoNew.setHandleNum(machineRevertMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(machineRevertMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {
