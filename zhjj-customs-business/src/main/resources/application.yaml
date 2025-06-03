@@ -4,7 +4,9 @@ spring:
   config:
     import: classpath:cache.yml,classpath:clickhouse.yml
 #    import: classpath:clickhouse.yml
-
+mybatis:
+    configuration:
+        mapUnderscoreToCamelCase: true
 
 
 logging:
