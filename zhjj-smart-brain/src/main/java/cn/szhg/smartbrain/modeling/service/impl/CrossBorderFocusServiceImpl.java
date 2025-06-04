@@ -64,9 +64,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     public AllCluesEntity createBorderEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CrossBorderFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectOne(queryWrapper);
+        CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(crossBorderFocusEntity.getId());
         allCluesEntityNew.setIEFlag(crossBorderFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(crossBorderFocusEntity.getActive());

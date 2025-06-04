@@ -65,9 +65,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     public AllCluesEntity createPrescriptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CrossPrescriptionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectOne(queryWrapper);
+        CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(crossPrescriptionEntity.getId());
         allCluesEntityNew.setIEFlag("E");
         allCluesEntityNew.setStatus(crossPrescriptionEntity.getActive());

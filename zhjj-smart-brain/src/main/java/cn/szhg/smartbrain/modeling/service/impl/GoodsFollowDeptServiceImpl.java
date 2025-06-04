@@ -60,12 +60,9 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     **/
     @Override
     public AllCluesEntity createGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
-
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<GoodsFollowDeptEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        GoodsFollowDeptEntity goodsFollowDeptEntity = goodsFollowDeptMapper.selectOne(queryWrapper);
+        GoodsFollowDeptEntity goodsFollowDeptEntity = goodsFollowDeptMapper.selectById(problemId);
         allCluesEntityNew.setClueId(goodsFollowDeptEntity.getId());
         allCluesEntityNew.setIEFlag(goodsFollowDeptEntity.getIEFlag());
         allCluesEntityNew.setStatus(goodsFollowDeptEntity.getActive());

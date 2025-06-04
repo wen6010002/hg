@@ -62,9 +62,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ConsistencyInspectionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ConsistencyInspectionEntity ConsistencyInspectionEntity = consistencyInspectionMapper.selectOne(queryWrapper);
+        ConsistencyInspectionEntity ConsistencyInspectionEntity = consistencyInspectionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(ConsistencyInspectionEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(ConsistencyInspectionEntity.getActive());

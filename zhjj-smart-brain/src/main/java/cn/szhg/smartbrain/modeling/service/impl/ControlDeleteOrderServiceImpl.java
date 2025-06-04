@@ -63,9 +63,7 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
     public AllCluesEntity createConDelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ControlDeleteOrderEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectOne(queryWrapper);
+        ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectById(problemId);
         allCluesEntityNew.setClueId(controlDeleteOrderEntity.getId());
         allCluesEntityNew.setIEFlag(controlDeleteOrderEntity.getIEFlag());
         allCluesEntityNew.setStatus(controlDeleteOrderEntity.getActive());

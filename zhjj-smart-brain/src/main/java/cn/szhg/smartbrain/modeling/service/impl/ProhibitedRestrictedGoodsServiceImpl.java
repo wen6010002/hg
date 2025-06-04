@@ -62,9 +62,7 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
     public AllCluesEntity createProhibGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ProhibitedRestrictedGoodsEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ProhibitedRestrictedGoodsEntity prohibitedRestrictedGoodsEntity = prohibitedRestrictedGoodsMapper.selectOne(queryWrapper);
+        ProhibitedRestrictedGoodsEntity prohibitedRestrictedGoodsEntity = prohibitedRestrictedGoodsMapper.selectById(problemId);
         allCluesEntityNew.setClueId(prohibitedRestrictedGoodsEntity.getId());
         allCluesEntityNew.setIEFlag(prohibitedRestrictedGoodsEntity.getIEFlag());
         allCluesEntityNew.setStatus(prohibitedRestrictedGoodsEntity.getActive());

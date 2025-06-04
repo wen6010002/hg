@@ -63,9 +63,7 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
     public AllCluesEntity createTerritorEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<TerritorialTimeEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TerritorialTimeEntity territorialTimeEntity = TerritorialTimeMapper.selectOne(queryWrapper);
+        TerritorialTimeEntity territorialTimeEntity = TerritorialTimeMapper.selectById(problemId);
         allCluesEntityNew.setClueId(territorialTimeEntity.getId());
         allCluesEntityNew.setIEFlag(territorialTimeEntity.getIEFlag());
         allCluesEntityNew.setStatus(territorialTimeEntity.getActive());

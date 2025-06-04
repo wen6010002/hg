@@ -62,9 +62,7 @@ public class RatingAnomalyServiceImpl implements RatingAnomalyService {
     public AllCluesEntity createRatingEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<RatingAnomalyEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        RatingAnomalyEntity ratingAnomalyEntity = ratingAnomalyMapper.selectOne(queryWrapper);
+        RatingAnomalyEntity ratingAnomalyEntity = ratingAnomalyMapper.selectById(problemId);
         allCluesEntityNew.setClueId(ratingAnomalyEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(ratingAnomalyEntity.getActive());

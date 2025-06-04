@@ -65,9 +65,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     public AllCluesEntity createMaReEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<MachineReleaseContinuouslyEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        MachineReleaseContinuouslyEntity machineReleaseContinuouslyEntity = machineReleaseContinuouslyMapper.selectOne(queryWrapper);
+        MachineReleaseContinuouslyEntity machineReleaseContinuouslyEntity = machineReleaseContinuouslyMapper.selectById(problemId);
         allCluesEntityNew.setClueId(machineReleaseContinuouslyEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(machineReleaseContinuouslyEntity.getActive());

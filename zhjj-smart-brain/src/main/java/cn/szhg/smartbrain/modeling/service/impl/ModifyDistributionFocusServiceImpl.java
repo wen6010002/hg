@@ -68,9 +68,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ModifyDistributionFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectOne(queryWrapper);
+        ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(modifyDistributionFocusEntity.getId());
         allCluesEntityNew.setIEFlag(modifyDistributionFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(modifyDistributionFocusEntity.getActive());

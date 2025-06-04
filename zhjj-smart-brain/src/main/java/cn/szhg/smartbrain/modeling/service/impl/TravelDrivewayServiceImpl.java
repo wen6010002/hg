@@ -67,9 +67,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
     public AllCluesEntity createDrivewayEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<TravelDrivewayEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectOne(queryWrapper);
+        TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectById(problemId);
         allCluesEntityNew.setClueId(travelDrivewayEntity.getId());
         allCluesEntityNew.setIEFlag(travelDrivewayEntity.getIEFlag());
         allCluesEntityNew.setStatus(travelDrivewayEntity.getActive());

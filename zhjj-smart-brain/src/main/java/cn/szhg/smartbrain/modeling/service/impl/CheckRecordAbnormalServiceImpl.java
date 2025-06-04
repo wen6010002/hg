@@ -62,9 +62,7 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
     public AllCluesEntity createCheckRaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CheckRecordAbnormalEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectOne(queryWrapper);
+        CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectById(problemId);
         allCluesEntityNew.setClueId(checkRecordAbnormalEntity.getId());
         allCluesEntityNew.setIEFlag(checkRecordAbnormalEntity.getIEFlag());
         allCluesEntityNew.setStatus(checkRecordAbnormalEntity.getActive());

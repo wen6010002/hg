@@ -62,9 +62,7 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
     public AllCluesEntity createLabDeteEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<LaboratoryDetectionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        LaboratoryDetectionEntity laboratoryDetectionEntity = laboratoryDetectionMapper.selectOne(queryWrapper);
+        LaboratoryDetectionEntity laboratoryDetectionEntity = laboratoryDetectionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(laboratoryDetectionEntity.getId());
         allCluesEntityNew.setIEFlag(laboratoryDetectionEntity.getIEFlag());
         allCluesEntityNew.setStatus(laboratoryDetectionEntity.getActive());

@@ -62,9 +62,7 @@ public class UnpackingRiskAnalysisServiceImpl implements UnpackingRiskAnalysisSe
     public AllCluesEntity createUnpackEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<UnpackingRiskAnalysisEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        UnpackingRiskAnalysisEntity unpackingRiskAnalysisEntity = unpackingRiskAnalysisMapper.selectOne(queryWrapper);
+        UnpackingRiskAnalysisEntity unpackingRiskAnalysisEntity = unpackingRiskAnalysisMapper.selectById(problemId);
         allCluesEntityNew.setClueId(unpackingRiskAnalysisEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(unpackingRiskAnalysisEntity.getActive());

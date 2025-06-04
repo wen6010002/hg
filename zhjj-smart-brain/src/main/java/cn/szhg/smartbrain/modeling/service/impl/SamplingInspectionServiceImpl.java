@@ -62,9 +62,7 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<SamplingInspectionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        SamplingInspectionEntity samplingInspectionEntity = samplingInspectionMapper.selectOne(queryWrapper);
+        SamplingInspectionEntity samplingInspectionEntity = samplingInspectionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(samplingInspectionEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(samplingInspectionEntity.getActive());

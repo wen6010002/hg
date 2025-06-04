@@ -64,9 +64,7 @@ public class PassValidityServiceImpl implements PassValidityService {
     public AllCluesEntity createPaAnaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<PassValidityEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        PassValidityEntity passValidityEntity = passValidityMapper.selectOne(queryWrapper);
+        PassValidityEntity passValidityEntity = passValidityMapper.selectById(problemId);
         allCluesEntityNew.setClueId(passValidityEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(passValidityEntity.getActive());

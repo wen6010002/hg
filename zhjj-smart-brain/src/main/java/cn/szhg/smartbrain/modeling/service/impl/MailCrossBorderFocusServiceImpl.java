@@ -62,9 +62,7 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
     public AllCluesEntity createMailEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<MailCrossBorderFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        MailCrossBorderFocusEntity mailCrossBorderFocusEntity = mailCrossBorderFocusMapper.selectOne(queryWrapper);
+        MailCrossBorderFocusEntity mailCrossBorderFocusEntity = mailCrossBorderFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(mailCrossBorderFocusEntity.getId());
         allCluesEntityNew.setIEFlag(mailCrossBorderFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(mailCrossBorderFocusEntity.getActive());

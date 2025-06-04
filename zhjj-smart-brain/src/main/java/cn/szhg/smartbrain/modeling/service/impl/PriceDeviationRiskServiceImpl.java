@@ -62,9 +62,7 @@ public class PriceDeviationRiskServiceImpl implements PriceDeviationRiskService 
     public AllCluesEntity createPriceDeviaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<PriceDeviationRiskEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        PriceDeviationRiskEntity priceDeviationRiskEntity = priceDeviationRiskMapper.selectOne(queryWrapper);
+        PriceDeviationRiskEntity priceDeviationRiskEntity = priceDeviationRiskMapper.selectById(problemId);
         allCluesEntityNew.setClueId(priceDeviationRiskEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(priceDeviationRiskEntity.getActive());

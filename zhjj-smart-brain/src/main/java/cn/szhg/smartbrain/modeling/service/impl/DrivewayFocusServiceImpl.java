@@ -69,9 +69,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public AllCluesEntity createDriveFocusEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<DrivewayFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectOne(queryWrapper);
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(drivewayFocusEntity.getId());
         allCluesEntityNew.setIEFlag(drivewayFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(drivewayFocusEntity.getActive());
@@ -96,9 +94,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         DrivewayFocusDetailVo drivewayFocusDetailVo = new DrivewayFocusDetailVo();
 
         String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
-        QueryWrapper<DrivewayFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", travelDetailRequestDto.getId());
-        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectOne(queryWrapper);
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(travelDetailRequestDto.getId());
 
         drivewayFocusDetailVo.setIEFlag(drivewayFocusEntity.getIEFlag());
         drivewayFocusDetailVo.setDeptName(drivewayFocusEntity.getSupervisoryObject());

@@ -62,9 +62,7 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
     public AllCluesEntity createExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CheckExceptionOperateEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CheckExceptionOperateEntity checkExceptionOperateEntity = checkExceptionOperateMapper.selectOne(queryWrapper);
+        CheckExceptionOperateEntity checkExceptionOperateEntity = checkExceptionOperateMapper.selectById(problemId);
         allCluesEntityNew.setClueId(checkExceptionOperateEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(checkExceptionOperateEntity.getActive());

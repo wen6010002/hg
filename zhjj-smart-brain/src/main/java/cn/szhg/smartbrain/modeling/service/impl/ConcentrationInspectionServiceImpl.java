@@ -62,9 +62,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ConcentrationInspectionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ConcentrationInspectionEntity ConcentrationInspectionEntity = concentrationInspectionMapper.selectOne(queryWrapper);
+        ConcentrationInspectionEntity ConcentrationInspectionEntity = concentrationInspectionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(ConcentrationInspectionEntity.getId());
         allCluesEntityNew.setIEFlag(ConcentrationInspectionEntity.getIEFlag());
         allCluesEntityNew.setStatus(ConcentrationInspectionEntity.getActive());

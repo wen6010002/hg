@@ -63,9 +63,7 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
     public AllCluesEntity createGoodsHandleEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<GoodsHandleEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        GoodsHandleEntity goodsHandleEntity = goodsHandleMapper.selectOne(queryWrapper);
+        GoodsHandleEntity goodsHandleEntity = goodsHandleMapper.selectById(problemId);
         allCluesEntityNew.setClueId(goodsHandleEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(goodsHandleEntity.getActive());

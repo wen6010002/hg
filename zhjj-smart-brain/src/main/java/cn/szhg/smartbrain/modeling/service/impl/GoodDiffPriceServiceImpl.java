@@ -62,9 +62,7 @@ public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
     public AllCluesEntity createGoodsPriceEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<GoodDiffPriceEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        GoodDiffPriceEntity goodDiffPriceEntity = goodDiffPriceMapper.selectOne(queryWrapper);
+        GoodDiffPriceEntity goodDiffPriceEntity = goodDiffPriceMapper.selectById(problemId);
         allCluesEntityNew.setClueId(goodDiffPriceEntity.getEntryId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(goodDiffPriceEntity.getActive());

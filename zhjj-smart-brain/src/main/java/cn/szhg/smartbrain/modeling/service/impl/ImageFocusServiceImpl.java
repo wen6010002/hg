@@ -65,9 +65,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     public AllCluesEntity createImageEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ImageFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ImageFocusEntity imageFocusEntity = imageFocusMapper.selectOne(queryWrapper);
+        ImageFocusEntity imageFocusEntity = imageFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(imageFocusEntity.getId());
         allCluesEntityNew.setIEFlag(imageFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(imageFocusEntity.getActive());

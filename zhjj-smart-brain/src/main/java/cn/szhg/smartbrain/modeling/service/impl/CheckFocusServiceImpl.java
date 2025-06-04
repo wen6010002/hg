@@ -65,9 +65,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     public AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CheckFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectOne(queryWrapper);
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(checkFocusEntity.getId());
         allCluesEntityNew.setIEFlag(checkFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(checkFocusEntity.getActive());

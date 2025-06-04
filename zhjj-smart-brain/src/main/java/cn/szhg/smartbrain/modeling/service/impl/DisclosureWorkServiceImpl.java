@@ -62,9 +62,7 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
     public AllCluesEntity createDisclosureEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<DisclosureWorkEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        DisclosureWorkEntity disclosureWorkEntity = disclosureWorkMapper.selectOne(queryWrapper);
+        DisclosureWorkEntity disclosureWorkEntity = disclosureWorkMapper.selectById(problemId);
         allCluesEntityNew.setClueId(disclosureWorkEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(disclosureWorkEntity.getActive());

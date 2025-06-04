@@ -64,9 +64,7 @@ public class MachineRevertServiceImpl implements MachineRevertService {
     public AllCluesEntity createMaupEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<MachineRevertEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        MachineRevertEntity machineRevertEntity = machineRevertMapper.selectOne(queryWrapper);
+        MachineRevertEntity machineRevertEntity = machineRevertMapper.selectById(problemId);
         allCluesEntityNew.setClueId(machineRevertEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(machineRevertEntity.getActive());

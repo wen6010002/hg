@@ -62,9 +62,7 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<BenchmarkingRiskEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        BenchmarkingRiskEntity benchmarkingRiskEntity = benchmarkingRiskMapper.selectOne(queryWrapper);
+        BenchmarkingRiskEntity benchmarkingRiskEntity = benchmarkingRiskMapper.selectById(problemId);
         allCluesEntityNew.setClueId(benchmarkingRiskEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(benchmarkingRiskEntity.getActive());

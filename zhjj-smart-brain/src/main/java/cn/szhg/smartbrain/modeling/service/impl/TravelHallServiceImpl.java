@@ -60,9 +60,7 @@ public class TravelHallServiceImpl implements TravelHallService {
     public AllCluesEntity createHallEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<TravelHallEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TravelHallEntity travelHallEntity = travelHallMapper.selectOne(queryWrapper);
+        TravelHallEntity travelHallEntity = travelHallMapper.selectById(problemId);
         allCluesEntityNew.setClueId(travelHallEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(travelHallEntity.getActive());

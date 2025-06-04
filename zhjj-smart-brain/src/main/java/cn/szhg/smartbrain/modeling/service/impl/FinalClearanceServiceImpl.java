@@ -63,9 +63,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
     public AllCluesEntity createFinalEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<FinalClearanceEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectOne(queryWrapper);
+        FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectById(problemId);
         allCluesEntityNew.setClueId(finalClearanceEntity.getId());
         allCluesEntityNew.setIEFlag(finalClearanceEntity.getIEFlag());
         allCluesEntityNew.setStatus(finalClearanceEntity.getActive());

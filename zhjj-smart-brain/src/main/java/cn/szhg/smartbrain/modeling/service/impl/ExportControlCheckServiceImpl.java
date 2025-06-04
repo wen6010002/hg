@@ -62,9 +62,7 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
     public AllCluesEntity createExportCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ExportControlCheckEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ExportControlCheckEntity exportControlCheckEntity = exportControlCheckMapper.selectOne(queryWrapper);
+        ExportControlCheckEntity exportControlCheckEntity = exportControlCheckMapper.selectById(problemId);
         allCluesEntityNew.setClueId(exportControlCheckEntity.getId());
         allCluesEntityNew.setIEFlag(exportControlCheckEntity.getIEFlag());
         allCluesEntityNew.setStatus(exportControlCheckEntity.getActive());

@@ -62,9 +62,7 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<PrescriptionInspectionEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        PrescriptionInspectionEntity prescriptionInspectionEntity = prescriptionInspectionMapper.selectOne(queryWrapper);
+        PrescriptionInspectionEntity prescriptionInspectionEntity = prescriptionInspectionMapper.selectById(problemId);
         allCluesEntityNew.setClueId(prescriptionInspectionEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(prescriptionInspectionEntity.getActive());

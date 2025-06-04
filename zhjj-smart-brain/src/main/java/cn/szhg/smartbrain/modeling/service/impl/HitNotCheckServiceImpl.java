@@ -68,9 +68,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<HitNotCheckEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectOne(queryWrapper);
+        HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectById(problemId);
         allCluesEntityNew.setClueId(hitNotCheckEntity.getId());
         allCluesEntityNew.setIEFlag(hitNotCheckEntity.getIEFlag());
         allCluesEntityNew.setStatus(hitNotCheckEntity.getActive());

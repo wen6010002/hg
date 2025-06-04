@@ -65,9 +65,7 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
     public AllCluesEntity createImageExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ImageExceptionOperateEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ImageExceptionOperateEntity imageExceptionOperateEntity = imageExceptionOperateMapper.selectOne(queryWrapper);
+        ImageExceptionOperateEntity imageExceptionOperateEntity = imageExceptionOperateMapper.selectById(problemId);
         allCluesEntityNew.setClueId(imageExceptionOperateEntity.getId());
         allCluesEntityNew.setIEFlag(imageExceptionOperateEntity.getIEFlag());
         allCluesEntityNew.setStatus(imageExceptionOperateEntity.getActive());
