@@ -16,7 +16,6 @@ public class TravelDetailRequestDto {
     private String id;
 
     /** 车牌 */
-    @NotBlank(message = "车牌不能为空")
     private String license;
 
 }

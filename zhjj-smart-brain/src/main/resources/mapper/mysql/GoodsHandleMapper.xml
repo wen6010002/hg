@@ -101,4 +101,44 @@
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(DISTINCT customs_code) from zhjj_analysis_result.travel_goods_disposal_clue
     </select>
+    <select id="selectId" resultType="cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity">
+        select
+            id,
+            clue_id as clueId,
+            customs_code as customsCode,
+            warehouse,
+            good_type_travel as goodTypeTravel,
+            in_warehouse_time as inWarehouseTime,
+            out_warehouse_time as outWarehouseTime,
+            pass_id_name as passIdName,
+            examiner_code as examinerCode,
+            examiner,
+            examiner_dept as examinerDept,
+            ware_out_nature as wareOutNature,
+            tax_no as taxNo,
+            maybe_problem as mainType,
+            pass_id as passId,
+            pass_name as passName,
+            birthday,
+            wrno,
+            idtype_name as idtypeName,
+            idno,
+            remarks,
+            dc_id as dcId,
+            gen_time as genTime,
+            dc_g_no as dc_g_no,
+            qty,
+            main_type as mainType,
+            discharg_flag as dischargFlag,
+            decl_status as declStatus,
+            process,
+            nlt_g_name as ntlGName,
+            g_subcategory as gSubcategory,
+            g_category as gCategory,
+            note
+        from
+            travel_goods_disposal_details
+        where clue_id = #{id}
+
+    </select>
 </mapper>

@@ -2,10 +2,13 @@ package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.GoodsCategoryMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsHandleMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsHandleService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -80,5 +83,12 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public GoodsHandleDetailEntity queryGoodsHandleDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        GoodsHandleDetailEntity goodsHandleDetailEntity = goodsHandleMapper.selectId(travelDetailRequestDto.getId());
+        goodsHandleDetailEntity.setGCategory(GoodsCategoryMapperUtils.getMappingValue(goodsHandleDetailEntity.getGCategory()));
+        return goodsHandleDetailEntity;
     }
 }

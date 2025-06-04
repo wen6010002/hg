@@ -93,9 +93,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         TravelDrivewayDetailVo travelDrivewayDetailVo = new TravelDrivewayDetailVo();
 
         String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
-        QueryWrapper<TravelDrivewayEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", travelDetailRequestDto.getId());
-        TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectOne(queryWrapper);
+        TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectById(travelDetailRequestDto.getId());
 
         travelDrivewayDetailVo.setIEFlag(travelDrivewayEntity.getIEFlag());
         travelDrivewayDetailVo.setDeptName(travelDrivewayEntity.getSupervisoryObject());
