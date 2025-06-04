@@ -98,9 +98,10 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectOne(queryWrapper);
 
         travelDrivewayDetailVo.setIEFlag(travelDrivewayEntity.getIEFlag());
+        travelDrivewayDetailVo.setDeptName(travelDrivewayEntity.getSupervisoryObject());
         travelDrivewayDetailVo.setCustomsCode(travelDrivewayEntity.getCustomsCode());
         travelDrivewayDetailVo.setLicense(travelDrivewayEntity.getRegulatoryObject());
-        travelDrivewayDetailVo.setRcount(travelDrivewayDetailVo.getRcount());
+        travelDrivewayDetailVo.setRCount(travelDrivewayEntity.getRcount());
         travelDrivewayDetailVo.setVeFrom(license);
         travelDrivewayDetailVo.setStartTime(travelDrivewayEntity.getStartTime());
         travelDrivewayDetailVo.setEndTime(travelDrivewayEntity.getEndTime());

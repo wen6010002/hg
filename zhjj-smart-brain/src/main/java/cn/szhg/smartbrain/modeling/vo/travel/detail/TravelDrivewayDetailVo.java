@@ -20,6 +20,9 @@ public class TravelDrivewayDetailVo {
     /** 车牌 */
     private String license;
 
+    /** 科室 */
+    private String deptName;
+
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
@@ -35,8 +38,7 @@ public class TravelDrivewayDetailVo {
     private String customsCode;
 
     /** 连续跟科次数 */
-    @TableField(value = "rcount")
-    private Integer rcount;
+    private Integer rCount;
 
 
     /** 车辆备案信息 */
