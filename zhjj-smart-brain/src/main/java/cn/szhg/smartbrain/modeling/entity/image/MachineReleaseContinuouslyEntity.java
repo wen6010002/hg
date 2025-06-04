@@ -4,6 +4,7 @@ package cn.szhg.smartbrain.modeling.entity.image;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -48,13 +49,13 @@ public class MachineReleaseContinuouslyEntity extends BaseEntity {
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
-    private LocalDate startTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String startTime;
 
-
-
-    /** 问题结束时间 */
+    /** 问题结束时间  */
     @TableField(value = "end_time")
-    private LocalDate endTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String endTime;
 
     /** 连续天数*/
     @TableField(value = "diff_days")

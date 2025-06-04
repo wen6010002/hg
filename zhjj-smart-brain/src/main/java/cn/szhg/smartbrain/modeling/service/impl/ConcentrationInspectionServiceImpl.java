@@ -73,8 +73,8 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(ConcentrationInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(ConcentrationInspectionEntity.getDutyDept());
-        allCluesEntityNew.setStartTime(ConcentrationInspectionEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(ConcentrationInspectionEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(ConcentrationInspectionEntity.getStartTime());
+        allCluesEntityNew.setEndTime(ConcentrationInspectionEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

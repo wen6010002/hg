@@ -75,8 +75,8 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(crossBorderFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(crossBorderFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(crossBorderFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(crossBorderFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(crossBorderFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(crossBorderFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

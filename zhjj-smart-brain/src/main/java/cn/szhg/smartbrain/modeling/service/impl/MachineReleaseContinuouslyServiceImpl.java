@@ -76,8 +76,8 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(machineReleaseContinuouslyEntity.getCustomsCode());
         allCluesEntityNew.setAscription(machineReleaseContinuouslyEntity.getPersonId()+ " "+ machineReleaseContinuouslyEntity.getPersonName());
-        allCluesEntityNew.setStartTime(machineReleaseContinuouslyEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(machineReleaseContinuouslyEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(machineReleaseContinuouslyEntity.getStartTime());
+        allCluesEntityNew.setEndTime(machineReleaseContinuouslyEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

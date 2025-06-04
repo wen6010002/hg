@@ -73,8 +73,8 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(disclosureWorkEntity.getCustomsCode());
         allCluesEntityNew.setAscription(disclosureWorkEntity.getOperNo()+ " "+ disclosureWorkEntity.getOperNm());
-        allCluesEntityNew.setStartTime(disclosureWorkEntity.getDisTime().toString());
-        allCluesEntityNew.setEndTime(disclosureWorkEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(disclosureWorkEntity.getDisTime());
+        allCluesEntityNew.setEndTime(disclosureWorkEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

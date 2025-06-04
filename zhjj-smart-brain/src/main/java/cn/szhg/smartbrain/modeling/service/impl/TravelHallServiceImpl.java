@@ -71,8 +71,8 @@ public class TravelHallServiceImpl implements TravelHallService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(travelHallEntity.getCustomsCode());
         allCluesEntityNew.setAscription(travelHallEntity.getDutyDept());
-        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime());
+        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

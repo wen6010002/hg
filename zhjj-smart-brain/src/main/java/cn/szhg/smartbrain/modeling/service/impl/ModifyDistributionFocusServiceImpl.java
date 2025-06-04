@@ -79,8 +79,8 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(modifyDistributionFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(modifyDistributionFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

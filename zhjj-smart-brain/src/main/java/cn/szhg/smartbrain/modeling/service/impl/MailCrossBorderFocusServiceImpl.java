@@ -73,8 +73,8 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(mailCrossBorderFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(mailCrossBorderFocusEntity.getCheckMan());
-        allCluesEntityNew.setStartTime(mailCrossBorderFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(mailCrossBorderFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(mailCrossBorderFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(mailCrossBorderFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

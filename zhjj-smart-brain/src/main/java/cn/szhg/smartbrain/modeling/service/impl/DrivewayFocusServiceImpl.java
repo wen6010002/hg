@@ -74,8 +74,8 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(drivewayFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(drivewayFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

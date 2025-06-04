@@ -76,8 +76,8 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(checkFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(checkFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

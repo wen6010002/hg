@@ -3,9 +3,11 @@ package cn.szhg.smartbrain.modeling.controller.travel;
 
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -28,8 +30,8 @@ public class TravelDrivewayController {
      * @return
      */
     @PostMapping ("/queryTravelDriveway")
-    public ResponseEntity<Page<TravelDrivewayVo>> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Validated @RequestBody TravelDrivewayRequestDto TravelDrivewayRequestDto) {
-        return ResponseEntity.ok(travelDrivewayService.queryTravelDriveway(page,TravelDrivewayRequestDto));
+    public ResponseEntity<Page<TravelDrivewayVo>> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Validated @RequestBody TravelDrivewayRequestDto travelDrivewayRequestDto) {
+        return ResponseEntity.ok(travelDrivewayService.queryTravelDriveway(page,travelDrivewayRequestDto));
     }
 
 
@@ -40,5 +42,16 @@ public class TravelDrivewayController {
     @GetMapping ("/getTravelDrivewayTop")
     public ResponseEntity<DataTopVo> getTravelDrivewayTop() {
         return ResponseEntity.ok(travelDrivewayService.getTravelDrivewayTop());
+    }
+
+
+
+    /**
+     * 小车道连续跟科详情页
+     * @return
+     */
+    @PostMapping ("/queryTravelDrivewayDetail")
+    public ResponseEntity<TravelDrivewayDetailVo> queryTravelDrivewayDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
+        return ResponseEntity.ok(travelDrivewayService.queryTravelDrivewayDetail(travelDetailRequestDto));
     }
 }

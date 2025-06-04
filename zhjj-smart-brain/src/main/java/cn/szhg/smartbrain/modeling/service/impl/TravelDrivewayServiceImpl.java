@@ -1,7 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
@@ -10,6 +12,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMap
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +29,10 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     @Autowired
     private TravelDrivewayMapper travelDrivewayMapper;
+
+
+    @Autowired
+    private TravelFacadeService travelFacadeService;
     @Override
     public Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, TravelDrivewayRequestDto TravelDrivewayRequestDto) {
         if (TravelDrivewayRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -71,13 +78,33 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(travelDrivewayEntity.getCustomsCode());
         allCluesEntityNew.setAscription(travelDrivewayEntity.getSupervisoryObject());
-        allCluesEntityNew.setStartTime(travelDrivewayEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(travelDrivewayEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(travelDrivewayEntity.getStartTime());
+        allCluesEntityNew.setEndTime(travelDrivewayEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public TravelDrivewayDetailVo queryTravelDrivewayDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        TravelDrivewayDetailVo travelDrivewayDetailVo = new TravelDrivewayDetailVo();
+
+        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
+        QueryWrapper<TravelDrivewayEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", travelDetailRequestDto.getId());
+        TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectOne(queryWrapper);
+
+        travelDrivewayDetailVo.setIEFlag(travelDrivewayEntity.getIEFlag());
+        travelDrivewayDetailVo.setCustomsCode(travelDrivewayEntity.getCustomsCode());
+        travelDrivewayDetailVo.setLicense(travelDrivewayEntity.getRegulatoryObject());
+        travelDrivewayDetailVo.setRcount(travelDrivewayDetailVo.getRcount());
+        travelDrivewayDetailVo.setVeFrom(license);
+        travelDrivewayDetailVo.setStartTime(travelDrivewayEntity.getStartTime());
+        travelDrivewayDetailVo.setEndTime(travelDrivewayEntity.getEndTime());
+
+        return travelDrivewayDetailVo;
     }
 }

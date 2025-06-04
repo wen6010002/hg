@@ -74,8 +74,8 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(goodsFollowDeptEntity.getCustomsCode());
         allCluesEntityNew.setAscription(goodsFollowDeptEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(goodsFollowDeptEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(goodsFollowDeptEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(goodsFollowDeptEntity.getStartTime());
+        allCluesEntityNew.setEndTime(goodsFollowDeptEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

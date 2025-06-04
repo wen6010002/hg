@@ -76,8 +76,8 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(imageFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(imageFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(imageFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(imageFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(imageFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(imageFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);

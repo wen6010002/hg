@@ -73,8 +73,8 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(ConsistencyInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(ConsistencyInspectionEntity.getCheckDeptName()+" "+ConsistencyInspectionEntity.getSupervisoryObject());
-        allCluesEntityNew.setStartTime(ConsistencyInspectionEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(ConsistencyInspectionEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(ConsistencyInspectionEntity.getStartTime());
+        allCluesEntityNew.setEndTime(ConsistencyInspectionEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
