@@ -11,6 +11,12 @@
         where
             domestic_lisence_no = #{license}
     </select>
+    <select id="selectGoodsCategory" resultType="cn.szhg.api.customsbusiness.vo.GoodsCategoryVo">
+        select CATEGORY_CODE as categoryCode,CATEGORY_NAME as categoryName
+        from xlk_category_rate
+        group by CATEGORY_CODE,CATEGORY_NAME
+        order by CATEGORY_CODE
+    </select>
 
 
 </mapper>
