@@ -1,467 +1,153 @@
-package com.sample;
+package cn.szhg.bus.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
+import java.sql.Timestamp;
+
+@Data
+@EqualsAndHashCode(callSuper = false)
+@Accessors(chain = true)
+@TableName("passenger_vehicle")
 public class PassengerVehicle {
 
+  @TableField("REL_ID")
   private String relId;
+
+  @TableField("DOMESTIC_LISENCE_NO")
   private String domesticLisenceNo;
+
+  @TableField("CUSTOMS_CODE")
   private String customsCode;
+
+  @TableField("I_E_FLAG")
   private String iEFlag;
-  private java.sql.Timestamp iETime;
+
+  @TableField("I_E_TIME")
+  private Timestamp iETime;
+
+  @TableField("REL_TYPE")
   private String relType;
+
+  @TableField("CLASSES")
   private String classes;
+
+  @TableField("DUTY_DIVISION")
   private String dutyDivision;
+
+  @TableField("DUTY_DEPT")
   private String dutyDept;
+
+  @TableField("INSPECTIONINFONO")
   private String inspectioninfono;
+
+  @TableField("DEPARTMENTID")
   private String departmentid;
+
+  @TableField("STATUS")
   private long status;
+
+  @TableField("POSITIONNO")
   private String positionno;
+
+  @TableField("MACHINERESULT")
   private long machineresult;
+
+  @TableField("MACHINENO")
   private String machineno;
+
+  @TableField("MACHINEDESC")
   private String machinedesc;
+
+  @TableField("INSPECTIONRECORD")
   private String inspectionrecord;
+
+  @TableField("CREATEUSERID")
   private String createuserid;
-  private java.sql.Timestamp createtime;
+
+  @TableField("CREATETIME")
+  private Timestamp createtime;
+
+  @TableField("ENABLED")
   private long enabled;
-  private java.sql.Timestamp updatetime;
+
+  @TableField("UPDATETIME")
+  private Timestamp updatetime;
+
+  @TableField("UPDATEUSERID")
   private String updateuserid;
+
+  @TableField("INSPECTIONRESULT")
   private long inspectionresult;
+
+  @TableField("OPINION")
   private long opinion;
+
+  @TableField("OTHERDESC")
   private String otherdesc;
+
+  @TableField("CUSTOMSCODE")
   private String customscode;
+
+  @TableField("CARNUMBER")
   private String carnumber;
+
+  @TableField("OPUSERNUMBER")
   private String opusernumber;
+
+  @TableField("FLAG")
   private long flag;
+
+  @TableField("DIVISIONNAME")
   private String divisionname;
+
+  @TableField("PORTNAME")
   private String portname;
+
+  @TableField("DEPARTMENTNAME")
   private String departmentname;
+
+  @TableField("INOUTTYPE")
   private long inouttype;
+
+  @TableField("EXAMOBJECTID")
   private String examobjectid;
-  private java.sql.Timestamp hittime;
-  private java.sql.Timestamp assigntime;
+
+  @TableField("HITTIME")
+  private Timestamp hittime;
+
+  @TableField("ASSIGNTIME")
+  private Timestamp assigntime;
+
+  @TableField("INSPECTIONUSER1NUMBER")
   private String inspectionuser1Number;
+
+  @TableField("INSPECTIONUSER1NAME")
   private String inspectionuser1Name;
+
+  @TableField("INSPECTIONUSER2NUMBER")
   private String inspectionuser2Number;
+
+  @TableField("INSPECTIONUSER2NAME")
   private String inspectionuser2Name;
+
+  @TableField("CHECKUSERNUMBER")
   private String checkusernumber;
+
+  @TableField("CHECKUSERNAME")
   private String checkusername;
+
+  @TableField("CTRL_DEPARTMENT")
   private String ctrlDepartment;
+
+  @TableField("CTRL_PERSON")
   private String ctrlPerson;
+
+  @TableField("CTRL_OBJECT_ID")
   private String ctrlObjectId;
+
+  @TableField("CTRL_REQ")
   private String ctrlReq;
-
-
-  public String getRelId() {
-    return relId;
-  }
-
-  public void setRelId(String relId) {
-    this.relId = relId;
-  }
-
-
-  public String getDomesticLisenceNo() {
-    return domesticLisenceNo;
-  }
-
-  public void setDomesticLisenceNo(String domesticLisenceNo) {
-    this.domesticLisenceNo = domesticLisenceNo;
-  }
-
-
-  public String getCustomsCode() {
-    return customsCode;
-  }
-
-  public void setCustomsCode(String customsCode) {
-    this.customsCode = customsCode;
-  }
-
-
-  public String getIEFlag() {
-    return iEFlag;
-  }
-
-  public void setIEFlag(String iEFlag) {
-    this.iEFlag = iEFlag;
-  }
-
-
-  public java.sql.Timestamp getIETime() {
-    return iETime;
-  }
-
-  public void setIETime(java.sql.Timestamp iETime) {
-    this.iETime = iETime;
-  }
-
-
-  public String getRelType() {
-    return relType;
-  }
-
-  public void setRelType(String relType) {
-    this.relType = relType;
-  }
-
-
-  public String getClasses() {
-    return classes;
-  }
-
-  public void setClasses(String classes) {
-    this.classes = classes;
-  }
-
-
-  public String getDutyDivision() {
-    return dutyDivision;
-  }
-
-  public void setDutyDivision(String dutyDivision) {
-    this.dutyDivision = dutyDivision;
-  }
-
-
-  public String getDutyDept() {
-    return dutyDept;
-  }
-
-  public void setDutyDept(String dutyDept) {
-    this.dutyDept = dutyDept;
-  }
-
-
-  public String getInspectioninfono() {
-    return inspectioninfono;
-  }
-
-  public void setInspectioninfono(String inspectioninfono) {
-    this.inspectioninfono = inspectioninfono;
-  }
-
-
-  public String getDepartmentid() {
-    return departmentid;
-  }
-
-  public void setDepartmentid(String departmentid) {
-    this.departmentid = departmentid;
-  }
-
-
-  public long getStatus() {
-    return status;
-  }
-
-  public void setStatus(long status) {
-    this.status = status;
-  }
-
-
-  public String getPositionno() {
-    return positionno;
-  }
-
-  public void setPositionno(String positionno) {
-    this.positionno = positionno;
-  }
-
-
-  public long getMachineresult() {
-    return machineresult;
-  }
-
-  public void setMachineresult(long machineresult) {
-    this.machineresult = machineresult;
-  }
-
-
-  public String getMachineno() {
-    return machineno;
-  }
-
-  public void setMachineno(String machineno) {
-    this.machineno = machineno;
-  }
-
-
-  public String getMachinedesc() {
-    return machinedesc;
-  }
-
-  public void setMachinedesc(String machinedesc) {
-    this.machinedesc = machinedesc;
-  }
-
-
-  public String getInspectionrecord() {
-    return inspectionrecord;
-  }
-
-  public void setInspectionrecord(String inspectionrecord) {
-    this.inspectionrecord = inspectionrecord;
-  }
-
-
-  public String getCreateuserid() {
-    return createuserid;
-  }
-
-  public void setCreateuserid(String createuserid) {
-    this.createuserid = createuserid;
-  }
-
-
-  public java.sql.Timestamp getCreatetime() {
-    return createtime;
-  }
-
-  public void setCreatetime(java.sql.Timestamp createtime) {
-    this.createtime = createtime;
-  }
-
-
-  public long getEnabled() {
-    return enabled;
-  }
-
-  public void setEnabled(long enabled) {
-    this.enabled = enabled;
-  }
-
-
-  public java.sql.Timestamp getUpdatetime() {
-    return updatetime;
-  }
-
-  public void setUpdatetime(java.sql.Timestamp updatetime) {
-    this.updatetime = updatetime;
-  }
-
-
-  public String getUpdateuserid() {
-    return updateuserid;
-  }
-
-  public void setUpdateuserid(String updateuserid) {
-    this.updateuserid = updateuserid;
-  }
-
-
-  public long getInspectionresult() {
-    return inspectionresult;
-  }
-
-  public void setInspectionresult(long inspectionresult) {
-    this.inspectionresult = inspectionresult;
-  }
-
-
-  public long getOpinion() {
-    return opinion;
-  }
-
-  public void setOpinion(long opinion) {
-    this.opinion = opinion;
-  }
-
-
-  public String getOtherdesc() {
-    return otherdesc;
-  }
-
-  public void setOtherdesc(String otherdesc) {
-    this.otherdesc = otherdesc;
-  }
-
-
-  public String getCustomscode() {
-    return customscode;
-  }
-
-  public void setCustomscode(String customscode) {
-    this.customscode = customscode;
-  }
-
-
-  public String getCarnumber() {
-    return carnumber;
-  }
-
-  public void setCarnumber(String carnumber) {
-    this.carnumber = carnumber;
-  }
-
-
-  public String getOpusernumber() {
-    return opusernumber;
-  }
-
-  public void setOpusernumber(String opusernumber) {
-    this.opusernumber = opusernumber;
-  }
-
-
-  public long getFlag() {
-    return flag;
-  }
-
-  public void setFlag(long flag) {
-    this.flag = flag;
-  }
-
-
-  public String getDivisionname() {
-    return divisionname;
-  }
-
-  public void setDivisionname(String divisionname) {
-    this.divisionname = divisionname;
-  }
-
-
-  public String getPortname() {
-    return portname;
-  }
-
-  public void setPortname(String portname) {
-    this.portname = portname;
-  }
-
-
-  public String getDepartmentname() {
-    return departmentname;
-  }
-
-  public void setDepartmentname(String departmentname) {
-    this.departmentname = departmentname;
-  }
-
-
-  public long getInouttype() {
-    return inouttype;
-  }
-
-  public void setInouttype(long inouttype) {
-    this.inouttype = inouttype;
-  }
-
-
-  public String getExamobjectid() {
-    return examobjectid;
-  }
-
-  public void setExamobjectid(String examobjectid) {
-    this.examobjectid = examobjectid;
-  }
-
-
-  public java.sql.Timestamp getHittime() {
-    return hittime;
-  }
-
-  public void setHittime(java.sql.Timestamp hittime) {
-    this.hittime = hittime;
-  }
-
-
-  public java.sql.Timestamp getAssigntime() {
-    return assigntime;
-  }
-
-  public void setAssigntime(java.sql.Timestamp assigntime) {
-    this.assigntime = assigntime;
-  }
-
-
-  public String getInspectionuser1Number() {
-    return inspectionuser1Number;
-  }
-
-  public void setInspectionuser1Number(String inspectionuser1Number) {
-    this.inspectionuser1Number = inspectionuser1Number;
-  }
-
-
-  public String getInspectionuser1Name() {
-    return inspectionuser1Name;
-  }
-
-  public void setInspectionuser1Name(String inspectionuser1Name) {
-    this.inspectionuser1Name = inspectionuser1Name;
-  }
-
-
-  public String getInspectionuser2Number() {
-    return inspectionuser2Number;
-  }
-
-  public void setInspectionuser2Number(String inspectionuser2Number) {
-    this.inspectionuser2Number = inspectionuser2Number;
-  }
-
-
-  public String getInspectionuser2Name() {
-    return inspectionuser2Name;
-  }
-
-  public void setInspectionuser2Name(String inspectionuser2Name) {
-    this.inspectionuser2Name = inspectionuser2Name;
-  }
-
-
-  public String getCheckusernumber() {
-    return checkusernumber;
-  }
-
-  public void setCheckusernumber(String checkusernumber) {
-    this.checkusernumber = checkusernumber;
-  }
-
-
-  public String getCheckusername() {
-    return checkusername;
-  }
-
-  public void setCheckusername(String checkusername) {
-    this.checkusername = checkusername;
-  }
-
-
-  public String getCtrlDepartment() {
-    return ctrlDepartment;
-  }
-
-  public void setCtrlDepartment(String ctrlDepartment) {
-    this.ctrlDepartment = ctrlDepartment;
-  }
-
-
-  public String getCtrlPerson() {
-    return ctrlPerson;
-  }
-
-  public void setCtrlPerson(String ctrlPerson) {
-    this.ctrlPerson = ctrlPerson;
-  }
-
-
-  public String getCtrlObjectId() {
-    return ctrlObjectId;
-  }
-
-  public void setCtrlObjectId(String ctrlObjectId) {
-    this.ctrlObjectId = ctrlObjectId;
-  }
-
-
-  public String getCtrlReq() {
-    return ctrlReq;
-  }
-
-  public void setCtrlReq(String ctrlReq) {
-    this.ctrlReq = ctrlReq;
-  }
-
 }

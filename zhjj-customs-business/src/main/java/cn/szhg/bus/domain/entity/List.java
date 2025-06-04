@@ -1,667 +1,211 @@
-package com.sample;
+package cn.szhg.bus.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
+@Data
+@EqualsAndHashCode(callSuper = false)
+@Accessors(chain = true)
+@TableName("list")
 public class List {
 
+  @TableId(value = "ENTRY_ID", type = IdType.INPUT)
   private String entryId;
+
+  @TableField("G_NO")
   private double gNo;
+
+  @TableField("CODE_TS")
   private String codeTs;
+
+  @TableField("G_NAME")
   private String gName;
+
+  @TableField("G_MODEL")
   private String gModel;
+
+  @TableField("ORIGIN_COUNTRY")
   private String originCountry;
+
+  @TableField("CONTR_ITEM")
   private double contrItem;
+
+  @TableField("TRADE_CURR")
   private String tradeCurr;
+
+  @TableField("EXCHANGE_RATE")
   private double exchangeRate;
+
+  @TableField("DECL_PRICE")
   private double declPrice;
+
+  @TableField("DECL_TOTAL")
   private double declTotal;
+
+  @TableField("DUTY_MODE")
   private String dutyMode;
+
+  @TableField("G_QTY")
   private double gQty;
+
+  @TableField("G_UNIT")
   private String gUnit;
+
+  @TableField("QTY_1")
   private double qty1;
+
+  @TableField("UNIT_1")
   private String unit1;
+
+  @TableField("QTY_2")
   private double qty2;
+
+  @TableField("UNIT_2")
   private String unit2;
+
+  @TableField("TRADE_TOTAL")
   private double tradeTotal;
+
+  @TableField("RMB_PRICE")
   private double rmbPrice;
+
+  @TableField("USD_PRICE")
   private double usdPrice;
+
+  @TableField("DUTY_VALUE")
   private double dutyValue;
+
+  @TableField("WORK_USD")
   private double workUsd;
+
+  @TableField("CLASS_MARK")
   private String classMark;
+
+  @TableField("G_CERT_FLAG")
   private String gCertFlag;
+
+  @TableField("TARIFF_MARK")
   private String tariffMark;
+
+  @TableField("DUTY_TYPE")
   private String dutyType;
+
+  @TableField("REAL_DUTY")
   private double realDuty;
+
+  @TableField("DUTY_CUT")
   private double dutyCut;
+
+  @TableField("DUTY_RATE")
   private double dutyRate;
+
+  @TableField("D_RATE")
   private double dRate;
+
+  @TableField("QTY_DUTY_RATE")
   private double qtyDutyRate;
+
+  @TableField("QTY_D_RATE")
   private double qtyDRate;
+
+  @TableField("TAX_TYPE")
   private String taxType;
+
+  @TableField("REAL_TAX")
   private double realTax;
+
+  @TableField("TAX_CUT")
   private double taxCut;
+
+  @TableField("TAX_RATE")
   private double taxRate;
+
+  @TableField("T_RATE")
   private double tRate;
+
+  @TableField("QTY_TAX_RATE")
   private double qtyTaxRate;
+
+  @TableField("REG_TYPE")
   private String regType;
+
+  @TableField("REAL_REG")
   private double realReg;
+
+  @TableField("REG_CUT")
   private double regCut;
+
+  @TableField("REG_RATE")
   private double regRate;
+
+  @TableField("R_RATE")
   private double rRate;
+
+  @TableField("QTY_REG_RATE")
   private double qtyRegRate;
+
+  @TableField("QTY_R_RATE")
   private double qtyRRate;
+
+  @TableField("REAL_ANTI")
   private double realAnti;
+
+  @TableField("ANTI_RATE")
   private double antiRate;
+
+  @TableField("A_RATE")
   private double aRate;
+
+  @TableField("QTY_ANTI_RATE")
   private double qtyAntiRate;
+
+  @TableField("PRDT_NO")
   private String prdtNo;
+
+  @TableField("GOODS_ID")
   private String goodsId;
+
+  @TableField("DECL_CODE_TS")
   private String declCodeTs;
+
+  @TableField("AGREEMENT_ID")
   private String agreementId;
+
+  @TableField("REAL_RSV1")
   private double realRsv1;
+
+  @TableField("R1_RATE")
   private double r1Rate;
+
+  @TableField("REAL_RSV2")
   private double realRsv2;
+
+  @TableField("RSV2_CUT")
   private double rsv2Cut;
+
+  @TableField("OP_TIME")
   private String opTime;
+
+  @TableField("LIST_IS_DELETE")
   private long listIsDelete;
+
+  @TableField("ENTRY_YEAR")
   private String entryYear;
+
+  @TableField("G_UNIT_CN")
   private String gUnitCn;
+
+  @TableField("UNIT_1_CN")
   private String unit1Cn;
+
+  @TableField("UNIT_2_CN")
   private String unit2Cn;
+
+  @TableField("ORIGIN_COUNTRY_CN")
   private String originCountryCn;
+
+  @TableField("TRADE_CURR_CN")
   private String tradeCurrCn;
-
-
-  public String getEntryId() {
-    return entryId;
-  }
-
-  public void setEntryId(String entryId) {
-    this.entryId = entryId;
-  }
-
-
-  public double getGNo() {
-    return gNo;
-  }
-
-  public void setGNo(double gNo) {
-    this.gNo = gNo;
-  }
-
-
-  public String getCodeTs() {
-    return codeTs;
-  }
-
-  public void setCodeTs(String codeTs) {
-    this.codeTs = codeTs;
-  }
-
-
-  public String getGName() {
-    return gName;
-  }
-
-  public void setGName(String gName) {
-    this.gName = gName;
-  }
-
-
-  public String getGModel() {
-    return gModel;
-  }
-
-  public void setGModel(String gModel) {
-    this.gModel = gModel;
-  }
-
-
-  public String getOriginCountry() {
-    return originCountry;
-  }
-
-  public void setOriginCountry(String originCountry) {
-    this.originCountry = originCountry;
-  }
-
-
-  public double getContrItem() {
-    return contrItem;
-  }
-
-  public void setContrItem(double contrItem) {
-    this.contrItem = contrItem;
-  }
-
-
-  public String getTradeCurr() {
-    return tradeCurr;
-  }
-
-  public void setTradeCurr(String tradeCurr) {
-    this.tradeCurr = tradeCurr;
-  }
-
-
-  public double getExchangeRate() {
-    return exchangeRate;
-  }
-
-  public void setExchangeRate(double exchangeRate) {
-    this.exchangeRate = exchangeRate;
-  }
-
-
-  public double getDeclPrice() {
-    return declPrice;
-  }
-
-  public void setDeclPrice(double declPrice) {
-    this.declPrice = declPrice;
-  }
-
-
-  public double getDeclTotal() {
-    return declTotal;
-  }
-
-  public void setDeclTotal(double declTotal) {
-    this.declTotal = declTotal;
-  }
-
-
-  public String getDutyMode() {
-    return dutyMode;
-  }
-
-  public void setDutyMode(String dutyMode) {
-    this.dutyMode = dutyMode;
-  }
-
-
-  public double getGQty() {
-    return gQty;
-  }
-
-  public void setGQty(double gQty) {
-    this.gQty = gQty;
-  }
-
-
-  public String getGUnit() {
-    return gUnit;
-  }
-
-  public void setGUnit(String gUnit) {
-    this.gUnit = gUnit;
-  }
-
-
-  public double getQty1() {
-    return qty1;
-  }
-
-  public void setQty1(double qty1) {
-    this.qty1 = qty1;
-  }
-
-
-  public String getUnit1() {
-    return unit1;
-  }
-
-  public void setUnit1(String unit1) {
-    this.unit1 = unit1;
-  }
-
-
-  public double getQty2() {
-    return qty2;
-  }
-
-  public void setQty2(double qty2) {
-    this.qty2 = qty2;
-  }
-
-
-  public String getUnit2() {
-    return unit2;
-  }
-
-  public void setUnit2(String unit2) {
-    this.unit2 = unit2;
-  }
-
-
-  public double getTradeTotal() {
-    return tradeTotal;
-  }
-
-  public void setTradeTotal(double tradeTotal) {
-    this.tradeTotal = tradeTotal;
-  }
-
-
-  public double getRmbPrice() {
-    return rmbPrice;
-  }
-
-  public void setRmbPrice(double rmbPrice) {
-    this.rmbPrice = rmbPrice;
-  }
-
-
-  public double getUsdPrice() {
-    return usdPrice;
-  }
-
-  public void setUsdPrice(double usdPrice) {
-    this.usdPrice = usdPrice;
-  }
-
-
-  public double getDutyValue() {
-    return dutyValue;
-  }
-
-  public void setDutyValue(double dutyValue) {
-    this.dutyValue = dutyValue;
-  }
-
-
-  public double getWorkUsd() {
-    return workUsd;
-  }
-
-  public void setWorkUsd(double workUsd) {
-    this.workUsd = workUsd;
-  }
-
-
-  public String getClassMark() {
-    return classMark;
-  }
-
-  public void setClassMark(String classMark) {
-    this.classMark = classMark;
-  }
-
-
-  public String getGCertFlag() {
-    return gCertFlag;
-  }
-
-  public void setGCertFlag(String gCertFlag) {
-    this.gCertFlag = gCertFlag;
-  }
-
-
-  public String getTariffMark() {
-    return tariffMark;
-  }
-
-  public void setTariffMark(String tariffMark) {
-    this.tariffMark = tariffMark;
-  }
-
-
-  public String getDutyType() {
-    return dutyType;
-  }
-
-  public void setDutyType(String dutyType) {
-    this.dutyType = dutyType;
-  }
-
-
-  public double getRealDuty() {
-    return realDuty;
-  }
-
-  public void setRealDuty(double realDuty) {
-    this.realDuty = realDuty;
-  }
-
-
-  public double getDutyCut() {
-    return dutyCut;
-  }
-
-  public void setDutyCut(double dutyCut) {
-    this.dutyCut = dutyCut;
-  }
-
-
-  public double getDutyRate() {
-    return dutyRate;
-  }
-
-  public void setDutyRate(double dutyRate) {
-    this.dutyRate = dutyRate;
-  }
-
-
-  public double getDRate() {
-    return dRate;
-  }
-
-  public void setDRate(double dRate) {
-    this.dRate = dRate;
-  }
-
-
-  public double getQtyDutyRate() {
-    return qtyDutyRate;
-  }
-
-  public void setQtyDutyRate(double qtyDutyRate) {
-    this.qtyDutyRate = qtyDutyRate;
-  }
-
-
-  public double getQtyDRate() {
-    return qtyDRate;
-  }
-
-  public void setQtyDRate(double qtyDRate) {
-    this.qtyDRate = qtyDRate;
-  }
-
-
-  public String getTaxType() {
-    return taxType;
-  }
-
-  public void setTaxType(String taxType) {
-    this.taxType = taxType;
-  }
-
-
-  public double getRealTax() {
-    return realTax;
-  }
-
-  public void setRealTax(double realTax) {
-    this.realTax = realTax;
-  }
-
-
-  public double getTaxCut() {
-    return taxCut;
-  }
-
-  public void setTaxCut(double taxCut) {
-    this.taxCut = taxCut;
-  }
-
-
-  public double getTaxRate() {
-    return taxRate;
-  }
-
-  public void setTaxRate(double taxRate) {
-    this.taxRate = taxRate;
-  }
-
-
-  public double getTRate() {
-    return tRate;
-  }
-
-  public void setTRate(double tRate) {
-    this.tRate = tRate;
-  }
-
-
-  public double getQtyTaxRate() {
-    return qtyTaxRate;
-  }
-
-  public void setQtyTaxRate(double qtyTaxRate) {
-    this.qtyTaxRate = qtyTaxRate;
-  }
-
-
-  public String getRegType() {
-    return regType;
-  }
-
-  public void setRegType(String regType) {
-    this.regType = regType;
-  }
-
-
-  public double getRealReg() {
-    return realReg;
-  }
-
-  public void setRealReg(double realReg) {
-    this.realReg = realReg;
-  }
-
-
-  public double getRegCut() {
-    return regCut;
-  }
-
-  public void setRegCut(double regCut) {
-    this.regCut = regCut;
-  }
-
-
-  public double getRegRate() {
-    return regRate;
-  }
-
-  public void setRegRate(double regRate) {
-    this.regRate = regRate;
-  }
-
-
-  public double getRRate() {
-    return rRate;
-  }
-
-  public void setRRate(double rRate) {
-    this.rRate = rRate;
-  }
-
-
-  public double getQtyRegRate() {
-    return qtyRegRate;
-  }
-
-  public void setQtyRegRate(double qtyRegRate) {
-    this.qtyRegRate = qtyRegRate;
-  }
-
-
-  public double getQtyRRate() {
-    return qtyRRate;
-  }
-
-  public void setQtyRRate(double qtyRRate) {
-    this.qtyRRate = qtyRRate;
-  }
-
-
-  public double getRealAnti() {
-    return realAnti;
-  }
-
-  public void setRealAnti(double realAnti) {
-    this.realAnti = realAnti;
-  }
-
-
-  public double getAntiRate() {
-    return antiRate;
-  }
-
-  public void setAntiRate(double antiRate) {
-    this.antiRate = antiRate;
-  }
-
-
-  public double getARate() {
-    return aRate;
-  }
-
-  public void setARate(double aRate) {
-    this.aRate = aRate;
-  }
-
-
-  public double getQtyAntiRate() {
-    return qtyAntiRate;
-  }
-
-  public void setQtyAntiRate(double qtyAntiRate) {
-    this.qtyAntiRate = qtyAntiRate;
-  }
-
-
-  public String getPrdtNo() {
-    return prdtNo;
-  }
-
-  public void setPrdtNo(String prdtNo) {
-    this.prdtNo = prdtNo;
-  }
-
-
-  public String getGoodsId() {
-    return goodsId;
-  }
-
-  public void setGoodsId(String goodsId) {
-    this.goodsId = goodsId;
-  }
-
-
-  public String getDeclCodeTs() {
-    return declCodeTs;
-  }
-
-  public void setDeclCodeTs(String declCodeTs) {
-    this.declCodeTs = declCodeTs;
-  }
-
-
-  public String getAgreementId() {
-    return agreementId;
-  }
-
-  public void setAgreementId(String agreementId) {
-    this.agreementId = agreementId;
-  }
-
-
-  public double getRealRsv1() {
-    return realRsv1;
-  }
-
-  public void setRealRsv1(double realRsv1) {
-    this.realRsv1 = realRsv1;
-  }
-
-
-  public double getR1Rate() {
-    return r1Rate;
-  }
-
-  public void setR1Rate(double r1Rate) {
-    this.r1Rate = r1Rate;
-  }
-
-
-  public double getRealRsv2() {
-    return realRsv2;
-  }
-
-  public void setRealRsv2(double realRsv2) {
-    this.realRsv2 = realRsv2;
-  }
-
-
-  public double getRsv2Cut() {
-    return rsv2Cut;
-  }
-
-  public void setRsv2Cut(double rsv2Cut) {
-    this.rsv2Cut = rsv2Cut;
-  }
-
-
-  public String getOpTime() {
-    return opTime;
-  }
-
-  public void setOpTime(String opTime) {
-    this.opTime = opTime;
-  }
-
-
-  public long getListIsDelete() {
-    return listIsDelete;
-  }
-
-  public void setListIsDelete(long listIsDelete) {
-    this.listIsDelete = listIsDelete;
-  }
-
-
-  public String getEntryYear() {
-    return entryYear;
-  }
-
-  public void setEntryYear(String entryYear) {
-    this.entryYear = entryYear;
-  }
-
-
-  public String getGUnitCn() {
-    return gUnitCn;
-  }
-
-  public void setGUnitCn(String gUnitCn) {
-    this.gUnitCn = gUnitCn;
-  }
-
-
-  public String getUnit1Cn() {
-    return unit1Cn;
-  }
-
-  public void setUnit1Cn(String unit1Cn) {
-    this.unit1Cn = unit1Cn;
-  }
-
-
-  public String getUnit2Cn() {
-    return unit2Cn;
-  }
-
-  public void setUnit2Cn(String unit2Cn) {
-    this.unit2Cn = unit2Cn;
-  }
-
-
-  public String getOriginCountryCn() {
-    return originCountryCn;
-  }
-
-  public void setOriginCountryCn(String originCountryCn) {
-    this.originCountryCn = originCountryCn;
-  }
-
-
-  public String getTradeCurrCn() {
-    return tradeCurrCn;
-  }
-
-  public void setTradeCurrCn(String tradeCurrCn) {
-    this.tradeCurrCn = tradeCurrCn;
-  }
-
 }
