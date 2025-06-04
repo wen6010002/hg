@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.TravelFacadeMapper">
+
+
+    <select id="selectLicense" resultType="java.lang.String">
+        select
+            concat(ve_from,' ',ve_owner_name) as ve_from
+        from
+            passenger_vehicle_info
+        where
+            domestic_lisence_no = #{license}
+    </select>
+
+
+</mapper>
