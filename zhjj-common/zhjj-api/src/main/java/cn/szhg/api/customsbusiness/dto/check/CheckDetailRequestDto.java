@@ -1,4 +1,4 @@
-package cn.szhg.api.entity;
+package cn.szhg.api.customsbusiness.dto.check;
 
 import lombok.Data;
 

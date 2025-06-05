@@ -1,4 +1,4 @@
-package cn.szhg.api.entity;
+package cn.szhg.api.customsbusiness.vo.check;
 
 
 import lombok.Data;
@@ -6,7 +6,7 @@ import lombok.Data;
  * 查验统一回参
  */
 @Data
-public class CheckDetailRequestVo {
+public class CheckDetailResponseVo {
 
 
     /** 报关单号 */

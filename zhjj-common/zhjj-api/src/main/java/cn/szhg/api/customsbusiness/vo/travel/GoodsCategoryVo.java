@@ -1,12 +1,16 @@
-package cn.szhg.api.customsbusiness.vo;
+package cn.szhg.api.customsbusiness.vo.travel;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class GoodsCategoryVo implements Serializable {
 
     /** 线索号 */

@@ -2,8 +2,8 @@ package cn.szhg.api.customsbusiness.service;
 
 
 
-import cn.szhg.api.entity.CheckDetailGoodsVo;
-import cn.szhg.api.entity.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 
 import java.util.List;
 
@@ -21,10 +21,9 @@ public interface CheckFacadeService {
 
     /**
      * 连续跟科详情页
-     *
      * @return
      */
-     List<CheckDetailGoodsVo>   getDetail(CheckDetailRequestDto checkDetailRequestDto);
+     List<CheckDetailResponseVo>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
 
 
 }
