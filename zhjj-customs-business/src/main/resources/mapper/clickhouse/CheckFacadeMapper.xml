@@ -25,8 +25,7 @@
         ENTRY_ID AS entryId,
         MANIFEST_ID AS manifestId,
         VE_LICENSE_NO_FULL AS veLicense,
-        CASE
-        WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
+        CASE WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
         ELSE '未查验'
         END AS inspectionRecordNo,
         TRADE_MODE_CN AS tradeModeCn,
@@ -36,33 +35,14 @@
         WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
         ELSE '未查验'
         END AS checkResult,
-        CASE
-        WHEN ASSIGN_DEPT_NAME IS NOT NULL THEN ASSIGN_DEPT_NAME
-        ELSE DUTY_DEPT
-        END AS dutyDept,
+        DUTY_DEPT AS dutyDept,
         I_DATE AS iEDate
         FROM gbase.head_manifest_exam
         WHERE I_E_PORT = #{dto.customsCode}
-        AND I_E_FLAG = #{dto.flag}
-        <where>
-              <if test="dto.entityType == 'TRADE_CO' and dto.entityName != null and dto.entityName != ''">
-                  AND TRADE_CO = #{dto.entityName}
-              </if>
-              <if test="dto.entityType == 'AGENT_CODE' and dto.entityName != null and dto.entityName != ''">
-                  AND AGENT_CODE = #{dto.entityName}
-              </if>
-              <if test="dto.entityType == 'VE_LICENSE_NO_FULL' and dto.entityName != null and dto.entityName != ''">
-                  AND VE_LICENSE_NO_FULL = #{dto.entityName}
-              </if>
-              <if test="dto.entityType == 'TRADE_VT_CODE' and dto.entityName != null and dto.entityName != ''">
-                  AND TRADE_VT_CODE = #{dto.entityName}
-              </if>
-              <if test="dto.entityType == 'AGENT_VT_CODE' and dto.entityName != null and dto.entityName != ''">
-                  AND AGENT_VT_CODE = #{dto.entityName}
-              </if>
-          </where>
-        AND TRAF_MODE_CN = '公路运输'
-        AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+          AND I_E_FLAG = #{dto.flag}
+          AND ${dto.entityType} = #{dto.entityName}
+          AND TRAF_MODE_CN = '公路运输'
+          AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
         ORDER BY I_DATE
     </select>
 
@@ -71,20 +51,14 @@
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
-            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            BILL_NO AS billNo,
             TRAF_MODE_CN AS trafModeCn,
             AGENT_NAME AS agentName,
             TRADE_NAME AS tradeName,
             OWNER_NAME AS ownerName
         FROM gbase.head_manifest_exam
-        WHERE INSPECTION_RECORD_NO = #{dto.recordNo}
+        WHERE INSPECTION_RECORD_NO = #{recordNo}
     </select>
-
-  <!--  <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-
-    </select>-->
-
-
 
 
 </mapper>

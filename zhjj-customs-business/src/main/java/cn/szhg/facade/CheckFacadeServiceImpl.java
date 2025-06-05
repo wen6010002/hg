@@ -43,16 +43,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
 
     @Override
-    public IPage<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto, int pageNum, int pageSize) {
-        Page<CheckDetailResponseVo> res=new Page<>(pageNum,pageSize);
-        List<CheckDetailResponseVo>list= checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto);
-        res.setRecords(list);
-        res.setSize(list.size());
-        return res;
+    public List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo());
     }
-
-    /*@Override
-    public List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectCheckFocusDetail(checkDetailRequestDto);
-    }*/
 }
