@@ -4,7 +4,9 @@ package cn.szhg.api.customsbusiness.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 
 import java.util.List;
@@ -44,4 +46,13 @@ public interface CheckFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+
+    /**
+     * 获取解控前删单模型详情数据
+     * @param checkDetailRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(CheckDetailRequestDto checkDetailRequestDto,int pageNum,int pageSize);
 }

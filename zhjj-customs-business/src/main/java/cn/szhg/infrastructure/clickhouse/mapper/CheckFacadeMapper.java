@@ -6,9 +6,11 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.entity.HeadManifestExamEntity;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -30,4 +32,9 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     List<CheckDetailResponseVo> selectCheckFocusDetail5316(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckDetailResponseVo> selectControlDeleteOrderDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+
+
+    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailWorkFlowVo> page,@Param("recordNo") String recordNo);
 }
