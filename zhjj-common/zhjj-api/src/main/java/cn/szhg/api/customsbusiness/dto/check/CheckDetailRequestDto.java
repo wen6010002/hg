@@ -1,5 +1,6 @@
 package cn.szhg.api.customsbusiness.dto.check;
 
+import lombok.Builder;
 import lombok.Data;
 
 

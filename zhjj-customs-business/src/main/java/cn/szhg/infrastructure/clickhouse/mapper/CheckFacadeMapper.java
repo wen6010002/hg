@@ -2,8 +2,9 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.entity.HeadManifestExamEntity;
 
@@ -21,4 +22,8 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
 
     List<CheckDetailResponseVo> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    /*List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);*/
 }
