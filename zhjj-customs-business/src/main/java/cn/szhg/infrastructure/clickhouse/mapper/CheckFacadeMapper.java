@@ -2,8 +2,9 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 
-import cn.szhg.api.entity.CheckDetailGoodsVo;
-import cn.szhg.api.entity.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.entity.HeadManifestExamEntity;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -19,5 +20,5 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     Integer selectPersonName();
 
 
-    List<CheckDetailGoodsVo> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<CheckDetailResponseVo> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 }

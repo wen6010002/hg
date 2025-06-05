@@ -1,12 +1,9 @@
 package cn.szhg.facade;
 
-import cn.szhg.api.entity.CheckDetailGoodsVo;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 

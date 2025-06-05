@@ -20,7 +20,7 @@
         select count(distinct ENTRY_ID) from gbase.head_manifest_exam
     </select>
 
-    <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.entity.CheckDetailGoodsVo">
+    <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT DISTINCT
         ENTRY_ID AS entry_id,
         MANIFEST_ID AS manifest_id,

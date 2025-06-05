@@ -11,11 +11,43 @@
         where
             domestic_lisence_no = #{license}
     </select>
-    <select id="selectGoodsCategory" resultType="cn.szhg.api.customsbusiness.vo.GoodsCategoryVo">
+    <select id="selectGoodsCategory" resultType="cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo">
         select CATEGORY_CODE as categoryCode,CATEGORY_NAME as categoryName
         from xlk_category_rate
         group by CATEGORY_CODE,CATEGORY_NAME
         order by CATEGORY_CODE
+    </select>
+    <select id="selectTravelHall" resultType="cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo">
+        select distinct
+        unique_pass_id as uniquePassId,pass_id as passId,id_from as idFrom,pass_name as passName,
+        birth_date as birthDate,cert_type as certType,
+        arrayStringConcat(groupUniqArray(cert_no),',') as certNo
+        from passenger_ie_unique
+        <where>
+            <if test="dto.members != null and dto.members != ''">
+                and concat(pass_name, '_', toString(birth_date)) in
+                <foreach item="item" index="index" collection="dto.members.split(',')" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.customsName != null and dto.customsName != ''">
+                and customs_name = #{dto.customsName}
+            </if>
+            <if test="dto.locationName != null and dto.locationName != ''">
+                and location_name = #{dto.locationName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and pass_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and pass_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
+            </if>
+        </where>
+        group by unique_pass_id,pass_id,id_from,pass_name,birth_date,cert_type
+        order by pass_name
     </select>
 
 

@@ -1,8 +1,10 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
-import cn.szhg.api.customsbusiness.vo.GoodsCategoryVo;
+import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.infrastructure.clickhouse.mapper.TravelFacadeMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,5 +34,10 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     @Override
     public List<GoodsCategoryVo> selectGoodsCategory() {
         return travelFacadeMapper.selectGoodsCategory();
+    }
+
+    @Override
+    public List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto) {
+        return travelFacadeMapper.selectTravelHall(travelHallDetailDto);
     }
 }

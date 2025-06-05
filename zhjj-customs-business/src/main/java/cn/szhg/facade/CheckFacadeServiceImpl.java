@@ -2,12 +2,12 @@ package cn.szhg.facade;
 
 
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.entity.CheckDetailGoodsVo;
-import cn.szhg.api.entity.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -34,19 +34,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailGoodsVo> getDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        List<CheckDetailGoodsVo> checkDetailGoodsVo=checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
-        if(checkDetailGoodsVo==null||checkDetailGoodsVo.size()==0){
-            System.out.println("查询结果为空");
-        }
-        for(CheckDetailGoodsVo checkDetailGoodsVo1:checkDetailGoodsVo){
-            System.out.println(checkDetailGoodsVo1);
-        }
-        return checkDetailGoodsVo;
-    }
-
-    @Override
-    public void getCheckDetail() {
-
+    public List<CheckDetailResponseVo> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
     }
 }
