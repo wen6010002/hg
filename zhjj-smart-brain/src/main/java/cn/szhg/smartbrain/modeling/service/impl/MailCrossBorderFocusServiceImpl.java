@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.MailFacadeService;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -10,6 +13,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MailCrossBorderFo
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +30,9 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
 
     @Autowired
     private MailCrossBorderFocusMapper mailCrossBorderFocusMapper;
+
+    @Autowired
+    private MailFacadeService mailFacadeService;
 
     @Override
     public Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto) {
@@ -80,5 +87,10 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<MailDetailResponseVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return mailFacadeService.selectMailFocusDetail(checkDetailRequestDto);
     }
 }
