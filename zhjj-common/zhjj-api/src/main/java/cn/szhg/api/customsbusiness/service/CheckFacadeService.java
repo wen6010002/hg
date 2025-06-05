@@ -4,6 +4,7 @@ package cn.szhg.api.customsbusiness.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 
 
 import java.util.List;
@@ -30,4 +31,7 @@ public interface CheckFacadeService {
      * 获取中控未查验模型详情数据
      */
     List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+
 }

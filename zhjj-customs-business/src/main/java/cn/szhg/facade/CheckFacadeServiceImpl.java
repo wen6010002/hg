@@ -46,4 +46,15 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     public List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo());
     }
+
+    @Override
+    public List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+            return checkFacadeMapper.selectCheckFocusDetail5013(checkDetailRequestDto);
+
+        }
+        else{
+            return checkFacadeMapper.selectCheckFocusDetail(checkDetailRequestDto);
+        }
+    }
 }
