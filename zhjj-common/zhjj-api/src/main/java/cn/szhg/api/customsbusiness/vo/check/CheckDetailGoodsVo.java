@@ -1,13 +1,19 @@
 package cn.szhg.api.customsbusiness.vo.check;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
 
 /**
  * 申报统一回参
  */
 @Data
-public class CheckDetailGoodsVo {
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckDetailGoodsVo implements Serializable {
 
     /** 商品序号 */
     private String goodsNo;

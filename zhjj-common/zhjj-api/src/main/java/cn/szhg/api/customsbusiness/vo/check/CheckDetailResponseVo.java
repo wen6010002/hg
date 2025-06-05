@@ -2,11 +2,14 @@ package cn.szhg.api.customsbusiness.vo.check;
 
 
 import lombok.Data;
+
+import java.io.Serializable;
+
 /**
  * 查验统一回参
  */
 @Data
-public class CheckDetailResponseVo {
+public class CheckDetailResponseVo implements Serializable {
 
 
     /** 报关单号 */
@@ -17,6 +20,9 @@ public class CheckDetailResponseVo {
 
     /** 查验任务单号 */
     private String inspectionRecordNo;
+
+    /** 提运单号 */
+    private String billNo;
 
     /** 运输方式 */
     private String trafModeCn;

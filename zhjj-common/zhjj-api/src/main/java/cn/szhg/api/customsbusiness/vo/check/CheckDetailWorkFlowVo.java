@@ -1,13 +1,19 @@
 package cn.szhg.api.customsbusiness.vo.check;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
 
 /**
  * 查验流程日志统一回参
  */
 @Data
-public class CheckDetailWorkFlowVo {
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckDetailWorkFlowVo implements Serializable {
 
     /** 任务类型 */
     private String taskType;

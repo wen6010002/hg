@@ -1,13 +1,19 @@
 package cn.szhg.api.customsbusiness.vo.check;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
 
 /**
  * 实验室信息统一回参
  */
 @Data
-public class CheckDetailLabVo {
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckDetailLabVo implements Serializable {
 
     /** 业务类型 */
     private String serviceType;

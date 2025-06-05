@@ -1,14 +1,20 @@
 package cn.szhg.api.customsbusiness.dto.check;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
 
 
 /**
  * 查验监督统一入参
  */
 @Data
-public class CheckDetailRequestDto {
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckDetailRequestDto implements Serializable {
 
 
     /** 问题主体 */
