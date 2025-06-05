@@ -34,5 +34,9 @@ public class TravelHallVo extends ModelHomeVo {
     @TableField(value = "concentration")
     private String concentration;
 
+    /** 团伙 */
+    @TableField(value = "members")
+    private String members;
+
 }
 

@@ -1,6 +1,6 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
-import cn.szhg.api.customsbusiness.vo.GoodsCategoryVo;
+import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

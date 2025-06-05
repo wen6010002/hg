@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.travel;
 
 
+import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
+import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.service.TravelHallService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class TravelHallController {
     @GetMapping ("/getTravelHallTop")
     public ResponseEntity<DataTopVo> getTravelHallTop() {
         return ResponseEntity.ok(travelHallService.getTravelHallTop());
+    }
+
+    /**
+     * 旅检大厅详情页
+     * @return
+     */
+    @PostMapping ("/queryTravelHallDetail")
+    public ResponseEntity<List<TravelHallDetailVo>> queryTravelHallDetail(@RequestBody TravelHallDetailDto travelHallDetailDto) {
+        return ResponseEntity.ok(travelHallService.queryTravelHallDetail(travelHallDetailDto));
     }
 }

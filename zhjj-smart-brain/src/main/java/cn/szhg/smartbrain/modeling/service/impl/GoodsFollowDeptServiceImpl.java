@@ -1,6 +1,10 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
@@ -26,6 +30,9 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
     @Autowired
     private GoodsFollowDeptMapper goodsFollowDeptMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
     @Override
     public Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, GoodsFollowDeptRequestDto goodsFollowDeptRequestDto) {
         if (goodsFollowDeptRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -80,6 +87,11 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
         return allCluesEntityNew;
 
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryGoodsFollowDeptDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
     }
 
 }

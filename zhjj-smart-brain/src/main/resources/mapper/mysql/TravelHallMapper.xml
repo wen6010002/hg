@@ -11,13 +11,14 @@
         <result property="totalCount" column="total_count" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="count" column="count" jdbcType="VARCHAR"/>
+        <result property="members" column="members" jdbcType="VARCHAR"/>
         <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
         <result property="operator" column="operator" jdbcType="VARCHAR"/>
         <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
     </resultMap>
     <sql id="selectTravelHallVo">
-        select id,i_e_flag, DATE(create_time) as create_time,duty_dept,customs_code,active,operator,team_size,
+        select id,i_e_flag, DATE(create_time) as create_time,duty_dept,customs_code,active,operator,team_size,members,
             total_count,count,concentration,concat(DATE(start_time),'~',DATE(end_time)) as problem_time
         from zhjj_analysis_result.boatman_clue
     </sql>
