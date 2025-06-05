@@ -60,7 +60,7 @@
         WHERE INSPECTION_RECORD_NO = #{recordNo}
     </select>
 
-    <select id="selectCheckFocusDetail5013" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
@@ -84,7 +84,7 @@
             GLOBAL RIGHT JOIN
         (SELECT agent_name AS AGENT_NAME, agent_vt_code
          FROM mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
-         WHERE agent_vt_code = #{dto.entityType}) t2
+         WHERE agent_vt_code = #{dto.entityName}) t2
         ON t1.AGENT_NAME = t2.AGENT_NAME
         WHERE
             CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}

@@ -32,6 +32,10 @@ public interface CheckFacadeService {
      */
     List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+
+    /**
+     * 获取查验集中度模型详情数据
+     */
     List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
 }

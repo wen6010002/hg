@@ -1,7 +1,9 @@
 package cn.szhg.api.customsbusiness.vo.check;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -9,6 +11,8 @@ import java.io.Serializable;
  * 查验统一回参
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class CheckDetailResponseVo implements Serializable {
 
 
