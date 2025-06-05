@@ -37,4 +37,8 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
 
     Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailWorkFlowVo> page,@Param("recordNo") String recordNo);
+
+    List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+
+    Page<CheckDetailWorkFlowVo> selectCheckRecordAbnormalWorkflow(Page<CheckDetailWorkFlowVo> page, @Param("recordNo") String recordNo);
 }
