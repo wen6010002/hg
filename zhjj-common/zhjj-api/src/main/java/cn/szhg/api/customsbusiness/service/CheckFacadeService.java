@@ -38,4 +38,10 @@ public interface CheckFacadeService {
      */
     List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 获取查验改派集中度模型详情数据
+     * @param checkDetailRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 }

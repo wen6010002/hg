@@ -128,9 +128,41 @@
         AND ${dto.entityType} = #{dto.entityName}
         AND I_E_FLAG = #{dto.flag}
         AND MAN_RESULT_TOTAL IS NOT NULL
-       WHERE
         ORDER BY MAN_CHK_TIME_START, ENTRY_ID ASC
     </select>
+
+    <select id="selectModifyDistributionFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+        ENTRY_ID AS entryId,
+        MANIFEST_ID AS manifestId,
+        CM_CONTA_ID AS contaId,
+        VE_LICENSE_NO_FULL AS veLicense,
+        INSPECTION_RECORD_NO AS inspectionRecordNo,
+        TRAF_MODE_CN AS trafModeCn,
+        ASSIGN_DEPT_NAME AS assignDeptName,
+        toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+        concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+        concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+        concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+        CASE
+        WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+        WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+        WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+        ELSE '未知'
+        END AS checkResult
+        FROM head_manifest_exam
+        WHERE
+            CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND I_E_FLAG = #{dto.flag}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND ${dto.entityType} = #{dto.entityName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND REASSIGNMENT_COUNT >= 1
+            AND CM_WF_STATUS = '6'
+        ORDER BY MAN_CHK_TIME_START ASC
+    </select>
+
 
 
 

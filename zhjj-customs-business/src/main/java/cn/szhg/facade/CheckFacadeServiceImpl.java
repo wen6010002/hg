@@ -56,4 +56,9 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
             return checkFacadeMapper.selectCheckFocusDetail(checkDetailRequestDto);
         }
     }
+
+    @Override
+    public List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectModifyDistributionFocusDetail(checkDetailRequestDto);
+    }
 }
