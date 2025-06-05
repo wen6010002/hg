@@ -24,7 +24,7 @@ public class PassengerIeUniqueServiceImpl extends ServiceImpl<PassengerIeUniqueM
     /**
      * 应用启动时自动查询并打印所有旅客出入境唯一性数据
      */
-    @PostConstruct
+    /*@PostConstruct
     public void printAllPassengerIeUniques() {
         log.info("开始查询所有旅客出入境唯一性数据...");
         List<PassengerIeUnique> passengerList = this.list();
@@ -48,5 +48,5 @@ public class PassengerIeUniqueServiceImpl extends ServiceImpl<PassengerIeUniqueM
                     passenger.getCustomsName());
         }
         log.info("旅客出入境唯一性数据查询打印完成");
-    }
+    }*/
 } 

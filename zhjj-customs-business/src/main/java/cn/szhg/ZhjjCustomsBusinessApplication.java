@@ -5,7 +5,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-@MapperScan
+//@MapperScan(basePackages = "cn.szhg.infrastructure.clickhouse.mapper")
 public class ZhjjCustomsBusinessApplication {
 
 

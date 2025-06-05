@@ -17,11 +17,11 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 @DubboService(version = "1.0.0")
-public class HeadManifestExamServiceImpl extends ServiceImpl<HeadManifestExamMapper, HeadManifestExam> implements HeadManifestExamService, org.springframework.beans.factory.InitializingBean {
+public class HeadManifestExamServiceImpl extends ServiceImpl<HeadManifestExamMapper, HeadManifestExam> implements HeadManifestExamService {
 
 
 
-    @Override
+  /*  @Override
     public void afterPropertiesSet() {
         System.out.println("开始执行自动查询...");
         LambdaQueryWrapper<HeadManifestExam> queryWrapper = new LambdaQueryWrapper<>();
@@ -29,5 +29,5 @@ public class HeadManifestExamServiceImpl extends ServiceImpl<HeadManifestExamMap
         System.out.println("查询到的数据条数：" + list.size());
         list.forEach(System.out::println);
         System.out.println("自动查询执行完成");
-    }
+    }*/
 }

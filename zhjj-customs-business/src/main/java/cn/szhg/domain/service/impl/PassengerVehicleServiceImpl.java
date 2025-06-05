@@ -24,7 +24,7 @@ public class PassengerVehicleServiceImpl extends ServiceImpl<PassengerVehicleMap
     /**
      * 应用启动时自动查询并打印所有旅客车辆数据
      */
-    @PostConstruct
+   /* @PostConstruct
     public void printAllPassengerVehicles() {
         log.info("开始查询所有旅客车辆数据...");
         List<PassengerVehicle> vehicleList = this.list();
@@ -48,5 +48,5 @@ public class PassengerVehicleServiceImpl extends ServiceImpl<PassengerVehicleMap
                     vehicle.getCustomsCode());
         }
         log.info("旅客车辆数据查询打印完成");
-    }
+    }*/
 } 

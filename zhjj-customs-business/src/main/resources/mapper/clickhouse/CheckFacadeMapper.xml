@@ -20,5 +20,53 @@
         select count(distinct ENTRY_ID) from gbase.head_manifest_exam
     </select>
 
+    <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.entity.CheckDetailGoodsVo">
+        SELECT DISTINCT
+        ENTRY_ID AS entry_id,
+        MANIFEST_ID AS manifest_id,
+        VE_LICENSE_NO_FULL AS car_code,
+        CASE
+        WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
+        ELSE '未查验'
+        END AS inspection_record_no,
+        TRADE_MODE_CN AS trade_type,
+        CASE
+        WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+        WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+        WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+        ELSE '未查验'
+        END AS check_result,
+        CASE
+        WHEN ASSIGN_DEPT_NAME IS NOT NULL THEN ASSIGN_DEPT_NAME
+        ELSE DUTY_DEPT
+        END AS duty_dept,
+        I_DATE AS pass_time
+        FROM head_manifest_exam
+        WHERE I_E_PORT = #{dto.customsCode}
+        AND I_E_FLAG = #{dto.flag}
+        <!-- 动态条件：根据 entityType 判断使用哪个字段 -->
+        <choose>
+            <when test="dto.entityType == 'TRADE_CO'">
+                AND TRADE_CO = #{dto.entityName}
+            </when>
+            <when test="dto.entityType == 'AGENT_CODE'">
+                AND AGENT_CODE = #{dto.entityName}
+            </when>
+            <when test="dto.entityType == 'VE_LICENSE_NO_FULL'">
+                AND VE_LICENSE_NO_FULL = #{dto.entityName}
+            </when>
+            <when test="dto.entityType == 'TRADE_VT_CODE'">
+                AND TRADE_VT_CODE = #{dto.entityName}
+            </when>
+            <when test="dto.entityType == 'AGENT_VT_CODE'">
+                AND AGENT_VT_CODE = #{dto.entityName}
+            </when>
+        </choose>
+        AND TRAF_MODE_CN = '公路运输'
+        AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        ORDER BY I_DATE
+    </select>
+
+
 
 </mapper>
