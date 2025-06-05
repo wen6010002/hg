@@ -6,8 +6,8 @@ public class EntityTypeMapperUtils {
     private static final Map<String, String> ENTITY_TYPE_MAPPING = new HashMap<>();
 
     static {
-        ENTITY_TYPE_MAPPING.put("申报单位", "AGENT_CODE");
-        ENTITY_TYPE_MAPPING.put("经营单位", "TRADE_CO");
+        ENTITY_TYPE_MAPPING.put("申报单位", "AGENT_NAME");
+        ENTITY_TYPE_MAPPING.put("经营单位", "TRADE_NAME");
         ENTITY_TYPE_MAPPING.put("车牌", "VE_LICENSE_NO_FULL");
         ENTITY_TYPE_MAPPING.put("经营虚拟实体", "TRADE_VT_CODE");
         ENTITY_TYPE_MAPPING.put("申报虚拟实体", "AGENT_VT_CODE");
