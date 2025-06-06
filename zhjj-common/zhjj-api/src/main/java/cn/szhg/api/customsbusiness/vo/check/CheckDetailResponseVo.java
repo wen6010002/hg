@@ -64,6 +64,12 @@ public class CheckDetailResponseVo implements Serializable {
     /** 车辆进场时间 */
     private String approachDate;
 
+    /** 进出境关区 */
+    private String iEPort;
+
+    /** 申报关区 */
+    private String declPortCn;
+
     /** 查验关区 */
     private String customsCode;
 
@@ -91,6 +97,26 @@ public class CheckDetailResponseVo implements Serializable {
     /** 查验结果 */
     private String checkResult;
 
+    /** 查验科室*/
+    private String manChkDeptName;
+
+    /** 进出境标志 */
+    private String flag;
+
+    /** 查验处理意见 */
+    private String manProcIdea;
+
+    /** 机件查验记录 */
+    private String checkChiefNotes;
+
+    /** 查验方式 */
+    private String cfCheckType;
+
+    /** 机件查验结果 */
+    private String macCheckResult;
+
+    /** 查验指令备注 */
+    private String remark;
 
 }
 
