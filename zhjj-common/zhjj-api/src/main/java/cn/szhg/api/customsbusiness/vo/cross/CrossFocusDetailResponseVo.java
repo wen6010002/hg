@@ -8,12 +8,12 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * 跨境电商详情回参
+ * 跨境电商查验集中度详情回参
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CrossDetailResponseVo implements Serializable {
+public class CrossFocusDetailResponseVo implements Serializable {
 
     /** 提运单号 */
     private String billNo;

@@ -15,6 +15,11 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class CrossDetailRequestDto implements Serializable {
 
+    /** 提运单号 */
+    private String billNO;
+
+    /** 清单单号 */
+    private String invtNO;
 
     /** 问题主体 */
     private String entityName;
