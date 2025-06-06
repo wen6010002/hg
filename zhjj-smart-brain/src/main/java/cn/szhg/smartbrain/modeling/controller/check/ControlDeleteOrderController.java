@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -41,4 +45,14 @@ public class ControlDeleteOrderController {
     public ResponseEntity<DataTopVo> getControlDeleteOrderTop() {
         return ResponseEntity.ok(controlDeleteOrderService.getControlDeleteOrderTop());
     }
+
+    /**
+     * 解控删单详情页
+     * @return
+     */
+    @PostMapping ("/queryControlDeleteOrderDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryControlDeleteOrderDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(controlDeleteOrderService.queryControlDeleteOrderDetail(checkDetailRequestDto));
+    }
+
 }

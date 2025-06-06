@@ -1,5 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller;
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -9,6 +12,7 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -93,6 +97,15 @@ public class ModelPublicController {
     @PostMapping("/withDrawClue")
     public ResponseEntity<Boolean> withdrawClue(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
         return ResponseEntity.ok(modelPublicService.withdrawClue(operateRecordRequestDto));
+    }
+
+    /**
+     * 流程日志数据
+     * @return
+     */
+    @PostMapping ("/getDetailWorkflow")
+    public ResponseEntity<Page<CheckDetailWorkFlowVo>> queryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryWorkflowDetail(page,checkDetailRequestDto));
     }
 
 

@@ -3,6 +3,10 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -13,6 +17,7 @@ import cn.szhg.smartbrain.modeling.service.*;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -124,6 +129,9 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Autowired
     private ExportControlCheckService exportControlCheckService;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
         return modelPublicMapper.getHistoryResult(operateRecordRequestDto);
@@ -241,6 +249,11 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         }
 
         return Boolean.FALSE;
+    }
+
+    @Override
+    public Page<CheckDetailWorkFlowVo> queryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailWorkflow(page,checkDetailRequestDto);
     }
 
     /**

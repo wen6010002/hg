@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ControlDeleteOrderEntity;
@@ -27,6 +30,9 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
 
     @Autowired
     private ControlDeleteOrderMapper controlDeleteOrderMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, ControlDeleteOrderRequestDto controlDeleteOrderRequestDto) {
@@ -81,5 +87,10 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
     }
 }
