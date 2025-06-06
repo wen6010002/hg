@@ -55,11 +55,11 @@ public interface CheckFacadeService {
     List<CheckDetailResponseVo> selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     * 获取流程日志数据，要分页
+     * 获取流程日志数据
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(CheckDetailRequestDto checkDetailRequestDto);
+    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验记录异常模型详情数据
@@ -67,13 +67,6 @@ public interface CheckFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取查验记录异常模型详情数据日志数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    Page<CheckDetailWorkFlowVo> selectCheckRecordAbnormalWorkflow(CheckDetailRequestDto checkDetailRequestDto);
 
 
 }

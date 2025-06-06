@@ -317,25 +317,5 @@
     </select>
 
 
-    <select id="selectCheckRecordAbnormalWorkflow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo">
-        SELECT DISTINCT
-            EXCUTE_TASK_TYPE AS taskType,
-            EXCUTE_TASK_NAME AS taskName,
-            ACTION_NAME AS actionName,
-            EXCUTE_TASK_CONTENT AS taskContent,
-            ACTOR_DEPT_NAME AS deptName,
-            concat(ACTOR_CODE, ' ', ACTOR_NAME) AS actorPerson,
-            CREATE_TIME AS createTime
-        FROM new_workflow
-        WHERE INSPECTION_RECORD_NO = #{recordNo}
-        ORDER BY CREATE_TIME DESC
-    </select>
-
-
-
-
-
-
-
 
 </mapper>

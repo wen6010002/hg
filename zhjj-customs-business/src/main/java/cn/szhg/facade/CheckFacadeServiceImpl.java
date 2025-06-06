@@ -69,20 +69,13 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public Page<CheckDetailWorkFlowVo> selectDetailWorkflow(CheckDetailRequestDto checkDetailRequestDto) {
-        Page<CheckDetailWorkFlowVo> page=new Page<>();
+    public Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDetailWorkflow(page,checkDetailRequestDto.getRecordNo());
     }
 
     @Override
     public List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectCheckRecordAbnormalDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
-    }
-
-    @Override
-    public Page<CheckDetailWorkFlowVo> selectCheckRecordAbnormalWorkflow(CheckDetailRequestDto checkDetailRequestDto) {
-        Page<CheckDetailWorkFlowVo> page=new Page<>();
-        return checkFacadeMapper.selectCheckRecordAbnormalWorkflow(page,checkDetailRequestDto.getRecordNo());
     }
 
 }
