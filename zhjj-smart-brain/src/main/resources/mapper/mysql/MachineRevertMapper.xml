@@ -82,6 +82,13 @@
         </where>
         order by create_time desc
     </select>
+    <select id="queryMachineRevertDetail"
+            resultType="cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo">
+        select clue_id as clueId,check_result as checkResult,operator_time as operatorTime,app_id as appId,
+               check_person as checkPerson,check_date as checkDate,position_type as positionType from revert_clue_details
+        where clue_id = #{id}
+        order by check_date
+    </select>
 
 
 </mapper>
