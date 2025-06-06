@@ -308,7 +308,7 @@
         MAN_CHK_NOTES AS checkNotes,
         CM_CHECK_CUSTOMS_CODE AS customsCode,
         MAN_CHK_TIME_START AS manChkStartTime,
-        MAN_CHK_TIME_END AS manChkEndTime,
+        MAN_CHK_TIME_END AS manChkEndTime
     FROM head_manifest_exam
     WHERE
         INSPECTION_RECORD_NO = #{recordNo}

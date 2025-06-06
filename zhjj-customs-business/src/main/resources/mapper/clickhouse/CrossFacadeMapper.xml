@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.CrossFacadeMapper">
+
+
+    <select id="selectCrossFocusDetail"
+            resultType="cn.szhg.api.customsbusiness.vo.cross.CrossDetailResponseVo">
+        SELECT DISTINCT
+            BILL_NO as billNo,CUSTOMS_CODE as customsCode,I_E_FLAG as flag,
+            EBC_CODE as ebcCode,EBC_NAME as ebcName,LOGISTICS_CODE as logisticsCode,LOGISTICS_NAME as logisticsName,
+            OPERATE_USER_1 as ChkPersonFirst,OPERATE_USER_2_CLEAN as ChkPersonSecond,
+            CHECK_DATE as checkDate,
+            case when CHECK_RESULT = '1' then '未见异常'
+                 when CHECK_RESULT = '2' then '发现异常'
+                 else CHECK_RESULT
+                end as checkResult
+        FROM
+            gbase.cbee_elist_have_exam
+        WHERE
+            CHECK_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+          AND CUSTOMS_CODE = #{dto.customsCode}
+          AND I_E_FLAG = #{dto.flag}
+          AND ${dto.entityType} = #{dto.entityName}
+          AND CHECK_RESULT IS NOT NULL
+          AND CHECK_USER IS NOT NULL
+        ORDER BY CHECK_DATE;
+    </select>
+</mapper>
