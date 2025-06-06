@@ -1,6 +1,7 @@
 package cn.szhg.admin.infrastructure.mysql.mapper;
 
-import cn.szhg.admin.domain.entity.SysUserModelCustom;
+import cn.szhg.admin.domain.entity.SysUserModelCustoms;
+import cn.szhg.admin.domain.entity.SysUserModelCustoms;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
@@ -9,7 +10,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2025-05-26 13:08:48
 * @Entity cn.szhg.admin.domain.entity.SysUserModelCustom
 */
-public interface SysUserModelCustomMapper extends BaseMapper<SysUserModelCustom> {
+public interface SysUserModelCustomsMapper extends BaseMapper<SysUserModelCustoms> {
 
 }
 

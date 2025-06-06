@@ -7,8 +7,8 @@ import java.io.Serializable;
 import lombok.Data;
 
 /**
- * 
- * @TableName sys_dept
+ *
+ * @TableName sys_dept mybatis-plus 实体类
  */
 @TableName(value ="sys_dept")
 @Data
@@ -20,25 +20,25 @@ public class SysDept extends BaseEntity implements Serializable {
     private String deptSantongyiId;
 
     /**
-     * 
+     *
      */
     @TableField(value = "name")
     private String name;
 
     /**
-     * 
+     *
      */
     @TableField(value = "parent_santongyi_id")
     private String parentSantongyiId;
 
     /**
-     * 
+     *
      */
     @TableField(value = "parent_id")
     private String parentId;
 
     /**
-     * 
+     *
      */
     @TableField(value = "sort")
     private Integer sort;
@@ -50,7 +50,7 @@ public class SysDept extends BaseEntity implements Serializable {
     private String deptType;
 
     /**
-     * 
+     *
      */
     @TableField(value = "dept_all_path")
     private String deptAllPath;

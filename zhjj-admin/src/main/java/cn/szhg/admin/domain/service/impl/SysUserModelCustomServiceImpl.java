@@ -1,9 +1,9 @@
 package cn.szhg.admin.domain.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.szhg.admin.domain.entity.SysUserModelCustom;
-import cn.szhg.admin.domain.service.SysUserModelCustomService;
-import cn.szhg.admin.infrastructure.mysql.mapper.SysUserModelCustomMapper;
+import cn.szhg.admin.domain.entity.SysUserModelCustoms;
+import cn.szhg.admin.domain.service.SysUserModelCustomsService;
+import cn.szhg.admin.infrastructure.mysql.mapper.SysUserModelCustomsMapper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 * @createDate 2025-05-26 13:08:48
 */
 @Service
-public class SysUserModelCustomServiceImpl extends ServiceImpl<SysUserModelCustomMapper, SysUserModelCustom>
-    implements SysUserModelCustomService{
+public class SysUserModelCustomServiceImpl extends ServiceImpl<SysUserModelCustomsMapper, SysUserModelCustoms>
+    implements SysUserModelCustomsService{
 
 }
 
