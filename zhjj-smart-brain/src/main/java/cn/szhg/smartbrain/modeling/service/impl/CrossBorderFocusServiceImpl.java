@@ -1,12 +1,16 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.service.CrossFacadeService;
+import cn.szhg.api.customsbusiness.vo.cross.CrossDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -29,6 +33,8 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     private CrossBorderFocusMapper crossBorderFocusMapper;
     @Autowired
     private CheckFacadeService checkFacadeService;
+    @Autowired
+    private CrossFacadeService crossFacadeService;
 
     @Override
     public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto CrossBorderFocusRequestDto) {
@@ -82,6 +88,12 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CrossDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
+        return crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
     }
 
 }

@@ -9,6 +9,7 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributionFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -91,6 +92,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
     @Override
     public List<CheckDetailResponseVo> queryModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         return checkFacadeService.selectModifyDistributionFocusDetail(checkDetailRequestDto);
     }
 }
