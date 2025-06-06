@@ -4,7 +4,7 @@ import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
-import cn.szhg.api.customsbusiness.vo.cross.CrossDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -15,7 +15,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusM
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,7 +90,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     }
 
     @Override
-    public List<CrossDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
+    public List<CrossFocusDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
         return crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
     }

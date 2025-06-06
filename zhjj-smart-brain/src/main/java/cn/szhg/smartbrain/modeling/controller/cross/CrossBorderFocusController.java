@@ -1,10 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.cross;
 
 
-import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.cross.CrossDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
@@ -53,7 +51,7 @@ public class CrossBorderFocusController {
      * @return
      */
     @PostMapping ("/queryCrossBorderFocusDetail")
-    public ResponseEntity<List<CrossDetailResponseVo>> queryCrossBorderFocusDetail(@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+    public ResponseEntity<List<CrossFocusDetailResponseVo>> queryCrossBorderFocusDetail(@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
         return ResponseEntity.ok(crossBorderFocusService.queryCrossBorderFocusDetail(crossDetailRequestDto));
     }
 }

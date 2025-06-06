@@ -1,7 +1,12 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.service.CrossFacadeService;
+import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
+import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -30,6 +35,9 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
     @Autowired
     private CheckFacadeService checkFacadeService;
+
+    @Autowired
+    private CrossFacadeService crossFacadeService;
 
     @Override
     public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto CrossPrescriptionRequestDto) {
@@ -83,6 +91,21 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public CrossPrescriptionDetailResponse queryCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossPrescriptionDetail(crossDetailRequestDto);
+    }
+
+    @Override
+    public Page<CrossPrescriptionDetailResponseVo> pageCrossPrescriptionDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossPrescriptionDetailPage(page,crossDetailRequestDto);
+    }
+
+    @Override
+    public Page<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossGoodsDetail(page,crossDetailRequestDto);
     }
 
 }
