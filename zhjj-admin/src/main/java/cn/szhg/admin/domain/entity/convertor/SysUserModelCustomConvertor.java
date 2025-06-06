@@ -1,7 +1,7 @@
 package cn.szhg.admin.domain.entity.convertor;
 
 import cn.szhg.admin.domain.entity.SysUserDept;
-import cn.szhg.admin.domain.entity.SysUserModelCustom;
+import cn.szhg.admin.domain.entity.SysUserModelCustoms;
 import cn.szhg.api.admin.request.DeptPageQueryRequest;
 import cn.szhg.api.admin.response.data.UserDeptInfo;
 import cn.szhg.api.admin.response.data.UserModelCustomInfo;
@@ -21,10 +21,10 @@ import java.util.List;
 public interface SysUserModelCustomConvertor {
     SysUserModelCustomConvertor INSTANCE = Mappers.getMapper(SysUserModelCustomConvertor.class);
 
-    SysUserModelCustom mapToEntity(UserModelCustomInfo userDeptInfo);
+    SysUserModelCustoms mapToEntity(UserModelCustomInfo userDeptInfo);
 
-    UserModelCustomInfo mapToVo(SysUserModelCustom sysUserDept);
+    UserModelCustomInfo mapToVo(SysUserModelCustoms sysUserDept);
 
-    List<UserModelCustomInfo> mapToVo(List<SysUserModelCustom> sysUserDept);
+    List<UserModelCustomInfo> mapToVo(List<SysUserModelCustoms> sysUserDept);
 
 }
