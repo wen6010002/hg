@@ -12,6 +12,7 @@ import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ControlDeleteOrderMapper;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderDetailVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -78,8 +79,8 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(controlDeleteOrderEntity.getCustomsCode());
         allCluesEntityNew.setAscription(controlDeleteOrderEntity.getUserCode() + " " + controlDeleteOrderEntity.getUserName());
-        allCluesEntityNew.setStartTime(controlDeleteOrderEntity.getOpTime().toString());
-        allCluesEntityNew.setEndTime(controlDeleteOrderEntity.getReleaseTime().toString());
+        allCluesEntityNew.setStartTime(controlDeleteOrderEntity.getOpTime());
+        allCluesEntityNew.setEndTime(controlDeleteOrderEntity.getReleaseTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
@@ -90,7 +91,38 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
+    public ControlDeleteOrderDetailVo queryControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        ControlDeleteOrderDetailVo controlDeleteOrderDetailVo = new ControlDeleteOrderDetailVo();
+
+        ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectById(checkDetailRequestDto.getId());
+        checkDetailRequestDto.setEntryId(controlDeleteOrderEntity.getEntryId());
+        checkDetailRequestDto.setRecordNo(controlDeleteOrderEntity.getInspectionRecordNo());
+
+        CheckDetailResponseVo checkDetailResponseVo = checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
+        controlDeleteOrderDetailVo.setReleaseTime(controlDeleteOrderEntity.getReleaseTime());
+        controlDeleteOrderDetailVo.setOpTime(controlDeleteOrderEntity.getOpTime());
+        controlDeleteOrderDetailVo.setHandelUserName(controlDeleteOrderEntity.getUserCode()+ " "+controlDeleteOrderEntity.getUserName());
+        controlDeleteOrderDetailVo.setEntryId(checkDetailResponseVo.getEntryId());
+        controlDeleteOrderDetailVo.setManifestId(checkDetailResponseVo.getManifestId());
+        controlDeleteOrderDetailVo.setInspectionRecordNo(checkDetailResponseVo.getInspectionRecordNo());
+        controlDeleteOrderDetailVo.setDeclPortCn(checkDetailResponseVo.getDeclPortCn());
+        controlDeleteOrderDetailVo.setDeclDate(checkDetailResponseVo.getDeclDate());
+        controlDeleteOrderDetailVo.setTradeName(checkDetailResponseVo.getTradeName());
+        controlDeleteOrderDetailVo.setAgentName(checkDetailResponseVo.getAgentName());
+        controlDeleteOrderDetailVo.setOwnerName(checkDetailResponseVo.getOwnerName());
+        controlDeleteOrderDetailVo.setTrafModeCn(checkDetailResponseVo.getTrafModeCn());
+        controlDeleteOrderDetailVo.setCfCheckType(checkDetailResponseVo.getCfCheckType());
+        controlDeleteOrderDetailVo.setCustomsCode(checkDetailResponseVo.getCustomsCode());
+        controlDeleteOrderDetailVo.setManChkDeptName(checkDetailResponseVo.getManChkDeptName());
+        controlDeleteOrderDetailVo.setAssignDeptName(checkDetailResponseVo.getAssignDeptName());
+        controlDeleteOrderDetailVo.setFlag(checkDetailResponseVo.getFlag());
+        controlDeleteOrderDetailVo.setIEDate(checkDetailResponseVo.getIEDate());
+        controlDeleteOrderDetailVo.setCheckResult(checkDetailResponseVo.getCheckResult());
+        controlDeleteOrderDetailVo.setCheckNotes(checkDetailResponseVo.getCheckNotes());
+        controlDeleteOrderDetailVo.setManProcIdea(checkDetailResponseVo.getManProcIdea());
+        controlDeleteOrderDetailVo.setMacCheckResult(checkDetailResponseVo.getMacCheckResult());
+        controlDeleteOrderDetailVo.setMacCheckResult(checkDetailResponseVo.getMacCheckResult());
+        controlDeleteOrderDetailVo.setRemark(checkDetailResponseVo.getRemark());
+        return controlDeleteOrderDetailVo;
     }
 }

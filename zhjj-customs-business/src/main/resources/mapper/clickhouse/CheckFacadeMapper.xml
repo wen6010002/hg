@@ -170,6 +170,7 @@
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             I_E_PORT AS customsCode,
             I_E_DATE AS iEDate,
+            I_E_FLAG AS flag,
             AGENT_NAME AS agentName,
             TRADE_CO AS tradeModeCn,
             TRADE_NAME AS tradeName,
@@ -177,7 +178,7 @@
             ASSIGN_DEPT_NAME AS assignDeptName,
             TRAF_MODE_CN AS trafModeCn,
             MAN_CHK_DEPT_NAME AS dutyDept,
-
+            CF_CREATE_TIME AS cfCreateTime,
             CASE
                 WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
@@ -227,6 +228,8 @@
     WHERE
         INSPECTION_RECORD_NO = #{recordNo}
         AND ENTRY_ID = #{entryId}
+    order by CF_CREATE_TIME desc
+    limit 1
     </select>
 
     <select id="selectDetailWorkflow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo">

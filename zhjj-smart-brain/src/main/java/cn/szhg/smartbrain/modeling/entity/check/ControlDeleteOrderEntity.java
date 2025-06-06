@@ -4,6 +4,7 @@ package cn.szhg.smartbrain.modeling.entity.check;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -47,12 +48,14 @@ public class ControlDeleteOrderEntity extends BaseEntity {
 
     /** 解控时间*/
     @TableField(value = "release_time")
-    private LocalDateTime releaseTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String releaseTime;
 
 
     /** 操作时间*/
     @TableField(value = "op_time")
-    private LocalDateTime opTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String opTime;
 
 
     /** 操作人代码*/
@@ -66,7 +69,8 @@ public class ControlDeleteOrderEntity extends BaseEntity {
 
     /** 任务单创建时间*/
     @TableField(value = "cf_create_time")
-    private LocalDateTime cfCreateTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String cfCreateTime;
 
     /** 所属关区代码 */
     @TableField(value = "customs_code")

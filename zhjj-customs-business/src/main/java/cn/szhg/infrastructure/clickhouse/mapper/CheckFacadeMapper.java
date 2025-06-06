@@ -33,7 +33,7 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
-    List<CheckDetailResponseVo> selectControlDeleteOrderDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+    CheckDetailResponseVo selectControlDeleteOrderDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
 
     Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,@Param("recordNo") String recordNo);

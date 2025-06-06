@@ -52,7 +52,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    List<CheckDetailResponseVo> selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
+    CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取流程日志数据

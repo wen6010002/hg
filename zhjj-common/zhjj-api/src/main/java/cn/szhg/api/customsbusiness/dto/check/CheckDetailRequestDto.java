@@ -47,6 +47,10 @@ public class CheckDetailRequestDto implements Serializable {
     /** 问题结束时间 */
     private String endTime;
 
+    /** 线索号 */
+    private String id;
+
+
 
 }
 

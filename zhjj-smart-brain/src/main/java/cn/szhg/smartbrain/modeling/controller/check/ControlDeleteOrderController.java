@@ -7,6 +7,7 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderDetailVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +52,7 @@ public class ControlDeleteOrderController {
      * @return
      */
     @PostMapping ("/queryControlDeleteOrderDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryControlDeleteOrderDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<ControlDeleteOrderDetailVo> queryControlDeleteOrderDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(controlDeleteOrderService.queryControlDeleteOrderDetail(checkDetailRequestDto));
     }
 
