@@ -94,4 +94,9 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     public Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDetailLab(page,checkDetailRequestDto.getEntryId());
     }
+
+    @Override
+    public List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto);
+    }
 }

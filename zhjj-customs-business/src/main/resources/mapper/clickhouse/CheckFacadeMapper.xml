@@ -393,42 +393,13 @@
     </select>
 
     <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo">
-        SELECT * FROM (
-                          SELECT
-                              CASE
-                                  WHEN CONNECT_ID LIKE '53__20____________%' THEN CONNECT_ID
-                                  WHEN ORIGIN_NO LIKE '53__20____________%' THEN ORIGIN_NO
-                                  ELSE NULL
-                                  END AS ENTRY_ID,
-                              COMPLETE_ON,
-                              SERVICE_TYPE_NAME,
-                              CREATE_DPT,
-                              GENRAL_NAME,
-                              TEST_ORG_NAME,
-                              CONNECT_FROM_NAME,
-                              JUDGE_NAME
-                          FROM pub_complete_lab_bab_project
-                          WHERE ENTRY_ID = #{dto.entryId} AND CREATE_ON >= '2024-01-01'
 
-                          UNION ALL
-
-                          SELECT
-                              CASE
-                                  WHEN CONNECT_ID LIKE '53__20____________%' THEN CONNECT_ID
-                                  WHEN ORIGIN_NO LIKE '53__20____________%' THEN ORIGIN_NO
-                                  ELSE NULL
-                                  END AS ENTRY_ID,
-                              COMPLETE_ON,
-                              SERVICE_TYPE_NAME,
-                              CREATE_DPT,
-                              GENRAL_NAME,
-                              INSPECT_DEPT_NAME,
-                              CONNECT_FROM_NAME,
-                              JUDGE_NAME
-                          FROM pub_complete_lab_bab_project_his
-                          WHERE ENTRY_ID = #{dto.entryId} AND CREATE_ON >= '2024-01-01'
-                      ) t1
     </select>
+
+    <select id="selectTerritorialTimeDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+
+    </select>
+
 
 
 

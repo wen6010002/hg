@@ -85,5 +85,14 @@ public interface CheckFacadeService {
      */
     Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 获取实验室报告数据，要分页
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
+
+
+    List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
 }
