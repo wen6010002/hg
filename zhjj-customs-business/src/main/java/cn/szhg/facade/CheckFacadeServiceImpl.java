@@ -97,6 +97,6 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto);
+        return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }
 }
