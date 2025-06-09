@@ -4,6 +4,8 @@ package cn.szhg.facade;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
@@ -78,4 +80,18 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
         return checkFacadeMapper.selectCheckRecordAbnormalDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }
 
+    @Override
+    public List<CheckDetailResponseVo> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectFinalClearanceDetail(checkDetailRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDetailGoods(page,checkDetailRequestDto.getEntryId());
+    }
+
+    @Override
+    public Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDetailLab(page,checkDetailRequestDto.getEntryId());
+    }
 }

@@ -5,6 +5,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.entity.HeadManifestExamEntity;
@@ -40,4 +41,10 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
+    List<CheckDetailResponseVo> selectFinalClearanceDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+
+    Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
+
+    Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 }
