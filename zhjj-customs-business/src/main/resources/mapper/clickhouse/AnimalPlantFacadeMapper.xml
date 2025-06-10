@@ -121,7 +121,7 @@
             t1.MAN_CHK_PERSON1_NAME as macChkPersonFirst,
             t1.MAN_CHK_PERSON2_NAME as macChkPersonSecond,
             t1.I_E_FLAG as flag,
-            DATEDIFF('minute', t1.MAN_CHK_TIME_START, t1.MAN_CHK_TIME_END) AS EXAM_MINUTE,
+            DATEDIFF('minute', t1.MAN_CHK_TIME_START, t1.MAN_CHK_TIME_END) AS examMinute,
             CASE
                 WHEN t1.IS_SAMPLING_INSPECTION = '1' THEN '是'
                 WHEN t1.IS_SAMPLING_INSPECTION = '0' THEN '否'

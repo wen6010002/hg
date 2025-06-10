@@ -139,5 +139,8 @@ public class CheckDetailResponseVo implements Serializable {
     /** 机件查验处理意见 */
     private String macProcIdea;
 
+    /** 平均查验时效 */
+    private String examMinute;
+
 }
 
