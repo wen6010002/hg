@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class PrescriptionInspectionController {
     @GetMapping ("/getPrescriptionInspectionTop")
     public ResponseEntity<DataTopVo> getPrescriptionInspectionTop() {
         return ResponseEntity.ok(prescriptionInspectionService.getPrescriptionInspectionTop());
+    }
+
+    /**
+     * 动植检取样送检详情页
+     * @return
+     */
+    @PostMapping ("/queryPrescriptionInspectionDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryPrescriptionInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(prescriptionInspectionService.queryPrescriptionInspectionDetail(animalPlantDetailRequestDto));
     }
 }

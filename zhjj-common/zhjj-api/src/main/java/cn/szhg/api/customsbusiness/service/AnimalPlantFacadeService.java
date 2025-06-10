@@ -24,7 +24,7 @@ public interface AnimalPlantFacadeService {
     List<CheckDetailResponseVo> selectSamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 
     /**
-     * 获取动植检取样送检模型详情数据
+     * 获取动植查验时效分析模型详情数据
      * @param animalPlantDetailRequestDto
      * @return
      */
