@@ -274,5 +274,52 @@
             GLOBAL JOIN list_ t2 ON t1.ENTRY_ID = t2.ENTRY_ID
 </select>
 
+    <select id="selectConsistencyInspectionDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        WITH list_ AS (
+            SELECT ENTRY_ID,
+                   G_NO,
+                   CODE_TS,
+                   LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
+        FROM list
+        WHERE LEFT(CODE_TS, 8) = #{dto.codeTs}
+          AND ENTRY_YEAR IN ('2023', '2024')
+          AND G_NAME LIKE '%鲜%'
+          AND ORIGIN_COUNTRY_CN = #{dto.country}
+            )
+        SELECT T1.*, T2.G_NO, T2.CODE_TS, T2.CODE_TS8, T2.G_NAME, T2.ORIGIN_COUNTRY_CN
+        FROM (
+                 SELECT
+                     ENTRY_ID as entryId,
+                     MANIFEST_ID as manifestId,
+                     CM_CONTA_ID as contaId,
+                     INSPECTION_RECORD_NO as inspectionRecordNo,
+                     TRAF_MODE_CN as trafModeCn,
+                     VE_LICENSE_NO_FULL as veLicense,
+                     MAN_CHK_DEPT_NAME as manChkDeptName,
+                     ASSIGN_DEPT_NAME as assignDeptName,
+                     CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+                     CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+                     CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+                     TO_STRING(FORMATDATETIME(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+                     CASE
+                         WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                         WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                         WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                         ELSE MAN_RESULT_TOTAL
+                         END AS checkResult
+                 FROM head_manifest_exam
+                 WHERE MAN_CHK_PERSON1_NAME IS NOT NULL
+                   AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
+              AND I_E_FLAG = 'I'
+              AND I_E_PORT = #{dto.customsCode}
+                   AND ${dto.entityType} = #{dto.entityName}
+                   AND MAN_CHK_DEPT_NAME = #{dto.deptName}
+                   AND TRAF_MODE_CN = #{dto.trafMode}
+                   AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+                   AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+             ) T1
+                 JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+     </select>
+
 
 </mapper>

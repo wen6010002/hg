@@ -36,4 +36,11 @@ public interface AnimalPlantFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectConcentrationInspectionDetail(animalPlantDetailRequestDto  animalPlantDetailRequestDto);
+
+    /**
+     * 获取动植检查验能力模型详情数据
+     * @param animalPlantDetailRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }

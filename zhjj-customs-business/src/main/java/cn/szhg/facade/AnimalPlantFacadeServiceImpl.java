@@ -41,4 +41,9 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
             return animalPlantFacadeMapper.selectConcentrationInspectionDetail2(animalPlantDetailRequestDto);
         }
     }
+
+    @Override
+    public List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeMapper.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+    }
 }
