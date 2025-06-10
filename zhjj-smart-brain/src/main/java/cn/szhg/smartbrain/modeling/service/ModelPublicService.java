@@ -1,10 +1,7 @@
 package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
@@ -34,4 +31,6 @@ public interface ModelPublicService {
     Page<CheckDetailGoodsVo> queryGoodsDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 
     Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 }

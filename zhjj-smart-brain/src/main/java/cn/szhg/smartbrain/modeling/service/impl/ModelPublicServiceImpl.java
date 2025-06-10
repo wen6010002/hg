@@ -5,10 +5,7 @@ import cn.szhg.api.admin.response.data.UserInfo;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -266,6 +263,11 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     @Override
     public Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailLab(page,checkDetailRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailEntryWorkflow(page,checkDetailRequestDto);
     }
 
     /**
