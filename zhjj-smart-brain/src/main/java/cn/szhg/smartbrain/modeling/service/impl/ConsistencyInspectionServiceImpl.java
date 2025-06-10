@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConsistencyInspectionEntity;
@@ -26,6 +29,9 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
     @Autowired
     private ConsistencyInspectionMapper consistencyInspectionMapper;
+
+    @Autowired
+    private AnimalPlantFacadeService animalPlantFacadeService;
 
     @Override
     public Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto) {
@@ -80,5 +86,10 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
     }
 }

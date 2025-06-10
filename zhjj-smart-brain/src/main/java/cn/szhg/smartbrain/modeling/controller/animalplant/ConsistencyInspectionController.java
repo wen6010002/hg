@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.service.ConsistencyInspectionService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class ConsistencyInspectionController {
     @GetMapping ("/getConsistencyInspectionTop")
     public ResponseEntity<DataTopVo> getConsistencyInspectionTop() {
         return ResponseEntity.ok(consistencyInspectionService.getConsistencyInspectionTop());
+    }
+
+    /**
+     * 动植检查验能力详情页
+     * @return
+     */
+    @PostMapping ("/queryConsistencyInspectionDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryConsistencyInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(consistencyInspectionService.queryConsistencyInspectionDetail(animalPlantDetailRequestDto));
     }
 }
