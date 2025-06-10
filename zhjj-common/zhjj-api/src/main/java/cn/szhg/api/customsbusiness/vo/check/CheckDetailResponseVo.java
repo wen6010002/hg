@@ -145,5 +145,14 @@ public class CheckDetailResponseVo implements Serializable {
     /** 商品名称 */
     private String goodsName;
 
+    /** 商品序号 */
+    private String goodsNo;
+
+    /** 国家 */
+    private String country;
+
+    /** 商品编码 */
+    private String codeTs;
+
 }
 

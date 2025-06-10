@@ -286,7 +286,7 @@
           AND G_NAME LIKE '%鲜%'
           AND ORIGIN_COUNTRY_CN = #{dto.country}
             )
-        SELECT T1.*, T2.G_NO, T2.CODE_TS, T2.CODE_TS8, T2.G_NAME, T2.ORIGIN_COUNTRY_CN
+        SELECT T1.*, T2.G_NO  as goodsNo, T2.CODE_TS as codeTs, T2.G_NAME as goodsName, T2.ORIGIN_COUNTRY_CN as country
         FROM (
                  SELECT
                      ENTRY_ID as entryId,
