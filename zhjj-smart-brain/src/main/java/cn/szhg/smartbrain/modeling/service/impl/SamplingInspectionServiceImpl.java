@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.SamplingInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -26,6 +29,9 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
 
     @Autowired
     private SamplingInspectionMapper samplingInspectionMapper;
+
+    @Autowired
+    private AnimalPlantFacadeService animalPlantFacadeService;
 
     @Override
     public Page<SamplingInspectionVo> querySamplingInspection(Page<SamplingInspectionRequestDto> page, SamplingInspectionRequestDto SamplingInspectionRequestDto) {
@@ -80,5 +86,10 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> querySamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeService.selectSamplingInspectionDetail(animalPlantDetailRequestDto);
     }
 }

@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.animalplant.SamplingInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.service.SamplingInspectionService;
@@ -10,6 +13,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +45,15 @@ public class SamplingInspectionController {
     @GetMapping ("/getSamplingInspectionTop")
     public ResponseEntity<DataTopVo> getSamplingInspectionTop() {
         return ResponseEntity.ok(samplingInspectionService.getSamplingInspectionTop());
+    }
+
+
+    /**
+     * 动植检取样送检详情页
+     * @return
+     */
+    @PostMapping ("/querySamplingInspectionDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> querySamplingInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(samplingInspectionService.querySamplingInspectionDetail(animalPlantDetailRequestDto));
     }
 }

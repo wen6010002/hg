@@ -2,10 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.config;
 
 import cn.szhg.api.admin.service.SysMenuFacadeService;
 import cn.szhg.api.admin.service.SysUserModelCustomFacadeService;
-import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.customsbusiness.service.CrossFacadeService;
-import cn.szhg.api.customsbusiness.service.MailFacadeService;
-import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.service.*;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +33,9 @@ public class DubboConfig {
     @DubboReference(version = "1.0.0")
     private CrossFacadeService crossFacadeService;
 
+    @DubboReference(version = "1.0.0")
+    private AnimalPlantFacadeService animalPlantFacadeService;
+
     @Bean
     @ConditionalOnMissingBean(name = "checkFacadeService")
     public CheckFacadeService checkFacadeService() {
@@ -60,6 +60,13 @@ public class DubboConfig {
     @ConditionalOnMissingBean(name = "crossFacadeService")
     public CrossFacadeService crossFacadeService() {
         return crossFacadeService;
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean(name = "animalPlantFacadeService")
+    public AnimalPlantFacadeService animalPlantFacadeService() {
+        return animalPlantFacadeService;
     }
 
     @Bean
