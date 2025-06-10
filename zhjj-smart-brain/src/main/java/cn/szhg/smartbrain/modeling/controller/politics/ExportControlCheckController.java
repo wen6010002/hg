@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.politics;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class ExportControlCheckController {
     @GetMapping ("/getExportControlCheckTop")
     public ResponseEntity<DataTopVo> getExportControlCheckTop() {
         return ResponseEntity.ok(exportControlCheckService.getExportControlCheckTop());
+    }
+
+    /**
+     * 出口管制查验监督详情页
+     * @return
+     */
+    @PostMapping ("/queryExportControlCheckDetail")
+    public ResponseEntity<CheckDetailResponseVo> queryExportControlCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(exportControlCheckService.queryExportControlCheckDetail(checkDetailRequestDto));
     }
 }

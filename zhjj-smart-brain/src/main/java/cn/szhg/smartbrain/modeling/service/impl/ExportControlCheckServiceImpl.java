@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -26,6 +29,9 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     @Autowired
     private ExportControlCheckMapper exportControlCheckMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, ExportControlCheckRequestDto ExportControlCheckRequestDto) {
@@ -80,5 +86,10 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public CheckDetailResponseVo queryExportControlCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto);
     }
 }

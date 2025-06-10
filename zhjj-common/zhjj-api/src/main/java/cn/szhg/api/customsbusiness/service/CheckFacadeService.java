@@ -3,11 +3,7 @@ package cn.szhg.api.customsbusiness.service;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 
@@ -48,6 +44,12 @@ public interface CheckFacadeService {
      */
     List<CheckDetailResponseVo> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+
+    /**
+     * 获取政治监督模型详情数据
+     */
+    CheckDetailResponseVo selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+
     /**
      * 获取查验改派集中度模型详情数据
      * @param checkDetailRequestDto
@@ -63,12 +65,18 @@ public interface CheckFacadeService {
     CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     * 获取流程日志数据
+     * 获取查验流程日志数据
      * @param checkDetailRequestDto
      * @return
      */
     Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 获取报关单流程日志数据
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
     /**
      * 获取查验记录异常模型详情数据
      * @param checkDetailRequestDto

@@ -1,10 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -102,12 +99,22 @@ public class ModelPublicController {
     }
 
     /**
-     * 流程日志数据
+     * 查验流程日志数据
      * @return
      */
     @PostMapping ("/getDetailWorkflow")
     public ResponseEntity<Page<CheckDetailWorkFlowVo>> queryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(modelPublicService.queryWorkflowDetail(page,checkDetailRequestDto));
+    }
+
+
+    /**
+     * 报关单流程日志数据
+     * @return
+     */
+    @PostMapping ("/getDetailEntryWorkflow")
+    public ResponseEntity<Page<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryEntryWorkflowDetail(page,checkDetailRequestDto));
     }
 
 

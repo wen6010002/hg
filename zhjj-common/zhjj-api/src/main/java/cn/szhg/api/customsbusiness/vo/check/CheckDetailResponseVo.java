@@ -106,7 +106,7 @@ public class CheckDetailResponseVo implements Serializable {
     /** 进出境标志 */
     private String flag;
 
-    /** 查验处理意见 */
+    /** 人工查验处理意见 */
     private String manProcIdea;
 
     /** 机件查验记录 */
@@ -132,6 +132,9 @@ public class CheckDetailResponseVo implements Serializable {
 
     /** 机检查验日期 */
     private String macCheckDate;
+
+    /** 机件查验处理意见 */
+    private String macProcIdea;
 
 }
 
