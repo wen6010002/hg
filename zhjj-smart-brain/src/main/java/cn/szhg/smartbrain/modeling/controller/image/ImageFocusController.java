@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.image;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class ImageFocusController {
     @GetMapping ("/getImageFocusTop")
     public ResponseEntity<DataTopVo> getImageFocusTop() {
         return ResponseEntity.ok(imageFocusService.getImageFocusTop());
+    }
+
+    /**
+     * 审像查验集中度详情页
+     * @return
+     */
+    @PostMapping ("/queryImageFocusDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryImageFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(imageFocusService.queryImageFocusDetail(checkDetailRequestDto));
     }
 }
