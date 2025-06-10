@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConcentrationInspectionEntity;
@@ -26,6 +29,9 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
 
     @Autowired
     private ConcentrationInspectionMapper concentrationInspectionMapper;
+
+    @Autowired
+    private AnimalPlantFacadeService animalPlantFacadeService;
 
     @Override
     public Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto) {
@@ -80,5 +86,10 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
     }
 }
