@@ -4,10 +4,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.entity.HeadManifestExamEntity;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -51,4 +48,8 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectImageCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page,@Param("entryId") String entryId);
+
+    CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
 }

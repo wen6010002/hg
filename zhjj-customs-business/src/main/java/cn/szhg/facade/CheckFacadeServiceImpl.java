@@ -4,10 +4,7 @@ package cn.szhg.facade;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
@@ -66,6 +63,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
+    public CheckDetailResponseVo selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectPoliticsCheckFocusDetail(checkDetailRequestDto.getEntryId());
+    }
+
+    @Override
     public List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectModifyDistributionFocusDetail(checkDetailRequestDto);
     }
@@ -78,6 +80,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDetailWorkflow(page,checkDetailRequestDto.getRecordNo());
+    }
+
+    @Override
+    public Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDetailEntryWorkflow(page,checkDetailRequestDto.getEntryId());
     }
 
     @Override
