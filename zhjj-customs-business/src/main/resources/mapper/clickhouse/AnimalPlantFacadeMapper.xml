@@ -24,8 +24,8 @@
             t1.MAN_CHK_NOTES as checkNotes,
             t1.INSPECTION_RECORD_NO as inspectionRecordNo,
             t1.MAN_CHK_DEPT_NAME as manchkDeptName,
-            t1.MAN_CHK_PERSON1_NAME as manChkPersonFirst,
-            t1.MAN_CHK_PERSON2_NAME as manChkPersonSecond,
+            t1.MAN_CHK_PERSON1_NAME as maChkPersonFirst,
+            t1.MAN_CHK_PERSON2_NAME as maChkPersonSecond,
             t1.I_E_FLAG as flag,
             CASE
                 WHEN t1.IS_SAMPLING_INSPECTION = '1' THEN '是'
@@ -95,6 +95,102 @@
         AND ${dto.entityType} = #{dto.entityName}
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
     </select>
+
+    <select id="selectPrescriptionInspectionDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            t1.ASSIGN_DEPT_NAME as assigndeptName,
+            t1.CM_CHECK_CUSTOMS_CODE AS customsCode,
+            t1.IS_SAMPLING_INSPECTION as isSamplingInspection,
+            t1.ENTRY_ID AS entryId,
+            t1.D_DATE as declDate,
+            t1.I_E_PORT_CN as iEPort,
+            t1.I_E_DATE as iEDate,
+            t1.TRADE_NAME as tradeName,
+            t1.AGENT_NAME as agentName,
+            t1.MANIFEST_ID as manifestId,
+            t1.I_DATE as approachDate,
+            t1.DUTY_DEPT as dutyDept,
+            t1.OWNER_NAME as ownerName,
+            t1.TRAF_MODE_CN as trafModeCn,
+            t1.DECL_PORT_CN as declPortCn,
+            t1.MAN_CHK_TIME_START as manChkStartTime,
+            t1.MAN_CHK_TIME_END as manChkEndTime,
+            t1.MAN_CHK_NOTES as checkNotes,
+            t1.INSPECTION_RECORD_NO as inspectionRecordNo,
+            t1.MAN_CHK_DEPT_NAME as manchkDeptName,
+            t1.MAN_CHK_PERSON1_NAME as macChkPersonFirst,
+            t1.MAN_CHK_PERSON2_NAME as macChkPersonSecond,
+            t1.I_E_FLAG as flag,
+            DATEDIFF('minute', t1.MAN_CHK_TIME_START, t1.MAN_CHK_TIME_END) AS EXAM_MINUTE,
+            CASE
+                WHEN t1.IS_SAMPLING_INSPECTION = '1' THEN '是'
+                WHEN t1.IS_SAMPLING_INSPECTION = '0' THEN '否'
+                ELSE t1.IS_SAMPLING_INSPECTION
+                END AS isSamplingInspection,
+            CASE
+                WHEN LEFT(t1.CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(t1.CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(t1.CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+            ELSE t1.CF_CHECK_TYPE
+        END AS cfCheckType,
+        remark,
+        checkChiefNotes,
+        CASE
+            WHEN t1.CHECK_RESULT = '0' THEN '未见异常'
+            WHEN t1.CHECK_RESULT = '1' THEN '发现异常'
+            WHEN t1.CHECK_RESULT = '2' THEN '无法确定'
+            ELSE t1.CHECK_RESULT
+        END AS macCheckResult,
+        CASE
+            WHEN t1.MAN_RESULT_TOTAL = '0' THEN '未见异常'
+            WHEN t1.MAN_RESULT_TOTAL = '1' THEN '发现异常'
+            WHEN t1.MAN_RESULT_TOTAL = '2' THEN '无法确定'
+            ELSE t1.MAN_RESULT_TOTAL
+        END AS checkResult,
+        CASE
+            WHEN t1.MAN_PROC_IDEA = '00' THEN '建议放行'
+            WHEN t1.MAN_PROC_IDEA = '01' THEN '待处理'
+            WHEN t1.MAN_PROC_IDEA = '02' THEN '取样送检'
+            WHEN t1.MAN_PROC_IDEA = '03' THEN '检疫处理'
+            WHEN t1.MAN_PROC_IDEA = '04' THEN '技术整改'
+            WHEN t1.MAN_PROC_IDEA = '05' THEN '隔离检疫'
+            WHEN t1.MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+            WHEN t1.MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+            WHEN t1.MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+            WHEN t1.MAN_PROC_IDEA = '09' THEN '移法规部门'
+            WHEN t1.MAN_PROC_IDEA = '10' THEN '移缉私部门'
+            WHEN t1.MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+            WHEN t1.MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+            WHEN t1.MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+            WHEN t1.MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+            WHEN t1.MAN_PROC_IDEA = '25' THEN '移后置作业'
+            ELSE t1.MAN_PROC_IDEA
+        END AS manProcIdea
+    FROM head_manifest_exam t1
+    GLOBAL LEFT JOIN customs t2 ON t1.CM_CHECK_CUSTOMS_CODE = t2.CUSTOMS_CODE
+    GLOBAL JOIN (
+        SELECT ENTRY_ID, LEFT(CODE_TS, 8) AS CODE_TS8, ORIGIN_COUNTRY_CN
+        FROM list
+        WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
+          AND ENTRY_YEAR IN ('2023', '2024')
+    ) t3 ON t1.ENTRY_ID = t3.ENTRY_ID
+    WHERE t1.MAN_CHK_PERSON1_NAME IS NOT NULL
+      AND t1.IS_SAMPLING_INSPECTION IS NOT NULL
+      AND t1.I_E_FLAG = #{dto.flag}
+        AND t1.MAN_CHK_DEPT_NAME = #{dto.deptName}
+        AND t3.ORIGIN_COUNTRY_CN = #{dto.country}
+        AND t1.ENTRY_ID GLOBAL IN (
+        SELECT DISTINCT ENTRY_ID
+        FROM list
+        WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
+        AND ENTRY_YEAR IN ('2023', '2024')
+        )
+        AND t1.I_E_PORT LIKE #{dto.customsCode}
+        AND t3.CODE_TS8 = #{dto.codeTs}
+        AND ${dto.entityType} = #{dto.entityName}
+        AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+    </select>
+
 
 
 </mapper>

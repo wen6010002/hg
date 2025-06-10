@@ -26,5 +26,8 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
         return animalPlantFacadeMapper.selectSamplingInspectionDetail(animalPlantDetailRequestDto);
     }
 
-
+    @Override
+    public List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeMapper.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
+    }
 }

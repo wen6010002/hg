@@ -13,4 +13,6 @@ import java.util.List;
 @Mapper
 public interface AnimalPlantFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     List<CheckDetailResponseVo> selectSamplingInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+
+    List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }

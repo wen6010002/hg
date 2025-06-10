@@ -28,5 +28,5 @@ public interface AnimalPlantFacadeService {
      * @param animalPlantDetailRequestDto
      * @return
      */
-    /*List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);*/
+    List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }
