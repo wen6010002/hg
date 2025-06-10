@@ -191,6 +191,50 @@
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
     </select>
 
+    <select id="selectConcentrationInspectionDetail1" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <![CDATA[
+        WITH head_ AS (
+            SELECT
+                ENTRY_ID as entryId,
+                MANIFEST_ID as manifestId,
+                MAN_RESULT_TOTAL as checkResult ,
+                TRADE_MODE_CN as tradeModeCn,
+            DATE(I_DATE) AS approachDate,
+            VE_LICENSE_NO_FULL as veLicense,
+            DUTY_DEPT as dutyDept,
+            CASE WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
+            ELSE '未查验'
+        END AS inspectionRecordNo,
+                CASE WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                     WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                     WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                     ELSE '未查验'
+        END AS checkResult,
+            FROM head_manifest_exam
+            WHERE I_E_PORT = #{dto.customsCode}
+        AND I_E_FLAG = #{dto.flag}
+        AND ${dto.entityType} = #{dto.entityName}
+        AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        ORDER BY I_DATE
+        ),
+        list_ AS (
+        SELECT
+        ENTRY_ID,
+        groupUniqArray(G_NAME) AS G_NAMES
+        FROM list
+        WHERE ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM head_)
+        AND LEFT(CODE_TS, 2) = '08'
+        AND G_NAME LIKE '%鲜%'
+        AND ORIGIN_COUNTRY_CN = #{dto.country}
+        AND LEFT(CODE_TS, 8) = #{dto.codeTs}
+        GROUP BY ENTRY_ID
+        )
+        SELECT t1.*, t2.G_NAMES
+        FROM head_ t1
+            GLOBAL JOIN list_ t2 ON t1.ENTRY_ID = t2.ENTRY_ID
+        ]]>
+</select>
+
 
 
 </mapper>

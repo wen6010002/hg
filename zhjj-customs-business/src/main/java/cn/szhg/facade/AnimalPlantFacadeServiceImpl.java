@@ -30,4 +30,15 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
     public List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return animalPlantFacadeMapper.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
     }
+
+    @Override
+    public List<CheckDetailResponseVo> selectConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        String flag=animalPlantDetailRequestDto.getFlag();
+        if(flag.equals("I")){
+            return animalPlantFacadeMapper.selectConcentrationInspectionDetail1(animalPlantDetailRequestDto);
+        }
+        else{
+            return animalPlantFacadeMapper.selectConcentrationInspectionDetail2(animalPlantDetailRequestDto);
+        }
+    }
 }

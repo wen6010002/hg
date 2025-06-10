@@ -29,4 +29,11 @@ public interface AnimalPlantFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+
+    /**
+     * 获取动植检连续跟科模型详情数据
+     * @param animalPlantDetailRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectConcentrationInspectionDetail(animalPlantDetailRequestDto  animalPlantDetailRequestDto);
 }
