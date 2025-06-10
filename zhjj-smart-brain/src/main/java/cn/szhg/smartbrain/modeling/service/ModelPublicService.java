@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
@@ -28,4 +30,8 @@ public interface ModelPublicService {
     Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto);
 
     Page<CheckDetailWorkFlowVo> queryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailGoodsVo> queryGoodsDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 }

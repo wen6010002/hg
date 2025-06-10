@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
@@ -27,6 +30,9 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Autowired
     private FinalClearanceMapper finalClearanceMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto FinalClearanceRequestDto) {
@@ -81,5 +87,10 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto);
     }
 }
