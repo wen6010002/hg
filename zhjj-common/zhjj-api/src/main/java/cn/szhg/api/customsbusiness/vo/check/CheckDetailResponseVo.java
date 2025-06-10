@@ -142,5 +142,8 @@ public class CheckDetailResponseVo implements Serializable {
     /** 平均查验时效 */
     private String examMinute;
 
+    /** 商品名称 */
+    private String goodsName;
+
 }
 
