@@ -21,7 +21,7 @@ public class CheckDetailLabVo implements Serializable {
     /** 样品名称 */
     private String genralName;
 
-    /** 检验部门 */
+    /** 科室 */
     private String deptName;
 
     /** 检测机构 */

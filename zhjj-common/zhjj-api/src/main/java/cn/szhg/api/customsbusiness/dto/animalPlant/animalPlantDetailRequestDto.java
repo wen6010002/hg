@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 
 /**
- * 查验监督统一入参
+ * 动植检监督统一入参
  */
 @Data
 @AllArgsConstructor

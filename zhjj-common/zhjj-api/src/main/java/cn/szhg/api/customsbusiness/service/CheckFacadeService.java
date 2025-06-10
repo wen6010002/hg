@@ -93,6 +93,10 @@ public interface CheckFacadeService {
      */
     Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
-
+    /**
+     * 获取属地查检时效模型详情数据
+     * @param checkDetailRequestDto
+     * @return
+     */
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
 }
