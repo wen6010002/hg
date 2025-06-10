@@ -22,4 +22,11 @@ public interface AnimalPlantFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectSamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+
+    /**
+     * 获取动植检取样送检模型详情数据
+     * @param animalPlantDetailRequestDto
+     * @return
+     */
+    /*List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);*/
 }

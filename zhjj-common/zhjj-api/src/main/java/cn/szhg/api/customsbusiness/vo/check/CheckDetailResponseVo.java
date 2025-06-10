@@ -132,6 +132,8 @@ public class CheckDetailResponseVo implements Serializable {
 
     /** 机检查验日期 */
     private String macCheckDate;
+    /**是否抽样检查*/
+    private String isSamplingInspection;
 
     /** 机件查验处理意见 */
     private String macProcIdea;
