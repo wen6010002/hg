@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.service;
 
 
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
@@ -15,81 +16,10 @@ import java.util.List;
  */
 public interface AnimalPlantFacadeService {
 
-
     /**
-     *固定查询模型监管人数
-     * @return 人数
-     */
-    Integer selectPersonName();
-
-    /**
-     * 连续跟科详情页
+     * 获取动植检取样送检模型详情数据
+     * @param animalPlantDetailRequestDto
      * @return
      */
-     List<CheckDetailResponseVo>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取中控未查验模型详情数据
-     */
-    List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-
-    /**
-     * 获取查验集中度模型详情数据
-     */
-    List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取查验改派集中度模型详情数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取解控前删单模型详情数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取流程日志数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取查验记录异常模型详情数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取结关放行模型详情数据
-     * @param checkDetailRequestDto
-     * @return
-     */
-    List<CheckDetailResponseVo> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取申报商品数据，要分页
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
-     */
-    Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取实验室报告数据，要分页
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
-     */
-    Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
-
-
-    List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<CheckDetailResponseVo> selectSamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }
