@@ -393,7 +393,24 @@
     </select>
 
     <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo">
-
+        select COMPLETE_ON as completeTime,
+               SERVICE_TYPE_NAME as serviceType,
+               CREATE_DPT as deptName,
+               GENRAL_NAME as genralName,
+               INSPECT_DEPT_NAME as testName,
+               CONNECT_FROM_NAME as connectName,
+               JUDGE_NAME as judgeName
+        from (select CASE WHEN CONNECT_ID like '53__20____________%' THEN CONNECT_ID
+                                   WHEN ORIGIN_NO like '53__20____________%' THEN ORIGIN_NO ELSE NULL END AS ENTRY_ID,
+                              COMPLETE_ON,SERVICE_TYPE_NAME, CREATE_DPT,GENRAL_NAME,TEST_ORG_NAME,CONNECT_FROM_NAME,JUDGE_NAME
+                       from pub_complete_lab_bab_project
+                       WHERE ENTRY_ID = '{ENTRY_ID}' AND CREATE_ON>='2024-01-01'
+                       UNION ALL
+                       select CASE WHEN CONNECT_ID like '53__20____________%' THEN CONNECT_ID
+                                   WHEN ORIGIN_NO like '53__20____________%' THEN ORIGIN_NO ELSE NULL END AS ENTRY_ID,
+                              COMPLETE_ON, SERVICE_TYPE_NAME,CREATE_DPT,GENRAL_NAME,INSPECT_DEPT_NAME,CONNECT_FROM_NAME,JUDGE_NAME
+                       from pub_complete_lab_bab_project_his
+                       WHERE ENTRY_ID = #{entryId} AND CREATE_ON>='2024-01-01')t1
     </select>
 
     <select id="selectTerritorialTimeDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
@@ -430,13 +447,13 @@
             WHEN CHECK_RESULT = '1' THEN '发现异常'
             WHEN CHECK_RESULT = '2' THEN '无法确定'
             ELSE CHECK_RESULT
-        END AS checkResult,
+        END AS macCheckResult,
         CASE
             WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
             WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
             WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
             ELSE MAN_RESULT_TOTAL
-        END AS macCheckResult,
+        END AS checkResult,
         CASE
             WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
             WHEN MAN_PROC_IDEA = '01' THEN '待处理'
