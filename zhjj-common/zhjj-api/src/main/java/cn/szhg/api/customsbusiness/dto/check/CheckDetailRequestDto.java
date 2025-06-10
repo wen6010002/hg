@@ -9,7 +9,7 @@ import java.io.Serializable;
 
 
 /**
- * 查验监督统一入参
+ * 货运查验监督统一入参
  */
 @Data
 @AllArgsConstructor

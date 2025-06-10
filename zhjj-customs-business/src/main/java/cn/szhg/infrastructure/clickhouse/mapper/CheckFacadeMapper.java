@@ -49,4 +49,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+
+    List<CheckDetailResponseVo> selectImageCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 }

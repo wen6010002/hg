@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * 查验统一回参
+ * 货运查验统一回参
  */
 @Data
 @AllArgsConstructor
@@ -79,13 +79,13 @@ public class CheckDetailResponseVo implements Serializable {
     /** 派单科室 */
     private String assignDeptName;
 
-    /** 查验人员1 */
+    /** 人工查验人员1 */
     private String manChkPersonFirst;
 
-    /** 查验人员2 */
+    /** 人工查验人员2 */
     private String manChkPersonSecond;
 
-    /** 审批科长 */
+    /** 人工审批科长 */
     private String chief;
 
     /** 查验开始时间 */
@@ -120,6 +120,18 @@ public class CheckDetailResponseVo implements Serializable {
 
     /** 查验指令备注 */
     private String remark;
+
+    /** 机检查验人员1 */
+    private String macChkPersonFirst;
+
+    /** 机检查验人员2 */
+    private String macChkPersonSecond;
+
+    /** 机检审批科长 */
+    private String macChief;
+
+    /** 机检查验日期 */
+    private String macCheckDate;
 
 }
 

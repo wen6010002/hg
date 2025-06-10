@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
 import cn.szhg.smartbrain.modeling.service.TerritorialTimeService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,15 @@ public class TerritorialTimeController {
     @GetMapping ("/getTerritorialTimeTop")
     public ResponseEntity<DataTopVo> getTerritorialTimeTop() {
         return ResponseEntity.ok(territorialTimeService.getTerritorialTimeTop());
+    }
+
+
+    /**
+     * 属地查检时效详情页
+     * @return
+     */
+    @PostMapping ("/queryTerritorialTimeDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryTerritorialTimeDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(territorialTimeService.queryTerritorialTimeDetail(checkDetailRequestDto));
     }
 }

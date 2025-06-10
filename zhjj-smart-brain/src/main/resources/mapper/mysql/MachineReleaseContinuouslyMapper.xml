@@ -99,6 +99,16 @@
         </where>
         order by create_time desc
     </select>
+    <select id="queryMachineReleaseContinuouslyDetail"
+            resultType="cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo">
+        select
+            entry_id as entryId,manifest_id as manifestId,inspection_record_no as inspectionRecordNo,
+            traf_mode_cn as trafModeCn, check_chief_code as macChief, check_proc_idea as macProcIdea,
+            check_time as macCheckDate
+            from machine_release_continuously_clue_detail
+        where
+            clue_id = #{id}
+    </select>
 
 
 </mapper>

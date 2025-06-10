@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
 import cn.szhg.base.result.ResponseEntity;
@@ -107,6 +109,27 @@ public class ModelPublicController {
     public ResponseEntity<Page<CheckDetailWorkFlowVo>> queryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(modelPublicService.queryWorkflowDetail(page,checkDetailRequestDto));
     }
+
+
+    /**
+     * 申报商品数据
+     * @return
+     */
+    @PostMapping ("/getDetailGoods")
+    public ResponseEntity<Page<CheckDetailGoodsVo>> queryGoodsDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryGoodsDetail(page,checkDetailRequestDto));
+    }
+
+
+    /**
+     * 实验室数据
+     * @return
+     */
+    @PostMapping ("/getDetailLab")
+    public ResponseEntity<Page<CheckDetailLabVo>> queryLabDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryLabDetail(page,checkDetailRequestDto));
+    }
+
 
 
 }

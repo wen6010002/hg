@@ -10,6 +10,7 @@ import cn.szhg.smartbrain.modeling.entity.image.MachineReleaseContinuouslyEntity
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineReleaseContinuouslyMapper;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -83,6 +84,11 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<MachineReleaseContinuouslyDetailVo> queryMachineReleaseContinuouslyDetail(String id) {
+        return machineReleaseContinuouslyMapper.queryMachineReleaseContinuouslyDetail(id);
     }
 
 }
