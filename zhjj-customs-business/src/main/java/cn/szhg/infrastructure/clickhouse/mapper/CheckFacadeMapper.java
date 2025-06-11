@@ -54,17 +54,7 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
 
-    List<CheckDetailResponseVo> getDeclarationHeadForGoodsFollowDept(@Param("dto") CheckRequestDto checkRequestDto);
+    List<CheckDetailResponseVo> selectDeclarationHead(@Param("dto") CheckRequestDto checkRequestDto);
 
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(@Param("recordNo") String recordNo);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(@Param("manifestId") String manfiestId);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(@Param("manifestId") String manifestId,@Param("contaId") String contaId);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(@Param("manifestId") String manifestId,@Param("veLicense") String veLicense);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_md(@Param("manifestId") String manifestId,@Param("contaId") String contaId);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(@Param("manifestId") String manifestId);
+    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, @Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 }

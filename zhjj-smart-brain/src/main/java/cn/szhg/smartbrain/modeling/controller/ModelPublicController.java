@@ -143,9 +143,17 @@ public class ModelPublicController {
         Integer resKey=checkRequestDto.getRes_key();
         if(resKey==null){
             resKey=0;
+            checkRequestDto.setRes_key(resKey);
         }
         return ResponseEntity.ok(modelPublicService.getDeclarationHead(checkRequestDto));
     }
+
+    @PostMapping("/getDeclarationBody")
+    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getDeclarationBody(page,checkDetailRequestDto));
+    }
+
+
 
 
 

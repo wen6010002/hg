@@ -114,46 +114,12 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectDeclarationHeadForGoodsFollowDept(CheckRequestDto checkRequestDto) {
-        return checkFacadeMapper.getDeclarationHeadForGoodsFollowDept(checkRequestDto);
+    public List<CheckDetailResponseVo> selectDeclarationHead(CheckRequestDto checkRequestDto) {
+        return checkFacadeMapper.selectDeclarationHead(checkRequestDto);
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(CheckRequestDto checkRequestDto) {
-        String recordNo=checkRequestDto.getRecord_no();
-        return checkFacadeMapper.selectDeclarationHead_sql_hnc(recordNo);
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(CheckRequestDto checkRequestDto) {
-        String manfiestId=checkRequestDto.getManfiest_id();
-        return checkFacadeMapper.selectDeclarationHead_sql_ot(manfiestId);
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(CheckRequestDto checkRequestDto) {
-        String manifestId=checkRequestDto.getManfiest_id();
-        String contaId=checkRequestDto.getConta_id();
-        return checkFacadeMapper.selectDeclarationHead_sql_mf(manifestId,contaId);
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(CheckRequestDto checkRequestDto) {
-        String manifestId=checkRequestDto.getManfiest_id();
-        String veLicense=checkRequestDto.getVe_license();
-        return checkFacadeMapper.selectDeclarationHead_sql_mdf(manifestId,veLicense);
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_md(CheckRequestDto checkRequestDto) {
-        String manifestId=checkRequestDto.getManfiest_id();
-        String contaId=checkRequestDto.getConta_id();
-        return checkFacadeMapper.selectDeclarationHead_sql_md(manifestId,contaId);
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(CheckRequestDto checkRequestDto) {
-        String manifestId=checkRequestDto.getManfiest_id();
-        return checkFacadeMapper.selectDeclarationHead_sql_otm(manifestId);
+    public Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDeclarationBody(page,checkDetailRequestDto);
     }
 }

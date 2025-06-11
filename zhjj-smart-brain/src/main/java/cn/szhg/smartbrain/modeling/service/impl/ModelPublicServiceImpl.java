@@ -273,44 +273,12 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
     @Override
     public List<CheckDetailResponseVo> getDeclarationHead(CheckRequestDto checkRequestDto) {
-        String modelCode = checkRequestDto.getModel_code();
-        if(modelCode.equals("GoodsFollowDept")){
-            return checkFacadeService.selectDeclarationHeadForGoodsFollowDept(checkRequestDto);
-        }
-        else if(modelCode.equals("HitNotCheck")){
-            String type=checkRequestDto.getType();
-            if(type.equals("times")){
-                return checkFacadeService.selectDeclarationHead_sql_hnc(checkRequestDto);
-            }
-            else if(type.equals("entry")){
-                return checkFacadeService.selectDeclarationHead_sql_ot(checkRequestDto);
-            }
-        }
-        else if(modelCode.equals("ManFocus")){
-            String tradeName=checkRequestDto.getTrade_name();
-            if(tradeName.equals("公路运输")){
-                return checkFacadeService.selectDeclarationHeadForGoodsFollowDept(checkRequestDto);
-            }
-            else if(tradeName.equals("水路运输")){
-                return checkFacadeService.selectDeclarationHead_sql_mf(checkRequestDto);
-            }
-            else{
-                return checkFacadeService.selectDeclarationHead_sql_ot(checkRequestDto);
-            }
-        }
-        else if(modelCode.equals("ModifyDistributionFocus")){
-            String tradeName=checkRequestDto.getTrade_name();
-            if(tradeName.equals("公路运输")){
-                return checkFacadeService.selectDeclarationHead_sql_mdf(checkRequestDto);
-            }
-            else if(tradeName.equals("水路运输")){
-                return checkFacadeService.selectDeclarationHead_sql_md(checkRequestDto);
-            }
-            else{
-                return checkFacadeService.selectDeclarationHead_sql_otm(checkRequestDto);
-            }
-        }
-        return null;
+        return checkFacadeService.selectDeclarationHead(checkRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationBody(page,checkDetailRequestDto);
     }
 
     /**

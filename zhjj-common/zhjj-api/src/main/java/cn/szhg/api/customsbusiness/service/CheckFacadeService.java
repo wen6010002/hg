@@ -120,17 +120,13 @@ public interface CheckFacadeService {
      * @param checkRequestDto
      * @return
      */
-    List<CheckDetailResponseVo> selectDeclarationHeadForGoodsFollowDept(CheckRequestDto checkRequestDto);
+    List<CheckDetailResponseVo> selectDeclarationHead(CheckRequestDto checkRequestDto);
 
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(CheckRequestDto checkRequestDto);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(CheckRequestDto checkRequestDto);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(CheckRequestDto checkRequestDto);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(CheckRequestDto checkRequestDto);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_md(CheckRequestDto checkRequestDto);
-
-    List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(CheckRequestDto checkRequestDto);
+    /**
+     * 获取报关单表体详细数据
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 }

@@ -36,4 +36,6 @@ public interface ModelPublicService {
     Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> getDeclarationHead(CheckRequestDto checkRequestDto);
+
+    Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 }

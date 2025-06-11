@@ -163,5 +163,25 @@ public class CheckDetailResponseVo implements Serializable {
     /** 改派人 */
     private String ressignChief;
 
+    /**商品名字*/
+    private String gName;
+
+    /**商品规格*/
+    private String gModel;
+
+    /**成交币制*/
+    private String tradeCurrCn;
+
+    /**成交单价*/
+    private String declPrice;
+
+    /**成交数量*/
+    private String GQty;
+
+    /**计量单位*/
+    private String GUnit;
+
+    /**成交金额*/
+    private String tradeTotal;
 }
 

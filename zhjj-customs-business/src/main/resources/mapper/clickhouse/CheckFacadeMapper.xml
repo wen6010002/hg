@@ -570,134 +570,79 @@
         ENTRY_ID = #{entryId}
     </select>
 
-    <select id="getDeclarationHeadForGoodsFollowDept" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT DISTINCT
-            ENTRY_ID as entryId,
-            I_E_FLAG as flag,
-            I_E_PORT as iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafmodeCn,
-            TRADE_NAME as tradeName,
-            OWNER_NAME as ownerName,
-            AGENT_NAME as agentName,
-            TRADE_MODE_CN AS tradeModeCn
-        FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{dto.manfiest_id}
-          AND VE_LICENSE_NO_FULL = #{dto.ve_license}
-    </select>
 
-    <select id="selectDeclarationHead_sql_hnc" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationHead" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT
-            ENTRY_ID AS entryId,
-            I_E_FLAG AS flag,
-            I_E_PORT AS iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModecn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeModeCn,
+        ENTRY_ID AS entryId,
+        VOYAGE_NO AS voyageNo,
+        I_E_FLAG AS flag,
+        I_E_PORT AS iEPort,
+        toString(I_E_DATE) AS iEDate,
+        toString(D_DATE) AS declDate,
+        TRAF_MODE_CN AS trafModeCn,
+        TRADE_NAME AS tradeName,
+        OWNER_NAME AS ownerName,
+        AGENT_NAME AS agentName,
+        TRADE_MODE_CN AS tradeModeCn
         FROM head_manifest_exam
-        WHERE INSPECTION_RECORD_NO = #{recordNo}
-            LIMIT 1
+        <where>
+            <if test="dto.manfest_id != null and dto.manfest_id != ''">
+                AND MANIFEST_ID = #{dto.manfiest_id}
+            </if>
+            <if test="dto.conta_id != null and dto.conta_id != ''">
+                AND CM_CONTA_ID = #{dto.conta_id}
+            </if>
+            <if test="dto.ve_license != null and dto.ve_license != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+            </if>
+            <if test="dto.record_no != null and dto.record_no != ''">
+                AND INSPECTION_RECORD_NO = #{dto.record_no}
+            </if>
+            <if test="dto.reassignmentCount != null and dto.reassignmentCount >= 1">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>
+         LIMIT 1
     </select>
 
-    <select id="selectDeclarationHead_sql_ot" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT
-            ENTRY_ID AS entryId,
-            I_E_FLAG AS flag,
-            I_E_PORT AS iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModeCn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeModeCn,
+    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT ENTRY_ID as entryId,
+               CODE_TS as codeTs,
+                G_NAME as gName,
+                G_MODEL as gModel,
+               ORIGIN_COUNTRY_CN AS country,
+               TRADE_CURR_CN AS tradeCurrCn,
+                DECL_PRICE as declPrice,
+                G_QTY as GQty,
+                G_UNIT_CN AS GUnit,
+                USD_PRICE AS tradeTotal
+        FROM list
+        WHERE entryId GLOBAL IN (
+        SELECT ENTRY_ID
         FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{manifestId}
-            LIMIT 1
-    </select>
-
-    <select id="selectDeclarationHead_sql_mf" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT
-            ENTRY_ID AS entryId,
-            I_E_FLAG AS flag,
-            I_E_PORT AS iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModeCn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeModeCn,
-        FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{manifestId}
-          AND CM_CONTA_ID = #{contaId}
-            LIMIT 1
-    </select>
-
-    <select id="selectDeclarationHead_sql_mdf" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT DISTINCT
-            ENTRY_ID as entryId,
-            I_E_FLAG as flag,
-            I_E_PORT as iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModeCn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeModeCn,
-        FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{manifestId}
-          AND VE_LICENSE_NO_FULL = #{veLicense}
-          AND REASSIGNMENT_COUNT >= 1
-            LIMIT 1
-    </select>
-
-
-    <select id="selectDeclarationHead_sql_md" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT
-            ENTRY_ID AS entryId,
-            I_E_FLAG AS flag,
-            I_E_PORT AS iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModeCn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeMode,
-        FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{manifestId}
-          AND CM_CONTA_ID = #{contaId}
-          AND REASSIGNMENT_COUNT >= 1
-            LIMIT 1
+        <where>
+            <if test="manfest_id != null and manfest_id != ''">
+                AND MANIFEST_ID = #{dto.manfest_id}
+            </if>
+            <if test="ve_license != null and ve_license != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+            </if>
+            <if test="record_no != null and record_no != ''">
+                AND INSPECTION_RECORD_NO = #{dto.record_no}
+            </if>
+            <if test="conta_id != null and conta_id != ''">
+                AND CM_CONTA_ID = #{dto.conta_id}
+            </if>
+            <if test="reassignmentCount != null and reassignmentCount >= 1">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>
+        )
+        ORDER BY tradeTotal DESC
     </select>
 
 
 
-    <select id="selectDeclarationHead_sql_otm" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT
-            ENTRY_ID AS entryId,
-            VOYAGE_NO AS voyageNo,
-            I_E_FLAG AS flag,
-            I_E_PORT AS iEPort,
-            toString(I_E_DATE) AS iEDate,
-            toString(D_DATE) AS declDate,
-            TRAF_MODE_CN AS trafModeCn,
-            TRADE_NAME AS tradeName,
-            OWNER_NAME AS ownerName,
-            AGENT_NAME AS agentName,
-            TRADE_MODE_CN AS tradeModeCn,
-        FROM head_manifest_exam
-        WHERE MANIFEST_ID = #{manifestId}
-          AND REASSIGNMENT_COUNT >= 1
-            LIMIT 1
-    </select>
 
 
 
