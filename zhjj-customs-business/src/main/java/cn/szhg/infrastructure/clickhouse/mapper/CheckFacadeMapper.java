@@ -4,6 +4,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.entity.HeadManifestExamEntity;
 
@@ -52,4 +53,18 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page,@Param("entryId") String entryId);
 
     CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
+
+    List<CheckDetailResponseVo> getDeclarationHeadForGoodsFollowDept(@Param("dto") CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(@Param("recordNo") String recordNo);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(@Param("manifestId") String manfiestId);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(@Param("manifestId") String manifestId,@Param("contaId") String contaId);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(@Param("manifestId") String manifestId,@Param("veLicense") String veLicense);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_md(@Param("manifestId") String manifestId,@Param("contaId") String contaId);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(@Param("manifestId") String manifestId);
 }

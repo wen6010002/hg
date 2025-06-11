@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
@@ -135,6 +136,15 @@ public class ModelPublicController {
     @PostMapping ("/getDetailLab")
     public ResponseEntity<Page<CheckDetailLabVo>> queryLabDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(modelPublicService.queryLabDetail(page,checkDetailRequestDto));
+    }
+
+    @PostMapping("/getDeclarationHead")
+    public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckRequestDto checkRequestDto){
+        Integer resKey=checkRequestDto.getRes_key();
+        if(resKey==null){
+            resKey=0;
+        }
+        return ResponseEntity.ok(modelPublicService.getDeclarationHead(checkRequestDto));
     }
 
 

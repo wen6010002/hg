@@ -3,6 +3,7 @@ package cn.szhg.api.customsbusiness.service;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -113,4 +114,23 @@ public interface CheckFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
+
+    /**
+     * 获取报关单表头详细数据
+     * @param checkRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectDeclarationHeadForGoodsFollowDept(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_md(CheckRequestDto checkRequestDto);
+
+    List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(CheckRequestDto checkRequestDto);
 }

@@ -2,6 +2,7 @@ package cn.szhg.facade;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -110,5 +111,49 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHeadForGoodsFollowDept(CheckRequestDto checkRequestDto) {
+        return checkFacadeMapper.getDeclarationHeadForGoodsFollowDept(checkRequestDto);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_hnc(CheckRequestDto checkRequestDto) {
+        String recordNo=checkRequestDto.getRecord_no();
+        return checkFacadeMapper.selectDeclarationHead_sql_hnc(recordNo);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_ot(CheckRequestDto checkRequestDto) {
+        String manfiestId=checkRequestDto.getManfiest_id();
+        return checkFacadeMapper.selectDeclarationHead_sql_ot(manfiestId);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_mf(CheckRequestDto checkRequestDto) {
+        String manifestId=checkRequestDto.getManfiest_id();
+        String contaId=checkRequestDto.getConta_id();
+        return checkFacadeMapper.selectDeclarationHead_sql_mf(manifestId,contaId);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_mdf(CheckRequestDto checkRequestDto) {
+        String manifestId=checkRequestDto.getManfiest_id();
+        String veLicense=checkRequestDto.getVe_license();
+        return checkFacadeMapper.selectDeclarationHead_sql_mdf(manifestId,veLicense);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_md(CheckRequestDto checkRequestDto) {
+        String manifestId=checkRequestDto.getManfiest_id();
+        String contaId=checkRequestDto.getConta_id();
+        return checkFacadeMapper.selectDeclarationHead_sql_md(manifestId,contaId);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectDeclarationHead_sql_otm(CheckRequestDto checkRequestDto) {
+        String manifestId=checkRequestDto.getManfiest_id();
+        return checkFacadeMapper.selectDeclarationHead_sql_otm(manifestId);
     }
 }

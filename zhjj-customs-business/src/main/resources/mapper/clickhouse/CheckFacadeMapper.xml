@@ -570,5 +570,141 @@
         ENTRY_ID = #{entryId}
     </select>
 
+    <select id="getDeclarationHeadForGoodsFollowDept" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID as entryId,
+            I_E_FLAG as flag,
+            I_E_PORT as iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafmodeCn,
+            TRADE_NAME as tradeName,
+            OWNER_NAME as ownerName,
+            AGENT_NAME as agentName,
+            TRADE_MODE_CN AS tradeModeCn
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{dto.manfiest_id}
+          AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+    </select>
+
+    <select id="selectDeclarationHead_sql_hnc" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            I_E_FLAG AS flag,
+            I_E_PORT AS iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModecn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeModeCn,
+        FROM head_manifest_exam
+        WHERE INSPECTION_RECORD_NO = #{recordNo}
+            LIMIT 1
+    </select>
+
+    <select id="selectDeclarationHead_sql_ot" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            I_E_FLAG AS flag,
+            I_E_PORT AS iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeModeCn,
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{manifestId}
+            LIMIT 1
+    </select>
+
+    <select id="selectDeclarationHead_sql_mf" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            I_E_FLAG AS flag,
+            I_E_PORT AS iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeModeCn,
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{manifestId}
+          AND CM_CONTA_ID = #{contaId}
+            LIMIT 1
+    </select>
+
+    <select id="selectDeclarationHead_sql_mdf" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID as entryId,
+            I_E_FLAG as flag,
+            I_E_PORT as iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeModeCn,
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{manifestId}
+          AND VE_LICENSE_NO_FULL = #{veLicense}
+          AND REASSIGNMENT_COUNT >= 1
+            LIMIT 1
+    </select>
+
+
+    <select id="selectDeclarationHead_sql_md" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            I_E_FLAG AS flag,
+            I_E_PORT AS iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeMode,
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{manifestId}
+          AND CM_CONTA_ID = #{contaId}
+          AND REASSIGNMENT_COUNT >= 1
+            LIMIT 1
+    </select>
+
+
+
+    <select id="selectDeclarationHead_sql_otm" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            VOYAGE_NO AS voyageNo,
+            I_E_FLAG AS flag,
+            I_E_PORT AS iEPort,
+            toString(I_E_DATE) AS iEDate,
+            toString(D_DATE) AS declDate,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            AGENT_NAME AS agentName,
+            TRADE_MODE_CN AS tradeModeCn,
+        FROM head_manifest_exam
+        WHERE MANIFEST_ID = #{manifestId}
+          AND REASSIGNMENT_COUNT >= 1
+            LIMIT 1
+    </select>
+
+
+
+
+
+
+
+
 
 </mapper>
