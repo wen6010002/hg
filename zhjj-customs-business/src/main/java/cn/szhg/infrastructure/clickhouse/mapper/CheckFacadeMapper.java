@@ -4,7 +4,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.entity.HeadManifestExamEntity;
 
@@ -54,7 +54,9 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
 
-    List<CheckDetailResponseVo> selectDeclarationHead(@Param("dto") CheckRequestDto checkRequestDto);
+    List<CheckDetailResponseVo> selectDeclarationHead(@Param("dto") CheckSplashedRequestDto checkRequestDto);
 
-    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, @Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, @Param("dto") CheckSplashedRequestDto checkRequestDto);
+
+    Page<CheckDetailResponseVo> selectWorkFlow(Page<CheckDetailRequestDto> page, @Param("dto") CheckSplashedRequestDto checkRequestDto);
 }

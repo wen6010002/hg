@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -35,7 +35,9 @@ public interface ModelPublicService {
 
     Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
 
-    List<CheckDetailResponseVo> getDeclarationHead(CheckRequestDto checkRequestDto);
+    List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto);
 
-    Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailResponseVo> getWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

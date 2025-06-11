@@ -507,6 +507,7 @@
         WHERE ENTRY_ID = #{entryId}
         ORDER by CREATE_TIME
     </select>
+
     <select id="selectPoliticsCheckFocusDetail"
             resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT DISTINCT
@@ -586,21 +587,19 @@
         TRADE_MODE_CN AS tradeModeCn
         FROM head_manifest_exam
         <where>
-            <if test="dto.manfest_id != null and dto.manfest_id != ''">
-                AND MANIFEST_ID = #{dto.manfiest_id}
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
             </if>
-            <if test="dto.conta_id != null and dto.conta_id != ''">
-                AND CM_CONTA_ID = #{dto.conta_id}
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
             </if>
-            <if test="dto.ve_license != null and dto.ve_license != ''">
-                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
             </if>
-            <if test="dto.record_no != null and dto.record_no != ''">
-                AND INSPECTION_RECORD_NO = #{dto.record_no}
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
             </if>
-            <if test="dto.reassignmentCount != null and dto.reassignmentCount >= 1">
-                AND REASSIGNMENT_COUNT >= 1
-            </if>
+            AND REASSIGNMENT_COUNT >= 1
         </where>
          LIMIT 1
     </select>
@@ -621,24 +620,53 @@
         SELECT ENTRY_ID
         FROM head_manifest_exam
         <where>
-            <if test="manfest_id != null and manfest_id != ''">
-                AND MANIFEST_ID = #{dto.manfest_id}
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
             </if>
-            <if test="ve_license != null and ve_license != ''">
-                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
             </if>
             <if test="record_no != null and record_no != ''">
-                AND INSPECTION_RECORD_NO = #{dto.record_no}
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
             </if>
-            <if test="conta_id != null and conta_id != ''">
-                AND CM_CONTA_ID = #{dto.conta_id}
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
             </if>
-            <if test="reassignmentCount != null and reassignmentCount >= 1">
                 AND REASSIGNMENT_COUNT >= 1
-            </if>
         </where>
         )
         ORDER BY tradeTotal DESC
+    </select>
+
+    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT ENTRY_ID as entryId,
+        STEP_NAME AS stepName,
+        toString(CREATE_TIME) AS createTime,
+        FULL_PROC_ER as fullProcEr,
+        PROC_RESULT as procResult,
+        RECHK_MARK as rechkMark,
+        RECHK_COMM as rechkComm,
+        FROM workflow
+        WHERE ENTRY_ID GLOBAL IN (
+        SELECT ENTRY_ID
+        FROM head_manifest_exam
+        <where>
+            <if test="dto.manfestId != null and dto.manfestId != ''">
+                AND MANIFEST_ID = #{dto.manfiest_id}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.record_no}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.conta_id}
+            </if>
+            AND REASSIGNMENT_COUNT >= 1
+        </where>
+        )
+        ORDER BY create_date
     </select>
 
 

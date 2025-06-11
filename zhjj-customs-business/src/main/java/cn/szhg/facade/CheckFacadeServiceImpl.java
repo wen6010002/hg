@@ -2,16 +2,14 @@ package cn.szhg.facade;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -114,12 +112,17 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead(CheckRequestDto checkRequestDto) {
+    public List<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
         return checkFacadeMapper.selectDeclarationHead(checkRequestDto);
     }
 
     @Override
-    public Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDeclarationBody(page,checkDetailRequestDto);
+    public Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkRequestDto) {
+        return checkFacadeMapper.selectDeclarationBody(page,checkRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailResponseVo> selectWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkRequestDto ) {
+        return checkFacadeMapper.selectWorkFlow(page,checkRequestDto);
     }
 }

@@ -1,14 +1,13 @@
 package cn.szhg.smartbrain.modeling.controller;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
-import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
@@ -139,19 +138,26 @@ public class ModelPublicController {
     }
 
     @PostMapping("/getDeclarationHead")
-    public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckRequestDto checkRequestDto){
-        Integer resKey=checkRequestDto.getRes_key();
+    public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckSplashedRequestDto checkRequestDto){
+        Integer resKey=checkRequestDto.getResKey();
         if(resKey==null){
             resKey=0;
-            checkRequestDto.setRes_key(resKey);
+            checkRequestDto.setResKey(resKey);
         }
         return ResponseEntity.ok(modelPublicService.getDeclarationHead(checkRequestDto));
     }
 
     @PostMapping("/getDeclarationBody")
-    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto){
+    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckDetailRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getDeclarationBody(page,checkDetailRequestDto));
     }
+
+
+    @PostMapping("/getWorkFlow")
+    public ResponseEntity<Page<CheckDetailResponseVo>> getWorkFlow(Page<CheckDetailRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getWorkFlow(page,checkDetailRequestDto));
+    }
+
 
 
 

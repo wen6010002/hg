@@ -3,7 +3,7 @@ package cn.szhg.api.customsbusiness.service;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -120,7 +120,7 @@ public interface CheckFacadeService {
      * @param checkRequestDto
      * @return
      */
-    List<CheckDetailResponseVo> selectDeclarationHead(CheckRequestDto checkRequestDto);
+    List<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto);
 
     /**
      * 获取报关单表体详细数据
@@ -128,5 +128,13 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    /**
+     * 获取报关单流程详细数据
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckDetailResponseVo> selectWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

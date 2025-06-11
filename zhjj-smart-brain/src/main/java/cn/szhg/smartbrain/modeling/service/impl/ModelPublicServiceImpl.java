@@ -4,7 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.check.CheckRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
@@ -272,13 +272,18 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> getDeclarationHead(CheckRequestDto checkRequestDto) {
+    public List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
         return checkFacadeService.selectDeclarationHead(checkRequestDto);
     }
 
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
+    public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationBody(page,checkDetailRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailResponseVo> getWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return  checkFacadeService.selectWorkFlow(page,checkDetailRequestDto);
     }
 
     /**
