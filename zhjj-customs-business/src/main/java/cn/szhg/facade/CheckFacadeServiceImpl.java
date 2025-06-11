@@ -135,4 +135,9 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     public Page<CheckDetailResponseVo> selectDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDeclarationINSTR(page,checkDetailRequestDto);
     }
+
+    @Override
+    public Page<CheckDetailResponseVo> selectDeclarationEXAM(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDeclarationEXAM(page,checkDetailRequestDto);
+    }
 }

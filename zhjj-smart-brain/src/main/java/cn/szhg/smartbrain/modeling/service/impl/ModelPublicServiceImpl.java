@@ -291,6 +291,11 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return checkFacadeService.selectDeclarationINSTR(page,checkDetailRequestDto);
     }
 
+    @Override
+    public Page<CheckDetailResponseVo> getDeclarationEXAM(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationEXAM(page,checkDetailRequestDto);
+    }
+
     /**
      * 获取不同模型的具体实体，添加到总记录表中
      */

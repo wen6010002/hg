@@ -152,4 +152,12 @@ public interface CheckFacadeService {
      * @return
      */
     Page<CheckDetailResponseVo> selectDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    /**
+     * 查验记录单
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckDetailResponseVo> selectDeclarationEXAM(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

@@ -768,6 +768,27 @@
         </where>
         <include refid="selectFreightInspectionListVo"/>
     </select>
-
+    <select id="selectDeclarationEXAM" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT ENTRY_ID as entryId,
+               MAN_CHK_NOTES as checkNotes,
+               toString(DISTRIBUTE_TIME) as DISTRIBUTE_TIME,
+               toString(ASSIGN_TIME) as ASSIGN_TIME,
+               toString(MAN_CHK_TIME_START) as MAN_CHK_TIME_START,
+               toString(MAN_CHK_TIME_END) as MAN_CHK_TIME_END,
+               toString(HEPS_INSERT_TIME) as HEPS_INSERT_TIME,
+               MANIFEST_ID,BILL_NO,
+               CONCAT(MODIFIER_ID,' ',MODIFIER) as check_boss,
+               toString(MODIFY_TIME) as MODIFY_TIME,
+               CHECK_REQUEST_TOTAL,
+               CHECK_REQUEST_TOTAL_RESULT,
+               ASSIGN_DEPT_NAME,
+               CONCAT(ASSIGN_PERSON_CODE,' ',ASSIGN_PERSON_NAME) as assign_boss,
+               MAN_CHK_DEPT_NAME,
+               CONCAT(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME,'  ',MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as persons,
+               MAN_RESULT_TOTAL
+        FROM ci_check_man_work_head  WHERE CHECK_FORM_ID GLOBAL in
+        (select ID from head_manifest_exam
+        where MANIFEST_ID = '{manifest_id}' and VE_LICENSE_NO_FULL = '{ve_license}') ORDER by MODIFY_TIME DESC
+    </select>
 
 </mapper>
