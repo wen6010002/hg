@@ -154,5 +154,14 @@ public class CheckDetailResponseVo implements Serializable {
     /** 商品编码 */
     private String codeTs;
 
+    /** 改派次数*/
+    private String ressignCount;
+
+    /** 改派理由 */
+    private String ressignReasons;
+
+    /** 改派人 */
+    private String ressignChief;
+
 }
 
