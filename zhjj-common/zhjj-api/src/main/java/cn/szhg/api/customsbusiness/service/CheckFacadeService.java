@@ -128,7 +128,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单流程详细数据
@@ -136,5 +136,13 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailResponseVo> selectWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckSplashedFlowVo> selectWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    /**
+     * 布控基本情况表
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckDetailResponseVo> selectDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

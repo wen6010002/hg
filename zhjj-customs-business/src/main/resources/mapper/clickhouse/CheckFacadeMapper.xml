@@ -599,7 +599,9 @@
             <if test="dto.recordNo != null and dto.recordNo != ''">
                 AND INSPECTION_RECORD_NO = #{dto.recordNo}
             </if>
-            AND REASSIGNMENT_COUNT >= 1
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
         </where>
          LIMIT 1
     </select>
@@ -626,23 +628,26 @@
             <if test="dto.veLicense != null and dto.veLicense != ''">
                 AND VE_LICENSE_NO_FULL = #{dto.veLicense}
             </if>
-            <if test="record_no != null and record_no != ''">
+            <if test="dto.recordNo != null and dto.recordNo != ''">
                 AND INSPECTION_RECORD_NO = #{dto.recordNo}
             </if>
             <if test="dto.contaId != null and dto.contaId != ''">
                 AND CM_CONTA_ID = #{dto.contaId}
             </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
                 AND REASSIGNMENT_COUNT >= 1
+            </if>
+
         </where>
         )
         ORDER BY tradeTotal DESC
     </select>
 
-    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckSplashedFlowVo">
         SELECT ENTRY_ID as entryId,
-        STEP_NAME AS stepName,
+        STEP_NAME AS taskType,
         toString(CREATE_TIME) AS createTime,
-        FULL_PROC_ER as fullProcEr,
+        FULL_PROC_ER as actionPerson,
         PROC_RESULT as procResult,
         RECHK_MARK as rechkMark,
         RECHK_COMM as rechkComm,
@@ -663,10 +668,50 @@
             <if test="dto.contaId != null and dto.contaId != ''">
                 AND CM_CONTA_ID = #{dto.conta_id}
             </if>
-            AND REASSIGNMENT_COUNT >= 1
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
         </where>
         )
-        ORDER BY create_date
+        ORDER BY createTime
+    </select>
+
+    <select id="selectDeclarationINSTR" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            case when STATES = 'B' then '前置事中'
+                    when STATES = 'M' then '口岸事中'
+                    when STATES = 'M1' then '目的地事中'
+                    when STATES = 'A' then '事后事中'
+                    else STATES
+                   end as status,
+            MANIFEST_ID as manifiestId,
+            BILL_NO as billNo,
+            ENTRY_ID as entryId,
+            REMARK as remark,
+            RSK_PERSON_DEPT as rskPersonDept,
+            CHECK_PERSON_DEPT as checkPersonDept,
+            CHECK_PERSON_NAME as checkPersonName,
+            INSPECTION_RECORD_NO as inspectionRecordNo
+        FROM rsk_check_form
+        WHERE ID GLOBAL in  (select ID from head_manifest_exam
+        <where>
+        <if test="dto.manfiestId != null and dto.manfiestId != ''">
+            AND MANIFEST_ID = #{dto.manfiestId}
+        </if>
+        <if test="dto.veLicense != null and dto.veLicense != ''">
+            AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+        </if>
+        <if test="dto.recordNo != null and dto.recordNo != ''">
+            AND INSPECTION_RECORD_NO = #{dto.recordNo}
+        </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>
+        order by MODIFY_TIME desc
     </select>
 
 

@@ -117,12 +117,17 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkRequestDto) {
+    public Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkRequestDto) {
         return checkFacadeMapper.selectDeclarationBody(page,checkRequestDto);
     }
 
     @Override
-    public Page<CheckDetailResponseVo> selectWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkRequestDto ) {
+    public Page<CheckSplashedFlowVo> selectWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkRequestDto ) {
         return checkFacadeMapper.selectWorkFlow(page,checkRequestDto);
+    }
+
+    @Override
+    public Page<CheckDetailResponseVo> selectDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectDeclarationINSTR(page,checkDetailRequestDto);
     }
 }

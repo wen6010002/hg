@@ -184,34 +184,17 @@ public class CheckDetailResponseVo implements Serializable {
     /**成交金额*/
     private String tradeTotal;
 
-    /**
-     * 申报数量
-     */
-    private String stepName;
+    /**查验环节*/
+    private String status;
 
-    /**
-     * 操作时间
-     */
-    private  String createTime;
+    /**布控部门*/
+    private String checkPersonDept;
 
-    /**
-     * 操作人
-     */
-    private  String fullProcEr;
+    /**细化部门*/
+    private String RskPersonDept;
 
-    /**
-     * 操作结果
-     */
-    private  String procResult;
+    /**布控人*/
+    private String checkPersonName;
 
-    /**
-     * 操作标记
-     */
-    private String rechkMark;
-
-    /**
-     * 操作备注
-     */
-    private String rechkComm;
 }
 

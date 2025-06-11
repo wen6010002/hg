@@ -37,7 +37,9 @@ public interface ModelPublicService {
 
     List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto);
 
-    Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
-    Page<CheckDetailResponseVo> getWorkFlow(Page<CheckDetailRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckSplashedFlowVo> getWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    Page<CheckDetailResponseVo> getDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }
