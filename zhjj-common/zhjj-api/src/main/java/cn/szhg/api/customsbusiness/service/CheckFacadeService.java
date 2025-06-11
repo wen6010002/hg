@@ -22,6 +22,13 @@ public interface CheckFacadeService {
      */
     Integer selectPersonName();
 
+
+    /**
+     * 货运散点查询
+     * @return
+     */
+    List<CheckDetailResponseVo>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
+
     /**
      * 连续跟科详情页
      * @return

@@ -36,6 +36,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
+    public List<CheckDetailResponseVo> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+    }
+
+    @Override
     public List<CheckDetailResponseVo> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
        return checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
     }

@@ -10,9 +10,41 @@
     </resultMap>
 
 
-    <sql id="selectBenchmarkingRiskVo">
-        select ENTRY_ID,MANIFEST_ID,INSPECTION_RECORD_NO,AGENT_NAME
-        from gbase.head_manifest_exam
+    <sql id="selectFreightInspectionVo">
+        SELECT distinct
+            ENTRY_ID,
+            MANIFEST_ID,
+            INSPECTION_RECORD_NO,
+            TRAF_MODE_CN,TRADE_MODE_CN,
+            AGENT_NAME,TRADE_NAME,OWNER_NAME,
+            DRIVER_NAME,
+            VE_LICENSE_NO_FULL as VE_LICENSE_NO,
+            CM_CONTA_ID,
+            D_DATE,
+            I_E_DATE,
+            if(HEAD_IS_DELETE=0,'否','是') as HEAD_IS_DELETE,
+            DUTY_DEPT,
+            I_DATE,
+            ASSIGN_DEPT_NAME,concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+            concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as person1,
+            concat(WF_MODIFIER_ID,' ',WF_MODIFIER) as WF_MODIFIER,
+            MAN_CHK_TIME_START,
+            MAN_CHK_TIME_END,
+            MAN_CHK_NOTES,
+            DUTY_PROC_PERSON as mf,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else MAN_RESULT_TOTAL
+                end as MAN_RESULT_TOTAL
+        from
+            head_manifest_exam
+    </sql>
+    <sql id="selectFreightInspectionListVo">
+        SELECT
+            t1.*,t2.*
+        from (select ENTRY_ID,CODE_TS,G_NAME from head_list where ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected ))t1
+            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID order by I_DATE
     </sql>
 
 
@@ -713,16 +745,25 @@
         </where>
         order by MODIFY_TIME desc
     </select>
-
-
-
-
-
-
-
-
-
-
+    <select id="selectFreightInspection"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        with head_manifest_exam_selected as (<include refid="selectFreightInspectionVo"/>
+        <where>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                AND I_E_FLAG = #{dto.customsCode}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != ''">
+                AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime})
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
+                AND TRAF_MODE_CN = '公路运输'
+            </if>
+        </where>
+        <include refid="selectFreightInspectionListVo"/>
+    </select>
 
 
 </mapper>

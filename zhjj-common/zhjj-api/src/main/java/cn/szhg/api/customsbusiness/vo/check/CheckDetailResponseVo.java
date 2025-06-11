@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CheckDetailResponseVo implements Serializable {
+public class CheckDetailResponseVo extends FreightInspectionVo implements Serializable{
 
 
     /** 报关单号 */
