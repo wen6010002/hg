@@ -5,6 +5,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -22,4 +23,7 @@ public interface GoodsFollowDeptService {
 
     List<CheckDetailResponseVo> queryGoodsFollowDeptDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    List<GoodsFollowDeptCustomStatisticsVo> queryGoodsFollowDeptCustomStatistics(CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckDetailResponseVo> queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto);
 }

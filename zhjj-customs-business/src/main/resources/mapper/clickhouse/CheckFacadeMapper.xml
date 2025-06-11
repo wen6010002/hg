@@ -12,31 +12,34 @@
 
     <sql id="selectFreightInspectionVo">
         SELECT distinct
-            ENTRY_ID,
-            MANIFEST_ID,
-            INSPECTION_RECORD_NO,
-            TRAF_MODE_CN,TRADE_MODE_CN,
-            AGENT_NAME,TRADE_NAME,OWNER_NAME,
-            DRIVER_NAME,
-            VE_LICENSE_NO_FULL as VE_LICENSE_NO,
-            CM_CONTA_ID,
-            D_DATE,
-            I_E_DATE,
-            if(HEAD_IS_DELETE=0,'否','是') as HEAD_IS_DELETE,
-            DUTY_DEPT,
-            I_DATE,
-            ASSIGN_DEPT_NAME,concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
-            concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as person1,
-            concat(WF_MODIFIER_ID,' ',WF_MODIFIER) as WF_MODIFIER,
-            MAN_CHK_TIME_START,
-            MAN_CHK_TIME_END,
-            MAN_CHK_NOTES,
-            DUTY_PROC_PERSON as mf,
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            oncat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_TIME_START AS manChkStartTime,
+            MAN_CHK_TIME_END AS manChkEndTime,
+            MAN_CHK_NOTES AS checkNotes,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
                   else MAN_RESULT_TOTAL
-                end as MAN_RESULT_TOTAL
+                end as checkResult
         from
             head_manifest_exam
     </sql>
@@ -68,7 +71,8 @@
         ELSE '未查验'
         END AS checkResult,
         DUTY_DEPT AS dutyDept,
-        I_DATE AS iEDate
+        I_DATE AS approachDate,
+        I_E_PORT AS iEport
         FROM gbase.head_manifest_exam
         WHERE I_E_PORT = #{dto.customsCode}
           AND I_E_FLAG = #{dto.flag}

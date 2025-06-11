@@ -3,7 +3,6 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -11,18 +10,23 @@ import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.assignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -96,4 +100,59 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         return checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
     }
 
+    @Override
+    public List<GoodsFollowDeptCustomStatisticsVo> queryGoodsFollowDeptCustomStatistics(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        // 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量
+        Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
+                .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
+                        Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
+                                entryIdSet -> entryIdSet.size())));
+
+        // 按照 iEPort 分组，统计 entryId 的总数量
+        Map<String, Integer> iEPortAllCountMap = checkDetailResponseVoList.stream()
+                .collect(Collectors.groupingBy(CheckDetailResponseVo::getIEPort,
+                        Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
+                                entryIdSet -> entryIdSet.size())));
+
+        // 创建结果列表
+        List<GoodsFollowDeptCustomStatisticsVo> result = new ArrayList<>();
+
+        // 遍历列表，设置clearanceCount和clearanceAllCount，并计算account
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            String iEPortDutyDeptKey = vo.getIEPort() + "_" + vo.getDutyDept();
+            Integer clearanceCount = iEPortDutyDeptCountMap.getOrDefault(iEPortDutyDeptKey, 0);
+            Integer clearanceAllCount = iEPortAllCountMap.getOrDefault(vo.getIEPort(), 0);
+            Double account = clearanceAllCount > 0 ? (double) clearanceCount / clearanceAllCount : 0.0;
+
+            // 创建GoodsFollowDeptCustomStatisticsVo对象并添加到结果列表
+            GoodsFollowDeptCustomStatisticsVo statsVo = new GoodsFollowDeptCustomStatisticsVo();
+            statsVo.setCustomsCode(vo.getIEPort());
+            statsVo.setDeptName(vo.getDutyDept());
+            statsVo.setClearanceCount(clearanceCount);
+            statsVo.setClearanceAllCount(clearanceAllCount);
+            statsVo.setAccount(account);
+
+            result.add(statsVo);
+        }
+
+        return result;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+
+        Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            uniqueById.putIfAbsent(vo.getEntryId(), vo);
+        }
+        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
+
+        List<CheckDetailResponseVo> checkDetailResponseVo = assignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList);
+        return checkDetailResponseVo;
+    }
 }
+
