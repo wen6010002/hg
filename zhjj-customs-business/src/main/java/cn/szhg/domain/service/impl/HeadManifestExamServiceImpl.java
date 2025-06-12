@@ -16,7 +16,6 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@DubboService(version = "1.0.0")
 public class HeadManifestExamServiceImpl extends ServiceImpl<HeadManifestExamMapper, HeadManifestExam> implements HeadManifestExamService {
 
 

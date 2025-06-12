@@ -407,13 +407,7 @@
         MAN_CHK_NOTES AS checkNotes,
         CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
         CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
-        CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-        CASE
-            WHEN CHECK_RESULT = '0' THEN '未见异常'
-            WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
-        END AS checkResult
+        CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief
     FROM head_manifest_exam
     WHERE
         ENTRY_ID = #{dto.entryId}
