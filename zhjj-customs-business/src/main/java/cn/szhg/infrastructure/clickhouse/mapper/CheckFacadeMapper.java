@@ -65,4 +65,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
     List<CheckDetailResponseVo> selectFreightInspection(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
+
+    Page<CheckSplashedFlowVo> selectBoyRel(Page<CheckSplashedRequestDto> page,@Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 }

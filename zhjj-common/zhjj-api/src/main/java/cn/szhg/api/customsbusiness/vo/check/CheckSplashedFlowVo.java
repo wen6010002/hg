@@ -29,4 +29,12 @@ public class CheckSplashedFlowVo extends CheckDetailWorkFlowVo implements Serial
      * 操作备注
      */
     private  String rechkComm;
+    /**
+     * 修改时间
+     */
+    private String modifyTime;
+
+    private String modifyier;
+
+    private String inspectionRecordNo;
 }

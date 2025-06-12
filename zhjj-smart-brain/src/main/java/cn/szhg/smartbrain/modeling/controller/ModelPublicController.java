@@ -167,5 +167,8 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.selectDeclarationExam(page,checkDetailRequestDto));
     }
 
+    public ResponseEntity<Page<CheckSplashedFlowVo>> selectBoyRel(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.selectBoyRel(page,checkDetailRequestDto));
+    }
 
 }

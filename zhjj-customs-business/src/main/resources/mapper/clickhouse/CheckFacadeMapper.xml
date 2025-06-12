@@ -693,16 +693,16 @@
         FROM head_manifest_exam
         <where>
             <if test="dto.manfestId != null and dto.manfestId != ''">
-                AND MANIFEST_ID = #{dto.manfiest_id}
+                AND MANIFEST_ID = #{dto.manfiestId}
             </if>
             <if test="dto.veLicense != null and dto.veLicense != ''">
-                AND VE_LICENSE_NO_FULL = #{dto.ve_license}
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
             </if>
             <if test="dto.recordNo != null and dto.recordNo != ''">
-                AND INSPECTION_RECORD_NO = #{dto.record_no}
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
             </if>
             <if test="dto.contaId != null and dto.contaId != ''">
-                AND CM_CONTA_ID = #{dto.conta_id}
+                AND CM_CONTA_ID = #{dto.contaId}
             </if>
             <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
                 AND REASSIGNMENT_COUNT >= 1
@@ -793,8 +793,8 @@
         WHERE CHECK_FORM_ID GLOBAL in
         (select ID from head_manifest_exam
         <where>
-        <if test="dto.manfiestId != null and dto.manfiestId != ''">
-            AND MANIFEST_ID = #{dto.manfiestId}
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
         </if>
         <if test="dto.veLicense != null and dto.veLicense != ''">
             AND VE_LICENSE_NO_FULL = #{dto.veLicense}
@@ -808,8 +808,40 @@
         <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
             AND REASSIGNMENT_COUNT >= 1
         </if>
-    </where>
+    </where>)
         ORDER by modifyTime DESC
+    </select>
+
+    <select id="selectBoyRel" resultType="cn.szhg.api.customsbusiness.vo.check.CheckSplashedFlowVo">
+        SELECT
+            toString(MODIFY_TIME) as modifyTime,
+            IFNULL(CONCAT(MODIFIER_ID,MODIFIER),'SYSTEM') as modifyier,
+            ACTION_NAME as actionName,
+            EXCUTE_TASK_TYPE as taskType,
+            EXCUTE_TASK_NAME as taskName,
+            EXCUTE_TASK_CONTENT as taskContent,
+            INSPECTION_RECORD_NO as inspectionRecordNo,
+        FROM r_workflow
+        WHERE EXCUTE_TASK_RECORD_ID GLOBAL in
+        (select ID from head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>)
+        ORDER BY modifyTime DESC
     </select>
 
 </mapper>

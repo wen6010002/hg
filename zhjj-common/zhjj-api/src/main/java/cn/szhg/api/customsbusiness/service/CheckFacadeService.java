@@ -160,4 +160,12 @@ public interface CheckFacadeService {
      * @return
      */
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+
+    /**
+     * 查验记录单流程
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
+    Page<CheckSplashedFlowVo> selectBoyRel(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }
