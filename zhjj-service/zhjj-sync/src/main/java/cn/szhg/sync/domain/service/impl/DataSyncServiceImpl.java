@@ -22,7 +22,9 @@ import cn.szhg.sync.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.sync.properties.ZkbhProperties;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -81,6 +83,14 @@ public class DataSyncServiceImpl implements DataSyncService {
             log.warn("==============================》开始用户撤权判断");
             judeIsOrNotChargeBack(groupInfos);
             log.warn("<============================== 用户撤权判断完成");
+            Set<String> oldDeptIds = sysDeptMapper.selectList(Wrappers.<SysDept>lambdaQuery().select(SysDept::getId).eq(SysDept::getDelFlag, "0")).stream()
+                    .map(SysDept::getId).collect(Collectors.toSet());
+            Set<String> oldUserIds = sysUserMapper.selectList(Wrappers.<SysUser>lambdaQuery().select(SysUser::getId).eq(SysUser::getDelFlag, "0")).stream()
+                    .map(SysUser::getId).collect(Collectors.toSet());
+            Set<String> oldApprovalIds = sysApprovalMapper.selectList(Wrappers.<SysApproval>lambdaQuery().select(SysApproval::getId).eq(SysApproval::getDelFlag, "0")).stream()
+                    .map(SysApproval::getId).collect(Collectors.toSet());
+            Set<String> oldUserDeptIds = sysUserDeptMapper.selectList(Wrappers.<SysUserDept>lambdaQuery().select(SysUserDept::getId).eq(SysUserDept::getDelFlag, "0")).stream()
+                    .map(SysUserDept::getId).collect(Collectors.toSet());
             // 第一阶段并行任务
             CompletableFuture<Void> stage1 = CompletableFuture.allOf(
                     runAsyncWithLog("用户和用户部门中间表信息同步",
@@ -106,9 +116,8 @@ public class DataSyncServiceImpl implements DataSyncService {
 
             stage1.join();
 
-
+            updateDelInfo(oldDeptIds, oldUserIds, oldApprovalIds, oldUserDeptIds);
             updateUserFlag();
-            updateDelInfo();
 
 
         } catch (Exception e) {
@@ -346,66 +355,92 @@ public class DataSyncServiceImpl implements DataSyncService {
      * 同步数据后，更新没有被更新的数据
      * ok
      */
-    public void updateDelInfo() {
-        TransactionDefinition definition = new DefaultTransactionDefinition();
-        TransactionStatus status = transactionManager.getTransaction(definition);
-        try {
-            log.warn("更新无效数据开始....");
-            // 查询用户信息
-            QueryWrapper<SysUser> sysUserEntityWrapper = new QueryWrapper<>();
-            sysUserEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysUserMapper.selectList(sysUserEntityWrapper)
-                    .forEach(sysUser -> {
-                        log.warn("无效用户：【" + sysUser.getRealname() + "】 " + sysUser.getUsername());
-                        sysUser.setDelFlag("1");
-                        sysUserMapper.updateById(sysUser); // 设置不可用
-                    });
+    public void updateDelInfo(Set<String> oldDeptIds, Set<String> oldUserIds, Set<String> oldApprovalIds, Set<String> oldUserDeptIds) {
 
-            // 查询部门
-            QueryWrapper<SysDept> deptEntityWrapper = new QueryWrapper<>();
-            deptEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysDeptMapper.selectList(deptEntityWrapper)
-                    .forEach(sysDept -> {
-                        log.warn("无效部门：【" + sysDept.getName() + "】 " + sysDept.getDeptAllPath());
-                        sysDept.setDelFlag("1");
-                        //
-                        sysDeptMapper.updateById(sysDept); // 设置不可用
-                    });
-
-            // 查询用户和部门的中间表
-            QueryWrapper<SysUserDept> userDeptEntityWrapper = new QueryWrapper<>();
-            userDeptEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysUserDeptMapper.selectList(userDeptEntityWrapper)
-                    .forEach(userDept -> {
-                        log.warn("无效用户部门中间数据：【userId:" + userDept.getUserId() + "】 【deptId:" + userDept.getDeptId() + "】");
-                        userDept.setDelFlag("1");
-                        // 删除，再新增，为了保证id 是随机的
-                        sysUserDeptMapper.deleteById(userDept);
-                        // 重新设置id
-                        userDept.setId(IdWorker.get32UUID());
-                        sysUserDeptMapper.insert(userDept); // 设置不可用
-                    });
-
-            // 查询领导表
-            QueryWrapper<SysApproval> approvalEntityWrapper = new QueryWrapper<>();
-            approvalEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysApprovalMapper.selectList(approvalEntityWrapper)
-                    .forEach(approval -> {
-                        log.warn("无效领导或派驻组成员：【" + approval.getApprovalName() + "】 " + approval.getCustomNumber());
-                        approval.setDelFlag("1");
-                        sysApprovalMapper.updateById(approval); // 设置不可用
-                    });
-
-            // 默认为无效的数据，甲方确认无效的数据，但是在三统一中没有维护start。
-
-
-            // 默认为无效的数据，甲方确认无效的数据，但是在三统一中没有维护end。
-            log.warn("更新无效数据结束");
-            transactionManager.commit(status);
-        } catch (Exception e) {
-            transactionManager.rollback(status);
-            log.error("<========================= 更新无效数据失败:{}", e.getMessage());
+        Set<String> newDeptIds = sysDeptMapper.selectList(Wrappers.<SysDept>lambdaQuery().select(SysDept::getId).eq(SysDept::getDelFlag, "0")).stream()
+                .map(SysDept::getId).collect(Collectors.toSet());
+        //移除不存在的部门
+        List<String> delDeptIds = oldDeptIds.stream()
+                .filter(id -> !newDeptIds.contains(id))
+                .toList();
+        if (!delDeptIds.isEmpty()) {
+            log.warn("无效部门信息,共{}条数据", delDeptIds.size());
+            // 删除不存在的部门
+            sysDeptMapper.update(Wrappers.<SysDept>lambdaUpdate()
+                    .set(SysDept::getDelFlag, "1")
+                    .in(SysDept::getId, delDeptIds));
         }
+        log.warn("无效部门信息更新完成");
+
+        // 查询深大管理员
+        SysUser shenDaAdmin = sysUserMapper.selectOne(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getUsername, DfljCommonComstants.SZHG_ADMIN_USERNAME));
+        // 查询用户信息
+        Set<String> newUserIds = sysUserMapper.selectList(Wrappers.<SysUser>lambdaQuery().select(SysUser::getId).eq(SysUser::getDelFlag, "0")).stream()
+                .map(SysUser::getId).collect(Collectors.toSet());
+        if (shenDaAdmin != null) {
+            newUserIds.add(shenDaAdmin.getId());
+        }
+        // 移除不存在的用户
+        List<String> delUserIds = oldUserIds.stream()
+                .filter(id -> !newUserIds.contains(id))
+                .toList();
+        if (!delUserIds.isEmpty()) {
+            log.warn("无效用户信息,共{}条数据", delUserIds.size());
+            // 删除不存在的用户
+            sysUserMapper.update(Wrappers.<SysUser>lambdaUpdate()
+                    .set(SysUser::getDelFlag, "1")
+                    .in(SysUser::getId, delUserIds));
+        }
+
+        log.warn("无效用户信息更新完成");
+
+        // 查询领导信息
+        Set<String> newApprovalIds = sysApprovalMapper.selectList(Wrappers.<SysApproval>lambdaQuery().select(SysApproval::getId).eq(SysApproval::getDelFlag, "0")).stream()
+                .map(SysApproval::getId).collect(Collectors.toSet());
+        // 移除不存在的领导
+        List<String> delApprovalIds = oldApprovalIds.stream()
+                .filter(id -> !newApprovalIds.contains(id))
+                .toList();
+        if (!delApprovalIds.isEmpty()) {
+            log.warn("无效领导信息,共{}条数据", delApprovalIds.size());
+            // 删除不存在的领导
+            sysApprovalMapper.update(Wrappers.<SysApproval>lambdaUpdate()
+                    .set(SysApproval::getDelFlag, "1")
+                    .in(SysApproval::getId, delApprovalIds));
+        }
+
+        log.warn("无效领导信息更新完成");
+
+        // 查询用户和部门的中间表信息
+
+        Set<String> newUserDeptIds = sysUserDeptMapper.selectList(Wrappers.<SysUserDept>lambdaQuery().select(SysUserDept::getId).eq(SysUserDept::getDelFlag, "0")).stream()
+                .map(SysUserDept::getId).collect(Collectors.toSet());
+        if (shenDaAdmin != null) {
+            // 添加深大管理员的用户部门中间表信息
+            List<String> shenDaAdminUserDepts = sysUserDeptMapper.selectList(
+                            Wrappers.<SysUserDept>lambdaQuery()
+                                    .select(SysUserDept::getId)
+                                    .eq(SysUserDept::getUserId, shenDaAdmin.getId())
+                                    .eq(SysUserDept::getDelFlag, "0")
+                    ).stream()
+                    .map(SysUserDept::getId)
+                    .toList();
+            newUserDeptIds.addAll(shenDaAdminUserDepts);
+        }
+        // 移除不存在的用户部门中间表
+        List<String> delUserDeptIds = oldUserDeptIds.stream()
+                .filter(id -> !newUserDeptIds.contains(id))
+                .toList();
+        if (!delUserDeptIds.isEmpty()) {
+            log.warn("无效用户部门中间表信息,共{}条数据", delUserDeptIds.size());
+            // 删除不存在的用户部门中间表
+            sysUserDeptMapper.update(Wrappers.<SysUserDept>lambdaUpdate()
+                    .set(SysUserDept::getDelFlag, "1")
+                    .in(SysUserDept::getId, delUserDeptIds));
+        }
+        log.warn("无效用户部门中间表信息更新完成");
+
+        log.warn("无效数据更新完成");
     }
 
     /**

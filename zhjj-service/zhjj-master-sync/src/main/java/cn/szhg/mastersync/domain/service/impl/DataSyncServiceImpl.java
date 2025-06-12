@@ -344,29 +344,12 @@ public class DataSyncServiceImpl implements DataSyncService {
         // 先远程获取数据
         Map<String, List<UsersInGroups>> paizuUsersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.PAIZHU);
 
-//        log.warn("<=========================派驻组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
-//        if (!paizuUsersInGroups.values().isEmpty()) {
-//            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
-//                log.warn("<=========================派驻组信息:{}", JSON.toJSONString(usersInGroups));
-//            });
-//        }
+
         // 再将数据进行转换
         List<SyncApprovalInfo> approvalInfos = dataConvertService.convertToPaizhuApprovalInfo(groupInfos, paizuUsersInGroups);
         List<SysUser> approvals = approvalInfos.stream().map(SysUser::fromSyncApprovalInfo).toList();
         List<SysUserDept> userDepts = approvalInfos.stream().map(SysUserDept::fromSyncApprovalInfo).toList();
-//        log.warn("<=========================转换后派驻组信息,共{}条数据", approvals.size());
-//        // 打印
-//        if (!approvals.isEmpty()) {
-//            approvals.stream().limit(10).forEach(sysUser -> {
-//                log.warn("<=========================派驻组信息:{}", sysUser);
-//            });
-//        }
-//        log.warn("<=========================派驻组部门信息,共{}条数据", userDepts.size());
-//        if (!userDepts.isEmpty()) {
-//            userDepts.stream().limit(10).forEach(sysUserDept -> {
-//                log.warn("<=========================派驻组部门信息:{}", sysUserDept);
-//            });
-//        }
+
         //只更新或新增用户表
         this.syncUsers(approvals);
         return new SysUsersAndUserDepts(approvals, userDepts);
@@ -378,29 +361,13 @@ public class DataSyncServiceImpl implements DataSyncService {
     private SysUsersAndUserDepts syncDataFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos) {
         // 先远程获取数据
         Map<String, List<UsersInGroups>> paizuUsersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.LEADER);
-//        log.warn("<=========================领导组信息,共{}条数据", paizuUsersInGroups.values().stream().mapToInt(List::size).sum());
-//        if (!paizuUsersInGroups.values().isEmpty()) {
-//            paizuUsersInGroups.values().stream().flatMap(List::stream).limit(10).forEach(usersInGroups -> {
-//                log.warn("<=========================领导组信息:{}", JSON.toJSONString(usersInGroups));
-//            });
-//        }
+
         // 再将数据进行转换
         List<SyncApprovalInfo> approvalInfos = dataConvertService.converToDataApprovalInfo(groupInfos, paizuUsersInGroups);
         List<SysUser> approvals = approvalInfos.stream().map(SysUser::fromSyncApprovalInfo).toList();
         List<SysUserDept> userDepts = approvalInfos.stream().map(SysUserDept::fromSyncApprovalInfo).toList();
 
-//        log.warn("<=========================领导组信息,共{}条数据", approvals.size());
-//        if (!approvals.isEmpty()) {
-//            approvals.stream().limit(10).forEach(sysUser -> {
-//                log.warn("<=========================领导组信息:{}", sysUser);
-//            });
-//        }
-//        log.warn("<=========================领导组部门信息,共{}条数据", userDepts.size());
-//        if (!userDepts.isEmpty()) {
-//            userDepts.stream().limit(10).forEach(sysUserDept -> {
-//                log.warn("<=========================领导组部门信息:{}", sysUserDept);
-//            });
-//        }
+
         // 只更新或新增用户表
         this.syncUsers(approvals);
         return new SysUsersAndUserDepts(approvals, userDepts);
@@ -454,8 +421,19 @@ public class DataSyncServiceImpl implements DataSyncService {
     }
 
     public void updateUserDelInfo(List<SysUser> allNewUsers) {
+        // 获取深大管理员的三统一id
+        SysUser shenDaAdmin = sysUserMapper.selectOne(
+                new LambdaQueryWrapper<SysUser>()
+                        .eq(SysUser::getUsername, DfljCommonComstants.SD_ADMIN_USERNAME)
+                        .last("limit 1")
+                        .select(SysUser::getUserSantongyiId));
+
         // 删除无用用户信息
         Set<String> newUserSTYIdSet = allNewUsers.stream().map(SysUser::getUserSantongyiId).collect(Collectors.toSet());
+        if (shenDaAdmin != null) {
+            // 如果存在深大管理员，则将其三统一id添加到新用户的三统一id集合中
+            newUserSTYIdSet.add(shenDaAdmin.getUserSantongyiId());
+        }
         // 查询所有用户的三统一id和对应的id
         Map<String, String> getUserIdByUserSantongyiId = getUserIdByUserSantongyiIdMap();
         // 获取待删除的用户id
@@ -566,7 +544,8 @@ public class DataSyncServiceImpl implements DataSyncService {
             userSantongyiIdSet.add(user.getUserSantongyiId());
 
             String userId = getUserIdByUserSantongyiId.get(user.getUserSantongyiId());
-            if (userId != null) {
+            if (userId != null && !DfljCommonComstants.SD_ADMIN_USERNAME.equals(userId)) {
+                //如果是深大管理员则不更新
                 user.setId(userId);
                 updateUser.add(user);
             } else {
