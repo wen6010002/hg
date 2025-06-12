@@ -688,7 +688,7 @@
         RECHK_MARK as rechkMark,
         RECHK_COMM as rechkComm,
         FROM workflow
-        WHERE ENTRY_ID GLOBAL IN (
+        WHERE entryId GLOBAL IN (
         SELECT ENTRY_ID
         FROM head_manifest_exam
         <where>
