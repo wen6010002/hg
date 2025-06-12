@@ -3,6 +3,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -21,6 +22,7 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     Integer selectPersonName();
 
+    // TODO: 2025/6/12 进出境需要添加
     List<CheckDetailResponseVo> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("recordNo") String recordNo);
@@ -62,7 +64,7 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
 
     Page<CheckDetailResponseVo> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
-    List<CheckDetailResponseVo> selectFreightInspection(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectFreightInspection(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 

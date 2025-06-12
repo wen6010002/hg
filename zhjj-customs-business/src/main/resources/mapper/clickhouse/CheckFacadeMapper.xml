@@ -12,7 +12,7 @@
 
     <sql id="selectFreightInspectionVo">
         SELECT distinct
-            ENTRY_ID AS entryId,
+            ENTRY_ID,
             MANIFEST_ID AS manifestId,
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             TRAF_MODE_CN AS trafModeCn,
@@ -29,7 +29,7 @@
             DUTY_DEPT AS dutyDept,
             I_DATE AS approachDate,
             ASSIGN_DEPT_NAME AS assignDeptName,
-            oncat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
             MAN_CHK_TIME_START AS manChkStartTime,
@@ -45,9 +45,15 @@
     </sql>
     <sql id="selectFreightInspectionListVo">
         SELECT
-            t1.*,t2.*
-        from (select ENTRY_ID,CODE_TS,G_NAME from head_list where ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected ))t1
-            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID order by I_DATE
+            t2.ENTRY_ID AS entryId,t2.manifestId,t2.inspectionRecordNo,
+            t1.CODE_TS AS codeTs,t1.G_NAME AS goodsName,t2.trafModeCn,t2.tradeModeCn,
+            t2.agentName,t2.tradeName,t2.ownerName,
+            t2.driveName,t2.veLicense,t2.contaId,
+            t2.declDate,t2.iEDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
+            t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
+            t2.checkResult,t2.checkNotes
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected ))t1
+            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID order by approachDate
     </sql>
 
 
@@ -58,7 +64,7 @@
         SELECT DISTINCT
         ENTRY_ID AS entryId,
         MANIFEST_ID AS manifestId,
-        VE_LICENSE_NO_FULL AS veLicense,
+        VE_LICENSE_NO AS veLicense,
         CASE WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
         ELSE '未查验'
         END AS inspectionRecordNo,
@@ -74,7 +80,6 @@
         I_E_PORT AS iEport
         FROM gbase.head_manifest_exam
         WHERE I_E_PORT = #{dto.customsCode}
-          AND I_E_FLAG = #{dto.flag}
           AND ${dto.entityType} = #{dto.entityName}
           AND TRAF_MODE_CN = '公路运输'
           AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
@@ -734,12 +739,15 @@
     </select>
 
     <select id="selectFreightInspection"
-            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         with head_manifest_exam_selected as (
         <include refid="selectFreightInspectionVo"/>
         <where>
             <if test="dto.customsCode != null and dto.customsCode != ''">
-                AND I_E_FLAG = #{dto.customsCode}
+                AND I_E_PORT = #{dto.customsCode}
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
             </if>
             <if test="dto.entityType != null and dto.entityType != ''">
                 AND ${dto.entityType} = #{dto.entityName}
@@ -820,5 +828,6 @@
             AND REASSIGN_CHEIF is not null
         </where>
     </select>
+
 
 </mapper>

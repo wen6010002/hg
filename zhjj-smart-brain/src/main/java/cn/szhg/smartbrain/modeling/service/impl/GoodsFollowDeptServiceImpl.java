@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
@@ -24,10 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -104,15 +103,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
     @Override
     public List<GoodsFollowDeptCustomStatisticsVo> queryGoodsFollowDeptCustomStatistics(CheckDetailRequestDto checkDetailRequestDto) {
+        // TODO: 2025/6/12 车牌需改
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
-        // 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量
+        /** 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
         Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
                 .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
                         Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
                                 entryIdSet -> entryIdSet.size())));
 
-        // 按照 iEPort 分组，统计 entryId 的总数量
+        /**按照 iEPort 分组，统计 entryId 的总数*/
         Map<String, Integer> iEPortAllCountMap = checkDetailResponseVoList.stream()
                 .collect(Collectors.groupingBy(CheckDetailResponseVo::getIEPort,
                         Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
@@ -120,22 +120,26 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
         List<GoodsFollowDeptCustomStatisticsVo> result = new ArrayList<>();
 
-        // 遍历列表，设置clearanceCount和clearanceAllCount，并计算account
+
+        Set<String> processedDeptNames = new HashSet<>();
+
+        /**遍历列表，设置clearanceCount和clearanceAllCount，并计算account*/
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             String iEPortDutyDeptKey = vo.getIEPort() + "_" + vo.getDutyDept();
             Integer clearanceCount = iEPortDutyDeptCountMap.getOrDefault(iEPortDutyDeptKey, 0);
             Integer clearanceAllCount = iEPortAllCountMap.getOrDefault(vo.getIEPort(), 0);
             Double account = clearanceAllCount > 0 ? (double) clearanceCount / clearanceAllCount : 0.0;
 
-            // 创建GoodsFollowDeptCustomStatisticsVo对象并添加到结果列表
-            GoodsFollowDeptCustomStatisticsVo statsVo = new GoodsFollowDeptCustomStatisticsVo();
-            statsVo.setCustomsCode(vo.getIEPort());
-            statsVo.setDeptName(vo.getDutyDept());
-            statsVo.setClearanceCount(clearanceCount);
-            statsVo.setClearanceAllCount(clearanceAllCount);
-            statsVo.setAccount(account);
-
-            result.add(statsVo);
+            if (!processedDeptNames.contains(vo.getIEPort()+vo.getDutyDept())) {
+                GoodsFollowDeptCustomStatisticsVo statsVo = new GoodsFollowDeptCustomStatisticsVo();
+                statsVo.setCustomsCode(vo.getIEPort());
+                statsVo.setDeptName(vo.getDutyDept());
+                statsVo.setClearanceCount(clearanceCount);
+                statsVo.setClearanceAllCount(clearanceAllCount);
+                statsVo.setAccount(account);
+                result.add(statsVo);
+                processedDeptNames.add(vo.getIEPort()+vo.getDutyDept());
+            }
         }
 
         return result;
@@ -144,8 +148,8 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public List<CheckDetailResponseVo> queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
         /**按照报关单号进行去重*/
         Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
@@ -153,13 +157,19 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         }
         List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
 
+
+        /**按照车辆入场时间进行分配*/
+        for (CheckDetailResponseVo vo : uniqueList) {
+            vo.setScatterTime(vo.getApproachDate());
+        }
         return AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList);
     }
 
     @Override
     public GoodsFollowDeptCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
         /**按照报关单号进行去重*/
         Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();

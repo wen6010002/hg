@@ -53,18 +53,22 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String contaId;
 
     /** 申报时间 */
+
     private String declDate;
 
     /** 进出境日期 */
+
     private String iEDate;
 
     /** 布控时间 */
+
     private String cfCreateTime;
 
     /** 当班科室 */
     private String dutyDept;
 
     /** 车辆进场时间 */
+
     private String approachDate;
 
     /** 进出境关区 */
@@ -211,12 +215,6 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String persons;
 
     private String checkRequestTotal;
-
-    private String reaCount;
-
-    private String reaReasons;
-
-    private String reaChief;
 
 }
 

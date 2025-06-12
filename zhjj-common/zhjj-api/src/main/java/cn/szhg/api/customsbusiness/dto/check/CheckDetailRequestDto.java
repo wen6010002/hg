@@ -50,6 +50,9 @@ public class CheckDetailRequestDto implements Serializable {
     /** 线索号 */
     private String id;
 
+    /** 模型代码 */
+    private String modelCode;
+
 
 
 }

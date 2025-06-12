@@ -2,6 +2,7 @@ package cn.szhg.api.customsbusiness.service;
 
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -27,7 +28,7 @@ public interface CheckFacadeService {
      * 货运散点查询
      * @return
      */
-    List<CheckDetailResponseVo>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 连续跟科详情页

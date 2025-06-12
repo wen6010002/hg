@@ -1,6 +1,7 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -36,7 +37,8 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
+        System.out.println(checkFacadeMapper.selectFreightInspection(checkDetailRequestDto));
         return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
     }
 
