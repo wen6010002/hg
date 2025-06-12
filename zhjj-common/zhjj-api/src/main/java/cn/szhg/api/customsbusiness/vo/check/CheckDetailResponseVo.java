@@ -193,5 +193,25 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     /**布控人*/
     private String checkPersonName;
 
+    /**中控时间*/
+    private String distributeTime;
+
+    /**
+     * 派单时间
+     */
+    private String assignTime;
+    /**
+     * 结果录入时间
+     */
+    private String hepsInsertTime;
+
+    private String checkBoss;
+
+    private String modifyTime;
+
+    private String assignBoss;
+
+    private String persons;
+
 }
 
