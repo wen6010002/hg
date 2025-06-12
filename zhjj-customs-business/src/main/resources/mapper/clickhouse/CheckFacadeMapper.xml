@@ -782,7 +782,7 @@
                BILL_NO as billNo,
                CONCAT(MODIFIER_ID,' ',MODIFIER) as checkBoss,
                toString(MODIFY_TIME) as modifyTime,
-               CHECK_REQUEST_TOTAL ,
+               CHECK_REQUEST_TOTAL as checkRequestTotal,
                CHECK_REQUEST_TOTAL_RESULT as macCheckResult,
                ASSIGN_DEPT_NAME as assignDeptName,
                CONCAT(ASSIGN_PERSON_CODE,' ',ASSIGN_PERSON_NAME) as assignBoss,
