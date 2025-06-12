@@ -1,4 +1,4 @@
-package cn.szhg.bus.domain.entity;
+package cn.szhg.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;

@@ -1,14 +1,13 @@
-package cn.szhg.bus;
-
+package cn.szhg;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-@MapperScan("cn.szhg.bus.domain.mapper")
-public class CustomsBusiness {
+//@MapperScan(basePackages = "cn.szhg.infrastructure.clickhouse.mapper")
+public class ZhjjCustomsBusinessApplication {
     public static void main(String[] args) {
-        SpringApplication.run(CustomsBusiness.class, args);
+        SpringApplication.run(ZhjjCustomsBusinessApplication.class, args);
     }
 }

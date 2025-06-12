@@ -1,12 +1,12 @@
-package cn.szhg.bus.domain.service.impl;
+package cn.szhg.domain.service.impl;
 
-import cn.szhg.bus.domain.entity.HeadManifestExam;
-import cn.szhg.bus.domain.mapper.HeadManifestExamMapper;
-import cn.szhg.bus.domain.service.HeadManifestExamService;
+import cn.szhg.domain.entity.HeadManifestExam;
+
+import cn.szhg.domain.service.HeadManifestExamService;
+import cn.szhg.infrastructure.clickhouse.mapper.HeadManifestExamMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 

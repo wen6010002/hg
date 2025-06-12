@@ -1,8 +1,9 @@
-package cn.szhg.bus.domain.service.impl;
+package cn.szhg.domain.service.impl;
 
-import cn.szhg.bus.domain.entity.PassengerVehicle;
-import cn.szhg.bus.domain.mapper.PassengerVehicleMapper;
-import cn.szhg.bus.domain.service.PassengerVehicleService;
+import cn.szhg.domain.entity.PassengerVehicle;
+
+import cn.szhg.domain.service.PassengerVehicleService;
+import cn.szhg.infrastructure.clickhouse.mapper.PassengerVehicleMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
