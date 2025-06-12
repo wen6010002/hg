@@ -45,4 +45,5 @@ public interface ModelPublicService {
 
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
+    List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
 }

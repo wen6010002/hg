@@ -161,4 +161,10 @@ public interface CheckFacadeService {
      */
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
+    /**
+     * 改派单
+     * @param checkDetailRequestDto
+     * @return
+     */
+    List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
 }

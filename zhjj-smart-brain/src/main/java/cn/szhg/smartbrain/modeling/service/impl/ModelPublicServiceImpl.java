@@ -296,6 +296,11 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
     }
 
+    @Override
+    public List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectChangPending(checkDetailRequestDto);
+    }
+
     /**
      * 获取不同模型的具体实体，添加到总记录表中
      */

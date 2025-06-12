@@ -796,4 +796,31 @@
         ORDER by modifyTime DESC
     </select>
 
+    <select id="selectChangPending" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT REASSIGNMENT_COUNT as reaCount,
+               REASSIGN_REASONS as reaReasons,
+               REASSIGN_CHEIF as reaChief
+        FROM head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+            and REASSIGNMENT_COUNT is not null
+            and REASSIGN_REASONS is not null
+            and REASSIGN_CHEIF is not null
+        </where>
+    </select>
+
 </mapper>

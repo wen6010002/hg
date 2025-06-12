@@ -155,13 +155,17 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.getWorkFlow(page,checkDetailRequestDto));
     }
 
-    @PostMapping("/getDeclarationInstr")
+    @PostMapping("/getDeclarationINSTR")
     public ResponseEntity<Page<CheckDetailResponseVo>> selectDeclarationInstr(Page<CheckSplashedRequestDto>page,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.selectDeclarationInstr(page,checkDetailRequestDto));
     }
-    @PostMapping("/getDeclarationExam")
+    @PostMapping("/getDeclarationEXAM")
     public ResponseEntity<Page<CheckDetailResponseVo>>  selectDeclarationExam(Page<CheckSplashedRequestDto>page,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.selectDeclarationExam(page,checkDetailRequestDto));
     }
+
+   public ResponseEntity<List<CheckDetailResponseVo>> selectChangPending(@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.selectChangPending(checkDetailRequestDto));
+   }
 
 }

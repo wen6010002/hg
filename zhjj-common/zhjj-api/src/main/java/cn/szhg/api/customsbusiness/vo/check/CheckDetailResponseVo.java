@@ -215,5 +215,11 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
 
     private String checkRequestTotal;
 
+    private String reaCount;
+
+    private String reaReasons;
+
+    private String reaChief;
+
 }
 
