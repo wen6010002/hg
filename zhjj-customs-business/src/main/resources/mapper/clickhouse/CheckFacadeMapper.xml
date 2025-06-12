@@ -712,7 +712,7 @@
         ORDER BY createTime
     </select>
 
-    <select id="selectDeclarationINSTR" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT
             case when STATES = 'B' then '前置事中'
                     when STATES = 'M' then '口岸事中'
@@ -768,7 +768,7 @@
         </where>
         <include refid="selectFreightInspectionListVo"/>
     </select>
-    <select id="selectDeclarationEXAM" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT ENTRY_ID as entryId,
                MAN_CHK_NOTES as checkNotes,
                toString(DISTRIBUTE_TIME) as DISTRIBUTE_TIME,

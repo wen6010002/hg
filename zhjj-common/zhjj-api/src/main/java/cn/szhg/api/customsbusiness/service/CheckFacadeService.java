@@ -151,7 +151,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailResponseVo> selectDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 查验记录单
@@ -159,5 +159,5 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto
      * @return
      */
-    Page<CheckDetailResponseVo> selectDeclarationEXAM(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

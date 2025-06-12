@@ -287,13 +287,13 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     }
 
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationINSTR(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationINSTR(page,checkDetailRequestDto);
+    public Page<CheckDetailResponseVo> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationInstr(page,checkDetailRequestDto);
     }
 
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationEXAM(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationEXAM(page,checkDetailRequestDto);
+    public Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
     }
 
     /**

@@ -1,6 +1,15 @@
 package cn.szhg.api.customsbusiness.vo.check;
 
-public class CheckSplashedFlowVo extends CheckDetailWorkFlowVo{
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckSplashedFlowVo extends CheckDetailWorkFlowVo implements Serializable {
     /**
      * 报关单号
      */
