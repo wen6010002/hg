@@ -5,7 +5,7 @@ import cn.szhg.api.admin.constant.MenuTypeEnum;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.UserModelCustomInfo;
 import cn.szhg.api.admin.service.SysMenuFacadeService;
-import cn.szhg.api.admin.service.SysUserModelCustomFacadeService;
+import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.utils.RemoteCallWrapper;
 import cn.szhg.smartbrain.modeling.entity.ModelInfo;
@@ -47,7 +47,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
 
 
     @Autowired
-    private SysUserModelCustomFacadeService sysUserModelCustomFacadeService;
+    private SysUserModelCustomsFacadeService sysUserModelCustomFacadeService;
 
     @Override
     public List<MenuVO> getSysMenus() {
@@ -65,14 +65,10 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         List<MenuInfo> menuInfos = menuInfosResponse.getDatas();
 
         //  使用 rpc 来调用 查询 sys_user_model_custom 得到权限关区号码
-        List<UserModelCustomInfo> userModelCustomInfos = RemoteCallWrapper.call(sysUserModelCustomFacadeService::getUserModelCustomInfosByUserId, userId, true)
-                .getDatas();
+       Set<String> customsCodeSet = RemoteCallWrapper.call(sysUserModelCustomFacadeService::getUserModelCustomInfosByUserId, userId, true)
+                .getData();
 
-        List<String> customsCodeList = userModelCustomInfos.stream().
-                map(UserModelCustomInfo::getCustomsCode)
-                .filter(code -> code != null && !code.isEmpty())
-                .distinct()
-                .collect(Collectors.toList());
+        List<String> customsCodeList = customsCodeSet.stream().toList();
         if (customsCodeList.contains("5300")) {
             customsCodeList.addAll(CustomsConstants.CUSTOMS_CODE_LIST);
             customsCodeList = customsCodeList.stream().distinct().toList();
