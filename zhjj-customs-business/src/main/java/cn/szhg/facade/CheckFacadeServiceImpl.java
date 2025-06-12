@@ -140,9 +140,4 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     public Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDeclarationExam(page,checkDetailRequestDto);
     }
-
-    @Override
-    public Page<CheckSplashedFlowVo> selectBoyRel(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectBoyRel(page,checkDetailRequestDto);
-    }
 }

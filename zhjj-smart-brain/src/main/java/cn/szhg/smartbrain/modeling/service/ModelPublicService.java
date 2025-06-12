@@ -45,5 +45,4 @@ public interface ModelPublicService {
 
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
-    Page<CheckSplashedFlowVo> selectBoyRel(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 }

@@ -159,7 +159,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public GoodsFollowDeptCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
 
         /**按照报关单号进行去重*/
         Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
@@ -177,8 +177,8 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         goodsFollowDeptCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
         goodsFollowDeptCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
         goodsFollowDeptCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
-        goodsFollowDeptCustomInformationVo.setStrCheckPersons(statisticsResult.get(""));
-        goodsFollowDeptCustomInformationVo.setStrChiefs(statisticsResult.get(""));
+        goodsFollowDeptCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
+        goodsFollowDeptCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
 
         return goodsFollowDeptCustomInformationVo;
     }

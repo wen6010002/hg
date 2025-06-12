@@ -140,10 +140,7 @@ public class ModelPublicController {
     @PostMapping("/getDeclarationHead")
     public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckSplashedRequestDto checkRequestDto){
         Integer resKey=checkRequestDto.getResKey();
-        if(resKey==null){
-            resKey=0;
-            checkRequestDto.setResKey(resKey);
-        }
+        if(resKey==null){checkRequestDto.setResKey(0);}
         return ResponseEntity.ok(modelPublicService.getDeclarationHead(checkRequestDto));
     }
 
@@ -158,17 +155,13 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.getWorkFlow(page,checkDetailRequestDto));
     }
 
-    @PostMapping("/getDeclarationINSTR")
+    @PostMapping("/getDeclarationInstr")
     public ResponseEntity<Page<CheckDetailResponseVo>> selectDeclarationInstr(Page<CheckSplashedRequestDto>page,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.selectDeclarationInstr(page,checkDetailRequestDto));
     }
-    @PostMapping("/getDeclarationEXAM")
+    @PostMapping("/getDeclarationExam")
     public ResponseEntity<Page<CheckDetailResponseVo>>  selectDeclarationExam(Page<CheckSplashedRequestDto>page,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.selectDeclarationExam(page,checkDetailRequestDto));
-    }
-
-    public ResponseEntity<Page<CheckSplashedFlowVo>> selectBoyRel(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.selectBoyRel(page,checkDetailRequestDto));
     }
 
 }

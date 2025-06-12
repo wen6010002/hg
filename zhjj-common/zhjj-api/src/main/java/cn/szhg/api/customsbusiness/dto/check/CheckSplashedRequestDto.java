@@ -12,7 +12,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class CheckSplashedRequestDto implements Serializable {
 
-    private String Id;
+    private String entryId;
 
     private String contaId;
 

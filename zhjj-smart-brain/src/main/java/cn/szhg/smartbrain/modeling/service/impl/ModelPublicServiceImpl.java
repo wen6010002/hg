@@ -296,11 +296,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
     }
 
-    @Override
-    public Page<CheckSplashedFlowVo> selectBoyRel(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectBoyRel(page,checkDetailRequestDto);
-    }
-
     /**
      * 获取不同模型的具体实体，添加到总记录表中
      */
