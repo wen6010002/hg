@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -76,5 +77,14 @@ public class GoodsFollowDeptController {
     @PostMapping ("/queryGoodsFollowDeptSplashed")
     public ResponseEntity<List<CheckDetailResponseVo>> queryGoodsFollowDeptSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptSplashed(checkDetailRequestDto));
+    }
+
+    /**
+     * 连续跟科总览页-通关信息统计
+     * @return
+     */
+    @PostMapping ("/queryGoodsFollowDeptCustomInformation")
+    public ResponseEntity<GoodsFollowDeptCustomInformationVo> queryGoodsFollowDeptCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptCustomInformation(checkDetailRequestDto));
     }
 }

@@ -6,21 +6,21 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class assignValuesBasedOnTimeUtils {
+public class AssignValuesBasedOnTimeUtils {
 
     /**
      * 根据时间从大到小为 list 的 value 字段赋值，范围为 0.20 到 0.85。
      *
-     * @param freightInspectionVos 输入的列表
+     * @param checkDetailResponseVoList 输入的列表
      * @return 赋值后的列表
      */
-    public static List<CheckDetailResponseVo> assignValuesBasedOnTime(List<CheckDetailResponseVo> freightInspectionVos) {
-        if (freightInspectionVos == null || freightInspectionVos.isEmpty()) {
+    public static List<CheckDetailResponseVo> assignValuesBasedOnTime(List<CheckDetailResponseVo> checkDetailResponseVoList) {
+        if (checkDetailResponseVoList == null || checkDetailResponseVoList.isEmpty()) {
             return Collections.emptyList(); // 如果列表为空，直接返回空列表
         }
 
         // 按照 time 字段从大到小排序
-        List<CheckDetailResponseVo> sortedList = freightInspectionVos.stream()
+        List<CheckDetailResponseVo> sortedList = checkDetailResponseVoList.stream()
                 .sorted(Comparator.comparing(vo -> vo.getScatterTime(), Comparator.reverseOrder()))
                 .collect(Collectors.toList());
 

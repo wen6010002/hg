@@ -10,10 +10,12 @@ import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.assignValuesBasedOnTimeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -116,7 +118,6 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
                         Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
                                 entryIdSet -> entryIdSet.size())));
 
-        // 创建结果列表
         List<GoodsFollowDeptCustomStatisticsVo> result = new ArrayList<>();
 
         // 遍历列表，设置clearanceCount和clearanceAllCount，并计算account
@@ -145,14 +146,41 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
 
+        /**按照报关单号进行去重*/
         Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueById.putIfAbsent(vo.getEntryId(), vo);
         }
         List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
 
-        List<CheckDetailResponseVo> checkDetailResponseVo = assignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList);
-        return checkDetailResponseVo;
+        return AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList);
+    }
+
+    @Override
+    public GoodsFollowDeptCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+
+        /**按照报关单号进行去重*/
+        Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            uniqueById.putIfAbsent(vo.getEntryId(), vo);
+        }
+        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
+
+        Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
+        GoodsFollowDeptCustomInformationVo goodsFollowDeptCustomInformationVo = new GoodsFollowDeptCustomInformationVo();
+        goodsFollowDeptCustomInformationVo.setEntryCount(uniqueList.size());
+        goodsFollowDeptCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
+        goodsFollowDeptCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
+        goodsFollowDeptCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
+        goodsFollowDeptCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
+        goodsFollowDeptCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
+        goodsFollowDeptCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+        goodsFollowDeptCustomInformationVo.setStrCheckPersons(statisticsResult.get(""));
+        goodsFollowDeptCustomInformationVo.setStrChiefs(statisticsResult.get(""));
+
+        return goodsFollowDeptCustomInformationVo;
     }
 }
 

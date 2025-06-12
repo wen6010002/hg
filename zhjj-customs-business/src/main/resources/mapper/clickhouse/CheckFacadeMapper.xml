@@ -645,13 +645,13 @@
     <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT ENTRY_ID as entryId,
                CODE_TS as codeTs,
-                G_NAME as gName,
-                G_MODEL as gModel,
+                G_NAME as goodsName,
+                G_MODEL as goodsModel,
                ORIGIN_COUNTRY_CN AS country,
                TRADE_CURR_CN AS tradeCurrCn,
                 DECL_PRICE as declPrice,
-                G_QTY as GQty,
-                G_UNIT_CN AS GUnit,
+                G_QTY as goodsQty,
+                G_UNIT_CN AS goodsUnit,
                 USD_PRICE AS tradeTotal
         FROM list
         WHERE entryId GLOBAL IN (

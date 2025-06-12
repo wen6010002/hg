@@ -163,11 +163,8 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     /** 改派人 */
     private String ressignChief;
 
-    /**商品名字*/
-    private String gName;
-
     /**商品规格*/
-    private String gModel;
+    private String goodsModel;
 
     /**成交币制*/
     private String tradeCurrCn;
@@ -176,10 +173,10 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String declPrice;
 
     /**成交数量*/
-    private String GQty;
+    private String goodsQty;
 
     /**计量单位*/
-    private String GUnit;
+    private String goodsUnit;
 
     /**成交金额*/
     private String tradeTotal;
@@ -191,7 +188,7 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String checkPersonDept;
 
     /**细化部门*/
-    private String RskPersonDept;
+    private String rskPersonDept;
 
     /**布控人*/
     private String checkPersonName;
