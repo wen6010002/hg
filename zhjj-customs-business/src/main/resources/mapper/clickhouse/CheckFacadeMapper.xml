@@ -797,9 +797,9 @@
     </select>
 
     <select id="selectChangPending" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT REASSIGNMENT_COUNT as reaCount,
-               REASSIGN_REASONS as reaReasons,
-               REASSIGN_CHEIF as reaChief
+        SELECT REASSIGNMENT_COUNT as ressignCount,
+               REASSIGN_REASONS as ressignReasons,
+               REASSIGN_CHEIF as ressignChief
         FROM head_manifest_exam
         <where>
             <if test="dto.manfiestId != null and dto.manfiestId != ''">
@@ -814,12 +814,10 @@
             <if test="dto.contaId != null and dto.contaId != ''">
                 AND CM_CONTA_ID = #{dto.contaId}
             </if>
-            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
-                AND REASSIGNMENT_COUNT >= 1
-            </if>
-            and REASSIGNMENT_COUNT is not null
-            and REASSIGN_REASONS is not null
-            and REASSIGN_CHEIF is not null
+            AND REASSIGNMENT_COUNT >= 1
+            AND REASSIGNMENT_COUNT is not null
+            AND REASSIGN_REASONS is not null
+            AND REASSIGN_CHEIF is not null
         </where>
     </select>
 
