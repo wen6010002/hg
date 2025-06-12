@@ -44,10 +44,12 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and (person_id like concat('%', #{dto.personName}, '%') or person_name like concat('%', #{dto.personName}, '%'))
             </if>
@@ -73,10 +75,12 @@
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and (person_id like concat('%', #{dto.personName}, '%') or person_name like concat('%', #{dto.personName}, '%'))
             </if>
@@ -94,6 +98,16 @@
             </if>
         </where>
         order by create_time desc
+    </select>
+    <select id="queryMachineReleaseContinuouslyDetail"
+            resultType="cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo">
+        select
+            entry_id as entryId,manifest_id as manifestId,inspection_record_no as inspectionRecordNo,
+            traf_mode_cn as trafModeCn, check_chief_code as macChief, check_proc_idea as macProcIdea,
+            check_time as macCheckDate
+            from machine_release_continuously_clue_detail
+        where
+            clue_id = #{id}
     </select>
 
 

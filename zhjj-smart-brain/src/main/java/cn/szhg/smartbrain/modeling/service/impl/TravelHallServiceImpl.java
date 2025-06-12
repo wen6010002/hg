@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
@@ -10,7 +13,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelHallMapper;
 import cn.szhg.smartbrain.modeling.service.TravelHallService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,9 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     @Autowired
     private TravelHallMapper travelHallMapper;
+
+    @Autowired
+    private TravelFacadeService travelFacadeService;
     @Override
     public Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, TravelHallRequestDto TravelHallRequestDto) {
         if (TravelHallRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
@@ -60,9 +65,7 @@ public class TravelHallServiceImpl implements TravelHallService {
     public AllCluesEntity createHallEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<TravelHallEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TravelHallEntity travelHallEntity = travelHallMapper.selectOne(queryWrapper);
+        TravelHallEntity travelHallEntity = travelHallMapper.selectById(problemId);
         allCluesEntityNew.setClueId(travelHallEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(travelHallEntity.getActive());
@@ -71,8 +74,8 @@ public class TravelHallServiceImpl implements TravelHallService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(travelHallEntity.getCustomsCode());
         allCluesEntityNew.setAscription(travelHallEntity.getDutyDept());
-        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime());
+        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
@@ -80,5 +83,10 @@ public class TravelHallServiceImpl implements TravelHallService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<TravelHallDetailVo> queryTravelHallDetail(TravelHallDetailDto travelHallDetailDto) {
+        return travelFacadeService.selectTravelHall(travelHallDetailDto);
     }
 }

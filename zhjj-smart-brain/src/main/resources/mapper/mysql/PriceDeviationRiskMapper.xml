@@ -45,8 +45,11 @@
             <if test="dto.productName != null and dto.productName != ''">
                 and product_name like concat('%', #{dto.productName}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and time_period between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and time_period <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and time_period <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -68,8 +71,11 @@
             <if test="dto.productName != null and dto.productName != ''">
                 and product_name like concat('%', #{dto.productName}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and time_period between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and time_period <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and time_period <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.politics;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
@@ -11,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 模型分析模块
@@ -20,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class ExportControlCheckController {
 
     @Autowired
-    private ExportControlCheckService ExportControlCheckService;
+    private ExportControlCheckService exportControlCheckService;
 
 
     /**
@@ -29,7 +33,7 @@ public class ExportControlCheckController {
      */
     @PostMapping ("/queryExportControlCheck")
     public ResponseEntity<Page<ExportControlCheckVo>> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Validated @RequestBody ExportControlCheckRequestDto ExportControlCheckRequestDto) {
-        return ResponseEntity.ok(ExportControlCheckService.queryExportControlCheck(page,ExportControlCheckRequestDto));
+        return ResponseEntity.ok(exportControlCheckService.queryExportControlCheck(page,ExportControlCheckRequestDto));
     }
 
 
@@ -39,6 +43,15 @@ public class ExportControlCheckController {
      */
     @GetMapping ("/getExportControlCheckTop")
     public ResponseEntity<DataTopVo> getExportControlCheckTop() {
-        return ResponseEntity.ok(ExportControlCheckService.getExportControlCheckTop());
+        return ResponseEntity.ok(exportControlCheckService.getExportControlCheckTop());
+    }
+
+    /**
+     * 出口管制查验监督详情页
+     * @return
+     */
+    @PostMapping ("/queryExportControlCheckDetail")
+    public ResponseEntity<CheckDetailResponseVo> queryExportControlCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(exportControlCheckService.queryExportControlCheckDetail(checkDetailRequestDto));
     }
 }

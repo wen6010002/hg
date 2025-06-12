@@ -1,15 +1,15 @@
 package cn.szhg.domain.service.impl;
 
-import cn.szhg.domain.entity.PassengerVehicleInfo;
 
 import cn.szhg.domain.service.PassengerVehicleInfoService;
+import cn.szhg.domain.entity.PassengerVehicleInfo;
 import cn.szhg.infrastructure.clickhouse.mapper.PassengerVehicleInfoMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
 import java.util.List;
 
 /**
@@ -23,7 +23,7 @@ public class PassengerVehicleInfoServiceImpl extends ServiceImpl<PassengerVehicl
     /**
      * 应用启动时自动查询并打印所有旅客车辆信息数据
      */
-    @PostConstruct
+    /*@PostConstruct
     public void printAllPassengerVehicleInfos() {
         log.info("开始查询所有旅客车辆信息数据...");
         List<PassengerVehicleInfo> infoList = this.list();
@@ -44,5 +44,5 @@ public class PassengerVehicleInfoServiceImpl extends ServiceImpl<PassengerVehicl
                     info.getVeRisk());
         }
         log.info("旅客车辆信息数据查询打印完成");
-    }
+    }*/
 } 

@@ -1,17 +1,17 @@
 package cn.szhg.domain.service.impl;
 
-import cn.szhg.domain.entity.PassengerIeUnique;
 
 import cn.szhg.domain.service.PassengerIeUniqueService;
+import cn.szhg.domain.entity.PassengerIeUnique;
 import cn.szhg.infrastructure.clickhouse.mapper.PassengerIeUniqueMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
-import java.util.List;
 import java.text.SimpleDateFormat;
+import java.util.List;
 
 /**
  * 旅客出入境唯一性服务实现类
@@ -24,7 +24,7 @@ public class PassengerIeUniqueServiceImpl extends ServiceImpl<PassengerIeUniqueM
     /**
      * 应用启动时自动查询并打印所有旅客出入境唯一性数据
      */
-    @PostConstruct
+    /*@PostConstruct
     public void printAllPassengerIeUniques() {
         log.info("开始查询所有旅客出入境唯一性数据...");
         List<PassengerIeUnique> passengerList = this.list();
@@ -48,5 +48,5 @@ public class PassengerIeUniqueServiceImpl extends ServiceImpl<PassengerIeUniqueM
                     passenger.getCustomsName());
         }
         log.info("旅客出入境唯一性数据查询打印完成");
-    }
+    }*/
 } 

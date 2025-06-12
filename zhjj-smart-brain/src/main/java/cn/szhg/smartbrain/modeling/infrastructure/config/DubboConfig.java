@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.config;
 
 import cn.szhg.api.admin.service.SysMenuFacadeService;
 import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
+import cn.szhg.api.customsbusiness.service.*;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -19,7 +20,22 @@ public class DubboConfig {
     @DubboReference(version = "1.0.0")
     private SysMenuFacadeService sysMenuFacadeService;
     @DubboReference(version = "1.0.0")
-    private SysUserModelCustomsFacadeService sysUserModelCustomFacadeService;
+    private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private CheckFacadeService checkFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private TravelFacadeService travelFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private MailFacadeService mailFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private CrossFacadeService crossFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private AnimalPlantFacadeService animalPlantFacadeService;
 
 
     @Bean
@@ -29,8 +45,34 @@ public class DubboConfig {
     }
 
     @Bean
-    @ConditionalOnMissingBean(name = "sysUserModelCustomFacadeService")
-    public SysUserModelCustomsFacadeService sysUserModelCustomFacadeService() {
-        return sysUserModelCustomFacadeService;
+    @ConditionalOnMissingBean(name = "sysUserModelCustomsFacadeService")
+    public SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService() {
+        return sysUserModelCustomsFacadeService;
     }
+    @Bean
+    @ConditionalOnMissingBean(name = "checkFacadeService")
+    public CheckFacadeService checkFacadeService() {
+        return checkFacadeService;
+    }
+    @Bean
+    @ConditionalOnMissingBean(name = "travelFacadeService")
+    public TravelFacadeService travelFacadeService() {
+        return travelFacadeService;
+    }
+    @Bean
+    @ConditionalOnMissingBean(name = "mailFacadeService")
+    public MailFacadeService mailFacadeService() {
+        return mailFacadeService;
+    }
+    @Bean
+    @ConditionalOnMissingBean(name = "crossFacadeService")
+    public CrossFacadeService crossFacadeService() {
+        return crossFacadeService;
+    }
+    @Bean
+    @ConditionalOnMissingBean(name = "animalPlantFacadeService")
+    public AnimalPlantFacadeService animalPlantFacadeService() {
+        return animalPlantFacadeService;
+    }
+
 }

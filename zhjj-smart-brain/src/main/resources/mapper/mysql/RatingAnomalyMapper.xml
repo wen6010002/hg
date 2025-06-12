@@ -41,8 +41,11 @@
             <if test="dto.projectName != null and dto.projectName != ''">
                 and project_name like concat('%', #{dto.projectName}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and bidding_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and bidding_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and bidding_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -64,8 +67,11 @@
             <if test="dto.projectName != null and dto.projectName != ''">
                 and project_name like concat('%', #{dto.projectName}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and bidding_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and bidding_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and bidding_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
@@ -26,20 +29,23 @@ import java.util.List;
 public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Autowired
-    private FinalClearanceMapper FinalClearanceMapper;
+    private FinalClearanceMapper finalClearanceMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto FinalClearanceRequestDto) {
         if (FinalClearanceRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
             // 当 active 为 -1 时，设置为 0, 4, 5, 6
             List<String> activeList = CustomsConstants.getUnActiveList();
-            return FinalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
+            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
         } else if (FinalClearanceRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
             // 当 active 为 -2 时，设置为 1, 3
             List<String> activeList = CustomsConstants.getReActiveList();
-            return FinalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
+            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
         }else {
-            return FinalClearanceMapper.queryFinalClearance(page, FinalClearanceRequestDto);
+            return finalClearanceMapper.queryFinalClearance(page, FinalClearanceRequestDto);
         }
     }
 
@@ -47,10 +53,10 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
     public DataTopVo getFinalClearanceTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(FinalClearanceMapper.selectHandleNum());
-            dataTopVoNew.setCustomsNum(FinalClearanceMapper.selectCustomsNum());
+            dataTopVoNew.setHandleNum(finalClearanceMapper.selectHandleNum());
+            dataTopVoNew.setCustomsNum(finalClearanceMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(FinalClearanceMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(finalClearanceMapper.selectPersonNum());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -63,9 +69,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
     public AllCluesEntity createFinalEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<FinalClearanceEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        FinalClearanceEntity finalClearanceEntity = FinalClearanceMapper.selectOne(queryWrapper);
+        FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectById(problemId);
         allCluesEntityNew.setClueId(finalClearanceEntity.getId());
         allCluesEntityNew.setIEFlag(finalClearanceEntity.getIEFlag());
         allCluesEntityNew.setStatus(finalClearanceEntity.getActive());
@@ -83,5 +87,10 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto);
     }
 }

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
+import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -22,4 +23,6 @@ public interface GoodsHandleMapper extends BaseMapper<GoodsHandleEntity> {
     Integer selectPersonNum();
 
     Integer selectCustomsNum();
+
+    GoodsHandleDetailEntity selectId(@Param("id") String id);
 }

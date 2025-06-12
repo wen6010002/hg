@@ -63,9 +63,7 @@ public class GoodsShiftServiceImpl implements GoodsShiftService {
     public AllCluesEntity createShiftEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<GoodsShiftEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        GoodsShiftEntity goodsShiftEntity = goodsShiftMapper.selectOne(queryWrapper);
+        GoodsShiftEntity goodsShiftEntity = goodsShiftMapper.selectById(problemId);
         allCluesEntityNew.setClueId(goodsShiftEntity.getId());
         allCluesEntityNew.setIEFlag(" ");
         allCluesEntityNew.setStatus(goodsShiftEntity.getActive());

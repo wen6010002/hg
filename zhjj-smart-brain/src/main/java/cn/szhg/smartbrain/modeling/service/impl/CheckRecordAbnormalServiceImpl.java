@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
@@ -27,6 +30,9 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
 
     @Autowired
     private CheckRecordAbnormalMapper CheckRecordAbnormalMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, CheckRecordAbnormalRequestDto CheckRecordAbnormalRequestDto) {
@@ -62,9 +68,7 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
     public AllCluesEntity createCheckRaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CheckRecordAbnormalEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectOne(queryWrapper);
+        CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectById(problemId);
         allCluesEntityNew.setClueId(checkRecordAbnormalEntity.getId());
         allCluesEntityNew.setIEFlag(checkRecordAbnormalEntity.getIEFlag());
         allCluesEntityNew.setStatus(checkRecordAbnormalEntity.getActive());
@@ -82,5 +86,10 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectCheckRecordAbnormalDetail(checkDetailRequestDto);
     }
 }

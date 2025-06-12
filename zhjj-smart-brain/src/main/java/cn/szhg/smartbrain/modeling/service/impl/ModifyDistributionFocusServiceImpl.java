@@ -1,11 +1,15 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributionFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -27,6 +31,9 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
     @Autowired
     private ModifyDistributionFocusMapper modifyDistributionFocusMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
 
     @Override
@@ -50,9 +57,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         try {
             dataTopVoNew.setHandleNum(modifyDistributionFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(modifyDistributionFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -66,9 +71,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<ModifyDistributionFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectOne(queryWrapper);
+        ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(modifyDistributionFocusEntity.getId());
         allCluesEntityNew.setIEFlag(modifyDistributionFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(modifyDistributionFocusEntity.getActive());
@@ -77,13 +80,19 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(modifyDistributionFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(modifyDistributionFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        return checkFacadeService.selectModifyDistributionFocusDetail(checkDetailRequestDto);
     }
 }

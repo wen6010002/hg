@@ -3,9 +3,12 @@ package cn.szhg.smartbrain.modeling.controller.travel;
 
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
+import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.service.GoodsHandleService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -40,5 +43,14 @@ public class GoodsHandleController {
     @GetMapping ("/getGoodsHandleTop")
     public ResponseEntity<DataTopVo> getGoodsHandleTop() {
         return ResponseEntity.ok(goodsHandleService.getGoodsHandleTop());
+    }
+
+    /**
+     * 物品处置详情页
+     * @return
+     */
+    @PostMapping ("/queryGoodsHandleDetail")
+    public ResponseEntity<GoodsHandleDetailEntity> queryGoodsHandleDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
+        return ResponseEntity.ok(goodsHandleService.queryGoodsHandleDetail(travelDetailRequestDto));
     }
 }

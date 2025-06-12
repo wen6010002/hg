@@ -7,15 +7,15 @@ import lombok.Data;
 @Data
 public class DisclosureWorkVo  {
 
-    /** 企业名称*/ /** 线索号 */
+     /** 线索号 */
     @TableField(value = "id")
     private String id;
-
 
     /** 线索创建时间 */
     @TableField(value = "create_time")
     private String createTime;
 
+    /** 企业名称*/
     @TableField(value = "company_name")
     private String companyName;
 

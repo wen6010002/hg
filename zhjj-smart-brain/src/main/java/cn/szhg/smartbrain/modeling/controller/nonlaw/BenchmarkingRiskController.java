@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class BenchmarkingRiskController {
 
     @Autowired
-    private BenchmarkingRiskService BenchmarkingRiskService;
+    private BenchmarkingRiskService benchmarkingRiskService;
 
 
     /**
@@ -29,7 +29,7 @@ public class BenchmarkingRiskController {
      */
     @PostMapping ("/queryBenchmarkingRisk")
     public ResponseEntity<Page<BenchmarkingRiskVo>> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Validated @RequestBody BenchmarkingRiskRequestDto BenchmarkingRiskRequestDto) {
-        return ResponseEntity.ok(BenchmarkingRiskService.queryBenchmarkingRisk(page,BenchmarkingRiskRequestDto));
+        return ResponseEntity.ok(benchmarkingRiskService.queryBenchmarkingRisk(page,BenchmarkingRiskRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class BenchmarkingRiskController {
      */
     @GetMapping ("/getBenchmarkingRiskTop")
     public ResponseEntity<DataTopVo> getBenchmarkingRiskTop() {
-        return ResponseEntity.ok(BenchmarkingRiskService.getBenchmarkingRiskTop());
+        return ResponseEntity.ok(benchmarkingRiskService.getBenchmarkingRiskTop());
     }
 }

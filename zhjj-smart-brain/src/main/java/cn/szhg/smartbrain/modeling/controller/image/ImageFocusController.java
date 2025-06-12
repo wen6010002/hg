@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.image;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
@@ -11,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 模型分析模块
@@ -20,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class ImageFocusController {
 
     @Autowired
-    private ImageFocusService ImageFocusService;
+    private ImageFocusService imageFocusService;
 
 
     /**
@@ -29,7 +33,7 @@ public class ImageFocusController {
      */
     @PostMapping ("/queryImageFocus")
     public ResponseEntity<Page<ImageFocusVo>> queryImageFocus(Page<ImageFocusRequestDto> page, @Validated @RequestBody ImageFocusRequestDto ImageFocusRequestDto) {
-        return ResponseEntity.ok(ImageFocusService.queryImageFocus(page,ImageFocusRequestDto));
+        return ResponseEntity.ok(imageFocusService.queryImageFocus(page,ImageFocusRequestDto));
     }
 
 
@@ -39,6 +43,15 @@ public class ImageFocusController {
      */
     @GetMapping ("/getImageFocusTop")
     public ResponseEntity<DataTopVo> getImageFocusTop() {
-        return ResponseEntity.ok(ImageFocusService.getImageFocusTop());
+        return ResponseEntity.ok(imageFocusService.getImageFocusTop());
+    }
+
+    /**
+     * 审像查验集中度详情页
+     * @return
+     */
+    @PostMapping ("/queryImageFocusDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryImageFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(imageFocusService.queryImageFocusDetail(checkDetailRequestDto));
     }
 }

@@ -10,9 +10,12 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.Result;
-import cn.szhg.tduck.police.Listener.HeaderCheckListener;
-import cn.szhg.tduck.police.Listener.PoliceCenusListener;
+
+
+import cn.szhg.tduck.police.constants.StringToLocalDateConverter;
 import cn.szhg.tduck.police.entity.PoliceCenusEntity;
+import cn.szhg.tduck.police.listener.HeaderCheckListener;
+import cn.szhg.tduck.police.listener.PoliceCenusListener;
 import cn.szhg.tduck.police.mapper.PoliceCnusMapper;
 import cn.szhg.tduck.police.service.PoliceCenusService;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
@@ -137,11 +140,16 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
         );
         if(ObjectUtil.isNotNull(treasureFile)&&ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())){
             InputStream inputstream=OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-            PoliceCenusListener  listener=new PoliceCenusListener();
+            if(inputstream==null){
+                System.out.println("文件不存在");
+            }
+            PoliceCenusListener listener=new PoliceCenusListener();
 
             EasyExcel.read(inputstream,PoliceCenusEntity.class,listener)
-                    .headRowNumber(1)
+                    /*.registerReadListener(listener)*/
                     .sheet()
+                    .headRowNumber(1)
+                    .head(PoliceCenusEntity.class)
                     .doRead();
 
             List<PoliceCenusEntity> processedList=listener.getProcessedList();
@@ -154,7 +162,8 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
             }
 
             if (!finalList.isEmpty()) {
-                saveBatch(finalList, 1000); // 分批次插入
+                saveBatch(finalList, 1000);
+                System.out.println("成功");// 分批次插入
             }
             return finalList;
         }

@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class ImageExceptionOperateController {
 
     @Autowired
-    private ImageExceptionOperateService ImageExceptionOperateService;
+    private ImageExceptionOperateService imageExceptionOperateService;
 
 
     /**
@@ -29,7 +29,7 @@ public class ImageExceptionOperateController {
      */
     @PostMapping ("/queryImageExceptionOperate")
     public ResponseEntity<Page<ImageExceptionOperateVo>> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, @Validated @RequestBody ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto) {
-        return ResponseEntity.ok(ImageExceptionOperateService.queryImageExceptionOperate(page,ImageExceptionOperateRequestDto));
+        return ResponseEntity.ok(imageExceptionOperateService.queryImageExceptionOperate(page,ImageExceptionOperateRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class ImageExceptionOperateController {
      */
     @GetMapping ("/getImageExceptionOperateTop")
     public ResponseEntity<DataTopVo> getImageExceptionOperateTop() {
-        return ResponseEntity.ok(ImageExceptionOperateService.getImageExceptionOperateTop());
+        return ResponseEntity.ok(imageExceptionOperateService.getImageExceptionOperateTop());
     }
 }

@@ -1,7 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
@@ -10,6 +12,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapp
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +30,9 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Autowired
     private DrivewayFocusMapper drivewayFocusMapper;
+
+    @Autowired
+    private TravelFacadeService travelFacadeService;
 
     @Override
     public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto DrivewayFocusRequestDto) {
@@ -63,9 +69,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public AllCluesEntity createDriveFocusEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<DrivewayFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectOne(queryWrapper);
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(drivewayFocusEntity.getId());
         allCluesEntityNew.setIEFlag(drivewayFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(drivewayFocusEntity.getActive());
@@ -74,8 +78,8 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(drivewayFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(drivewayFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
@@ -83,6 +87,27 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public DrivewayFocusDetailVo queryDrivewayFocusDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        DrivewayFocusDetailVo drivewayFocusDetailVo = new DrivewayFocusDetailVo();
+
+        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(travelDetailRequestDto.getId());
+
+        drivewayFocusDetailVo.setIEFlag(drivewayFocusEntity.getIEFlag());
+        drivewayFocusDetailVo.setDeptName(drivewayFocusEntity.getSupervisoryObject());
+        drivewayFocusDetailVo.setCustomsCode(drivewayFocusEntity.getCustomsCode());
+        drivewayFocusDetailVo.setLicense(drivewayFocusEntity.getRegulatoryObject());
+        drivewayFocusDetailVo.setDeptChkCount(drivewayFocusEntity.getRcountCheck());
+        drivewayFocusDetailVo.setPersonChkCount(drivewayFocusEntity.getRscountCheck());
+        drivewayFocusDetailVo.setConcentration(drivewayFocusEntity.getConcentration());
+        drivewayFocusDetailVo.setVeFrom(license);
+        drivewayFocusDetailVo.setStartTime(drivewayFocusEntity.getStartTime());
+        drivewayFocusDetailVo.setEndTime(drivewayFocusEntity.getEndTime());
+
+        return drivewayFocusDetailVo;
     }
 
 }

@@ -1,15 +1,14 @@
 package cn.szhg.domain.service.impl;
 
-import cn.szhg.domain.entity.List;
 
 import cn.szhg.domain.service.ListService;
+import cn.szhg.domain.entity.List;
 import cn.szhg.infrastructure.clickhouse.mapper.ListMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import jakarta.annotation.PostConstruct;
 
 
 /**
@@ -23,7 +22,7 @@ public class ListServiceImpl extends ServiceImpl<ListMapper, List> implements Li
     /**
      * 应用启动时自动查询并打印所有报关单表体数据
      */
-    @PostConstruct
+    /*@PostConstruct
     public void printAllLists() {
         log.info("开始查询所有报关单表体数据...");
         java.util.List<List> lists = this.list();
@@ -45,5 +44,5 @@ public class ListServiceImpl extends ServiceImpl<ListMapper, List> implements Li
                     list.getDeclTotal());
         }
         log.info("报关单表体数据查询打印完成");
-    }
+    }*/
 } 

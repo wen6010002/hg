@@ -1,9 +1,11 @@
 package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -16,4 +18,7 @@ public interface TravelDrivewayService {
     DataTopVo getTravelDrivewayTop();
 
     AllCluesEntity createDrivewayEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
+
+    TravelDrivewayDetailVo queryTravelDrivewayDetail(TravelDetailRequestDto travelDetailRequestDto);
+
 }

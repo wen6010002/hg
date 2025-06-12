@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
@@ -11,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 模型分析模块
@@ -20,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class FinalClearanceController {
 
     @Autowired
-    private FinalClearanceService FinalClearanceService;
+    private FinalClearanceService finalClearanceService;
 
 
     /**
@@ -29,7 +33,7 @@ public class FinalClearanceController {
      */
     @PostMapping ("/queryFinalClearance")
     public ResponseEntity<Page<FinalClearanceVo>> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Validated @RequestBody FinalClearanceRequestDto FinalClearanceRequestDto) {
-        return ResponseEntity.ok(FinalClearanceService.queryFinalClearance(page,FinalClearanceRequestDto));
+        return ResponseEntity.ok(finalClearanceService.queryFinalClearance(page,FinalClearanceRequestDto));
     }
 
 
@@ -39,6 +43,15 @@ public class FinalClearanceController {
      */
     @GetMapping ("/getFinalClearanceTop")
     public ResponseEntity<DataTopVo> getFinalClearanceTop() {
-        return ResponseEntity.ok(FinalClearanceService.getFinalClearanceTop());
+        return ResponseEntity.ok(finalClearanceService.getFinalClearanceTop());
+    }
+
+    /**
+     * 结关放行详情页
+     * @return
+     */
+    @PostMapping ("/queryFinalClearanceDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryFinalClearanceDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(finalClearanceService.queryFinalClearanceDetail(checkDetailRequestDto));
     }
 }

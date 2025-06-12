@@ -1,5 +1,6 @@
 package cn.szhg.domain.service;
 
+
 import cn.szhg.domain.entity.PassengerVehicle;
 import com.baomidou.mybatisplus.extension.service.IService;
 

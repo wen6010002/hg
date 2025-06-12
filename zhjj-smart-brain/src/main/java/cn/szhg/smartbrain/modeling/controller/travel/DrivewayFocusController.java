@@ -3,9 +3,11 @@ package cn.szhg.smartbrain.modeling.controller.travel;
 
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -40,5 +42,15 @@ public class DrivewayFocusController {
     @GetMapping ("/getDrivewayFocusTop")
     public ResponseEntity<DataTopVo> getDrivewayFocusTop() {
         return ResponseEntity.ok(drivewayFocusService.getDrivewayFocusTop());
+    }
+
+
+    /**
+     * 小车道集中详情页
+     * @return
+     */
+    @PostMapping ("/queryDrivewayFocusDetail")
+    public ResponseEntity<DrivewayFocusDetailVo> queryDrivewayFocusDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
+        return ResponseEntity.ok(drivewayFocusService.queryDrivewayFocusDetail(travelDetailRequestDto));
     }
 }

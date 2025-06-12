@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
@@ -10,6 +13,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +45,15 @@ public class HitNotCheckController {
     @GetMapping ("/getHitNotCheckTop")
     public ResponseEntity<DataTopVo> getHitNotCheckTop() {
         return ResponseEntity.ok(hitNotCheckService.getHitNotCheckTop());
+    }
+
+
+    /**
+     * 中控未查验详情页
+     * @return
+     */
+    @PostMapping ("/queryHitNotCheckDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryHitNotCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(hitNotCheckService.queryHitNotCheckDetail(checkDetailRequestDto));
     }
 }

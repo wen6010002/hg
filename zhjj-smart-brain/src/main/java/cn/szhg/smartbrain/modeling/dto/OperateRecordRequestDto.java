@@ -13,7 +13,4 @@ public class OperateRecordRequestDto {
     @NotBlank(message = "线索id不能为空")
     private String problemId;
 
-
-    /** 当前时间*/
-    private String currentTime;
 }

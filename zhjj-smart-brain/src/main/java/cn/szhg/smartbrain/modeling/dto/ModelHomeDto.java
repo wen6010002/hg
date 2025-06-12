@@ -16,7 +16,8 @@ public class ModelHomeDto {
 
 
     /** 进出境标志 */
-    private String iEFlag;
+    private String flag;
+
 
     /** 开始时间 */
     private String startTime;

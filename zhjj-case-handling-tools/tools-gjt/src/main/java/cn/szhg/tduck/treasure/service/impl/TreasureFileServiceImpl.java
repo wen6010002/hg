@@ -932,6 +932,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         InputStream inputStream = null;
         List<TreasureFileEntity> treasureFileEntities = new ArrayList<>();
         try{
+            System.out.println("-=-=-=-=-=-=");
+            System.out.println(treasureFile.getFilePath());
             inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
 
             IOUtils.setByteArrayMaxOverride(271676592);

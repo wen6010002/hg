@@ -1,15 +1,21 @@
 package cn.szhg.smartbrain.modeling.controller.mail;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
+import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -20,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class MailCrossBorderFocusController {
 
     @Autowired
-    private MailCrossBorderFocusService MailCrossBorderFocusService;
+    private MailCrossBorderFocusService mailCrossBorderFocusService;
 
 
     /**
@@ -29,7 +35,7 @@ public class MailCrossBorderFocusController {
      */
     @PostMapping ("/queryMailCrossBorderFocus")
     public ResponseEntity<Page<MailCrossBorderFocusVo>> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, @Validated @RequestBody MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto) {
-        return ResponseEntity.ok(MailCrossBorderFocusService.queryMailCrossBorderFocus(page,MailCrossBorderFocusRequestDto));
+        return ResponseEntity.ok(mailCrossBorderFocusService.queryMailCrossBorderFocus(page,MailCrossBorderFocusRequestDto));
     }
 
 
@@ -39,6 +45,16 @@ public class MailCrossBorderFocusController {
      */
     @GetMapping ("/getMailCrossBorderFocusTop")
     public ResponseEntity<DataTopVo> getMailCrossBorderFocusTop() {
-        return ResponseEntity.ok(MailCrossBorderFocusService.getMailCrossBorderFocusTop());
+        return ResponseEntity.ok(mailCrossBorderFocusService.getMailCrossBorderFocusTop());
+    }
+
+
+    /**
+     * 邮件查验集中度详情页
+     * @return
+     */
+    @PostMapping ("/queryMailCrossBorderFocusDetail")
+    public ResponseEntity<List<MailDetailResponseVo>> queryMailCrossBorderFocusDetail(@Validated @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(mailCrossBorderFocusService.queryMailCrossBorderFocusDetail(checkDetailRequestDto));
     }
 }

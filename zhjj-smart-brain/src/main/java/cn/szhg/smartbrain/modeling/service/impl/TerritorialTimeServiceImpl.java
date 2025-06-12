@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.TerritorialTimeEntity;
@@ -27,6 +30,8 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     @Autowired
     private TerritorialTimeMapper TerritorialTimeMapper;
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, TerritorialTimeRequestDto TerritorialTimeRequestDto) {
@@ -63,9 +68,7 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
     public AllCluesEntity createTerritorEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<TerritorialTimeEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TerritorialTimeEntity territorialTimeEntity = TerritorialTimeMapper.selectOne(queryWrapper);
+        TerritorialTimeEntity territorialTimeEntity = TerritorialTimeMapper.selectById(problemId);
         allCluesEntityNew.setClueId(territorialTimeEntity.getId());
         allCluesEntityNew.setIEFlag(territorialTimeEntity.getIEFlag());
         allCluesEntityNew.setStatus(territorialTimeEntity.getActive());
@@ -83,5 +86,10 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectTerritorialTimeDetail(checkDetailRequestDto);
     }
 }

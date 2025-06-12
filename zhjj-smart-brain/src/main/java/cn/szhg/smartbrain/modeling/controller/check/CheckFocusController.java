@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
@@ -10,6 +12,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -40,5 +44,14 @@ public class CheckFocusController {
     @GetMapping ("/getCheckFocusTop")
     public ResponseEntity<DataTopVo> getCheckFocusTop() {
         return ResponseEntity.ok(checkFocusService.getCheckFocusTop());
+    }
+
+    /**
+     * 查验集中度详情页
+     * @return
+     */
+    @PostMapping ("/queryCheckFocusDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryCheckFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckFocusDetail(checkDetailRequestDto));
     }
 }

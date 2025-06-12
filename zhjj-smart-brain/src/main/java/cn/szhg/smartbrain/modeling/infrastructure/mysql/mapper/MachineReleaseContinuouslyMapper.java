@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.image.MachineReleaseContinuouslyEntity;
+import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,4 +22,6 @@ public interface MachineReleaseContinuouslyMapper extends BaseMapper<MachineRele
     Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuouslyOther(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto, @Param("activeList") List<String> activeList);
 
     Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto);
+
+    List<MachineReleaseContinuouslyDetailVo> queryMachineReleaseContinuouslyDetail(@Param("id") String id);
 }

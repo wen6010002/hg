@@ -1,11 +1,15 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -26,6 +30,9 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     @Autowired
     private CheckFocusMapper checkFocusMapper;
+
+    @Autowired
+    private CheckFacadeService checkFacadeService;
 
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
@@ -48,9 +55,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         try {
             dataTopVoNew.setHandleNum(checkFocusMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(checkFocusMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -63,9 +68,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     public AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<CheckFocusEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectOne(queryWrapper);
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(problemId);
         allCluesEntityNew.setClueId(checkFocusEntity.getId());
         allCluesEntityNew.setIEFlag(checkFocusEntity.getIEFlag());
         allCluesEntityNew.setStatus(checkFocusEntity.getActive());
@@ -74,8 +77,8 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         allCluesEntityNew.setModelCode(modelCode);
         allCluesEntityNew.setCustomCode(checkFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(checkFocusEntity.getSupervisoryObjectName());
-        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime().toString());
+        allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime());
+        allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime());
         allCluesEntityNew.setRemark(operateReason);
         allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
         allCluesEntityNew.setCreateBy(handlePerson);
@@ -83,6 +86,12 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        return checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
     }
 
 }

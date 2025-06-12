@@ -47,7 +47,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
 
 
     @Autowired
-    private SysUserModelCustomsFacadeService sysUserModelCustomFacadeService;
+    private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
 
     @Override
     public List<MenuVO> getSysMenus() {
@@ -65,7 +65,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         List<MenuInfo> menuInfos = menuInfosResponse.getDatas();
 
         //  使用 rpc 来调用 查询 sys_user_model_custom 得到权限关区号码
-       Set<String> customsCodeSet = RemoteCallWrapper.call(sysUserModelCustomFacadeService::getUserModelCustomInfosByUserId, userId, true)
+       Set<String> customsCodeSet = RemoteCallWrapper.call(sysUserModelCustomsFacadeService::getUserModelCustomInfosByUserId, userId, true)
                 .getData();
 
         List<String> customsCodeList = customsCodeSet.stream().toList();

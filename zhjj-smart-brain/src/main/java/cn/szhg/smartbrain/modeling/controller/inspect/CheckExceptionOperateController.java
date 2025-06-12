@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class CheckExceptionOperateController {
 
     @Autowired
-    private CheckExceptionOperateService CheckExceptionOperateService;
+    private CheckExceptionOperateService checkExceptionOperateService;
 
 
     /**
@@ -29,7 +29,7 @@ public class CheckExceptionOperateController {
      */
     @PostMapping ("/queryCheckExceptionOperate")
     public ResponseEntity<Page<CheckExceptionOperateVo>> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, @Validated @RequestBody CheckExceptionOperateRequestDto CheckExceptionOperateRequestDto) {
-        return ResponseEntity.ok(CheckExceptionOperateService.queryCheckExceptionOperate(page,CheckExceptionOperateRequestDto));
+        return ResponseEntity.ok(checkExceptionOperateService.queryCheckExceptionOperate(page,CheckExceptionOperateRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class CheckExceptionOperateController {
      */
     @GetMapping ("/getCheckExceptionOperateTop")
     public ResponseEntity<DataTopVo> getCheckExceptionOperateTop() {
-        return ResponseEntity.ok(CheckExceptionOperateService.getCheckExceptionOperateTop());
+        return ResponseEntity.ok(checkExceptionOperateService.getCheckExceptionOperateTop());
     }
 }

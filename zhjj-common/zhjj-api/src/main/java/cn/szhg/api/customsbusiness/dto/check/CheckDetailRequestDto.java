@@ -1,0 +1,59 @@
+package cn.szhg.api.customsbusiness.dto.check;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+
+
+/**
+ * 货运查验监督统一入参
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class CheckDetailRequestDto implements Serializable {
+
+
+    /** 问题主体 */
+    private String entityName;
+
+    /** 报关单号 */
+    private String entryId;
+
+    /** 查验任务单号 */
+    private String recordNo;
+
+    /** 问题主体类型 */
+    private String entityType;
+
+    /** 进出境 */
+    private String flag;
+
+    /** 科室 */
+    private String deptName;
+
+    /** 运输方式 */
+    private String trafMode;
+
+    /** 关区 */
+    private String customsCode;
+
+    /** 问题开始时间 */
+    private String startTime;
+
+    /** 问题结束时间 */
+    private String endTime;
+
+    /** 线索号 */
+    private String id;
+
+    /** 模型代码 */
+    private String modelCode;
+
+
+
+}
+

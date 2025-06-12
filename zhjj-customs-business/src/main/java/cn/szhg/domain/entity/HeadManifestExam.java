@@ -1,15 +1,22 @@
 package cn.szhg.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
+import cn.hutool.core.date.DatePattern;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -32,10 +39,16 @@ public class HeadManifestExam implements Serializable {
     private String iEPort;
 
     @TableField("I_E_DATE")
-    private Timestamp iEDate;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime iEDate;
 
     @TableField("D_DATE")
-    private Timestamp dDate;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime declDate;
 
     @TableField("DESTINATION_PORT")
     private String destinationPort;
@@ -284,7 +297,10 @@ public class HeadManifestExam implements Serializable {
     private Timestamp borderIeRelDate;
 
     @TableField("I_DATE")
-    private Timestamp iDate;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime approachDate;
 
     @TableField("CLASSES")
     private String classes;
@@ -761,10 +777,16 @@ public class HeadManifestExam implements Serializable {
     private String manChkSiteName;
 
     @TableField("MAN_CHK_TIME_START")
-    private Timestamp manChkTimeStart;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime manChkStartTime;
 
     @TableField("MAN_CHK_TIME_END")
-    private Timestamp manChkTimeEnd;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime manChkEndTime;
 
     @TableField("MAN_CHK_DEPT_ID")
     private String manChkDeptId;
@@ -897,4 +919,14 @@ public class HeadManifestExam implements Serializable {
 
     @TableField("VE_LICENSE_NO_FULL")
     private String veLicenseNoFull;
+
+    @TableField(exist = false)
+    /** 商品名称 */
+    private String goodsName;
+
+    @TableField(exist = false)
+    /** 商品名称 */
+    private String codeTs;
+
+
 }

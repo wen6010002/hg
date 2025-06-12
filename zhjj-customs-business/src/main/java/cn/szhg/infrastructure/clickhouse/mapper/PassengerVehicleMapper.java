@@ -1,5 +1,6 @@
 package cn.szhg.infrastructure.clickhouse.mapper;
 
+
 import cn.szhg.domain.entity.PassengerVehicle;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;

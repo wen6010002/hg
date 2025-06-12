@@ -1,6 +1,9 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
@@ -13,7 +16,6 @@ import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
-import me.ahoo.cosid.machine.MachineIdGuarder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +30,10 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
     @Autowired
     private HitNotCheckMapper hitNotCheckMapper;
+    @Autowired
+    private CheckFacadeService checkFacadeService;
+
+
 
     @Override
     public Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, HitNotCheckRequestDto hitNotCheckRequestDto) {
@@ -50,9 +56,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         try {
             dataTopVoNew.setHandleNum(hitNotCheckMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(hitNotCheckMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -66,9 +70,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
         AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        QueryWrapper<HitNotCheckEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectOne(queryWrapper);
+        HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectById(problemId);
         allCluesEntityNew.setClueId(hitNotCheckEntity.getId());
         allCluesEntityNew.setIEFlag(hitNotCheckEntity.getIEFlag());
         allCluesEntityNew.setStatus(hitNotCheckEntity.getActive());
@@ -86,5 +88,10 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectHitNotCheckDetail(checkDetailRequestDto);
     }
 }

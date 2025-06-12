@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.cross;
 
 
+import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
@@ -11,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 模型分析模块
@@ -20,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class CrossBorderFocusController {
 
     @Autowired
-    private CrossBorderFocusService CrossBorderFocusService;
+    private CrossBorderFocusService crossBorderFocusService;
 
 
     /**
@@ -29,7 +33,7 @@ public class CrossBorderFocusController {
      */
     @PostMapping ("/queryCrossBorderFocus")
     public ResponseEntity<Page<CrossBorderFocusVo>> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, @Validated @RequestBody CrossBorderFocusRequestDto CrossBorderFocusRequestDto) {
-        return ResponseEntity.ok(CrossBorderFocusService.queryCrossBorderFocus(page,CrossBorderFocusRequestDto));
+        return ResponseEntity.ok(crossBorderFocusService.queryCrossBorderFocus(page,CrossBorderFocusRequestDto));
     }
 
 
@@ -39,6 +43,15 @@ public class CrossBorderFocusController {
      */
     @GetMapping ("/getCrossBorderFocusTop")
     public ResponseEntity<DataTopVo> getCrossBorderFocusTop() {
-        return ResponseEntity.ok(CrossBorderFocusService.getCrossBorderFocusTop());
+        return ResponseEntity.ok(crossBorderFocusService.getCrossBorderFocusTop());
+    }
+
+    /**
+     * 电商查验集中度详情页
+     * @return
+     */
+    @PostMapping ("/queryCrossBorderFocusDetail")
+    public ResponseEntity<List<CrossFocusDetailResponseVo>> queryCrossBorderFocusDetail(@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+        return ResponseEntity.ok(crossBorderFocusService.queryCrossBorderFocusDetail(crossDetailRequestDto));
     }
 }

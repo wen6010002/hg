@@ -1,17 +1,17 @@
 package cn.szhg.domain.service.impl;
 
-import cn.szhg.domain.entity.PassengerVehicle;
 
 import cn.szhg.domain.service.PassengerVehicleService;
+import cn.szhg.domain.entity.PassengerVehicle;
 import cn.szhg.infrastructure.clickhouse.mapper.PassengerVehicleMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
-import java.util.List;
 import java.text.SimpleDateFormat;
+import java.util.List;
 
 /**
  * 旅客车辆服务实现类
@@ -24,7 +24,7 @@ public class PassengerVehicleServiceImpl extends ServiceImpl<PassengerVehicleMap
     /**
      * 应用启动时自动查询并打印所有旅客车辆数据
      */
-    @PostConstruct
+   /* @PostConstruct
     public void printAllPassengerVehicles() {
         log.info("开始查询所有旅客车辆数据...");
         List<PassengerVehicle> vehicleList = this.list();
@@ -48,5 +48,5 @@ public class PassengerVehicleServiceImpl extends ServiceImpl<PassengerVehicleMap
                     vehicle.getCustomsCode());
         }
         log.info("旅客车辆数据查询打印完成");
-    }
+    }*/
 } 

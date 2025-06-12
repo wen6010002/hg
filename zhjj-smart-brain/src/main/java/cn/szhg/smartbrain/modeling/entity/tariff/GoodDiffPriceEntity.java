@@ -79,6 +79,6 @@ public class GoodDiffPriceEntity {
     private Integer active;
 
     @TableField(value = "customs_code")
-    private String customs_code;
+    private String customsCode;
 }
 

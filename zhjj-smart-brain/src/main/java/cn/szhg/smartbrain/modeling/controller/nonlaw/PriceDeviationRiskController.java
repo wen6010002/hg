@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class PriceDeviationRiskController {
 
     @Autowired
-    private PriceDeviationRiskService PriceDeviationRiskService;
+    private PriceDeviationRiskService priceDeviationRiskService;
 
 
     /**
@@ -29,7 +29,7 @@ public class PriceDeviationRiskController {
      */
     @PostMapping ("/queryPriceDeviationRisk")
     public ResponseEntity<Page<PriceDeviationRiskVo>> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, @Validated @RequestBody PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto) {
-        return ResponseEntity.ok(PriceDeviationRiskService.queryPriceDeviationRisk(page,PriceDeviationRiskRequestDto));
+        return ResponseEntity.ok(priceDeviationRiskService.queryPriceDeviationRisk(page,PriceDeviationRiskRequestDto));
     }
 
 
@@ -39,6 +39,6 @@ public class PriceDeviationRiskController {
      */
     @GetMapping ("/getPriceDeviationRiskTop")
     public ResponseEntity<DataTopVo> getPriceDeviationRiskTop() {
-        return ResponseEntity.ok(PriceDeviationRiskService.getPriceDeviationRiskTop());
+        return ResponseEntity.ok(priceDeviationRiskService.getPriceDeviationRiskTop());
     }
 }

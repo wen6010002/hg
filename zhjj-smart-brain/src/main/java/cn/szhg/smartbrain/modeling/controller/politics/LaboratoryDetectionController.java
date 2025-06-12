@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.controller.politics;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.politics.LaboratoryDetectionRequestDto;
 import cn.szhg.smartbrain.modeling.service.LaboratoryDetectionService;
@@ -11,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 /**
  * 模型分析模块
@@ -20,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class LaboratoryDetectionController {
 
     @Autowired
-    private LaboratoryDetectionService LaboratoryDetectionService;
+    private LaboratoryDetectionService laboratoryDetectionService;
 
 
     /**
@@ -29,7 +33,7 @@ public class LaboratoryDetectionController {
      */
     @PostMapping ("/queryLaboratoryDetection")
     public ResponseEntity<Page<LaboratoryDetectionVo>> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Validated @RequestBody LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto) {
-        return ResponseEntity.ok(LaboratoryDetectionService.queryLaboratoryDetection(page,LaboratoryDetectionRequestDto));
+        return ResponseEntity.ok(laboratoryDetectionService.queryLaboratoryDetection(page,LaboratoryDetectionRequestDto));
     }
 
 
@@ -39,6 +43,15 @@ public class LaboratoryDetectionController {
      */
     @GetMapping ("/getLaboratoryDetectionTop")
     public ResponseEntity<DataTopVo> getLaboratoryDetectionTop() {
-        return ResponseEntity.ok(LaboratoryDetectionService.getLaboratoryDetectionTop());
+        return ResponseEntity.ok(laboratoryDetectionService.getLaboratoryDetectionTop());
+    }
+
+    /**
+     * 出口管制实验室检测详情页
+     * @return
+     */
+    @PostMapping ("/queryLaboratoryDetectionDetail")
+    public ResponseEntity<CheckDetailResponseVo> queryLaboratoryDetectionDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(laboratoryDetectionService.queryLaboratoryDetectionDetail(checkDetailRequestDto));
     }
 }
