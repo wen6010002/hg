@@ -8,6 +8,7 @@ import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
@@ -15,8 +16,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
+@DubboService(version = "1.0.0")
 public class SysUserModelCustomsFacadeServiceImpl implements SysUserModelCustomsFacadeService {
 
+    @Autowired
     private SysUserModelCustomsService sysUserModelCustomService;
 
     @Override

@@ -1,6 +1,7 @@
 package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.response.data.ModelInfoWithMenuId;
 import cn.szhg.base.response.MultiResponse;
 
 import java.util.List;
@@ -13,4 +14,5 @@ import java.util.List;
  */
 public interface ModelInfoFacadeService {
 
+    MultiResponse<ModelInfoWithMenuId> selectModelInfoWithMenuId();
 }
