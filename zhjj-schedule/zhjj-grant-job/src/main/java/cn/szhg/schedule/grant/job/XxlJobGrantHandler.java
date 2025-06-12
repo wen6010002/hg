@@ -1,7 +1,9 @@
 package cn.szhg.schedule.grant.job;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.response.data.ModelInfoWithMenuId;
 import cn.szhg.api.admin.response.data.UserDeptInfo;
+import cn.szhg.api.admin.service.ModelInfoFacadeService;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
 import cn.szhg.api.admin.service.SysUserDeptFacadeService;
 import cn.szhg.base.response.MultiResponse;
@@ -9,7 +11,6 @@ import cn.szhg.base.utils.RemoteCallWrapper;
 import cn.szhg.schedule.grant.domain.constant.DeptCustomCodeConstant;
 import cn.szhg.schedule.grant.domain.entity.ModelInfo;
 import cn.szhg.schedule.grant.domain.entity.SysUserModelCustoms;
-import cn.szhg.schedule.grant.infrastructure.mysql.mapper.ModelInfoMapper;
 import cn.szhg.schedule.grant.service.ISysUserModelCustomsService;
 
 import com.xxl.job.core.biz.model.ReturnT;
@@ -35,19 +36,26 @@ import static cn.szhg.schedule.grant.domain.constant.DeptCustomCodeConstant.dept
 public class XxlJobGrantHandler {
     private final DataSourceTransactionManager transactionManager;
 
-
-
-    private final  SysUserDeptFacadeService userDeptFacadeService;
+    private final SysUserDeptFacadeService userDeptFacadeService;
 
     private final SysDeptFacadeService deptFacadeService;
 
-    private final ModelInfoMapper modelInfoMapper;
+    private final ModelInfoFacadeService modelInfoFacadeService;
 
     private final ISysUserModelCustomsService sysUserModelCustomsServiceImpl;
 
     @Value("${jcs.leaders}")
     private String[] leaders;
-
+    /**
+     * 信息数据监督科、主任、纪检监察一科 部门id
+     */
+    @Value("${jcs.deptIds}")
+    private final String[] jcsDeptIds ;
+    /**
+     * 工业品中心 人员
+     */
+    @Value("${industry.leaders}")
+    private String[] industryLeaders;
 //    @PostConstruct
 //    public void init() throws Exception {
 //        grantJobHandler();
@@ -62,18 +70,21 @@ public class XxlJobGrantHandler {
             // 清空权限
             sysUserModelCustomsServiceImpl.truncateSysUserModelCustoms();
             // 查询模型信息
-            List<ModelInfo> modelInfos = modelInfoMapper.selectListMyself();
+            MultiResponse<ModelInfoWithMenuId> response = modelInfoFacadeService.selectModelInfoWithMenuId();
+            List<ModelInfoWithMenuId> modelInfos = response.getDatas();
+            //
+            List<String> menuIds = modelInfos.stream().map(ModelInfoWithMenuId::getMenuId).toList();
             // 已下发
-            List<ModelInfo> issuedCollect = modelInfos.stream().filter(i -> i.getStatus() == 1).collect(Collectors.toList());
+            List<String> issuedMenuIds = modelInfos.stream().filter(i -> i.getStatus() == 1).map(ModelInfoWithMenuId::getMenuId).toList();
             log.info("授权派驻组");
-            grantPaiZhuZu(issuedCollect);
+            grantPaiZhuZu(issuedMenuIds);
             log.info("授权 派组管理一、二、三科的权限");
-            grantPaiZhuKe(issuedCollect);
+            grantPaiZhuKe(issuedMenuIds);
             log.info("授权 信息数据监督科、主任、纪检监察一科权限");
-            grantXinXiShuJuJianDuKe(modelInfos);
+            grantXinXiShuJuJianDuKe(menuIds);
             log.info("工业品中心");
-            List<ModelInfo> ckgz = modelInfos.stream().filter(modelInfo -> (modelInfo.getStatus() == 1 && modelInfo.getModelName().equals("出口管制实验室检测模型"))).collect(Collectors.toList());
-            grantSpecialPeople(ckgz);
+            List<String> ckgzMenuIds = modelInfos.stream().filter(modelInfo -> (modelInfo.getStatus() == 1 && modelInfo.getModelName().equals("出口管制实验室检测模型"))).map(ModelInfoWithMenuId::getMenuId).collect(Collectors.toList());
+            grantSpecialPeople(ckgzMenuIds);
             transactionManager.commit(status);
         } catch (Exception e) {
             log.info(String.valueOf(e));
@@ -85,28 +96,28 @@ public class XxlJobGrantHandler {
     }
 
 
-    private void grantSpecialPeople(List<ModelInfo> modelInfos) {
+    private void grantSpecialPeople(List<String> menuIds) {
         // 查询信息数据监督科的人
         List<String> specialPeople = new ArrayList<>();
-        //TODO 修改监督科的人
-        specialPeople.add("7320325844772065280");
+        //修改监督科的人
+        specialPeople.addAll(List.of(industryLeaders));
         List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
-        modelInfos.forEach(modelInfo -> {
+        menuIds.forEach(modelInfo -> {
             specialPeople.forEach(user_id -> {
                 SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                 sysUserModelCustoms.setUserId(user_id);
                 sysUserModelCustoms.setCreateBy("system");
-                sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                sysUserModelCustoms.setModelId(modelInfo);
                 sysUserModelCustoms.setCustomsCode("5300");
                 sysUserModelCustomsList.add(sysUserModelCustoms);
             });
         });
-        log.info("批量插入:{}",sysUserModelCustomsList.size());
+        log.info("批量插入:{}", sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
 
-    private void grantPaiZhuZu(List<ModelInfo> issuedCollect) {
+    private void grantPaiZhuZu(List<String> issuedMenuIds) {
 
         //  查询 admin
         MultiResponse<DeptInfo> deptInfos = deptFacadeService.getPaiZhuJiJianDeptInfos();
@@ -134,7 +145,7 @@ public class XxlJobGrantHandler {
             ArrayList<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
             // 过滤出上线的模型
             userIds.forEach(user_id -> {
-                issuedCollect.forEach(modelInfo -> {
+                issuedMenuIds.forEach(modelId -> {
                     // 派驻组多个 todo 可以优化一下
                     if (deptCustomCode.get(deptId).contains(",")) {
                         String[] customsCodes = deptCustomCode.get(deptId).split(",");
@@ -142,7 +153,7 @@ public class XxlJobGrantHandler {
                             SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                             sysUserModelCustoms.setUserId(user_id);
                             sysUserModelCustoms.setCreateBy("system");
-                            sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                            sysUserModelCustoms.setModelId(modelId);
                             sysUserModelCustoms.setCustomsCode(code);
                             sysUserModelCustomsList.add(sysUserModelCustoms);
                         }
@@ -150,7 +161,7 @@ public class XxlJobGrantHandler {
                         SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                         sysUserModelCustoms.setUserId(user_id);
                         sysUserModelCustoms.setCreateBy("system");
-                        sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                        sysUserModelCustoms.setModelId(modelId);
                         sysUserModelCustoms.setCustomsCode(deptCustomCode.get(deptId));
                         sysUserModelCustomsList.add(sysUserModelCustoms);
                     }
@@ -158,15 +169,15 @@ public class XxlJobGrantHandler {
             });
             //userDeptMapper.updateCustomCodeByUserId(deptCustomCode.get(deptId), userIds);
             // 批量插入
-            log.info("批量插入:{}",sysUserModelCustomsList.size());
+            log.info("批量插入:{}", sysUserModelCustomsList.size());
             sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
         });
     }
 
-    private void grantXinXiShuJuJianDuKe(List<ModelInfo> modelInfos) {
+    private void grantXinXiShuJuJianDuKe(List<String> menuIds) {
         // TODO 查询信息数据监督科的人 1912039923256115201
 //        List<String> xinXiShuJuJianDuKeDeptIds = List.of("1911712102640504842", "1911712102640504840");
-        List<String> xinXiShuJuJianDuKeDeptIds = List.of( "1912039923256115201");
+        List<String> xinXiShuJuJianDuKeDeptIds = List.of(jcsDeptIds);
         List<String> xinXiShuJuJianDuKe = RemoteCallWrapper.call(userDeptFacadeService::getUserDeptsByDeptIds, xinXiShuJuJianDuKeDeptIds, true)
                 .getDatas().stream()
                 .map(UserDeptInfo::getUserId)
@@ -174,21 +185,21 @@ public class XxlJobGrantHandler {
         xinXiShuJuJianDuKe.addAll(List.of(leaders));
 
         List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
-        modelInfos.forEach(modelInfo -> {
+        menuIds.forEach(modelInfo -> {
             xinXiShuJuJianDuKe.forEach(user_id -> {
                 SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                 sysUserModelCustoms.setUserId(user_id);
                 sysUserModelCustoms.setCreateBy("system");
-                sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                sysUserModelCustoms.setModelId(modelInfo);
                 sysUserModelCustoms.setCustomsCode("5300");
                 sysUserModelCustomsList.add(sysUserModelCustoms);
             });
         });
-        log.info("批量插入:{}",sysUserModelCustomsList.size());
+        log.info("批量插入:{}", sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 
-    private void grantPaiZhuKe(List<ModelInfo> modelInfos) {
+    private void grantPaiZhuKe(List<String> menuIds) {
         // 查询派驻监督一、二、三科
         //  查询 admin
         MultiResponse<DeptInfo> deptInfos = deptFacadeService.getPaiZhuJianDuGuanLiDeptInfos();
@@ -204,7 +215,7 @@ public class XxlJobGrantHandler {
         List<UserDeptInfo> paiZhuKe = RemoteCallWrapper.call(userDeptFacadeService::getUserDeptsByDeptIds, deptIds, true).getDatas();
 //        log.info(String.valueOf(paiZhuKe));
         List<SysUserModelCustoms> sysUserModelCustomsList = new ArrayList<>();
-        modelInfos.forEach(modelInfo -> {
+        menuIds.forEach(modelInfo -> {
             paiZhuKe.forEach(userDept -> {
                 Set<String> resultSet;
                 switch (deptNameById.getOrDefault(userDept.getDeptId(), "")) {
@@ -232,13 +243,13 @@ public class XxlJobGrantHandler {
                     SysUserModelCustoms sysUserModelCustoms = new SysUserModelCustoms();
                     sysUserModelCustoms.setUserId(userDept.getUserId());
                     sysUserModelCustoms.setCreateBy("system");
-                    sysUserModelCustoms.setModelId(modelInfo.getMenuId());
+                    sysUserModelCustoms.setModelId(modelInfo);
                     sysUserModelCustoms.setCustomsCode(i);
                     sysUserModelCustomsList.add(sysUserModelCustoms);
                 });
             });
         });
-        log.info("批量插入:{}",sysUserModelCustomsList.size());
+        log.info("批量插入:{}", sysUserModelCustomsList.size());
         sysUserModelCustomsServiceImpl.saveBatch(sysUserModelCustomsList);
     }
 

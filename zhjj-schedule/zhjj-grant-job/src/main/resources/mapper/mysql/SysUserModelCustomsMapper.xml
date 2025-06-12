@@ -3,6 +3,6 @@
 <mapper namespace="cn.szhg.schedule.grant.infrastructure.mysql.mapper.SysUserModelCustomsMapper">
 
     <update id="truncateSysUserModelCustoms">
-        truncate sys_auth.sys_user_model_custom
+        truncate sys_auth.sys_user_model_customs
     </update>
 </mapper>
