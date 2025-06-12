@@ -1,8 +1,11 @@
 package cn.szhg.machine.consumer.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+
+import java.time.LocalDateTime;
 
 @Data
 @TableName("entry_data")
@@ -87,7 +90,6 @@ public class EntryData {
     private String manifestTransfer;
 
 
-
     @JsonProperty("FLAG")
     private String flag;
 
@@ -117,4 +119,8 @@ public class EntryData {
 
     @JsonProperty("IncludeContainer")
     private String includeContainer;
+
+    @JsonIgnore
+    private LocalDateTime createTime;
+
 }
