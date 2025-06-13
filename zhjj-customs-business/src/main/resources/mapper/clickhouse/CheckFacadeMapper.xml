@@ -40,7 +40,7 @@
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
-                  else MAN_RESULT_TOTAL
+                  else '无'
                 end as checkResult
         from
             head_manifest_exam
@@ -739,8 +739,11 @@
         with head_manifest_exam_selected as (
         <include refid="selectFreightInspectionVo"/>
         <where>
-            <if test="dto.customsCode != null and dto.customsCode != ''">
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
                 AND I_E_PORT = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">
                 AND I_E_FLAG = #{dto.flag}
@@ -748,8 +751,11 @@
             <if test="dto.entityType != null and dto.entityType != ''">
                 AND ${dto.entityType} = #{dto.entityName}
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != ''">
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'GoodsFollowDept'">
                 AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
+                AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
@@ -823,6 +829,31 @@
             AND REASSIGN_REASONS is not null
             AND REASSIGN_CHEIF is not null
         </where>
+    </select>
+    <select id="selectHitNotCheckInformation"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation">
+        SELECT
+            CONCAT(MODIFIER_ID,' ',MODIFIER) as chief,
+            formatDateTime(ASSIGN_TIME,'%Y-%m-%d %H:%M:%S') as updateTime,
+            MAN_CHK_DEPT_NAME as dept,
+            multiIf(
+                        MAN_PROC_IDEA = '00', '建议放行',
+                        MAN_PROC_IDEA = '01','待处理',
+                        MAN_PROC_IDEA = '02','取样送检',
+                        MAN_PROC_IDEA = '03','检疫处理',
+                        MAN_PROC_IDEA = '04','取样送检',
+                        MAN_PROC_IDEA = '05','隔离检疫',
+                        MAN_PROC_IDEA = '06','指定场所存放加工监管',
+                        MAN_PROC_IDEA = '07','移后续监管部门',
+                        MAN_PROC_IDEA = '08','移综合业务部门',
+                        MAN_PROC_IDEA = '09','移法规部门',
+                        MAN_PROC_IDEA = '10','移缉私部门','无') as result
+
+        from
+            ci_check_man_work_head
+        where RECORD_NO = #{recordNo}
+          and boss is not null and updateTime is not null and dept is not null
+        order by ASSIGN_TIME desc
     </select>
 
 

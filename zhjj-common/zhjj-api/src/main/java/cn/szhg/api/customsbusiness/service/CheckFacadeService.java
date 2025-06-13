@@ -3,6 +3,7 @@ package cn.szhg.api.customsbusiness.service;
 
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -41,6 +42,10 @@ public interface CheckFacadeService {
      */
     List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 获取中控未查验模型总览页查验记录详情数据
+     */
+    List<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验集中度模型详情数据

@@ -1,27 +1,38 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper;
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-
+import java.util.Map;
 
 
 @Service
@@ -93,5 +104,73 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
     @Override
     public List<CheckDetailResponseVo> queryHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectHitNotCheckDetail(checkDetailRequestDto);
+    }
+
+    @Override
+    public CheckSplashedVo queryHitNotCheckSplashed(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+        /**按照查验任务号进行去重*/
+        List<CheckDetailResponseVo> uniqueRecordList = DropDuplicatesUtils.dropDuplicatesForRecord(checkDetailResponseVoList);
+
+        /**按照查验时间进行分配*/
+        for (CheckDetailResponseVo vo : uniqueRecordList) {
+            vo.setScatterTime(vo.getCfCreateTime());
+            vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
+        }
+
+
+        /**按照报关号进行去重*/
+        List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
+        /**按照查验时间进行分配*/
+        for (CheckDetailResponseVo vo : uniqueEntryList) {
+            vo.setScatterTime(vo.getCfCreateTime());
+            vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
+        }
+
+        /**封装返回结果*/
+        CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+        checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
+        checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueRecordList));
+        checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+        checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+
+        return checkSplashedVo;
+    }
+
+    @Override
+    public CheckCustomInformationVo queryHitNotCheckCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+
+        /**按照报关单号进行去重*/
+        Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            uniqueById.putIfAbsent(vo.getEntryId(), vo);
+        }
+        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
+
+        Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
+        CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
+        checkCustomInformationVo.setEntryCount(uniqueList.size());
+        checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
+        checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
+        checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
+        checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
+        checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
+        checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+        checkCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
+        checkCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
+
+        return checkCustomInformationVo;
+    }
+
+    @Override
+    public List<HitNotCheckInformationVo> queryHitNotCheckCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        List<HitNotCheckInformation> hitNotCheckInformationVos = checkFacadeService.selectHitNotCheckInformation(checkDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapHitDetailToVo(hitNotCheckInformationVos);
     }
 }

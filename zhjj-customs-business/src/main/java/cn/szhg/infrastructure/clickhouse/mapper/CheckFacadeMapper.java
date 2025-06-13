@@ -4,6 +4,7 @@ package cn.szhg.infrastructure.clickhouse.mapper;
 
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -68,4 +69,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectChangPending(@Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
+
+    List<HitNotCheckInformation> selectHitNotCheckInformation(@Param("recordNo") String recordNo);
 }

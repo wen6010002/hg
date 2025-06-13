@@ -21,5 +21,4 @@ public interface HitNotCheckMapper extends BaseMapper<HitNotCheckEntity> {
 
     Integer selectCustomsNum();
 
-//    Integer selectPersonNum();
 }

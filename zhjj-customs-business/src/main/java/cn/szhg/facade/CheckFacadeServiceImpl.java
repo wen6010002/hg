@@ -2,6 +2,7 @@ package cn.szhg.facade;
 
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -50,6 +51,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo());
+    }
+
+    @Override
+    public List<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectHitNotCheckInformation(checkDetailRequestDto.getRecordNo());
     }
 
     @Override
