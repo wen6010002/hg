@@ -17,9 +17,10 @@ import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -146,7 +147,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
+    public GoodsFollowDeptSplashedVo queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
@@ -161,8 +162,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         /**按照车辆入场时间进行分配*/
         for (CheckDetailResponseVo vo : uniqueList) {
             vo.setScatterTime(vo.getApproachDate());
+            vo.setScatterYaxis(vo.getIEPort()+"-"+vo.getDutyDept());
         }
-        return AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList);
+
+        /**封装返回结果*/
+        GoodsFollowDeptSplashedVo goodsFollowDeptSplashedVo = new GoodsFollowDeptSplashedVo();
+        goodsFollowDeptSplashedVo.setDetails(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
+        goodsFollowDeptSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+        goodsFollowDeptSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+
+        return goodsFollowDeptSplashedVo;
     }
 
     @Override

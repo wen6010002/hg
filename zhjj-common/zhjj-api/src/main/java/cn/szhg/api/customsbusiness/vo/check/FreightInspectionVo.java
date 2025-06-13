@@ -14,4 +14,7 @@ public class FreightInspectionVo implements Serializable {
 
     /** 散点时间 */
     private String scatterTime;
+
+    /** 散点y轴 */
+    private String scatterYaxis;
 }
