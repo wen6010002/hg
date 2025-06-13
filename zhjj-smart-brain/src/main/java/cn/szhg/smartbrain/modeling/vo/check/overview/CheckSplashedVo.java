@@ -8,10 +8,13 @@ import java.util.List;
 
 
 @Data
-public class GoodsFollowDeptSplashedVo {
+public class CheckSplashedVo {
 
-    /** 散点数据 */
-    private List<CheckDetailResponseVo> details;
+    /** 次数散点数据 */
+    private List<CheckDetailResponseVo> detailTimes;
+
+    /** 报关单散点数据 */
+    private List<CheckDetailResponseVo> detailEntry;
 
     /** 开始时间 */
     private String startTime;

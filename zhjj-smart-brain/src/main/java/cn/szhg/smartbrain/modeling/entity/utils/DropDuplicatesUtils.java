@@ -1,0 +1,37 @@
+package cn.szhg.smartbrain.modeling.entity.utils;
+
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import java.util.*;
+
+public class DropDuplicatesUtils {
+    /**
+     * 货运查验-按照报关单进行去重
+     * @param checkDetailResponseVoList 输入的列表
+     * @return 去重后的列表
+     */
+    public static List<CheckDetailResponseVo> dropDuplicatesForEntry(List<CheckDetailResponseVo> checkDetailResponseVoList) {
+        Map<String, CheckDetailResponseVo> uniqueByEntryId = new LinkedHashMap<>();
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            uniqueByEntryId.putIfAbsent(vo.getEntryId(), vo);
+        }
+        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
+
+        return uniqueList;
+    }
+
+
+    /**
+     * 货运查验-按照查验任务进行去重
+     * @param checkDetailResponseVoList 输入的列表
+     * @return 去重后的列表
+     */
+    public static List<CheckDetailResponseVo> dropDuplicatesForRecord(List<CheckDetailResponseVo> checkDetailResponseVoList) {
+        Map<String, CheckDetailResponseVo> uniqueByRecordId = new LinkedHashMap<>();
+        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+            uniqueByRecordId.putIfAbsent(vo.getInspectionRecordNo(), vo);
+        }
+        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
+
+        return uniqueList;
+    }
+}

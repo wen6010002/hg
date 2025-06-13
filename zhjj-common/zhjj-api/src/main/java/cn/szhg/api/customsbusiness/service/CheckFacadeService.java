@@ -34,7 +34,7 @@ public interface CheckFacadeService {
      * 连续跟科详情页
      * @return
      */
-     List<CheckDetailResponseVo>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
+     List<HeadManifestExam>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取中控未查验模型详情数据

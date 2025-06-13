@@ -38,12 +38,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
-        System.out.println(checkFacadeMapper.selectFreightInspection(checkDetailRequestDto));
         return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
        return checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
     }
 

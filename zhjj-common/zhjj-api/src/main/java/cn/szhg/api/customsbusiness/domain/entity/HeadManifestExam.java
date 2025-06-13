@@ -315,6 +315,13 @@ public class HeadManifestExam implements Serializable {
     @TableField("CF_CHECK_STATE")
     private String cfCheckState;
 
+    @TableField("CF_CREATE_TIME")
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private String cfCreateTime;
+
+
     @TableField("CHECK_STATUS")
     private String checkStatus;
 

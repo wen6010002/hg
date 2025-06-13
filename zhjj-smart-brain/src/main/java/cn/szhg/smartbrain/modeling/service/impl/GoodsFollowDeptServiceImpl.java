@@ -11,16 +11,17 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -99,14 +100,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public List<CheckDetailResponseVo> queryGoodsFollowDeptDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
     @Override
     public List<GoodsFollowDeptCustomStatisticsVo> queryGoodsFollowDeptCustomStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         // TODO: 2025/6/12 车牌需改
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
         /** 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
         Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
                 .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
@@ -147,17 +150,12 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     }
 
     @Override
-    public GoodsFollowDeptSplashedVo queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
+    public CheckSplashedVo queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
         /**按照报关单号进行去重*/
-        Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
-        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-            uniqueById.putIfAbsent(vo.getEntryId(), vo);
-        }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
-
+        List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
         /**按照车辆入场时间进行分配*/
         for (CheckDetailResponseVo vo : uniqueList) {
@@ -166,16 +164,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         }
 
         /**封装返回结果*/
-        GoodsFollowDeptSplashedVo goodsFollowDeptSplashedVo = new GoodsFollowDeptSplashedVo();
-        goodsFollowDeptSplashedVo.setDetails(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
-        goodsFollowDeptSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-        goodsFollowDeptSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+        CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+        checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
+        checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+        checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
 
-        return goodsFollowDeptSplashedVo;
+        return checkSplashedVo;
     }
 
     @Override
-    public GoodsFollowDeptCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
+    public CheckCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
@@ -188,18 +186,18 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
 
         Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-        GoodsFollowDeptCustomInformationVo goodsFollowDeptCustomInformationVo = new GoodsFollowDeptCustomInformationVo();
-        goodsFollowDeptCustomInformationVo.setEntryCount(uniqueList.size());
-        goodsFollowDeptCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
-        goodsFollowDeptCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
-        goodsFollowDeptCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
-        goodsFollowDeptCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
-        goodsFollowDeptCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
-        goodsFollowDeptCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
-        goodsFollowDeptCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
-        goodsFollowDeptCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
+        CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
+        checkCustomInformationVo.setEntryCount(uniqueList.size());
+        checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
+        checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
+        checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
+        checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
+        checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
+        checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+        checkCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
+        checkCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
 
-        return goodsFollowDeptCustomInformationVo;
+        return checkCustomInformationVo;
     }
 }
 

@@ -7,7 +7,6 @@ import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-import cn.szhg.entity.HeadManifestExamEntity;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -18,12 +17,12 @@ import java.util.List;
 
 
 @Mapper
-public interface CheckFacadeMapper extends BaseMapper<HeadManifestExamEntity> {
+public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     Integer selectPersonName();
 
     // TODO: 2025/6/12 进出境需要添加
-    List<CheckDetailResponseVo> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("recordNo") String recordNo);
 

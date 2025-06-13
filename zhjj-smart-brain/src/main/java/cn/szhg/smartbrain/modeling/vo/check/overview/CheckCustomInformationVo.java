@@ -3,9 +3,11 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
-
+/**
+ * 货运查验信息统计
+ * */
 @Data
-public class GoodsFollowDeptCustomInformationVo {
+public class CheckCustomInformationVo {
 
     /** 报关单数量 */
     private Integer entryCount;

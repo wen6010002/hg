@@ -80,8 +80,13 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     /** 查验关区 */
     private String customsCode;
 
+    private String cmCheckCustomsCode;
+
     /** 派单科室 */
     private String assignDeptName;
+
+    /** 派单科室 */
+    private String inspectionDeptName;
 
     /** 人工查验人员1 */
     private String manChkPersonFirst;

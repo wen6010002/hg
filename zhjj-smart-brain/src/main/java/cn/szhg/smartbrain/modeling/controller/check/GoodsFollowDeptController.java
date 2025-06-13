@@ -5,10 +5,10 @@ import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
@@ -74,7 +74,7 @@ public class GoodsFollowDeptController {
      * @return
      */
     @PostMapping ("/queryGoodsFollowDeptSplashed")
-    public ResponseEntity<GoodsFollowDeptSplashedVo> queryGoodsFollowDeptSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<CheckSplashedVo> queryGoodsFollowDeptSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptSplashed(checkDetailRequestDto));
     }
 
@@ -83,7 +83,7 @@ public class GoodsFollowDeptController {
      * @return
      */
     @PostMapping ("/queryGoodsFollowDeptCustomInformation")
-    public ResponseEntity<GoodsFollowDeptCustomInformationVo> queryGoodsFollowDeptCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<CheckCustomInformationVo> queryGoodsFollowDeptCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptCustomInformation(checkDetailRequestDto));
     }
 }
