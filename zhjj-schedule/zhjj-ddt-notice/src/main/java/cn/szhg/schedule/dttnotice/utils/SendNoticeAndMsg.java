@@ -70,11 +70,12 @@ public class SendNoticeAndMsg {
             String status = String.valueOf(map.get("status"));
             // 查询需要通知的人
             log.info("查询需要通知的人");
+            // todo 不需要这个了
             List<Map<String, String>> notices = userMapper.PrepareNotice(model_code, customs_code);
-
             List<String> ids = notices.stream()
                     .map(i -> i.get("id"))
                     .toList();
+
             // 查询用户信息
             MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserFacadeService::getUserInfoByUserIds, ids);
             Map<String, UserInfo> userMap = userInfoList.getDatas().stream()
@@ -91,6 +92,7 @@ public class SendNoticeAndMsg {
                 log.info("{} {}: 没有找到人", model_code, customs_code);
                 continue;
             }
+            // todo
             HashMap<String, String> finalMap = new HashMap<>();
             finalMap.put("santongyiId", "bb93eb63-43fb-4578-89e5-8c4da206e9f5");
             finalMap.put("username", "5398690");

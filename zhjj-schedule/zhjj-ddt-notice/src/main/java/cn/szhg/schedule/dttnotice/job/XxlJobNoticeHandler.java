@@ -42,6 +42,7 @@ public class XxlJobNoticeHandler {
         try {
 //            log.info("发送短信给信息数据监督科");
 //            sendNoticeAndMsg.sendMsg();
+            // 考虑加数据库读写🔒
             List<Map<String, String>> mapResult = userMapper.SelectNotify();
             if(mapResult.isEmpty()) {
                 log.info("暂无需要通知的事项");
@@ -51,10 +52,10 @@ public class XxlJobNoticeHandler {
             log.info("修改任务列表状态");
             String format = "YYYY-MM-dd HH:mm:ss";
             String update_by = LocalDateTime.now().format(DateTimeFormatter.ofPattern(format));
-
+            // 改变状态为已通知
             userMapper.UpdateNotify(update_by);
-
             userMapper.UpdateNotifyTwo(update_by);
+
             // 发送短信给信息数据监督科
             log.info("发送短信给信息数据监督科");
             sendNoticeAndMsg.sendMsg();
