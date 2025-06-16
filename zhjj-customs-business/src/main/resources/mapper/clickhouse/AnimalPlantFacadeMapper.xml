@@ -90,7 +90,7 @@
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
         AND ENTRY_YEAR IN ('2024')
         )
-        AND t1.I_E_PORT LIKE #{dto.customsCode}
+        AND t1.I_E_PORT = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
@@ -185,7 +185,7 @@
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
         AND ENTRY_YEAR IN ('2023', '2024')
         )
-        AND t1.I_E_PORT LIKE #{dto.customsCode}
+        AND t1.I_E_PORT = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})

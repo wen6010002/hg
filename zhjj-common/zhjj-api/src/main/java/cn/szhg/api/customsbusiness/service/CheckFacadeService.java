@@ -52,7 +52,6 @@ public interface CheckFacadeService {
      */
     List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
-
     /**
      * 获取审像查验集中度模型详情数据
      */
@@ -173,4 +172,12 @@ public interface CheckFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
+
+
+    /**
+     * 虚拟实体数据
+     * @param checkDetailRequestDto
+     * @return
+     */
+    VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto);
 }

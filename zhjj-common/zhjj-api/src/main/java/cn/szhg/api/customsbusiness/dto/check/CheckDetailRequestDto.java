@@ -20,14 +20,20 @@ public class CheckDetailRequestDto implements Serializable {
     /** 问题主体 */
     private String entityName;
 
+    /** 问题主体类型 */
+    private String entityType;
+
+    /** 人员 */
+    private String personName;
+
+    /** 人员类型 */
+    private String personType;
+
     /** 报关单号 */
     private String entryId;
 
     /** 查验任务单号 */
     private String recordNo;
-
-    /** 问题主体类型 */
-    private String entityType;
 
     /** 进出境 */
     private String flag;

@@ -71,4 +71,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<CheckDetailResponseVo> selectChangPending(@Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
     List<HitNotCheckInformation> selectHitNotCheckInformation(@Param("recordNo") String recordNo);
+
+    VirtualVo selectVirtualDate(@Param("entityName") String entityName);
 }

@@ -152,4 +152,10 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     public List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectChangPending(checkDetailRequestDto);
     }
+
+    @Override
+    public VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectVirtualDate(checkDetailRequestDto.getEntityName());
+    }
+
 }

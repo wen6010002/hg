@@ -128,15 +128,19 @@
          FROM mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
          WHERE agent_vt_code = #{dto.entityName}) t2
         ON t1.AGENT_NAME = t2.AGENT_NAME
-        WHERE
-            CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
-          AND ASSIGN_DEPT_NAME = #{dto.deptName}
-          AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
-          AND CM_WF_STATUS = '6'
-          AND TRAF_MODE_CN = #{dto.trafMode}
-          AND I_E_FLAG = #{dto.flag}
-          AND entry_id IS NOT NULL
-          AND check_result IS NOT NULL
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_WF_STATUS = '6'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND MANIFEST_ID IS NOT NULL
+        </where>
         ORDER BY MAN_CHK_TIME_START, ENTRY_ID ASC
     </select>
 
@@ -161,15 +165,19 @@
         ELSE MAN_RESULT_TOTAL
         END AS checkResult
         FROM head_manifest_exam
-       WHERE
-         CM_CHECK_CUSTOMS_CODE LIKE #{dto.customsCode}
-        AND ASSIGN_DEPT_NAME = #{dto.deptName}
-        AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
-        AND CM_WF_STATUS = '6'
-        AND TRAF_MODE_CN = #{dto.trafMode}
-        AND ${dto.entityType} = #{dto.entityName}
-        AND I_E_FLAG = #{dto.flag}
-        AND MAN_RESULT_TOTAL IS NOT NULL
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_WF_STATUS = '6'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND MANIFEST_ID IS NOT NULL
+        </where>
         ORDER BY MAN_CHK_TIME_START, ENTRY_ID ASC
     </select>
 
@@ -192,7 +200,7 @@
         WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
         WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
         WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
-        ELSE '未知'
+        ELSE MAN_RESULT_TOTAL
         END AS checkResult
         FROM head_manifest_exam
         WHERE
@@ -854,6 +862,9 @@
         where RECORD_NO = #{recordNo}
           and boss is not null and updateTime is not null and dept is not null
         order by ASSIGN_TIME desc
+    </select>
+    <select id="selectVirtualDate" resultType="cn.szhg.api.customsbusiness.vo.check.VirtualVo">
+        select source from gbase.virtual_entity where id = #{entityName} and mark = '1' order by create_time desc limit 1
     </select>
 
 
