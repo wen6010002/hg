@@ -3,11 +3,14 @@ package cn.szhg.smartbrain.modeling.controller.check;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -53,5 +56,24 @@ public class CheckFocusController {
     @PostMapping ("/queryCheckFocusDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryCheckFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(checkFocusService.queryCheckFocusDetail(checkDetailRequestDto));
+    }
+
+    /**
+     * 查验集中度总览页-虚拟实体信息（若存在）
+     * @return
+     */
+    @PostMapping ("/queryVirtual")
+    public ResponseEntity<List<VirtualLocalVo>> queryVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryVirtual(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 查验集中度总览页-查验/审批统计
+     * @return
+     */
+    @PostMapping ("/queryCheckStatistics")
+    public ResponseEntity<List<CheckStatisticsVo>> queryCheckStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckStatistics(checkDetailRequestDto));
     }
 }

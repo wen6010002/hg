@@ -3,10 +3,13 @@ package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -21,4 +24,9 @@ public interface CheckFocusService {
     AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson);
 
     List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+
+    List<VirtualLocalVo> queryVirtual(CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckStatisticsVo> queryCheckStatistics(CheckDetailRequestDto checkDetailRequestDto);
+
 }

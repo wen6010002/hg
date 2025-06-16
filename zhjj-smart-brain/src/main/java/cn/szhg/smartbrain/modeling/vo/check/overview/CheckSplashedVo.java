@@ -5,7 +5,9 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import lombok.Data;
 
 import java.util.List;
-
+/**
+ * 模型散点回参
+ * */
 
 @Data
 public class CheckSplashedVo {

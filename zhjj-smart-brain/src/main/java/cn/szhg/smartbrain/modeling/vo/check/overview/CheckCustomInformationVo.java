@@ -4,7 +4,7 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 import lombok.Data;
 
 /**
- * 货运查验信息统计
+ * 货运查验基础信息统计
  * */
 @Data
 public class CheckCustomInformationVo {
