@@ -31,7 +31,7 @@ public class HeadManifestExam implements Serializable {
     private String preEntryId;
 
     @TableField("I_E_FLAG")
-    private String iEFlag;
+    private String flag;
 
     @TableField("I_E_PORT")
     private String iEPort;
@@ -343,6 +343,7 @@ public class HeadManifestExam implements Serializable {
     @TableField("CHECK_PERSON_NAME")
     private String checkPersonName;
 
+    //todo 对应标签不一样
     @TableField("CHECK_PERSON_DEPT")
     private String checkPersonDept;
 
@@ -500,7 +501,7 @@ public class HeadManifestExam implements Serializable {
     private String mrRecordNo;
 
     @TableField("CHECK_PROC_IDEA")
-    private String checkProcIdea;
+    private String macProcIdea;
 
     @TableField("CHECK_RESULT")
     private String checkResult;
@@ -512,10 +513,10 @@ public class HeadManifestExam implements Serializable {
     private String checkSiteName;
 
     @TableField("CHECK_PERSON1_CODE")
-    private String checkPerson1Code;
+    private String macChkPersonFirst;
 
     @TableField("CHECK_PERSON2_CODE")
-    private String checkPerson2Code;
+    private String macChkPersonSecond;
 
     @TableField("CHECK_FIRST_RESULT")
     private String checkFirstResult;
@@ -539,7 +540,10 @@ public class HeadManifestExam implements Serializable {
     private String checkChiefCode;
 
     @TableField("CHECK_CHIEF_NAME")
-    private String checkChiefName;
+    private String macChiefName;
+
+    //todo 待完善 机检审批科长
+    private String macChief;
 
     @TableField("CHECK_CHIEF_RESULT")
     private String checkChiefResult;
@@ -572,7 +576,7 @@ public class HeadManifestExam implements Serializable {
     private String modifyCommandReason;
 
     @TableField("CHECK_RESULT_CONTENT")
-    private String checkResultContent;
+    private String macCheckResult;
 
     @TableField("MR_ENTRY_ID")
     private String mrEntryId;
@@ -644,7 +648,7 @@ public class HeadManifestExam implements Serializable {
     private String doubleCheckResult;
 
     @TableField("DOUBLE_CHECK_NOTES")
-    private String doubleCheckNotes;
+    private String checkNotes;
 
     @TableField("TRANSFER_FLAG")
     private String transferFlag;
@@ -665,7 +669,7 @@ public class HeadManifestExam implements Serializable {
     private String documentType;
 
     @TableField("CM_CHECK_STATE")
-    private String cmCheckState;
+    private String status;
 
     @TableField("CM_ENTRY_ID")
     private String cmEntryId;
@@ -692,7 +696,7 @@ public class HeadManifestExam implements Serializable {
     private String cmCheckType;
 
     @TableField("CM_CONTA_ID")
-    private String cmContaId;
+    private String contaId;
 
     @TableField("CM_DISTRIBUTE_TIME")
     private Timestamp cmDistributeTime;
@@ -800,16 +804,24 @@ public class HeadManifestExam implements Serializable {
     private String manChkDeptName;
 
     @TableField("MAN_CHK_PERSON1_CODE")
-    private String manChkPerson1Code;
+    private String manChkPersonFirstCode;
+
+    /** 人工查验人员1 */
+    //todo人工查验人员1
+    private String manChkPersonFirst;
 
     @TableField("MAN_CHK_PERSON1_NAME")
-    private String manChkPerson1Name;
+    private String manChkPersonFirstName;
 
     @TableField("MAN_CHK_PERSON2_CODE")
-    private String manChkPerson2Code;
+    private String manChkPersonSecondCode;
 
     @TableField("MAN_CHK_PERSON2_NAME")
-    private String manChkPerson2Name;
+    private String manChkPersonSecondName;
+
+    /** 人工查验人员2 */
+    //todo人工查验人员2
+    private String manChkPersonSecond;
 
     @TableField("MAN_CHK_NOTES")
     private String manChkNotes;
@@ -923,14 +935,12 @@ public class HeadManifestExam implements Serializable {
     private String mainCheckPersonId;
 
     @TableField("VE_LICENSE_NO_FULL")
-    private String veLicenseNoFull;
+    private String veLicense;
 
     @TableField(exist = false)
-    /** 商品名称 */
     private String goodsName;
 
     @TableField(exist = false)
-    /** 商品名称 */
     private String codeTs;
 
 

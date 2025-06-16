@@ -53,22 +53,18 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String contaId;
 
     /** 申报时间 */
-
     private String declDate;
 
     /** 进出境日期 */
-
     private String iEDate;
 
     /** 布控时间 */
-
     private String cfCreateTime;
 
     /** 当班科室 */
     private String dutyDept;
 
     /** 车辆进场时间 */
-
     private String approachDate;
 
     /** 进出境关区 */
@@ -95,6 +91,7 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String manChkPersonSecond;
 
     /** 人工审批科长 */
+    //todo head表无对应
     private String chief;
 
     /** 查验开始时间 */
@@ -140,85 +137,107 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String macChief;
 
     /** 机检查验日期 */
+    //todo 无对应
     private String macCheckDate;
 
     /**是否取样送检*/
+    //todo 无对应
     private String isSamplingInspection;
 
     /** 机件查验处理意见 */
     private String macProcIdea;
 
     /** 平均查验时效 */
+    //todo 无对应
     private String examMinute;
 
     /** 商品名称 */
     private String goodsName;
 
     /** 商品序号 */
+    //todo 待完善
     private String goodsNo;
 
     /** 国家 */
+    //todo 两个国别，待完善
     private String country;
 
     /** 商品编码 */
     private String codeTs;
 
     /** 改派次数*/
+    //todo 待完善
     private String ressignCount;
 
     /** 改派理由 */
+    //todo 待完善
     private String ressignReasons;
 
     /** 改派人 */
+    //todo 待完善
     private String ressignChief;
 
     /**商品规格*/
+    //todo 待完善
     private String goodsModel;
 
     /**成交币制*/
+    //todo 待完善
     private String tradeCurrCn;
 
     /**成交单价*/
+    //todo 待完善
     private String declPrice;
 
     /**成交数量*/
+    //todo 待完善
     private String goodsQty;
 
     /**计量单位*/
+    //todo 待完善
     private String goodsUnit;
 
     /**成交金额*/
+    //todo 待完善
     private String tradeTotal;
 
     /**查验环节*/
     private String status;
 
-    /**布控部门*/
+    /**细化部门*/
     private String checkPersonDept;
 
-    /**细化部门*/
+    /**布控部门*/
     private String rskPersonDept;
 
     /**布控人*/
+    //todo 这里当时写错了 ，应该是rskPrrsonName
     private String checkPersonName;
 
     /**中控时间*/
+    //todo 待完善
     private String distributeTime;
 
     /**派单时间*/
     private String assignTime;
 
     /**结果录入时间*/
+    //todo 待完善
     private String hepsInsertTime;
 
+    //todo 待完善
     private String checkBoss;
 
+    //todo 待完善
     private String modifyTime;
 
+    //todo 待完善
     private String assignBoss;
 
+    //todo 待完善
     private String persons;
 
+    //todo 待完善
     private String checkRequestTotal;
 
 }
