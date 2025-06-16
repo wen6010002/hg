@@ -2,11 +2,13 @@ package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.response.data.UserModelCustomInfo;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author 30597
@@ -57,4 +59,5 @@ public interface SysUserFacadeService {
     SingleResponse<UserInfo> getUserInfoByUserNameAndPassword(String username, String password);
 
 
+    List<Map<String, String>> getUserInfo(UserModelCustomInfo userModelCustomInfo);
 }

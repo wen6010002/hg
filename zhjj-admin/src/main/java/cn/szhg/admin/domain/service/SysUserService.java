@@ -8,6 +8,7 @@ import cn.szhg.base.response.SingleResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
+import java.util.Map;
 
 /**
 * @author 30597
@@ -38,4 +39,12 @@ public interface SysUserService extends IService<SysUser> {
      * @return 用户列表
      */
     List<SysUser> getUsersByUserSantongyiId(List<String> userSantongyiIds);
+
+    /**
+     * 根据用户的关区代码和模型ID查询
+     * @param customCode
+     * @param modelCode
+     * @return
+     */
+    List<Map<String, String>> getUserInfo(String customCode, String modelCode);
 }

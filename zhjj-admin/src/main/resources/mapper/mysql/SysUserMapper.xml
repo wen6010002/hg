@@ -33,4 +33,23 @@
         create_time,create_by,update_time,
         update_by,del_flag,version
     </sql>
+
+    <resultMap id="mapResult2" type="java.util.HashMap">
+        <result property="id" column="user_santongyi_id"/>
+        <result property="username" column="username"/>
+        <result property="model_code" column="code"/>
+        <result property="customs_code" column="customs_code"/>
+        <result property="name" column="name"/>
+    </resultMap>
+    <select id="getUserInfo" resultMap="mapResult2">
+        SELECT DISTINCT t1.user_id as user_santongyi_id,
+                        t2.code,
+                        t1.customs_code,
+                        t2.name
+        FROM sys_user_model_customs t1
+                 LEFT JOIN sys_menu t2 ON t1.model_id = t2.id
+        WHERE t2.del_flag = 0
+          and t2.code = #{modelCode}
+          and t1.customs_code = #{customCode}
+    </select>
 </mapper>

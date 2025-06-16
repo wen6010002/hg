@@ -2,6 +2,10 @@ package cn.szhg.admin.infrastructure.mysql.mapper;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
 
 /**
 * @author 30597
@@ -11,6 +15,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface SysUserMapper extends BaseMapper<SysUser> {
 
+    List<Map<String, String>> getUserInfo(@Param("customCode") String customCode, @Param("modelCode") String modelCode);
 }
 
 

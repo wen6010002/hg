@@ -8,6 +8,7 @@ import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.PermissionInfo;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.response.data.UserModelCustomInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -83,6 +85,15 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
             return SingleResponse.fail(AdminErrorCode.USER_PASSWORD_ERROR);
         }
         return SingleResponse.of(convertor(sysUser));
+    }
+
+    @Override
+    public List<Map<String, String>> getUserInfo(UserModelCustomInfo userModelCustomInfo) {
+        String customCode=userModelCustomInfo.getCustomsCode();
+        System.out.println(customCode);
+        String modelCode=userModelCustomInfo.getModelId();
+        System.out.println(modelCode);
+        return sysUserService.getUserInfo(customCode,modelCode);
     }
 
     @Override
