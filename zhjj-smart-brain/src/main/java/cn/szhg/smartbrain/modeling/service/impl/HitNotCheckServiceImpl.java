@@ -114,7 +114,7 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         /**按照查验任务号进行去重*/
         List<CheckDetailResponseVo> uniqueRecordList = DropDuplicatesUtils.dropDuplicatesForRecord(checkDetailResponseVoList);
 
-        /**按照查验时间进行分配*/
+        /**按照任务单创建时间进行分配*/
         for (CheckDetailResponseVo vo : uniqueRecordList) {
             vo.setScatterTime(vo.getCfCreateTime());
             vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
@@ -147,11 +147,8 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
         /**按照报关单号进行去重*/
-        Map<String, CheckDetailResponseVo> uniqueById = new LinkedHashMap<>();
-        for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-            uniqueById.putIfAbsent(vo.getEntryId(), vo);
-        }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueById.values());
+        List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
 
         Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
         CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();

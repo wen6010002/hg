@@ -84,10 +84,10 @@ public class CheckFocusController {
      * 查验集中度总览页-查验分布散点
      * @return
      */
-//    @PostMapping ("/queryCheckFocusSplashed")
-//    public ResponseEntity<CheckSplashedVo> queryCheckFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-//        return ResponseEntity.ok(checkFocusService.queryCheckFocusSplashed(checkDetailRequestDto));
-//    }
+    @PostMapping ("/queryCheckFocusSplashed")
+    public ResponseEntity<CheckSplashedVo> queryCheckFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckFocusSplashed(checkDetailRequestDto));
+    }
 
     /**
      * 查验集中度总览页-查验改派详情
@@ -103,10 +103,10 @@ public class CheckFocusController {
      * 查验集中度总览页-基础信息统计
      * @return
      */
-//    @PostMapping ("/queryCheckFocusCustomInformation")
-//    public ResponseEntity<CheckCustomInformationVo> queryCheckFocusCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-//        return ResponseEntity.ok(checkFocusService.queryCheckFocusCustomInformation(checkDetailRequestDto));
-//    }
+    @PostMapping ("/queryCheckFocusCustomInformation")
+    public ResponseEntity<CheckCustomInformationVo> queryCheckFocusCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckFocusCustomInformation(checkDetailRequestDto));
+    }
 
 
     /**
