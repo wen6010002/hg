@@ -4,15 +4,17 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 统计查验审批数据
- * 科室、人员、查验次数、查获次数、查获率、全部查验次数、全部查获次数、全部查获率
+ * 统计查验数据总览工具
  * */
+@Slf4j
 public class CheckStatisticsUtils {
 
     /**
@@ -25,7 +27,7 @@ public class CheckStatisticsUtils {
 
         return list.stream()
                 .collect(Collectors.groupingBy(
-                        vo -> vo.getCmCheckCustomsCode()+ "-" + vo.getManChkDeptName() + "-" + vo.getPerson(), // 按关区、科室和人员分组
+                        vo -> vo.getCmCheckCustomsCode()+ "-" + vo.getManChkDeptName() + "-" + vo.getOnlyPerson(), // 按关区、科室和人员分组
                         Collectors.collectingAndThen(
                                 Collectors.toList(),
                                 grouped -> {
@@ -45,7 +47,7 @@ public class CheckStatisticsUtils {
 
                                     CheckStatisticsVo vo = new CheckStatisticsVo();
                                     vo.setDeptName(grouped.get(0).getCmCheckCustomsCode()+"-"+grouped.get(0).getManChkDeptName());
-                                    vo.setCheckPerson(grouped.get(0).getPerson());
+                                    vo.setCheckPerson(grouped.get(0).getOnlyPerson());
                                     vo.setCheckCount(checkCount);
                                     vo.setCaughtCount(caughtCount);
                                     vo.setCaughtRate(caughtRate);
@@ -53,5 +55,36 @@ public class CheckStatisticsUtils {
                                 }
                         )
                 ));
+    }
+
+    /**
+     * 根据人员类型是查验人员进行双倍赋值
+     * @param list 查验详情数据列表
+     * @return 双倍结果
+     */
+
+    public static List<CheckDetailResponseVo> splitAndAddOnlyName(List<CheckDetailResponseVo> list) {
+        List<CheckDetailResponseVo> resultList = new ArrayList<>();
+
+        for (CheckDetailResponseVo vo : list) {
+            // 处理第一个查验人员
+            if (vo.getMacChkPersonFirst() != null) {
+                vo.setOnlyPerson(vo.getMacChkPersonFirst());
+                resultList.add(vo);
+            }
+
+            // 处理第二个查验人员
+            if (vo.getMacChkPersonSecond() != null) {
+                try {
+                    CheckDetailResponseVo clonedVo = (CheckDetailResponseVo) vo.clone();
+                    clonedVo.setOnlyPerson(vo.getMacChkPersonSecond());
+                    resultList.add(clonedVo);
+                } catch (CloneNotSupportedException e) {
+                    log.error("查验人员克隆失败"+e);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return resultList;
     }
 }

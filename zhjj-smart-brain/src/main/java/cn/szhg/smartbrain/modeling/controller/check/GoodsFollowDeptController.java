@@ -79,7 +79,7 @@ public class GoodsFollowDeptController {
     }
 
     /**
-     * 连续跟科总览页-通关信息统计
+     * 连续跟科总览页-基础信息统计
      * @return
      */
     @PostMapping ("/queryGoodsFollowDeptCustomInformation")

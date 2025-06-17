@@ -30,6 +30,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
+
 
 @Service
 @Slf4j
@@ -114,21 +116,23 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public List<CheckStatisticsVo> queryCheckStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        /** 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
         /** 筛选全部企业*/
         checkDetailRequestDto.setEntityName("");
         List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
 
-        /** 当人员类型的审批科长*/
+        /** 当人员类型是审批科长*/
         if (checkDetailRequestDto.getEntityType().equals(ParamsType.CHIEF.getCode())) {
             List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
             List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
             processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
+            /** 统一分组单位*/
             for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
-                vo.setPerson(vo.getChief());
+                vo.setOnlyPerson(vo.getChief());
             }
             for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
-                vo.setPerson(vo.getChief());
+                vo.setOnlyPerson(vo.getChief());
             }
             /** 统计当前企业的数据*/
             Map<String, CheckStatisticsVo> statisticsMap = CheckStatisticsUtils.groupAndCount(checkDetailResponseDuplicates);
@@ -149,12 +153,41 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             }
 
             return result;
-        } else {// TODO: 2025/6/16 查验人员
-            return null;
+        }
+        /** 当人员类型是查验人员*/
+        else {
+            List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
+            List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyName(checkDetailAllResponseVoList);
+            processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
+
+            /** 统计当前企业的数据*/
+            Map<String, CheckStatisticsVo> statisticsMap = CheckStatisticsUtils.groupAndCount(checkDetailResponseDuplicates);
+            /** 统计全部企业的数据*/
+            Map<String, CheckStatisticsVo> allStatisticsMap = CheckStatisticsUtils.groupAndCount(checkDetailAllResponseDuplicates);
+
+            /** 将统计结果合并到一个列表中*/
+            List<CheckStatisticsVo> result = new ArrayList<>();
+            for (String key : statisticsMap.keySet()) {
+                CheckStatisticsVo vo = statisticsMap.get(key);
+                CheckStatisticsVo allVo = allStatisticsMap.get(key);
+
+                vo.setCheckAllCount(allVo.getCheckCount());
+                vo.setCaughtAllCount(allVo.getCaughtCount());
+                vo.setCaughtAllRate(allVo.getCaughtRate());
+
+                result.add(vo);
+            }
+
+            return result;
         }
     }
 
-
+    /**
+     * 去重并统一key
+     * @param  responseVoList 当前企业列表
+     * @param  allResponseVoList 全部企业列表
+     * @return 去重并定义后的列表
+     */
     private void processDuplicatesAndSetOnlyKey(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
         /** 根据运输方式进行去重*/
         if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {

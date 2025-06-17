@@ -343,7 +343,6 @@ public class HeadManifestExam implements Serializable {
     @TableField("CHECK_PERSON_NAME")
     private String checkPersonName;
 
-    //todo 对应标签不一样
     @TableField("CHECK_PERSON_DEPT")
     private String checkPersonDept;
 
@@ -542,7 +541,7 @@ public class HeadManifestExam implements Serializable {
     @TableField("CHECK_CHIEF_NAME")
     private String macChiefName;
 
-    //todo 待完善 机检审批科长
+    @TableField(exist = false)
     private String macChief;
 
     @TableField("CHECK_CHIEF_RESULT")
@@ -552,7 +551,10 @@ public class HeadManifestExam implements Serializable {
     private String checkChiefNotes;
 
     @TableField("CHECK_CHIEF_DATE")
-    private Timestamp checkChiefDate;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckDate;
 
     @TableField("CHECK_TIME")
     private Timestamp checkTime;
@@ -571,6 +573,10 @@ public class HeadManifestExam implements Serializable {
 
     @TableField("POUND")
     private String pound;
+
+
+    @TableField("IS_SAMPLING_INSPECTION")
+    private String isSamplingInspection;
 
     @TableField("MODIFY_COMMAND_REASON")
     private String modifyCommandReason;
@@ -807,7 +813,7 @@ public class HeadManifestExam implements Serializable {
     private String manChkPersonFirstCode;
 
     /** 人工查验人员1 */
-    //todo人工查验人员1
+    @TableField(exist = false)
     private String manChkPersonFirst;
 
     @TableField("MAN_CHK_PERSON1_NAME")
@@ -820,7 +826,7 @@ public class HeadManifestExam implements Serializable {
     private String manChkPersonSecondName;
 
     /** 人工查验人员2 */
-    //todo人工查验人员2
+    @TableField(exist = false)
     private String manChkPersonSecond;
 
     @TableField("MAN_CHK_NOTES")
@@ -937,11 +943,48 @@ public class HeadManifestExam implements Serializable {
     @TableField("VE_LICENSE_NO_FULL")
     private String veLicense;
 
+    @TableField("REASSIGNMENT_COUNT")
+    private String ressignCount;
+
+    @TableField("REASSIGN_REASONS")
+    private String ressignReasons;
+
+    @TableField("REASSIGN_CHEIF")
+    private String ressignChief;
+
+
+
     @TableField(exist = false)
     private String goodsName;
 
     @TableField(exist = false)
     private String codeTs;
 
+    @TableField(exist = false)
+    private String examMinute;
+
+    @TableField(exist = false)
+    private String goodsNo;
+
+    @TableField(exist = false)
+    private String country;
+
+    @TableField(exist = false)
+    private String goodsModel;
+
+    @TableField(exist = false)
+    private String tradeCurrCn;
+
+    @TableField(exist = false)
+    private String declPrice;
+
+    @TableField(exist = false)
+    private String goodsQty;
+
+    @TableField(exist = false)
+    private String goodsUnit;
+
+    @TableField(exist = false)
+    private String tradeTotal;
 
 }

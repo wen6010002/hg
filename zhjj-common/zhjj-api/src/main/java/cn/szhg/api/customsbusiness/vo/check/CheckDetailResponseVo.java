@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CheckDetailResponseVo extends FreightInspectionVo implements Serializable{
+public class CheckDetailResponseVo extends FreightInspectionVo implements Cloneable,Serializable{
 
 
     /** 报关单号 */
@@ -137,68 +137,54 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
     private String macChief;
 
     /** 机检查验日期 */
-    //todo 无对应
     private String macCheckDate;
 
     /**是否取样送检*/
-    //todo 无对应
-    private String isSamplingInspection;
+    private Integer isSamplingInspection;
 
     /** 机件查验处理意见 */
     private String macProcIdea;
 
     /** 平均查验时效 */
-    //todo 无对应
     private String examMinute;
 
     /** 商品名称 */
     private String goodsName;
 
     /** 商品序号 */
-    //todo 待完善
     private String goodsNo;
 
     /** 国家 */
-    //todo 两个国别，待完善
     private String country;
 
     /** 商品编码 */
     private String codeTs;
 
     /** 改派次数*/
-    //todo 待完善
     private String ressignCount;
 
     /** 改派理由 */
-    //todo 待完善
     private String ressignReasons;
 
     /** 改派人 */
-    //todo 待完善
     private String ressignChief;
 
     /**商品规格*/
-    //todo 待完善
     private String goodsModel;
 
     /**成交币制*/
-    //todo 待完善
     private String tradeCurrCn;
 
     /**成交单价*/
-    //todo 待完善
     private String declPrice;
 
     /**成交数量*/
-    //todo 待完善
     private String goodsQty;
 
     /**计量单位*/
-    //todo 待完善
     private String goodsUnit;
 
     /**成交金额*/
-    //todo 待完善
     private String tradeTotal;
 
     /**查验环节*/
@@ -239,6 +225,12 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Serial
 
     //todo 待完善
     private String checkRequestTotal;
+
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
 
 }
 

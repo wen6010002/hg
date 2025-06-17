@@ -71,7 +71,7 @@ public class HitNotCheckController {
 
 
     /**
-     * 中控未查验总览页-通关信息统计
+     * 中控未查验总览页-基础信息统计
      * @return
      */
     @PostMapping ("/queryHitNotCheckCustomInformation")

@@ -9,6 +9,8 @@ import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -76,4 +78,44 @@ public class CheckFocusController {
     public ResponseEntity<List<CheckStatisticsVo>> queryCheckStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(checkFocusService.queryCheckStatistics(checkDetailRequestDto));
     }
+
+
+    /**
+     * 查验集中度总览页-查验分布散点
+     * @return
+     */
+//    @PostMapping ("/queryCheckFocusSplashed")
+//    public ResponseEntity<CheckSplashedVo> queryCheckFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+//        return ResponseEntity.ok(checkFocusService.queryCheckFocusSplashed(checkDetailRequestDto));
+//    }
+
+    /**
+     * 查验集中度总览页-查验改派详情
+     * @return
+     */
+//    @PostMapping ("/queryReassignment")
+//    public ResponseEntity<CheckSplashedVo> queryReassignment(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+//        return ResponseEntity.ok(checkFocusService.queryReassignment(checkDetailRequestDto));
+//    }
+
+
+    /**
+     * 查验集中度总览页-基础信息统计
+     * @return
+     */
+//    @PostMapping ("/queryCheckFocusCustomInformation")
+//    public ResponseEntity<CheckCustomInformationVo> queryCheckFocusCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+//        return ResponseEntity.ok(checkFocusService.queryCheckFocusCustomInformation(checkDetailRequestDto));
+//    }
+
+
+    /**
+     * 查验集中度总览页-查验审批分布
+     * @return
+     */
+//    @PostMapping ("/queryCheckFocusInsApproval")
+//    public ResponseEntity<CheckCustomInformationVo> queryCheckFocusInsApproval(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+//        return ResponseEntity.ok(checkFocusService.queryCheckFocusInsApproval(checkDetailRequestDto));
+//    }
 }
+

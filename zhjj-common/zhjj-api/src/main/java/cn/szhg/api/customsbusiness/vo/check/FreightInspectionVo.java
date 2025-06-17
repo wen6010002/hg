@@ -19,7 +19,7 @@ public class FreightInspectionVo implements Serializable {
     private String scatterYaxis;
 
     /** 人员 */
-    private String person;
+    private String onlyPerson;
 
     /** 关键id */
     private String onlyKey;
