@@ -4,6 +4,8 @@ import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;
@@ -24,6 +26,8 @@ public interface CheckDetailConvertor {
 
     HitNotCheckInformationVo mapHitDetailToVo(HitNotCheckInformation hitNotCheckInformation);
 
+    SearchManDetailVo mapCheckSearchDetailToVo(HeadManifestExam headManifestExam);
+
     /**
      * 转换为VO
      *
@@ -31,6 +35,8 @@ public interface CheckDetailConvertor {
      * @return
      */
     public List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
+
+    public Page<SearchManDetailVo> mapCheckSearchDetailToVo(Page<HeadManifestExam> request);
     public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
 
 }
