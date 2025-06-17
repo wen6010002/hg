@@ -76,26 +76,94 @@
         from gbase.passenger_ie_unique
         <where>
             customs_name is not null
-            <if test="">
+            <if test="dto.customsName!=null and dto.customsName!=''">
                and  customs_name like concat('%',#{dto.customsName},'%')
             </if>
-            <if test="">
+            <if test="dto.locationName!=null and dto.locationName!=''">
                 and location_name like concat('%',#{dto.locationName},'%')
             </if>
-            <if test="">
+            <if test="dto.flag!=null and dto.flag!=''">
                 AND i_e_flag = #{dto.flag}
             </if>
-            <if test="">
+            <if test="dto.passName!=null and dto.passName!=''">
                 pass_name like concat('%',#{dto.passName},'%') or pass_id like concat('%',#{dto.passName},'%')
             </if>
-            <if test="">
+            <if test="dto.dutyDept!=null and dto.dutyDept!=''">
                 AND duty_dept like concat('%',#{dto.dutyDept},'%')
             </if>
-            <if test="">
+            <if test="dto.startTime!=null and dto.endTime!=null">
                 AND pass_time between #{dto.startTime} and #{dto.endTime}
             </if>
         </where>
         order by pass_time desc
+    </select>
+
+    <resultMap id="LaneList" type="cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle">
+        <result property="divisionname" column="DIVISIONNAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="departmentname" column="DEPARTMENTNAME"/>
+        <result property="domesticLisenceNo" column="DOMESTIC_LISENCE_NO"/>
+        <result property="inspectioninfono" column="INSPECTIONINFONO"/>
+        <result property="iETime" column="I_E_TIME"/>
+        <result property="opinion" column="OPINION"/>
+        <result property="inspectionresult" column="INSPECTIONRESULT"/>
+        <result property="inspectionuserFirst" column="INSPECT_PERSON1"/>
+        <result property="inspectionuserSecond" column="INSPECT_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+    </resultMap>
+
+    <select id="getLaneList" resultMap="LaneList">
+        select distinct DIVISIONNAME,
+                        I_E_FLAG,
+                        DEPARTMENTNAME,
+                        DOMESTIC_LISENCE_NO,
+                        INSPECTIONINFONO,
+                        I_E_TIME,
+                        OPINION,
+                        INSPECTIONRESULT,
+                        concat(INSPECTIONUSER1NUMBER,' ',INSPECTIONUSER1NAME) as INSPECT_PERSON1,
+                        concat(INSPECTIONUSER2NUMBER,' ',INSPECTIONUSER2NAME) as INSPECT_PERSON2,
+                        concat(CHECKUSERNUMBER,' ',CHECKUSERNAME) as CHIEF
+        from  passenger_vehicle
+        <where>
+            DIVISIONNAME is not null
+            and INSPECTIONRESULT is not null
+            and OPINION is not null
+            <if test="dto.customsName!=null and dto.customsName!=''">
+                and CUSTOMS_CODE like concat('%',#{dto.customsName},'%')
+            </if>
+            <if test="dto.lisenceNo!=null and dto.lisenceNo!=''">
+                and DOMESTIC_LISENCE_NO like concat('%',#{dto.lisenceNo},'%')
+            </if>
+            <if test="dto.inspectNo!=null and dto.inspectNo!=''">
+                and INSPECTIONINFONO like concat('%',#{dto.inspectNo},'%')
+            </if>
+            <if test="dto.startTime!=null and dto.endTime!=null">
+                and I_E_TIME between #{dto.startTime} and #{dto.endTime}
+            </if>
+            <if test="dto.inspectionuserFirst!=null and dto.inspectionuserFirst!=''">
+                and INSPECTIONUSER1NUMBER like concat('%',#{dto.inspectionuserFirst},'%') or INSPECTIONUSER1NAME like concat('%',#{dto.inspectionuserFirst},'%')
+            </if>
+            <if test="dto.inspectionuserSecond!=null and dto.inspectionuserSecond!=''">
+                and INSPECTIONUSER2NUMBER like concat('%',#{dto.inspectionuserSecond},'%') or INSPECTIONUSER2NAME like concat('%',#{dto.inspectionuserSecond},'%')
+            </if>
+            <if test="dto.chief!=null and dto.chief!=''">
+                and CHECKUSERNUMBER like concat('%',#{dto.chief},'%') or CHECKUSERNAME like concat('%',#{dto.chief},'%')
+            </if>
+            <if test="dto.flag!=null and dto.flag!=''">
+                and i_e_flag=#{dto.flag}
+            </if>
+            <if test="dto.opinion!=null and dto.opinion!=''">
+                OPINION=#{dto.opinion}
+            </if>
+            <if test="dto.inspectionResult!=null and dto.inspectionResult!=''">
+                INSPECTIONRESULT= #{dto.inspectionResult}
+            </if>
+            <if test="dto.dutyDept!=null and dto.dutyDept!=''">
+                DEPARTMENTNAME like concat('%',#{dto.dutyDept},'%')
+            </if>
+        </where>
+        order by I_E_TIME desc
     </select>
 
 

@@ -151,4 +151,13 @@ public class PassengerVehicle {
 
   @TableField("CTRL_REQ")
   private String ctrlReq;
+
+  @TableField(exist = false)
+  private String inspectionuserFirst;
+
+  @TableField(exist = false)
+  private String inspectionuserSecond;
+
+  @TableField(exist = false)
+  private String chief;
 }

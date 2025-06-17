@@ -2,9 +2,12 @@ package cn.szhg.api.customsbusiness.domain.entity.convertor;
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
@@ -33,7 +36,9 @@ public interface CheckDetailConvertor {
 
     SearchMachineDetailVo mapCheckSearchMachineDetailToVo(HeadManifestExam headManifestExam);
 
-    SearchTrajectoryDetailVo  mapCheckSearchTrajectoryDetailToVo(HeadManifestExam headManifestExam);
+    SearchTrajectoryDetailVo  mapCheckSearchTrajectoryDetailToVo(PassengerIeUnique headManifestExam);
+
+    SearchLaneDetailVo  mapCheckSearchLaneDetailToVo(PassengerVehicle passengerVehicle);
     /**
      * 转换为VO
      *
@@ -43,10 +48,13 @@ public interface CheckDetailConvertor {
     public List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
 
     public Page<SearchManDetailVo> mapCheckSearchDetailToVo(Page<HeadManifestExam> request);
+
     public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
 
     public  Page<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(Page<HeadManifestExam> request);
 
-    public Page<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(Page<HeadManifestExam> request);
+    public Page<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(Page<PassengerIeUnique> request);
+
+    public Page<SearchLaneDetailVo> mapCheckSearchLaneDetailToVo(Page<PassengerVehicle> request);
 
 }

@@ -1,9 +1,10 @@
 package cn.szhg.smartbrain.searching.controller;
 
+import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
@@ -15,8 +16,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 搜索引擎模块
@@ -44,5 +43,8 @@ public class SearchController {
         return ResponseEntity.ok(searchService.searchTrajectory(page,searchTrajectoryDetailRequestDto));
     }
 
-
+    @PostMapping("/getLaneList")
+    public ResponseEntity<Page<SearchLaneDetailVo>> getLaneList(Page<SearchLaneDetailRequestDto> page, @RequestBody SearchLaneDetailRequestDto lane){
+        return ResponseEntity.ok(searchService.getLaneList(page,lane));
+    }
 }

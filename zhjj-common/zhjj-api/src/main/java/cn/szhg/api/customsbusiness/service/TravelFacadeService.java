@@ -1,6 +1,9 @@
 package cn.szhg.api.customsbusiness.service;
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
+import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
@@ -35,5 +38,7 @@ public interface TravelFacadeService {
     List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
 
 
-    Page<HeadManifestExam> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+    Page<PassengerIeUnique> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+
+    Page<PassengerVehicle> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane);
 }

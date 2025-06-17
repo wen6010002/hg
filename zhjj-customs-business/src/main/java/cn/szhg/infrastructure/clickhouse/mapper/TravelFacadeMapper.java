@@ -1,6 +1,9 @@
 package cn.szhg.infrastructure.clickhouse.mapper;
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
+import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
@@ -22,5 +25,7 @@ public interface TravelFacadeMapper {
 
     List<TravelHallDetailVo> selectTravelHall(@Param("dto") TravelHallDetailDto travelHallDetailDto);
 
-    Page<HeadManifestExam> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, @Param("dto") SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+    Page<PassengerIeUnique> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, @Param("dto") SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+
+    Page<PassengerVehicle> getLaneList(Page<SearchLaneDetailRequestDto> page,@Param("dto") SearchLaneDetailRequestDto lane);
 }
