@@ -87,4 +87,5 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     Page<HeadManifestExam> machineCode(Page<SearchMachineDetailRequestDto> page, @Param("dto") SearchMachineDetailRequestDto searchManDetailRequestDto);
 
+    List<ReassignmentVo> selectReassignment(@Param("manifestIdList") List<String> manifestIdList,@Param("entryIdList") List<String> entryIdList);
 }

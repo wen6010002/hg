@@ -9,10 +9,7 @@ import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -93,10 +90,10 @@ public class CheckFocusController {
      * 查验集中度总览页-查验改派详情
      * @return
      */
-//    @PostMapping ("/queryReassignment")
-//    public ResponseEntity<CheckSplashedVo> queryReassignment(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-//        return ResponseEntity.ok(checkFocusService.queryReassignment(checkDetailRequestDto));
-//    }
+    @PostMapping ("/queryReassignment")
+    public ResponseEntity<CheckReassignmentVo> queryReassignment(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryReassignment(checkDetailRequestDto));
+    }
 
 
     /**

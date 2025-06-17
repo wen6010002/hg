@@ -10,7 +10,6 @@ import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
-import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
@@ -164,6 +163,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectVirtualDate(checkDetailRequestDto.getEntityName());
+    }
+
+    @Override
+    public List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList) {
+        return checkFacadeMapper.selectReassignment(manifestIdList,entryIdList);
     }
 
     @Override

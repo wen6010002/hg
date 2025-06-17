@@ -96,6 +96,25 @@
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID order by approachDate
     </sql>
 
+    <sql id="selectReassignmentVo">
+        SELECT distinct
+            t1.ENTRY_ID as entryId,t1.INSPECTION_RECORD_NO as inspectionRecordNo,
+            t1.REASSIGN_REASONS as ressignReasons,
+            t1.REASSIGN_CHEIF as ressignChief,
+            t2.MODIFY_TIME as modifyTime,
+            t2.CHK_PERSON1_CODE as manChkPersonFirstCode,
+            t2.MAN_CHK_PERSON1 as manChkPersonFirst,
+            t2.CHK_PERSON2_CODE as manChkPersonSecondCode,
+            t2.MAN_CHK_PERSON2 as manChkPersonSecond
+        FROM head_manifest_exam t1
+            global left join(
+            select RECORD_NO AS INSPECTION_RECORD_NO,MODIFY_TIME,concat(MAN_CHK_PERSON1_CODE,'-',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1 ,concat(MAN_CHK_PERSON2_CODE,'-',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+            MAN_CHK_PERSON1_CODE as CHK_PERSON1_CODE,MAN_CHK_PERSON2_CODE as CHK_PERSON2_CODE
+            from new_check_man_work_head
+            where MAN_CHK_PERSON1_CODE is not null and MAN_CHK_PERSON2_CODE is not null
+            ) t2 on t1.INSPECTION_RECORD_NO = t2.INSPECTION_RECORD_NO
+    </sql>
+
 
     <select id="selectPersonName" resultType="java.lang.Integer">
         select count(distinct ENTRY_ID) from gbase.head_manifest_exam
@@ -965,7 +984,26 @@
     <select id="selectVirtualDate" resultType="cn.szhg.api.customsbusiness.vo.check.VirtualVo">
         select source from gbase.virtual_entity where id = #{entityName} and mark = '1' order by create_time desc limit 1
     </select>
-
+    <select id="selectReassignment" resultType="cn.szhg.api.customsbusiness.vo.check.ReassignmentVo">
+        <include refid="selectReassignmentVo"/>
+        <where>
+            <if test="manifestIdList != null and !manifestIdList.isEmpty()">
+                <foreach item="item" index="index" collection="manifestIdList"
+                         open="t1.MANIFEST_ID in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="entryIdList != null and !entryIdList.isEmpty()">
+                <foreach item="item" index="index" collection="entryIdList"
+                         open="t1.ENTRY_ID in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND t1.REASSIGNMENT_COUNT >=1
+        </where>
+        group by entryId,inspectionRecordNo,ressignReasons,ressignChief,modifyTime,manChkPersonFirstCode,manChkPersonFirst,manChkPersonSecondCode,manChkPersonSecond
+        order by modifyTime desc
+    </select>
 
 
     <resultMap id="SearchMan" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">

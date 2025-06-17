@@ -6,6 +6,7 @@ import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.ReassignmentVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -21,10 +22,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -294,6 +292,32 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         }
     }
 
+    @Override
+    public CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto) {
+        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesTimes = processDuplicatesAndSetReassignment(checkDetailRequestDto,checkDetailResponseVoList);
+        List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesEntry =  DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
+        List<String> ManifestIdList = checkDetailResponseVoDuplicatesTimes.stream()
+                .map(CheckDetailResponseVo::getManifestId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        List<String> EntryIDList = checkDetailResponseVoDuplicatesEntry.stream()
+                .map(CheckDetailResponseVo::getEntryId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        List<ReassignmentVo> reassignmentVoManifest = checkFacadeService.selectReassignment(ManifestIdList,null);
+        List<ReassignmentVo> reassignmentVoEntry = checkFacadeService.selectReassignment(null,EntryIDList);
+
+        /**封装返回结果*/
+        CheckReassignmentVo checkReassignmentVo = new CheckReassignmentVo();
+        checkReassignmentVo.setDetailEntry(handleReassign(reassignmentVoEntry));
+        checkReassignmentVo.setDetailTimes(handleReassign(reassignmentVoManifest));
+        return checkReassignmentVo;
+    }
+
     /**
      * 去重并统一key,用于查验审批统计
      * @param  responseVoList 当前企业列表
@@ -365,4 +389,81 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestIdCheckPerson(responseVoList);
         }
     }
+
+
+    /**
+     * 去重,用于查验改派信息
+     * @param  responseVoList 当前企业列表
+     * @return 去重并定义后的列表
+     */
+    private static List<CheckDetailResponseVo> processDuplicatesAndSetReassignment(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
+        /** 根据运输方式进行去重*/
+        if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
+        } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForConta(responseVoList);
+        } else {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(responseVoList);
+        }
+        return responseVoList;
+    }
+
+    /**
+     * 排序查验人
+     */
+    private String getCheckSort(ReassignmentVo vo) {
+        if (vo.getManChkPersonFirstCode().compareTo(vo.getManChkPersonSecondCode()) > 0) {
+            return vo.getManChkPersonFirst() + " " + vo.getManChkPersonSecond();
+        } else {
+            return vo.getManChkPersonSecond() + " " + vo.getManChkPersonFirst();
+        }
+    }
+
+
+    /**
+     * 处理改派数据
+     */
+    public List<CheckReassignmentListVo> handleReassign(List<ReassignmentVo> reassignmentVoEntry) {
+        for (ReassignmentVo vo : reassignmentVoEntry) {
+            vo.setCheckPerson(getCheckSort(vo));
+        }
+
+        /** 按inspectionRecordNo和chkPerson分组，取modifyTime最大的记录*/
+        Map<String, ReassignmentVo> latestRecords = new HashMap<>();
+        for (ReassignmentVo vo : reassignmentVoEntry) {
+            String key = vo.getInspectionRecordNo() + "_" + vo.getCheckPerson();
+            if (!latestRecords.containsKey(key) || vo.getModifyTime().compareTo(latestRecords.get(key).getModifyTime()) > 0) {
+                latestRecords.put(key, vo);
+            }
+        }
+
+        /**找到每个inspectionRecordNo的最早和最晚的记录 */
+        Map<String, ReassignmentVo> earliestRecords = new HashMap<>();
+        for (ReassignmentVo vo : reassignmentVoEntry) {
+            String key = vo.getInspectionRecordNo();
+            if (!earliestRecords.containsKey(key) || vo.getModifyTime().compareTo(earliestRecords.get(key).getModifyTime()) < 0) {
+                earliestRecords.put(key, vo);
+            }
+        }
+
+        /** 合并最新和最早的记录*/
+        List<CheckReassignmentListVo> result = new ArrayList<>();
+        for (String inspectionRecordNo : latestRecords.keySet()) {
+            ReassignmentVo latestVo = latestRecords.get(inspectionRecordNo);
+            ReassignmentVo earliestVo = earliestRecords.get(inspectionRecordNo);
+
+            if (!latestVo.getManChkPersonFirst().equals(earliestVo.getManChkPersonFirst())) {
+                CheckReassignmentListVo checkReassignmentListVo = new CheckReassignmentListVo();
+                checkReassignmentListVo.setEntryId(latestVo.getEntryId());
+                checkReassignmentListVo.setInspectionRecordNo(inspectionRecordNo);
+                checkReassignmentListVo.setLastPerson(latestVo.getManChkPersonFirst());
+                checkReassignmentListVo.setEarlyPerson(earliestVo.getManChkPersonFirst());
+                checkReassignmentListVo.setChief(latestVo.getRessignChief());
+                result.add(checkReassignmentListVo);
+            }
+        }
+
+        return result;
+    }
+
 }

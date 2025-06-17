@@ -9,7 +9,6 @@ import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 
@@ -183,6 +182,15 @@ public interface CheckFacadeService {
      * @return
      */
     VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto);
+
+
+    /**
+     * 查验改派详情（查验集中度总览页）
+     * @param manifestIdList 舱单list
+     * @param entryIdList 报关单list
+     * @return
+     */
+    List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList);
 
 
     Page<HeadManifestExam> manCheckDataList(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
