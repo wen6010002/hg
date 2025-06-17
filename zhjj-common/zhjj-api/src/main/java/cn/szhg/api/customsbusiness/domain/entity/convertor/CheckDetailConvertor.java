@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
@@ -32,6 +33,7 @@ public interface CheckDetailConvertor {
 
     SearchMachineDetailVo mapCheckSearchMachineDetailToVo(HeadManifestExam headManifestExam);
 
+    SearchTrajectoryDetailVo  mapCheckSearchTrajectoryDetailToVo(HeadManifestExam headManifestExam);
     /**
      * 转换为VO
      *
@@ -44,5 +46,7 @@ public interface CheckDetailConvertor {
     public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
 
     public  Page<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(Page<HeadManifestExam> request);
+
+    public Page<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(Page<HeadManifestExam> request);
 
 }

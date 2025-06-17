@@ -1,11 +1,14 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.infrastructure.clickhouse.mapper.TravelFacadeMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -39,5 +42,10 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     @Override
     public List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto) {
         return travelFacadeMapper.selectTravelHall(travelHallDetailDto);
+    }
+
+    @Override
+    public Page<HeadManifestExam> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto) {
+        return travelFacadeMapper.searchTrajectory(page,searchTrajectoryDetailRequestDto);
     }
 }

@@ -50,5 +50,53 @@
         order by pass_name
     </select>
 
+    <resultMap id="Trajectory" type="cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique">
+        <result property="customsName" column="customs_name"/>
+        <result property="locationName" column="location_name"/>
+        <result property="flag" column="i_e_flag"/>
+        <result property="passName" column="pass_name"/>
+        <result property="birthDate" column="birth_date"/>
+        <result property="certNo" column="cert_no"/>
+        <result property="certType" column="cert_type"/>
+        <result property="passTime" column="pass_time"/>
+        <result property="dutyDept" column="duty_dept"/>
+    </resultMap>
+
+    <select id="searchTrajectory" resultMap="Trajectory">
+        select distinct
+            customs_name,
+            location_name,
+            i_e_flag,
+            concat(pass_id,' ',pass_name) as passName,
+            birth_date,
+            cert_no,
+            cert_type,
+            pass_time,
+            duty_dept
+        from gbase.passenger_ie_unique
+        <where>
+            customs_name is not null
+            <if test="">
+               and  customs_name like concat('%',#{dto.customsName},'%')
+            </if>
+            <if test="">
+                and location_name like concat('%',#{dto.locationName},'%')
+            </if>
+            <if test="">
+                AND i_e_flag = #{dto.flag}
+            </if>
+            <if test="">
+                pass_name like concat('%',#{dto.passName},'%') or pass_id like concat('%',#{dto.passName},'%')
+            </if>
+            <if test="">
+                AND duty_dept like concat('%',#{dto.dutyDept},'%')
+            </if>
+            <if test="">
+                AND pass_time between #{dto.startTime} and #{dto.endTime}
+            </if>
+        </where>
+        order by pass_time desc
+    </select>
+
 
 </mapper>

@@ -2,9 +2,11 @@ package cn.szhg.smartbrain.searching.controller;
 
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.searching.service.SearchService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -38,6 +40,9 @@ public class SearchController {
     }
 
     @PostMapping("/getTrajectory")
+    public ResponseEntity<Page<SearchTrajectoryDetailVo>> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, @RequestBody SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto){
+        return ResponseEntity.ok(searchService.searchTrajectory(page,searchTrajectoryDetailRequestDto));
+    }
 
 
 }

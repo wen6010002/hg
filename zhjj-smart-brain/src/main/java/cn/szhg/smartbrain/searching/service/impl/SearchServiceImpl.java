@@ -4,9 +4,12 @@ import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.smartbrain.searching.service.SearchService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +25,9 @@ public class SearchServiceImpl implements SearchService {
     @Autowired
     private CheckFacadeService checkFacadeService;
 
+    @Autowired
+    private TravelFacadeService travelFacadeService;
+
     @Override
     public Page<SearchManDetailVo> searchMan(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
         if(searchManDetailRequestDto.getCodeTs()!=null||searchManDetailRequestDto.getGoodsName()!=null){
@@ -35,5 +41,10 @@ public class SearchServiceImpl implements SearchService {
     @Override
     public Page<SearchMachineDetailVo> machineCode(Page<SearchMachineDetailRequestDto> page, SearchMachineDetailRequestDto searchManDetailRequestDto) {
         return CheckDetailConvertor.INSTANCE.mapCheckSearchMachineDetailToVo(checkFacadeService.machineCode(page,searchManDetailRequestDto));
+    }
+
+    @Override
+    public Page<SearchTrajectoryDetailVo> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto) {
+        return CheckDetailConvertor.INSTANCE.mapCheckSearchTrajectoryDetailToVo(travelFacadeService.searchTrajectory(page,searchTrajectoryDetailRequestDto));
     }
 }
