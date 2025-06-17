@@ -2,8 +2,10 @@ package cn.szhg.api.customsbusiness.domain.entity.convertor;
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
+import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.mapstruct.Mapper;
@@ -28,6 +30,8 @@ public interface CheckDetailConvertor {
 
     SearchManDetailVo mapCheckSearchDetailToVo(HeadManifestExam headManifestExam);
 
+    SearchMachineDetailVo mapCheckSearchMachineDetailToVo(HeadManifestExam headManifestExam);
+
     /**
      * 转换为VO
      *
@@ -38,5 +42,7 @@ public interface CheckDetailConvertor {
 
     public Page<SearchManDetailVo> mapCheckSearchDetailToVo(Page<HeadManifestExam> request);
     public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
+
+    public  Page<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(Page<HeadManifestExam> request);
 
 }

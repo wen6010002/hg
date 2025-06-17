@@ -28,5 +28,27 @@ public class SearchMachineDetailRequestDto {
     /** 货主单位 */
     private String ownerName;
 
+    /**初审人*///todo 不确定字段对应
+    private String manChkPersonFirst;
 
+    /** 复审人*///todo 不确定字段对应
+    private String manChkPersonSecond;
+
+    /** 审批科长*/
+    private String chief;
+
+    /** 机检查验结果 */
+    private String macCheckResult;
+
+    /**初审结果*///todo 不确定字段对应
+    private String checkResultFirst;
+
+    /** 复审结果*///todo 不确定字段对应
+    private String checkResultSecond;
+
+    /** 审批结果*///todo 不确定字段对应
+    private String checkResult;
+
+    /** 机检查验记录 */
+    private String checkChiefNotes;
 }

@@ -936,6 +936,7 @@
             AND REASSIGN_CHEIF is not null
         </where>
     </select>
+
     <select id="selectHitNotCheckInformation"
             resultType="cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation">
         SELECT
@@ -966,5 +967,268 @@
     </select>
 
 
+
+    <resultMap id="SearchMan" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        <result property="entryId" column="ENTRY_ID"/>
+        <result property="manifestId" column="MANIFEST_ID"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO"/>
+        <result property="codeTs" column="CODE_TS"/>
+        <result property="goodsName" column="G_NAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="iEPort" column="I_E_PORT_CN"/>
+        <result property="iEDate" column="I_E_DATE"/>
+        <result property="declPortCn" column="DECL_PORT_CN"/>
+        <result property="declDate" column="D_DATE"/>
+        <result property="agentName" column="AGENT_NAME"/>
+        <result property="tradeName" column="TRADE_NAME"/>
+        <result property="ownerName" column="OWNER_NAME"/>
+        <result property="driverName" column="DRIVER_NAME"/>
+        <result property="veLicense" column="VE_LICENSE_NO"/>
+        <result property="assignTime" column="ASSIGN_TIME"/>
+        <result property="dutyDept" column="DUTY_DEPT"/>
+        <result property="customsCode" column="CUSTOMS_CODE"/>
+        <result property="manChkPersonFirst" column="MAN_CHK_PERSON1"/>
+        <result property="manChkPersonSecond" column="MAN_CHK_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+        <result property="manChkStartTime" column="MAN_CHK_TIME_START"/>
+        <result property="manChkEndTime" column="MAN_CHK_TIME_END"/>
+        <result property="checkResult" column="MAN_RESULT_TOTAL"/>
+        <result property="checkNotes" column="MAN_CHK_NOTES"/>
+    </resultMap>
+
+    <sql id="baseManCheckFields">
+        SELECT distinct
+            ENTRY_ID ,
+            MANIFEST_ID ,
+            INSPECTION_RECORD_NO,
+            I_E_PORT_CN ,
+            I_E_DATE ,
+            TRADE_NAME ,
+            AGENT_NAME,
+            OWNER_NAME ,
+            D_DATE ,
+            VE_LICENSE_NO ,
+            DRIVER_NAME ,
+            DECL_PORT_CN,
+            I_E_FLAG,
+            ASSIGN_TIME,
+            DUTY_DEPT,
+            case
+                when MAN_RESULT_TOTAL = '0' then '未见异常'
+                when MAN_RESULT_TOTAL = '1' then '发现异常'
+                when MAN_RESULT_TOTAL = '2' then '无法确定'
+                else MAN_RESULT_TOTAL
+                end as MAN_RESULT_TOTAL,
+            concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,
+            concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+            concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF,
+            MAN_CHK_NOTES,
+            CM_CHECK_CUSTOMS_CODE as CUSTOMS_CODE,
+            MAN_CHK_TIME_START,
+            MAN_CHK_TIME_END
+        from head_manifest_exam
+    </sql>
+
+    <sql id="baseManCheckConditions">
+        <if test="dto.port != null and dto.port != ''">
+            AND DECL_PORT = #{dto.port}
+        </if>
+        <if test="dto.iEport != null and dto.iEport != ''">
+            AND I_E_PORT_CN = #{dto.iEport}
+        </if>
+        <if test="dto.driverName != null and dto.driverName != ''">
+            AND DRIVER_NAME LIKE CONCAT('%', #{dto.driverName}, '%')
+        </if>
+        <if test="dto.entryId != null and dto.entryId != ''">
+            AND ENTRY_ID LIKE CONCAT('%', #{dto.entryId}, '%')
+        </if>
+        <if test="dto.manifestId != null and dto.manifestId != ''">
+            AND MANIFEST_ID LIKE CONCAT('%', #{dto.manifestId}, '%')
+        </if>
+        <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+            AND INSPECTION_RECORD_NO LIKE CONCAT('%', #{dto.inspectionRecordNo}, '%')
+        </if>
+        <if test="dto.veLicense != null and dto.veLicense != ''">
+            AND VE_LICENSE_NO LIKE CONCAT('%', #{dto.veLicense}, '%')
+        </if>
+        <if test="dto.flag != null and dto.flag != ''">
+            AND I_E_FLAG = #{dto.flag}
+        </if>
+        <if test="dto.tradeName != null and dto.tradeName != ''">
+            AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+        </if>
+        <if test="dto.startTime != null and dto.endTime != null">
+            AND I_E_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        </if>
+    </sql>
+
+
+
+    <select id="manCheckDataList" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+        ( select
+        ENTRY_ID,CODE_TS,G_NAME
+        from list
+        <where>
+            <if test="dto.codeTs != null and dto.codeTs != ''">
+                CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+            </if>
+        </where>
+        )
+        SELECT * from (
+            <include refid="baseManCheckFields"/>
+        <where>
+            ENTRY_ID  global IN (SELECT ENTRY_ID FROM head_manifest_exam_selected)
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
+            AND CF_CHECK_TYPE LIKE '1%'
+            <include refid="baseManCheckConditions"/>
+        </where>
+        order by I_E_DATE desc
+        ) t1
+        GLOBAL left join head_manifest_exam_selected t2
+        on t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+    <select id="manCheckData" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+        (<include refid="baseManCheckFields"/>
+        <where>
+            MAN_RESULT_TOTAL is not null
+            AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
+            AND CF_CHECK_TYPE LIKE '1%'
+            <include refid="baseManCheckConditions"/>
+        </where>
+        order by I_E_DATE desc)
+        SELECT * from (
+        select
+        ENTRY_ID,CODE_TS,G_NAME
+        from list
+        <where>
+            ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected )
+            <if test="dto.codeTs != null and dto.codeTs != ''">
+                AND CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+            </if>
+        </where>
+        )t1
+        GLOBAL right join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+    <resultMap id="SearchMachine" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        <result property="entryId" column="ENTRY_ID"/>
+        <result property="manifestId" column="MANIFEST_ID"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO"/>
+        <result property="agentName" column="AGENT_NAME"/>
+        <result property="tradeName" column="TRADE_NAME"/>
+        <result property="ownerName" column="OWNER_NAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="iEPort" column="I_E_PORT_CN"/>
+        <result property="dutyDept" column="DEPT"/>
+        <result property="remark" column="REMARK"/>
+        <result property="checkChiefNotes" column="CHECK_CHIEF_NOTES"/>
+        <result property="checkResult" column="CHECK_RESULT"/>
+        <result property="macProcIdea" column="MAN_PROC_IDEA"/>
+        <result property="manChkPersonFirst" column="CHECK_PERSON1"/>
+        <result property="manChkPersonSecond" column="CHECK_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+        <result property="macCheckDate" column="MAC_ASSISTANCE_TIME"/>
+        <result property="checkFirstResult" column="CHECK_FIRST_RESULT"/>
+        <result property="checkSecondResult" column="CHECK_SECOND_RESULT"/>
+        <result property="checkChiefResult" column="CHECK_CHIEF_RESULT"/>
+    </resultMap>
+
+    <select id="machineCode" resultMap="SearchMachine">
+        select distinct
+            ENTRY_ID,
+            MANIFEST_ID,
+            INSPECTION_RECORD_NO,
+            AGENT_NAME,
+            TRADE_NAME,
+            OWNER_NAME,
+            I_E_FLAG,
+            I_E_PORT_CN,
+            CASE WHEN ASSIGN_DEPT_NAME IS NOT NULL
+                THEN ASSIGN_DEPT_NAME
+                 ELSE DUTY_DEPT
+                END AS DEPT,
+            REMARK,
+            CHECK_CHIEF_NOTES,
+            case when CHECK_RESULT = '0' then '未见异常'
+                 when CHECK_RESULT = '1' then '发现异常'
+                 when CHECK_RESULT = '2' then '无法确定'
+                 else CHECK_RESULT
+                end as CHECK_RESULT,
+            case when MAN_PROC_IDEA = '00' then '建议放行'
+                 when MAN_PROC_IDEA = '01' then '待处理'
+                 when MAN_PROC_IDEA = '02' then '取样送检'
+                 when MAN_PROC_IDEA = '03' then '检疫处理'
+                 when MAN_PROC_IDEA = '04' then '技术整改'
+                 when MAN_PROC_IDEA = '05' then '隔离检疫'
+                 when MAN_PROC_IDEA = '06' then '指定场所存放加工监管'
+                 when MAN_PROC_IDEA = '07' then '移后续监管部门'
+                 when MAN_PROC_IDEA = '08' then '移综合业务部门'
+                 when MAN_PROC_IDEA = '09' then '移法规部门'
+                 when MAN_PROC_IDEA = '10' then '移缉私部门'
+                 when MAN_PROC_IDEA = '21' then '待处理（查验未完成）'
+                 when MAN_PROC_IDEA = '22' then '待处置（查验已完成）'
+                 when MAN_PROC_IDEA = '23' then '移检查异常处置系统'
+                 when MAN_PROC_IDEA = '24' then '移综合处置部门'
+                 when MAN_PROC_IDEA = '25' then '移后置作业'
+                 else MAN_PROC_IDEA
+                end as MAN_PROC_IDEA,
+            MAC_ASSISTANCE_TIME,
+            CHECK_FIRST_RESULT,
+            CHECK_SECOND_RESULT,
+            CHECK_CHIEF_RESULT,
+            CHECK_PERSON1_CODE as CHECK_PERSON1,
+            CHECK_PERSON2_CODE as CHECK_PERSON2,
+            concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF
+        from head_manifest_exam
+        <where>
+            I_E_PORT like '53%'
+            and CHECK_RESULT is not null
+            and CF_CHECK_TYPE like '2%'
+            <if test="dto.entryId!=null and dto.entryId!=''">
+                AND ENTRY_ID=#{dto.entryId}
+            </if>
+            <if test="dto.agentName!=null and dto.agentName!=''">
+                AND AGENT_NAME LIKE CONCAT('%', #{dto.agentName}, '%')
+            </if>
+            <if test="dto.tradeName!=null and dto.tradeName!=''">
+                AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+            </if>
+            <if test="dto.ownerName!=null and dto.ownerName!=''">
+                AND OWNER_NAME LIKE CONCAT('%', #{dto.ownerName}, '%')
+            </if>
+            <if test="dto.chief!=null and dto.chief!=''">
+                AND APE_PERSON_ID like concat('%',#{dto.chief})
+            </if>
+            <if test="dto.macCheckResult!=null and dto.macCheckResult!=''">
+                and CHECK_RESULT=#{dto.macCheckResult}
+            </if>
+            <if test="dto.checkResultFirst!=null and dto.checkResultFirst!=''">
+                and CHECK_FIRST_RESULT=#{dto.checkResultFirst}
+            </if>
+            <if test="dto.checkResultSecond!=null and dto.checkResultSecond!=''">
+                and CHECK_SECOND_RESULT=#{dto.checkResultSecond}
+            </if>
+            <if test="dto.checkResult!=null and dto.checkResult!=''">
+                and CHECK_CHIEF_RESULT=#{dto.checkResult}
+            </if>
+            <if test="dto.checkChiefNotes!=null and dto.checkChiefNotes!=''">
+                and CHECK_CHIEF_NOTES like concat('%',#{dto.checkChiefNotes},'%')
+            </if>
+            <if test="dto.startTime!=null and dto.endTime!=null">
+                and dateVal between #{dto.startTime} and #{dto.endTime}
+            </if>
+        </where>
+        order by MAC_ASSISTANCE_TIME desc
+    </select>
 
 </mapper>

@@ -1,7 +1,9 @@
 package cn.szhg.smartbrain.searching.controller;
 
+import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.searching.service.SearchService;
@@ -28,6 +30,14 @@ public class SearchController {
     public ResponseEntity<Page<SearchManDetailVo>> searchMan(Page<SearchManDetailRequestDto> page, @RequestBody SearchManDetailRequestDto searchManDetailRequestDto){
         return ResponseEntity.ok(searchService.searchMan(page,searchManDetailRequestDto));
     }
+
+
+    @PostMapping("/instructionMac")
+    public ResponseEntity<Page<SearchMachineDetailVo>> machineCode(Page<SearchMachineDetailRequestDto> page, @RequestBody SearchMachineDetailRequestDto searchManDetailRequestDto){
+        return ResponseEntity.ok(searchService.machineCode(page,searchManDetailRequestDto));
+    }
+
+    @PostMapping("/getTrajectory")
 
 
 }

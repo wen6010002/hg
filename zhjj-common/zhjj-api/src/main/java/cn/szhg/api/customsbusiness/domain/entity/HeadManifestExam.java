@@ -987,4 +987,6 @@ public class HeadManifestExam implements Serializable {
     @TableField(exist = false)
     private String tradeTotal;
 
+    @TableField(exist = false)
+    private String chief;
 }
