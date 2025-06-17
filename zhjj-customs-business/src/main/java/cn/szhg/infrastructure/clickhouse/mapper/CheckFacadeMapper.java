@@ -66,6 +66,8 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     List<HeadManifestExam> selectFreightInspection(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
+    List<HeadManifestExam> selectFreightInspection5316(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectChangPending(@Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
@@ -73,4 +75,5 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<HitNotCheckInformation> selectHitNotCheckInformation(@Param("recordNo") String recordNo);
 
     VirtualVo selectVirtualDate(@Param("entityName") String entityName);
+
 }

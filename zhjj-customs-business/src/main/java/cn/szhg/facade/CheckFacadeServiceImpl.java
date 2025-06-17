@@ -39,7 +39,12 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+            return checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto);
+        }
+        else{
+            return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+        }
     }
 
     @Override

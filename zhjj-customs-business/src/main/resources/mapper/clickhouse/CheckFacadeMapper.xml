@@ -45,6 +45,44 @@
         from
             head_manifest_exam
     </sql>
+
+    <sql id="selectFreightInspection5316Vo">
+        SELECT distinct
+            ENTRY_ID,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_TIME_START AS manChkStartTime,
+            MAN_CHK_TIME_END AS manChkEndTime,
+            MAN_CHK_NOTES AS checkNotes,
+            COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else '无'
+                end as checkResult
+        from
+            head_manifest_exam t1 global right join
+      (select agent_name ,agent_vt_code from mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
+        where agent_vt_code = '{company_identification}' ) t2 on t1.AGENT_NAME = t2.agent_name
+    </sql>
     <sql id="selectFreightInspectionListVo">
         SELECT
             t2.ENTRY_ID AS entryId,t2.manifestId,t2.inspectionRecordNo,
@@ -753,6 +791,9 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
             <if test="dto.flag != null and dto.flag != ''">
                 AND I_E_FLAG = #{dto.flag}
             </if>
@@ -765,8 +806,65 @@
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
                 AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+                AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND MAN_RESULT_TOTAL IS NOT NULL
+                AND MANIFEST_ID is not null
+                AND ENTRY_ID is not null
+                AND CM_WF_STATUS = '6'
+            </if>
+        </where>)
+        <include refid="selectFreightInspectionListVo"/>
+    </select>
+
+    <select id="selectFreightInspection5316"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        with head_manifest_exam_selected as (
+        <include refid="selectFreightInspection5316Vo"/>
+        <where>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
+                AND I_E_PORT = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'GoodsFollowDept'">
+                AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
+                AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+                AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
+                AND TRAF_MODE_CN = '公路运输'
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND MAN_RESULT_TOTAL IS NOT NULL
+                AND MANIFEST_ID is not null
+                AND ENTRY_ID is not null
+                AND CM_WF_STATUS = '6'
             </if>
         </where>)
         <include refid="selectFreightInspectionListVo"/>
@@ -866,6 +964,7 @@
     <select id="selectVirtualDate" resultType="cn.szhg.api.customsbusiness.vo.check.VirtualVo">
         select source from gbase.virtual_entity where id = #{entityName} and mark = '1' order by create_time desc limit 1
     </select>
+
 
 
 </mapper>

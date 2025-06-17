@@ -110,64 +110,79 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
     public CheckSplashedVo queryHitNotCheckSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-        /**按照查验任务号进行去重*/
-        List<CheckDetailResponseVo> uniqueRecordList = DropDuplicatesUtils.dropDuplicatesForRecord(checkDetailResponseVoList);
+        if (!checkDetailResponseVoLists.isEmpty()){
+            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+            /**按照查验任务号进行去重*/
+            List<CheckDetailResponseVo> uniqueRecordList = DropDuplicatesUtils.dropDuplicatesForRecord(checkDetailResponseVoList);
 
-        /**按照任务单创建时间进行分配*/
-        for (CheckDetailResponseVo vo : uniqueRecordList) {
-            vo.setScatterTime(vo.getCfCreateTime());
-            vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
+            /**按照任务单创建时间进行分配*/
+            for (CheckDetailResponseVo vo : uniqueRecordList) {
+                vo.setScatterTime(vo.getCfCreateTime());
+                vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
+            }
+
+
+            /**按照报关号进行去重*/
+            List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
+            /**按照查验时间进行分配*/
+            for (CheckDetailResponseVo vo : uniqueEntryList) {
+                vo.setScatterTime(vo.getCfCreateTime());
+                vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
+            }
+
+            /**封装返回结果*/
+            CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+            checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
+            checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueRecordList));
+            checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+            checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+
+            return checkSplashedVo;
+        }else {
+            log.info("查询数据为空！");
+            return new CheckSplashedVo();
         }
-
-
-        /**按照报关号进行去重*/
-        List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
-
-        /**按照查验时间进行分配*/
-        for (CheckDetailResponseVo vo : uniqueEntryList) {
-            vo.setScatterTime(vo.getCfCreateTime());
-            vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
-        }
-
-        /**封装返回结果*/
-        CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-        checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
-        checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueRecordList));
-        checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-        checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
-
-        return checkSplashedVo;
     }
 
     @Override
     public CheckCustomInformationVo queryHitNotCheckCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+        if (!checkDetailResponseVoLists.isEmpty()){
+            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-        /**按照报关单号进行去重*/
-        List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+            /**按照报关单号进行去重*/
+            List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
 
-        Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-        CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
-        checkCustomInformationVo.setEntryCount(uniqueList.size());
-        checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
-        checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
-        checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
-        checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
-        checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
-        checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
-        checkCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
-        checkCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
+            Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
+            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
+            checkCustomInformationVo.setEntryCount(uniqueList.size());
+            checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
+            checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
+            checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
+            checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
+            checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
+            checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+            checkCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
+            checkCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
 
-        return checkCustomInformationVo;
+            return checkCustomInformationVo;
+        }else {
+            log.info("查询数据为空！");
+            return new CheckCustomInformationVo();
+        }
     }
 
     @Override
     public List<HitNotCheckInformationVo> queryHitNotCheckCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
         List<HitNotCheckInformation> hitNotCheckInformationVos = checkFacadeService.selectHitNotCheckInformation(checkDetailRequestDto);
-        return CheckDetailConvertor.INSTANCE.mapHitDetailToVo(hitNotCheckInformationVos);
+            if(!hitNotCheckInformationVos.isEmpty()){
+            return CheckDetailConvertor.INSTANCE.mapHitDetailToVo(hitNotCheckInformationVos);
+        }else {
+                log.info("查询数据为空！");
+                return new ArrayList<>();
+            }
     }
 }
