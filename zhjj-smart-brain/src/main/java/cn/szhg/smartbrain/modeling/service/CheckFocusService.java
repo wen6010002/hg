@@ -24,7 +24,7 @@ public interface CheckFocusService {
 
     List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
-    List<VirtualLocalVo> queryVirtual(CheckDetailRequestDto checkDetailRequestDto);
+    List<VirtualLocalVo> queryCheckFocusVirtual(CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckStatisticsVo> queryCheckStatistics(CheckDetailRequestDto checkDetailRequestDto);
 

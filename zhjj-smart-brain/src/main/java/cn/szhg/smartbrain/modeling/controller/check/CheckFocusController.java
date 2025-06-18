@@ -61,9 +61,9 @@ public class CheckFocusController {
      * 查验集中度总览页-虚拟实体信息（若存在）
      * @return
      */
-    @PostMapping ("/queryVirtual")
-    public ResponseEntity<List<VirtualLocalVo>> queryVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(checkFocusService.queryVirtual(checkDetailRequestDto));
+    @PostMapping ("/queryCheckFocusVirtual")
+    public ResponseEntity<List<VirtualLocalVo>> queryCheckFocusVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckFocusVirtual(checkDetailRequestDto));
     }
 
 

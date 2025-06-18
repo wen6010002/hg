@@ -33,6 +33,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.*;
+import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
 
 
 @Service
@@ -106,7 +107,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     }
 
     @Override
-    public List<VirtualLocalVo> queryVirtual(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<VirtualLocalVo> queryCheckFocusVirtual(CheckDetailRequestDto checkDetailRequestDto) {
         if (checkDetailRequestDto.getEntityName().equals(ParamsType.TAI_YI.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.MENG_DE.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.CAI_YV.getCode())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
@@ -391,79 +392,6 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             return new ArrayList<>();
         }
     }
-
-    /**
-     * 去重并统一key,用于查验审批统计
-     * @param  responseVoList 当前企业列表
-     * @param  allResponseVoList 全部企业列表
-     * @return 去重并定义后的列表
-     */
-    private void processDuplicatesAndSetOnlyKey(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
-        /** 根据运输方式进行去重*/
-        if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
-            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(allResponseVoList);
-            for (CheckDetailResponseVo vo : responseVoList) {
-                vo.setOnlyKey(vo.getVeLicense() + vo.getManifestId());
-            }
-            for (CheckDetailResponseVo vo : allResponseVoList) {
-                vo.setOnlyKey(vo.getVeLicense() + vo.getManifestId());
-            }
-        } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForConta(responseVoList);
-            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForConta(allResponseVoList);
-            for (CheckDetailResponseVo vo : responseVoList) {
-                vo.setOnlyKey(vo.getContaId() + vo.getManifestId());
-            }
-            for (CheckDetailResponseVo vo : allResponseVoList) {
-                vo.setOnlyKey(vo.getContaId() + vo.getManifestId());
-            }
-        } else {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(responseVoList);
-            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(allResponseVoList);
-            for (CheckDetailResponseVo vo : responseVoList) {
-                vo.setOnlyKey(vo.getManifestId());
-            }
-            for (CheckDetailResponseVo vo : allResponseVoList) {
-                vo.setOnlyKey(vo.getManifestId());
-            }
-        }
-    }
-
-
-    /**
-     * 散点审批科长去重，用于散点
-     * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
-     */
-    private void processDuplicatesAndSetChief(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
-        if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
-        } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForConta(responseVoList);
-        } else {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(responseVoList);
-        }
-    }
-
-
-    /**
-     * 散点查验人员去重，用于散点
-     * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
-     */
-    private void processDuplicatesAndSetCheckPerson(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
-        if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicenseCheckPerson(responseVoList);
-        } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForContaCheckPerson(responseVoList);
-        } else {
-            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestIdCheckPerson(responseVoList);
-        }
-    }
-
 
     /**
      * 去重,用于查验改派信息

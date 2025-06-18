@@ -818,7 +818,7 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">
@@ -833,16 +833,19 @@
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
                 AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND MAN_RESULT_TOTAL IS NOT NULL
                 AND MANIFEST_ID is not null
                 AND ENTRY_ID is not null
@@ -1312,6 +1315,9 @@
             </if>
             <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
                 AND CM_CONTA_ID IS NOT NULL
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
             </if>
             AND I_E_FLAG = #{dto.flag}
             AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
