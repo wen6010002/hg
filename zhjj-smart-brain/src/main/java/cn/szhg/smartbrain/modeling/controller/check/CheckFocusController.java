@@ -110,9 +110,9 @@ public class CheckFocusController {
      * 查验集中度总览页-查验审批分布
      * @return
      */
-//    @PostMapping ("/queryCheckFocusInsApproval")
-//    public ResponseEntity<CheckCustomInformationVo> queryCheckFocusInsApproval(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-//        return ResponseEntity.ok(checkFocusService.queryCheckFocusInsApproval(checkDetailRequestDto));
-//    }
+    @PostMapping ("/queryCheckFocusInsApproval")
+    public ResponseEntity<List<CheckInsApprovalVo> > queryCheckFocusInsApproval(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(checkFocusService.queryCheckFocusInsApproval(checkDetailRequestDto));
+    }
 }
 

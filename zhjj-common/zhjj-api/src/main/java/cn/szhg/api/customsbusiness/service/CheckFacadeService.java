@@ -33,6 +33,12 @@ public interface CheckFacadeService {
      */
     List<HeadManifestExam>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
 
+
+    /**
+     * 货运查验审批分布详情数据
+     */
+    List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto);
+
     /**
      * 连续跟科详情页
      * @return

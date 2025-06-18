@@ -115,6 +115,56 @@
             ) t2 on t1.INSPECTION_RECORD_NO = t2.INSPECTION_RECORD_NO
     </sql>
 
+    <sql id="CheckFocusDetail5316">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            CM_CONTA_ID AS contaId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CASE
+                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                ELSE MAN_RESULT_TOTAL
+                END AS checkResult
+        FROM
+            head_manifest_exam t1
+            GLOBAL RIGHT JOIN
+        (SELECT agent_name AS AGENT_NAME, agent_vt_code
+         FROM mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
+         WHERE agent_vt_code = #{dto.entityName}) t2
+        ON t1.AGENT_NAME = t2.AGENT_NAME
+    </sql>
+
+    <sql id="CheckFocusDetail">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            CM_CONTA_ID AS contaId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CASE
+                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                ELSE MAN_RESULT_TOTAL
+                END AS checkResult
+        FROM head_manifest_exam
+    </sql>
+
 
     <select id="selectPersonName" resultType="java.lang.Integer">
         select count(distinct ENTRY_ID) from gbase.head_manifest_exam
@@ -160,31 +210,7 @@
     </select>
 
     <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT DISTINCT
-            ENTRY_ID AS entryId,
-            MANIFEST_ID AS manifestId,
-            CM_CONTA_ID AS contaId,
-            INSPECTION_RECORD_NO AS inspectionRecordNo,
-            TRAF_MODE_CN AS trafModeCn,
-            ASSIGN_DEPT_NAME AS assignDeptName,
-            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
-            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
-            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
-            VE_LICENSE_NO_FULL AS veLicense,
-            CASE
-                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
-                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
-                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
-                ELSE MAN_RESULT_TOTAL
-                END AS checkResult
-        FROM
-            head_manifest_exam t1
-            GLOBAL RIGHT JOIN
-        (SELECT agent_name AS AGENT_NAME, agent_vt_code
-         FROM mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
-         WHERE agent_vt_code = #{dto.entityName}) t2
-        ON t1.AGENT_NAME = t2.AGENT_NAME
+        <include refid="CheckFocusDetail5316"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
                 AND ${dto.entityType} = #{dto.entityName}
@@ -203,25 +229,7 @@
 
 
     <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
-        SELECT DISTINCT
-        ENTRY_ID AS entryId,
-        MANIFEST_ID AS manifestId,
-        CM_CONTA_ID AS contaId,
-        INSPECTION_RECORD_NO AS inspectionRecordNo,
-        TRAF_MODE_CN AS trafModeCn,
-        ASSIGN_DEPT_NAME AS assignDeptName,
-        concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
-        concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
-        concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-        toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
-        VE_LICENSE_NO_FULL AS veLicense,
-        CASE
-        WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
-        WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
-        WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
-        ELSE MAN_RESULT_TOTAL
-        END AS checkResult
-        FROM head_manifest_exam
+        <include refid="CheckFocusDetail"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
                 AND ${dto.entityType} = #{dto.entityName}
@@ -1270,6 +1278,48 @@
             </if>
         </where>
         order by MAC_ASSISTANCE_TIME desc
+    </select>
+    <select id="selectCheckFocusInsApproval5316"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail5316"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+                AND VE_LICENSE_NO_FULL IS NOT NULL
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+                AND CM_CONTA_ID IS NOT NULL
+            </if>
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND CM_MODIFIER != 'system'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+        </where>
+    </select>
+    <select id="selectCheckFocusInsApproval"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+                AND VE_LICENSE_NO_FULL IS NOT NULL
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+                AND CM_CONTA_ID IS NOT NULL
+            </if>
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND CM_MODIFIER != 'system'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+        </where>
     </select>
 
 </mapper>

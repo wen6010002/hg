@@ -33,4 +33,6 @@ public interface CheckFocusService {
     CheckCustomInformationVo queryCheckFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto);
 
     CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto);
+
+    List<CheckInsApprovalVo>  queryCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto);
 }

@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import lombok.extern.slf4j.Slf4j;
 
@@ -55,6 +56,58 @@ public class CheckStatisticsUtils {
                                 }
                         )
                 ));
+    }
+
+
+    /**
+     * 根据查验审批分布数据分组统计查验次数
+     *
+     * @param list 查验详情数据列表
+     * @return 分组统计结果
+     */
+    public  static Map<String, CheckInsApprovalVo> groupAndApprovalCount(List<CheckDetailResponseVo> list) {
+
+        // 按关区和科室分组，统计唯一 onlyKey 数量
+        Map<String, Integer> customsDeptKeyCount = list.stream()
+                .collect(Collectors.groupingBy(
+                        vo -> vo.getCmCheckCustomsCode() + "-" + vo.getManChkDeptName(),
+                        Collectors.collectingAndThen(
+                                Collectors.mapping(CheckDetailResponseVo::getOnlyKey, Collectors.toSet()),
+                                CountdSet -> CountdSet.size()
+                        )
+                ));
+
+        // 按关区、科室和人员分组，统计唯一 onlyKey 数量
+        Map<String, CheckInsApprovalVo> result = list.stream()
+                .collect(Collectors.groupingBy(
+                        vo -> vo.getCmCheckCustomsCode() + "-" + vo.getManChkDeptName() + "-" + vo.getOnlyPerson(),
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                grouped -> {
+                                    // 统计全部唯一 onlyKey 数量
+                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                            .map(CheckDetailResponseVo::getOnlyKey)
+                                            .distinct()
+                                            .count());
+                                    // 获取关区和科室的唯一 onlyKey 数量
+                                    String customsDeptKey = grouped.get(0).getCmCheckCustomsCode() + "-" + grouped.get(0).getManChkDeptName();
+                                    Integer totalCheckCount = customsDeptKeyCount.get(customsDeptKey);
+
+                                    // 计算比例
+                                    double ratio = (double) checkCount / totalCheckCount;
+
+                                    // 构建结果对象
+                                    CheckInsApprovalVo vo = new CheckInsApprovalVo();
+                                    vo.setDeptName(grouped.get(0).getCmCheckCustomsCode() + "-" + grouped.get(0).getManChkDeptName());
+                                    vo.setCheckPerson(grouped.get(0).getOnlyPerson());
+                                    vo.setCheckCount(checkCount);
+                                    vo.setRatio(ratio);
+                                    return vo;
+                                }
+                        )
+                ));
+
+        return result;
     }
 
     /**
