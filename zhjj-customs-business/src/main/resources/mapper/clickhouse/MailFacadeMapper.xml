@@ -18,6 +18,7 @@
         WHERE MAIL_OBJECT= #{dto.entityName}
           AND D_PORT= #{dto.customsCode}
           AND I_E_FLAG= #{dto.flag}
+          AND OPERATE_USER_DEPT_1 = #{dto.deptName}
           AND CHECK_DATE between #{dto.startTime}  AND #{dto.endTime}
           AND CHECK_ID IS NOT NULL
     </select>
@@ -32,6 +33,7 @@
             where MAIL_OBJECT= #{dto.entityName}
               AND D_PORT= #{dto.customsCode}
               AND I_E_FLAG= #{dto.flag}
+              AND OPERATE_USER_DEPT_1 = #{dto.deptName}
               AND CHECK_DATE between #{dto.startTime} AND #{dto.entityName}
         )
 
