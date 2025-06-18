@@ -1119,7 +1119,7 @@
         SELECT * from (
             <include refid="baseManCheckFields"/>
         <where>
-            ENTRY_ID  global IN (SELECT ENTRY_ID FROM head_manifest_exam_selected)
+            ENTRY_ID  global IN (SELECT distinct ENTRY_ID FROM head_manifest_exam_selected)
             AND MAN_RESULT_TOTAL IS NOT NULL
             AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
             AND CF_CHECK_TYPE LIKE '1%'
@@ -1135,18 +1135,18 @@
         with head_manifest_exam_selected as
         (<include refid="baseManCheckFields"/>
         <where>
-            MAN_RESULT_TOTAL is not null
+            MAN_RESULT_TOTAL IS NOT NULL
             AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
             AND CF_CHECK_TYPE LIKE '1%'
             <include refid="baseManCheckConditions"/>
         </where>
         order by I_E_DATE desc)
-        SELECT * from (
-        select
+        SELECT * FROM (
+        SELECT
         ENTRY_ID,CODE_TS,G_NAME
-        from list
+        FROM list
         <where>
-            ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected )
+            ENTRY_ID GLOBAL IN (SELECT DISTINCT ENTRY_ID FROM head_manifest_exam_selected )
             <if test="dto.codeTs != null and dto.codeTs != ''">
                 AND CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
             </if>
@@ -1155,7 +1155,7 @@
             </if>
         </where>
         )t1
-        GLOBAL right join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID
+        GLOBAL RIGHT JOIN head_manifest_exam_selected t2 ON t1.ENTRY_ID=t2.ENTRY_ID
     </select>
 
     <resultMap id="SearchMachine" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
@@ -1166,14 +1166,14 @@
         <result property="tradeName" column="TRADE_NAME"/>
         <result property="ownerName" column="OWNER_NAME"/>
         <result property="flag" column="I_E_FLAG"/>
-        <result property="iEPort" column="I_E_PORT_CN"/>
-        <result property="dutyDept" column="DEPT"/>
+        <result property="iEPort" column="I_E_PORT"/>
+        <result property="dutyDept" column="DUTY_DEPT"/>
         <result property="remark" column="REMARK"/>
         <result property="checkChiefNotes" column="CHECK_CHIEF_NOTES"/>
         <result property="checkResult" column="CHECK_RESULT"/>
         <result property="macProcIdea" column="MAN_PROC_IDEA"/>
-        <result property="manChkPersonFirst" column="CHECK_PERSON1"/>
-        <result property="manChkPersonSecond" column="CHECK_PERSON2"/>
+        <result property="macChkPersonFirst" column="CHECK_PERSON1"/>
+        <result property="macChkPersonSecond" column="CHECK_PERSON2"/>
         <result property="chief" column="CHIEF"/>
         <result property="macCheckDate" column="MAC_ASSISTANCE_TIME"/>
         <result property="checkFirstResult" column="CHECK_FIRST_RESULT"/>
@@ -1190,11 +1190,8 @@
             TRADE_NAME,
             OWNER_NAME,
             I_E_FLAG,
-            I_E_PORT_CN,
-            CASE WHEN ASSIGN_DEPT_NAME IS NOT NULL
-                THEN ASSIGN_DEPT_NAME
-                 ELSE DUTY_DEPT
-                END AS DEPT,
+            I_E_PORT,
+            DUTY_DEPT,
             REMARK,
             CHECK_CHIEF_NOTES,
             case when CHECK_RESULT = '0' then '未见异常'
@@ -1245,7 +1242,13 @@
                 AND OWNER_NAME LIKE CONCAT('%', #{dto.ownerName}, '%')
             </if>
             <if test="dto.chief!=null and dto.chief!=''">
-                AND APE_PERSON_ID like concat('%',#{dto.chief})
+                AND (APE_PERSON_ID LIKE concat('%', #{dto.chief}, '%') OR APE_PERSON_NAME LIKE concat('%', #{dto.chief}, '%'))
+            </if>
+            <if test="dto.macChkPersonFirst!=null and dto.macChkPersonFirst!=''">
+                AND CHECK_PERSON1_CODE LIKE CONCAT('%', #{dto.macChkPersonFirst}, '%')
+            </if>
+            <if test="dto.macChkPersonSecond!=null and dto.macChkPersonSecond!=''">
+                AND CHECK_PERSON2_CODE LIKE CONCAT('%', #{dto.macChkPersonSecond}, '%')
             </if>
             <if test="dto.macCheckResult!=null and dto.macCheckResult!=''">
                 and CHECK_RESULT=#{dto.macCheckResult}
@@ -1257,7 +1260,7 @@
                 and CHECK_SECOND_RESULT=#{dto.checkResultSecond}
             </if>
             <if test="dto.checkResult!=null and dto.checkResult!=''">
-                and CHECK_CHIEF_RESULT=#{dto.checkResult}
+                and CHECK_CHIEF_RESULT= #{dto.checkResult}
             </if>
             <if test="dto.checkChiefNotes!=null and dto.checkChiefNotes!=''">
                 and CHECK_CHIEF_NOTES like concat('%',#{dto.checkChiefNotes},'%')

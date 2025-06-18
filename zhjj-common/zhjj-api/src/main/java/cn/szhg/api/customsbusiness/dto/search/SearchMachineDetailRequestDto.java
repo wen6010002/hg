@@ -5,10 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchMachineDetailRequestDto {
+public class SearchMachineDetailRequestDto implements Serializable {
 
     /** 报关单号 */
     private String entryId;
@@ -28,11 +30,11 @@ public class SearchMachineDetailRequestDto {
     /** 货主单位 */
     private String ownerName;
 
-    /**初审人*///todo 不确定字段对应
-    private String manChkPersonFirst;
+    /**初审人*/
+    private String macChkPersonFirst;
 
-    /** 复审人*///todo 不确定字段对应
-    private String manChkPersonSecond;
+    /** 复审人*/
+    private String macChkPersonSecond;
 
     /** 审批科长*/
     private String chief;
@@ -40,13 +42,13 @@ public class SearchMachineDetailRequestDto {
     /** 机检查验结果 */
     private String macCheckResult;
 
-    /**初审结果*///todo 不确定字段对应
+    /**初审结果*/
     private String checkResultFirst;
 
-    /** 复审结果*///todo 不确定字段对应
+    /** 复审结果*/
     private String checkResultSecond;
 
-    /** 审批结果*///todo 不确定字段对应
+    /** 审批结果*/
     private String checkResult;
 
     /** 机检查验记录 */

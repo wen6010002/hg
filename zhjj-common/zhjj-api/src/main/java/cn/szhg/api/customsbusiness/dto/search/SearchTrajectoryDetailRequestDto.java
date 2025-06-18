@@ -5,11 +5,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchTrajectoryDetailRequestDto {
-    /**关区名称*///todo 不确定
+public class SearchTrajectoryDetailRequestDto implements Serializable {
+    /**通关区域*/
     private  String locationName;
 
     /** 通关开始时间 */
@@ -18,7 +20,7 @@ public class SearchTrajectoryDetailRequestDto {
     /** 通关结束时间 */
     private String endTime;
 
-    /**通关区域*/// 和上面不确定哪个是哪个
+    /**关区名称*/
     private String customsName;
 
     /**进出境标志*/
