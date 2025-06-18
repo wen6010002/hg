@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureTransactionMapper">
 
-    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity" id="TransactionInfoResult">
+    <resultMap type="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity" id="TransactionInfoResult">
         <result property="id" column="id"/>
         <result property="feedbackUnit" column="feedback_unit"/>
         <result property="name" column="name"/>
@@ -262,7 +262,7 @@
     </select>
 
     <!--    分页查询-单笔大金额-->
-    <select id="pageQuerySingleLargeAmount" parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+    <select id="pageQuerySingleLargeAmount" parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionLargeAmountVO">
         SELECT DISTINCT treasure_transaction.id,
         treasure_transaction.`name`,
@@ -416,7 +416,7 @@
 
 
     <!-- 分页查询-时段大金额 -->
-    <select id="pageQueryMultipleLargeAmount" parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+    <select id="pageQueryMultipleLargeAmount" parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionLargeAmountVO">
         SELECT
         -- 计算交易时间段开始
@@ -561,7 +561,7 @@
 
 <!--            收支汇总(理财)-列表查询-查询收入支出(理财)数据-含有|只有|没有理财-->
     <select id="selectQueryRevenueExpenseWithFinanceSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CONCAT(
@@ -644,7 +644,7 @@
 
     <!--    收支汇总(理财)-列表查询-查询收入支出(理财)数据-并有理财-->
     <select id="selectQueryRevenueExpenseWithFinanceBothSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT all_tmp.* FROM (
         SELECT
@@ -775,7 +775,7 @@
 
     <!--    收支汇总(理财)-饼图-查询收入支出(理财)数据-饼图 -->
     <select id="selectQueryRevenueExpenseWithFinanceSummaryPieChart"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CASE
@@ -826,7 +826,7 @@
 
     <!--    收支汇总(理财)-饼图-查询收入支出(理财)数据-饼图-收入有划分 -->
     <select id="selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CASE
@@ -887,7 +887,7 @@
     </select>
     <!--    收支汇总(理财)-分页查询-查询收入支出(理财)数据分页数据-->
     <select id="pageQueryRevenueExpenseWithFinanceSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultMap="TransactionInfoResult">
         <include refid="selectTransactionInfoAndRelationVo"/>
         <if test="entity.caseId != null and entity.caseId != ''">
@@ -944,7 +944,7 @@
 
     <!--    收支汇总(现金)-列表查询-查询收入支出(现金)数据-含有|只有|没有现金-->
     <select id="selectQueryRevenueExpenseWithCashSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CONCAT(
@@ -1021,7 +1021,7 @@
     </select>
     <!--    收支汇总(现金)-列表查询-查询收入支出(现金)数据-并有现金-->
     <select id="selectQueryRevenueExpenseWithCashBothSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT all_tmp.* FROM (
         SELECT
@@ -1152,7 +1152,7 @@
 
     <!--    收支汇总(现金)-饼图-查询收入支出(现金)数据-饼图 -->
     <select id="selectQueryRevenueExpenseWithCashSummaryPieChart"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CASE
@@ -1203,7 +1203,7 @@
 
     <!--    收支汇总(现金)-饼图-查询收入支出(现金)数据-饼图-收入有划分 -->
     <select id="selectQueryRevenueExpenseWithCashSummaryPieChartWithIncome"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
         CASE
@@ -1264,7 +1264,7 @@
     </select>
     <!--    收支汇总(现金)-分页查询-查询收入支出(现金)数据分页数据-->
     <select id="pageQueryRevenueExpenseWithCashSummary"
-            parameterType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity"
+            parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultMap="TransactionInfoResult">
         <include refid="selectTransactionInfoAndRelationVo"/>
         <if test="entity.caseId != null and entity.caseId != ''">
@@ -2146,7 +2146,7 @@
 
     </select>
 <!--    -->
-    <select id="pageQueryCash" resultType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity">
+    <select id="pageQueryCash" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         SELECT
         *
         FROM
@@ -2172,7 +2172,7 @@
             ${noWrapper}
         </if>
     </select>
-    <select id="selectByFileId" resultType="cn.szhg.tduck.treasure.entity.TreasureTransactionEntity">
+    <select id="selectByFileId" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         SELECT
         *
         FROM

@@ -1,7 +1,7 @@
 package cn.szhg.tduck.treasure.vo;
 
 import cn.hutool.core.date.DatePattern;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableField;

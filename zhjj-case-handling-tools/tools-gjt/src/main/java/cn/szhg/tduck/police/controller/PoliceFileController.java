@@ -2,8 +2,7 @@ package cn.szhg.tduck.police.controller;
 
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.police.service.PoliceCenusService;
-import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
-import org.apache.xmlbeans.impl.xb.xsdschema.ListDocument;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

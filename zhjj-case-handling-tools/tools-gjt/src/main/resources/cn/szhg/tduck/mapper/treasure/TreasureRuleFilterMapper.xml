@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureRuleFilterMapper">
 
-    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity" id="TreasureRuleFilterResult">
+    <resultMap type="cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity" id="TreasureRuleFilterResult">
 
         <result property="id" column="id"/>
         <result property="createTime" column="create_time"/>
@@ -94,7 +94,7 @@
             treasure_rule_filter
     </sql>
 
-    <select id="selectTreasureRuleFilterList" parameterType="cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity"
+    <select id="selectTreasureRuleFilterList" parameterType="cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity"
             resultMap="TreasureRuleFilterResult">
         <include refid="selectTreasureRuleFilterVo"/>
         <where>

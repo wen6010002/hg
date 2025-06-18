@@ -7,7 +7,7 @@ import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 

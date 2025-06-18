@@ -1,7 +1,7 @@
 package cn.szhg.tduck.treasure.service;
 
 
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.vo.RuleFilterVO;
 import com.baomidou.mybatisplus.extension.service.IService;

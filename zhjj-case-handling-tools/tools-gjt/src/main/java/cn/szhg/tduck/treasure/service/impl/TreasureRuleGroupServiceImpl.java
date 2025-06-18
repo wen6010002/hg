@@ -2,7 +2,7 @@ package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileGroupStatusEnum;
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleGroupMapper;
 import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;

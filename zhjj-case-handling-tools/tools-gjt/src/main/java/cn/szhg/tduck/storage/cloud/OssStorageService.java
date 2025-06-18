@@ -16,7 +16,7 @@ import java.io.InputStream;
  * @author : smalljop
  * @since : 2018-10-18 13:57
  **/
-public abstract           class OssStorageService {
+public abstract class OssStorageService {
 
     /**
      * oss配置

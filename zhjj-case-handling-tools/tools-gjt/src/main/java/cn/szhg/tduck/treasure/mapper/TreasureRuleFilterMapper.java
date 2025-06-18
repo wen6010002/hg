@@ -1,6 +1,6 @@
 package cn.szhg.tduck.treasure.mapper;
 
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 

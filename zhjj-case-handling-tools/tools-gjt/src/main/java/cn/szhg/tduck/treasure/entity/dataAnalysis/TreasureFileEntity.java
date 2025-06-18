@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.entity;
+package cn.szhg.tduck.treasure.entity.dataAnalysis;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.util.ObjectUtil;

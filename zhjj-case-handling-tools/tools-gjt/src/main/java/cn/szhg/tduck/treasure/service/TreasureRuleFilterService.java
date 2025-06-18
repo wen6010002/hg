@@ -1,8 +1,8 @@
 package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 

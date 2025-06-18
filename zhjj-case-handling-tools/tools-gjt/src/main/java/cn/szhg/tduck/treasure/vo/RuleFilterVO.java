@@ -1,6 +1,6 @@
 package cn.szhg.tduck.treasure.vo;
 
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 
 import io.swagger.v3.oas.annotations.media.Schema;

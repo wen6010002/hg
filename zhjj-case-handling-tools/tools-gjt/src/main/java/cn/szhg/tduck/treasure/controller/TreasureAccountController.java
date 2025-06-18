@@ -10,7 +10,7 @@ import cn.szhg.tduck.framework.excel.util.RunExcelUtils;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
-import cn.szhg.tduck.treasure.entity.TreasureAccountEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

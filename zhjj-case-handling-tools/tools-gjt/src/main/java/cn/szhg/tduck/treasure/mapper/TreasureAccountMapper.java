@@ -1,6 +1,6 @@
 package cn.szhg.tduck.treasure.mapper;
 
-import cn.szhg.tduck.treasure.entity.TreasureAccountEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import org.apache.ibatis.annotations.Param;

@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.entity;
+package cn.szhg.tduck.treasure.entity.manage;
 
 import cn.szhg.tduck.common.entity.TreasureBaseEntity;
 import cn.szhg.tduck.framework.excel.annotation.ExcelImport;

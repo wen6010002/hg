@@ -7,8 +7,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
-import cn.szhg.tduck.treasure.entity.TreasureAccountEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureAccountMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
@@ -58,17 +58,17 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
         return baseMapper.selectAllValidBlankBankAccount(caseId, anonymousName);
     }
 
-    /**
-     * 获取所有有效和不同的银行账号信息数据列表*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户名称
-     * @return 有效数据列表
-     */
-    @Override
-    public List<TreasureAccountEntity> selectAllValidAndDistinctBlankBankAccount(String caseId, String anonymousName) {
-        return baseMapper.selectAllValidAndDistinctBlankBankAccount(caseId, anonymousName);
-    }
+//    /**
+//     * 获取所有有效和不同的银行账号信息数据列表*
+//     *
+//     * @param caseId        专案id
+//     * @param anonymousName 匿名用户名称
+//     * @return 有效数据列表
+//     */
+//    @Override
+//    public List<TreasureAccountEntity> selectAllValidAndDistinctBlankBankAccount(String caseId, String anonymousName) {
+//        return baseMapper.selectAllValidAndDistinctBlankBankAccount(caseId, anonymousName);
+//    }
 
     /**
      * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
@@ -98,9 +98,9 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             currentTime = timer.interval();
             log.info("===>>数据补全-获取有效账号数据：{}，共耗时{}秒", accountList.size(), currentTime / 1000);
             accountList.clear();
-//      获取所有有效的银行账号信息数据列表
+            //      获取所有有效的银行账号信息数据列表
             accountList = selectAllValidBlankBankAccount(caseId, TreasureConstants.ANONYMOUS_USER_NAME);
-//            把有效且不同的信息表的账号数据存储到map
+            //            把有效且不同的信息表的账号数据存储到map
             Set<TreasureAccountEntity> validAndDistinctAccountSet = new HashSet<>();
             for (TreasureAccountEntity account : accountList) {
                 if (StrUtil.isNotBlank(account.getAccountNumber())) {

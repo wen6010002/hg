@@ -1,7 +1,7 @@
 package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.common.echart.EchartOption;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -388,7 +388,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @param caseId
      * @return
      */
-    List<TreasureTransactionEntity>  handleOtherDataToSalaryDataByZzh(String caseId,List<TreasureTransactionEntity> infoLists);
+    List<TreasureTransactionEntity> handleOtherDataToSalaryDataByZzh(String caseId,List<TreasureTransactionEntity> infoLists);
 
 
     /**

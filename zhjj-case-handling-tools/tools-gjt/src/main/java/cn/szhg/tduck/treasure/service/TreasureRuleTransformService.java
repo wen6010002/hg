@@ -1,6 +1,6 @@
 package cn.szhg.tduck.treasure.service;
 
-import cn.szhg.tduck.treasure.entity.TreasureRuleTransformEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 

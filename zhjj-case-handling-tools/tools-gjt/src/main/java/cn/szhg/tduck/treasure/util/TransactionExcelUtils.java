@@ -6,8 +6,8 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
-import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.github.pjfanning.xlsx.StreamingReader;
 
 import lombok.extern.slf4j.Slf4j;
@@ -76,6 +76,39 @@ public class TransactionExcelUtils {
 
     private static final DataFormatter FORMATTER = new DataFormatter();
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+
+
+
+    /**
+     * 已知表头行读取表头
+     * @param excelHeadMap
+     * @param rowHead
+     * @return
+     */
+    public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
+        if (ObjectUtil.isNotNull(rowHead)) {
+            //列数
+            Cell cell;
+            if (ObjectUtil.isNotNull(rowHead.getFirstCellNum())) {
+                for (int j = rowHead.getFirstCellNum(); j< rowHead.getLastCellNum(); j++) {
+                    cell = rowHead.getCell(j);
+                    if (ObjectUtil.isNotNull(cell)) {
+                        // 正则表达式,去除空白字符串、换行符、制表符
+                        String regex = "\\s*|\t|\r|\n";
+                        Pattern p = Pattern.compile(regex);
+                        Matcher m = p.matcher(cell.getStringCellValue());
+                        String tableHeadStr = m.replaceAll("");
+                        excelHeadMap.put(tableHeadStr, j);
+                    }
+                }
+            }
+            return excelHeadMap;
+        }
+        return null;
+    }
+
+
+
 
     /**
      * 获取IO流中的数据，组装成List<List<Object>>对象
@@ -344,66 +377,39 @@ public class TransactionExcelUtils {
         return null;
     }
 
-    public static Map<String, Integer> getExcelHeadMap1(Workbook work,String fileName,int sheetNum) throws IOException{
-        Map<String, Integer> excelHeadMap = new HashMap<>(16);
+//    public static Map<String, Integer> getExcelHeadMap1(Workbook work,String fileName,int sheetNum) throws IOException{
+//        Map<String, Integer> excelHeadMap = new HashMap<>(16);
+//
+//        //创建Excel工作薄
+//        if (ObjectUtil.isNull(work)) {
+//            log.warn("getExcelHeadMap {}的Excel工作薄为空！", fileName);
+//            return excelHeadMap;
+//        }
+//        //遍历sheet
+//        Sheet sheet = work.getSheetAt(sheetNum);
+//        if (ObjectUtil.isNotNull(sheet)) {
+//
+//            //表头字段可能不在第一行中，怎么判断该行有几列
+//            int rowNumbers = sheet.getPhysicalNumberOfRows();
+//            //表头列
+//            Row rowHead=null;
+//
+//            //通过列数来判断是否为表头列
+//            for (int j = 0; j < rowNumbers; j++){
+//                //判断该行是否有特定的信息足以判断其为标头字段
+//                if (countNonEmptyCells(sheet.getRow(j))>=7){
+//                    rowHead=sheet.getRow(j);
+//                    break;
+//                }
+//
+//            }
+//            excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
+//            if (excelHeadMap != null) return excelHeadMap;
+//        }
+//
+//        return null;
+//    }
 
-        //创建Excel工作薄
-        if (ObjectUtil.isNull(work)) {
-            log.warn("getExcelHeadMap {}的Excel工作薄为空！", fileName);
-            return excelHeadMap;
-        }
-        //遍历sheet
-        Sheet sheet = work.getSheetAt(sheetNum);
-        if (ObjectUtil.isNotNull(sheet)) {
-
-            //表头字段可能不在第一行中，怎么判断该行有几列
-            int rowNumbers = sheet.getPhysicalNumberOfRows();
-            //表头列
-            Row rowHead=null;
-
-            //通过列数来判断是否为表头列
-            for (int j = 0; j < rowNumbers; j++){
-                //判断该行是否有特定的信息足以判断其为标头字段
-                if (countNonEmptyCells(sheet.getRow(j))>=7){
-                    rowHead=sheet.getRow(j);
-                    break;
-                }
-
-            }
-            excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-            if (excelHeadMap != null) return excelHeadMap;
-        }
-
-        return null;
-    }
-
-    /**
-     * 已知表头行读取表头
-     * @param excelHeadMap
-     * @param rowHead
-     * @return
-     */
-    public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
-        if (ObjectUtil.isNotNull(rowHead)) {
-            //列数
-            Cell cell;
-            if (ObjectUtil.isNotNull(rowHead.getFirstCellNum())) {
-                for (int j = rowHead.getFirstCellNum(); j< rowHead.getLastCellNum(); j++) {
-                    cell = rowHead.getCell(j);
-                    if (ObjectUtil.isNotNull(cell)) {
-                        // 正则表达式,去除空白字符串、换行符、制表符
-                        String regex = "\\s*|\t|\r|\n";
-                        Pattern p = Pattern.compile(regex);
-                        Matcher m = p.matcher(cell.getStringCellValue());
-                        String tableHeadStr = m.replaceAll("");
-                        excelHeadMap.put(tableHeadStr, j);
-                    }
-                }
-            }
-            return excelHeadMap;
-        }
-        return null;
-    }
 
 
     /**

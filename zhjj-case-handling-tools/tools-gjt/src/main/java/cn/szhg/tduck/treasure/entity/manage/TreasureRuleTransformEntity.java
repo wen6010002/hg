@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.entity;
+package cn.szhg.tduck.treasure.entity.manage;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -55,6 +55,7 @@ public class TreasureRuleTransformEntity extends TreasureBaseEntity<TreasureRule
     @Schema(description = "备注")
     private String remarks;
 
+    @SuppressWarnings("unchecked")
     public Map<String, String> getRuleDict() {
         Map<String, String> ruleDict = JsonUtils.jsonToObj(this.getRule(), Map.class);
         if (CollUtil.isNotEmpty(ruleDict)) {

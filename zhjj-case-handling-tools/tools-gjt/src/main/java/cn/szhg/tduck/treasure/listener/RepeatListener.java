@@ -6,7 +6,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
-import cn.szhg.tduck.common.util.SecurityUtils;
 
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
@@ -14,8 +13,8 @@ import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
-import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
 import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.vo.RepeatVo;
@@ -51,16 +50,9 @@ public class RepeatListener {
     @Autowired
     private TreasureTransactionService transactionInfoService;
 
-    @Autowired
-    private TreasureRuleFilterService treasureRuleFilterService;
 
     @Autowired
     private KeyDatesService keyDatesService;
-
-    @Autowired
-    private TreasureAccountService treasureAccountService;
-    @Autowired
-    private TreasureTransactionService treasureTransactionService;
 
     @Resource(name="asyncExecutor")
     private Executor asyncExecutor;
@@ -70,6 +62,7 @@ public class RepeatListener {
 
 
 
+    @SuppressWarnings("unchecked")
     public void handleEvent(RepeatDto repeatDto) {
        if (ObjectUtil.isNull(repeatDto)){
            return;
@@ -81,9 +74,8 @@ public class RepeatListener {
            //先存入数据库
            saveData(caseId, fileId, infoList);
            caffeineUtils.put(fileId + "_status", 70);
-
+           // 缓存插入数据的全局时间
            Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
-           System.out.println("-------------------------------------------");
            if (ObjectUtil.isNotNull(map)&&map.containsKey(fileId)) {
                TimeDto timeDto = map.get(fileId);
                if (ObjectUtil.isNotNull(timeDto)) {
@@ -92,22 +84,9 @@ public class RepeatListener {
                }
 
            }
-           System.out.println("+++++++++++++++++++++++++++++++++++++++++++");
        }, asyncExecutor).thenRun(()-> {
-           System.out.println("/////////////////////////////////////////////////////////");
-
-
-           System.out.println("=====================================================================");
-
-//               TimeDto timeDto = map.get(fileId);
-//               if (ObjectUtil.isNull(timeDto)) { return;}
-//               LocalDateTime createTime1 = timeDto.getCreateTime1();
-//               for (String id: map.keySet()) {
-//                   if (!map.get(id).getSuccess()){
-//                   map.get(id).getCreateTime1().isBefore(createTime1)
-//                       return;
-//                   }
-//               }
+           System.out.println("更新文件数据");
+                // todo 为什么要进行数据重复处理
                duplicateWithSql(caseId, fileId, infoList);
                caffeineUtils.put(fileId + "_status", 100);
                //删除缓存中fileId
@@ -119,11 +98,11 @@ public class RepeatListener {
 
                TreasureFileEntity file = treasureFileService.getById(fileId);
                if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode())&&!file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())){
-                   String remark="提取成功";
+                   String remark = "提取成功";
                    if(ObjectUtil.isNotNull(caffeineUtils.get("transform"+fileId))){
                        Map<String,String> map1 = caffeineUtils.get("transform" + fileId, Map.class);
                        for (String s : map1.keySet()) {
-                           remark=remark+";表中的"+s+"改成"+map1.get(s);
+                           remark = remark + ";表中的"+s+"改成"+map1.get(s);
                        }
                    }
                    file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
@@ -146,13 +125,13 @@ public class RepeatListener {
      */
     public void duplicateWithSql(String caseId, String fileId,
                                   List<TreasureTransactionEntity> infoList) {
-        // todo start
+        // 获取所有的文件数据
         TreasureFileEntity treasureFile = treasureFileMapper.selectById(fileId);
-        //重复数据
-        List<TreasureTransactionEntity> repeatList = new ArrayList<>();
+        // 重复数据
         List<RepeatVo> repeatInfoList = new ArrayList<>();
         // 获取重复数据map
-        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap = getTreasureTransactionEntityListMap(fileId,caseId, infoList, repeatList);
+        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap =
+                getTreasureTransactionEntityListMap(fileId,caseId,infoList);
 
         //构造返回值
         if (ObjectUtil.isNotNull(repeatMap)&& !repeatMap.isEmpty()) {
@@ -164,97 +143,81 @@ public class RepeatListener {
                 repeatVo.setChildren(value);
                 repeatInfoList.add(repeatVo);
             });
-            //存在缓存里面
+            //将重复数据存在缓存里面
             caffeineUtils.put(fileId, repeatInfoList);
+            // 设置状态为 【异表数据重复】
             treasureFile.setStatus(TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
             treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
             treasureFileService.updateById(treasureFile);
-
         }
 
     }
-//
-//    //数据去重函数
-//    public Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> getTreasureTransactionEntityListMap(String fileId,String caseId, List<TreasureTransactionEntity> infoList, List<TreasureTransactionEntity> repeatList) {
-//        //判断
-//        if(ObjectUtil.isNull(infoList)||infoList.isEmpty()){
-//            return null;
-//        }
-//
-//        // 定义格式化器，保留毫秒部分
-//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-//        // 将 LocalDateTime 转换为字符串
-//        String formattedDateTime = infoList.get(0).getCreateTime1().format(formatter);
-//
-//        //  获取属于该专案的流水数据哈希列表
-//        Set<Long> hashMixSet = transactionInfoService.selectHashMixValueListByFileIdAndCreateTime(caseId,fileId,formattedDateTime);
-//        Set<Long> hashHfSet = transactionInfoService.selectHashHfValueListByFileIdAndCreateTime(caseId,fileId,formattedDateTime);
-//
-//        //todo 去重判断
-//        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap = new HashMap<>();
-//        //列表中的数据
-//        Iterator<TreasureTransactionEntity> iterator = infoList.iterator();
-//
-//        while (iterator.hasNext()) {
-//            TreasureTransactionEntity element = iterator.next();
-//            /* 根据具体条件判断是否删除元素 */
-//            if (hashMixSet.contains(element.getHashMix()) && hashHfSet.contains(element.getHashHf())) {
-//                //将重复的数据放在repeatList中不应该将其删除
-//                repeatList.add(element);
-//                List<TreasureTransactionEntity> treasureTransactionEntities = transactionInfoService.selectByHashMixAndHashHf(element.getHashMix(), element.getHashHf(), caseId);
-//                treasureTransactionEntities=treasureTransactionEntities.stream().filter(item-> !StrUtil.equals(item.getSourceId(),fileId)).collect(Collectors.toList());
-//                for (TreasureTransactionEntity treasureTransactionEntity : treasureTransactionEntities) {
-//                    if (!repeatMap.containsKey(treasureTransactionEntity)) {
-//                        List<TreasureTransactionEntity> list = new ArrayList<>();
-//                        list.add(element);
-//                        repeatMap.put(treasureTransactionEntity, list);
-//                    } else {
-//                        repeatMap.get(treasureTransactionEntity).add(element);
-//                    }
-//                }
-//            } else {
-//                hashMixSet.add(element.getHashMix());
-//                hashHfSet.add(element.getHashHf());
-//            }
-//        }
-//        return repeatMap;
-//    }
 
-    // 数据去重函数
-    public Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> getTreasureTransactionEntityListMap(String fileId, String caseId, List<TreasureTransactionEntity> infoList, List<TreasureTransactionEntity> repeatList) {
+
+    /**
+     * 数据去重函数
+     * 本函数的目的是在给定的交易信息列表中找出重复的交易信息，并将它们映射到一个Map中 ，key为 参考数据，value为重复数据
+     * 重复的判断依据是交易的混合哈希和哈希本身，如果这两者相同，则认为是重复的交易
+     *
+     * @param fileId 文件ID，用于标识数据来源
+     * @param caseId 案件ID，用于限定查询范围
+     * @param infoList 待处理的交易信息列表
+     * @return 返回一个Map，键是原始交易信息，值是与之重复的交易信息列表
+     */
+    public Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> getTreasureTransactionEntityListMap(
+            String fileId,
+            String caseId,
+            List<TreasureTransactionEntity> infoList)
+    {
         // 判断
         if (ObjectUtil.isNull(infoList) || infoList.isEmpty()) {
             return Collections.emptyMap(); // 返回空Map而不是null
         }
-
-        // 定义格式化器，保留毫秒部分
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-//        // 将 LocalDateTime 转换为字符串
-
-
-        // 去重判断
+        System.out.println("1111111111111111111111111111");
+        System.out.println(infoList.getFirst().getCreateTime1());
         Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap = new HashMap<>();
-//        Set<Long> hashMixSet = transactionInfoService.selectHashMixValueListByFileIdAndCreateTime(caseId,fileId,formattedDateTime);
-//        Set<Long> hashHfSet = transactionInfoService.selectHashHfValueListByFileIdAndCreateTime(caseId,fileId,formattedDateTime);
 
-        //将数据库中的list全部查找出来
+        // 将数据库中入库时间在当前数据之前的的list全部查找出来
         LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
-        wrapper.le(TreasureTransactionEntity::getCreateTime1, infoList.get(0).getCreateTime1());
-        List<TreasureTransactionEntity>  transactionEntities=transactionInfoService.list(wrapper);
-        transactionEntities= transactionEntities.stream().filter(item -> !StrUtil.equals(item.getSourceId(), fileId)).collect(Collectors.toList());
-        // 获取属于该专案的流水数据哈希列表
-        Set<Long> hashMixSet= transactionEntities.stream().map(TreasureTransactionEntity::getHashMix).collect(Collectors.toSet());
-        Set<Long> hashHfSet= transactionEntities.stream().map(TreasureTransactionEntity::getHashHf).collect(Collectors.toSet());
-        Map<String,List<TreasureTransactionEntity>> res=new HashMap<>();
-        transactionEntities.stream().forEach(item->{
-            String key=item.getHashMix()+"-"+item.getHashHf();
-            res.computeIfAbsent(key,k->new ArrayList<>()).add(item);
-        });
+        //这里只需要做异表不需要等于
+        wrapper.lt(TreasureTransactionEntity::getCreateTime1, infoList.getFirst().getCreateTime1());
+        wrapper.ne(TreasureTransactionEntity::getSourceId, fileId);
+        List<TreasureTransactionEntity>  transactionEntities = transactionInfoService.list(wrapper);
+       // transactionEntities = transactionEntities.stream().filter(item -> !StrUtil.equals(item.getSourceId(), fileId)).toList();
 
+        // 获取属于该专案的流水数据哈希列表
+//        Set<Long> hashMixSet= transactionEntities.stream().map(TreasureTransactionEntity::getHashMix).collect(Collectors.toSet());
+//        Set<Long> hashHfSet= transactionEntities.stream().map(TreasureTransactionEntity::getHashHf).collect(Collectors.toSet());
+//        Map<String,List<TreasureTransactionEntity>> res = new HashMap<>();
+//        // 将交易实体根据哈希值组合成映射，便于后续查重
+//        transactionEntities.forEach(item->{
+//            String key = item.getHashMix()+"-"+item.getHashHf();
+//            res.computeIfAbsent(key,k->new ArrayList<>()).add(item);
+//        });
+
+        // 获取属于该专案的流水数据哈希列表
+        Set<Long> hashMixSet = new HashSet<>();
+        Set<Long> hashHfSet = new HashSet<>();
+        Map<String, List<TreasureTransactionEntity>> res = new HashMap<>();
+
+        for (TreasureTransactionEntity item : transactionEntities) {
+            Long hashMix = item.getHashMix();
+            Long hashHf = item.getHashHf();
+
+            hashMixSet.add(hashMix);
+            hashHfSet.add(hashHf);
+
+            String key = hashMix + "-" + hashHf;
+            res.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
+        }
+
+
+        // 遍历输入的交易信息列表，进行去重处理
         for (TreasureTransactionEntity element : infoList) {
+            // 如果当前交易信息是重复的，则将其添加到结果映射中
             if (isDuplicate(element, hashMixSet, hashHfSet)) {
-                String key=element.getHashMix()+"-"+element.getHashHf();
+                String key= element.getHashMix()+"-"+element.getHashHf();
                 List<TreasureTransactionEntity> transactionEntities1 = res.get(key);
                 if (ObjectUtil.isNull(transactionEntities1)){
                     continue;
@@ -264,6 +227,7 @@ public class RepeatListener {
                 }
 
             } else {
+                // 如果当前交易信息不是重复的，则将其哈希值添加到已知哈希值集合中
                 hashMixSet.add(element.getHashMix());
                 hashHfSet.add(element.getHashHf());
             }
@@ -275,16 +239,6 @@ public class RepeatListener {
         return hashMixSet.contains(element.getHashMix()) && hashHfSet.contains(element.getHashHf());
     }
 
-//    private void handleDuplicateElement(TreasureTransactionEntity element, Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap, String caseId, String fileId) {
-//        List<TreasureTransactionEntity> treasureTransactionEntities = transactionInfoService.selectByHashMixAndHashHf(element.getHashMix(), element.getHashHf(), caseId)
-//                .stream()
-//                .filter(item -> !StrUtil.equals(item.getSourceId(), fileId))
-//                .collect(Collectors.toList());
-//
-//        for (TreasureTransactionEntity treasureTransactionEntity : treasureTransactionEntities) {
-//            repeatMap.computeIfAbsent(treasureTransactionEntity, k -> new ArrayList<>()).add(element);
-//        }
-//    }
 
 
     /**
@@ -293,7 +247,7 @@ public class RepeatListener {
      * @param fileId
      * @param infoList
      */
-    private void  saveData(String caseId, String fileId, List<TreasureTransactionEntity> infoList) {
+    private void saveData(String caseId, String fileId, List<TreasureTransactionEntity> infoList) {
 
         TreasureFileEntity treasureFile=treasureFileService.getById(fileId);
         if (CollUtil.isNotEmpty(infoList)) {

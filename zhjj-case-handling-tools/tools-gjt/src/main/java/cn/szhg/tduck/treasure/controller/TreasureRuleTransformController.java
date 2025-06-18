@@ -8,7 +8,7 @@ import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
-import cn.szhg.tduck.treasure.entity.TreasureRuleTransformEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 

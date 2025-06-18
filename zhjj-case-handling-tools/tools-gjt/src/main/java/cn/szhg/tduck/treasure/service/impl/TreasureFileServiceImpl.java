@@ -8,8 +8,7 @@ import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
-import cn.szhg.tduck.common.util.CaffeineUtils;
-import cn.szhg.tduck.common.util.SecurityUtils;
+import cn.szhg.tduck.common.util.*;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
@@ -20,6 +19,10 @@ import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.*;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.manage.FilterManager;
 import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleTransformMapper;
@@ -27,7 +30,9 @@ import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.util.AsyncRunProcessUtils;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.treasure.vo.RepeatVo;
+import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 
@@ -36,18 +41,17 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
+import org.springframework.aop.framework.AopContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -124,11 +128,79 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      * @param id       id
      * @param caseId   专案id
      * @param createBy createBy
-     * @return 删除结果
      */
     @Override
-    public boolean deleteFile(String id,@Param("caseId") String caseId, String createBy) {
-        return SqlHelper.retBool(baseMapper.deleteFile(id, caseId, createBy));
+    public void deleteFile(String id, @Param("caseId") String caseId, String createBy) {
+        baseMapper.deleteFile(id, caseId, createBy);
+    }
+
+    @Override
+    public Boolean deleteFileByFileIds(List<String> ids) {
+        // 获取当前对象的代理对象
+        TreasureFileServiceImpl proxy = (TreasureFileServiceImpl) AopContext.currentProxy();
+        for (String id : ids) {
+            // 查出所有的文件信息 进行过滤
+            List<TreasureFileEntity> fileLists = proxy.list().stream().filter(item -> item.getFileId().equals(id)).distinct().toList();
+            List<String> filePaths = proxy.list().stream().filter(item -> item.getFileId().equals(id)).map(TreasureFileEntity::getFilePath)
+                    .distinct().toList();
+            if (fileLists.isEmpty()){
+                TreasureFileEntity treasureFileEntity = proxy.getById(id);
+                //根据文件id删除对应的交易记录
+                transactionInfoService.deleteByFileId(id);
+                //逻辑删除文件
+                proxy.removeById(id);
+                //删除文件
+                OssStorageFactory.getStorageService().delete(treasureFileEntity.getFilePath());
+                proxy.deleteFile(id, null, null);
+            }else{
+                for (TreasureFileEntity fileList : fileLists) {
+                    //根据文件id删除对应的交易记录
+                    transactionInfoService.deleteByFileId(fileList.getId());
+                    //逻辑删除文件
+                    proxy.removeById(fileList.getId());
+                }
+                //删除文件
+                OssStorageFactory.getStorageService().delete(filePaths.get(0));
+                proxy.deleteFile(id, null, null);
+            }
+        }
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public Map<String, Long> countFile(String caseId) {
+        // todo 直接使用 sql查询出数量，不要全查后过滤
+        //上传文件数量
+        long uploadNum = this.list().stream().filter(i -> ObjectUtil.isNotNull(i.getCaseId()) && StrUtil.equals(i.getCaseId(),caseId))
+                .map(TreasureFileEntity::getFileId).distinct().count();
+
+        //已提取数量
+        long extractNum = 0;
+        List<String> fileIds = this.list().stream().filter(i -> ObjectUtil.isNotNull(i.getCaseId()) && i.getCaseId().equals(caseId)).map(TreasureFileEntity::getFileId).distinct().collect(Collectors.toList());
+        for (String fileId : fileIds) {
+
+            List<TreasureFileEntity> files = this.list().stream().filter(i->i.getFileId().equals(fileId)).collect(Collectors.toList());
+            boolean flag=true;
+            for (TreasureFileEntity file : files) {
+                if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())||file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())) {
+                    flag=false;
+                    break;
+                }
+            }
+            if (flag) {
+                extractNum++;
+            }
+        }
+        //上传文件数量
+        long repeatNum = this.list().stream().filter(i->ObjectUtil.isNotNull(i.getCaseId())&&StrUtil.equals(i.getCaseId(),caseId))
+                .filter(i->i.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())||i.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode()))
+                .distinct().count();
+
+        Map<String, Long> resultMap = new HashMap<>(8);
+        resultMap.put("uploadNum", uploadNum);
+        resultMap.put("extractNum", extractNum);
+        resultMap.put("repeatNum",repeatNum);
+        return resultMap;
     }
 
     /**
@@ -139,23 +211,23 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      */
     @Override
     public RepeatDto asyncGovernData(String processKey, String fileId) {
-             // 获取数据
-             List<TreasureTransactionDto> treasureTransactionDtos = getDataList(processKey, fileId);
-             TreasureFileEntity file = getById(fileId);
-             if (!StrUtil.equals(file.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
-                     &&!StrUtil.equals(file.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
-                 caffeineUtils.put(fileId+"_status", 60);
-             }
-             if (ObjectUtil.isNotNull(treasureTransactionDtos)&& !treasureTransactionDtos.isEmpty()){
-                 TreasureTransactionDto treasureTransactionDto = treasureTransactionDtos.getFirst();
-                 duplicate(treasureTransactionDto.getFileId(), treasureTransactionDto.getInfoList());
-                 return new RepeatDto(treasureTransactionDto.getCaseId(),treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
-             }
-             return null;
+         // 获取数据
+         List<TreasureTransactionDto> treasureTransactionDtos = getDataList(processKey, fileId);
+         TreasureFileEntity file = getById(fileId);
+         if (!StrUtil.equals(file.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
+                 &&!StrUtil.equals(file.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
+             caffeineUtils.put(fileId+"_status", 60);
+         }
+         if (ObjectUtil.isNotNull(treasureTransactionDtos) && !treasureTransactionDtos.isEmpty()){
+             TreasureTransactionDto treasureTransactionDto = treasureTransactionDtos.getFirst();
+             duplicate(treasureTransactionDto.getFileId(), treasureTransactionDto.getInfoList());
+             return new RepeatDto(treasureTransactionDto.getCaseId(),treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
+         }
+         return null;
     }
 
     /**
-     * 源文件中判断数据是否重复
+     * 同表数据重复判断
      * @param fileId
      * @param infoList
      */
@@ -177,13 +249,14 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             if (entities.size() > 1) {
                 RepeatVo repeatVo = new RepeatVo();
                 repeatVo.setChildren(entities.subList(1, entities.size()));
-                BeanUtil.copyProperties(entities.get(0), repeatVo);
+                BeanUtil.copyProperties(entities.getFirst(), repeatVo);
                 repeatInfoList.add(repeatVo);
             }
         }
 
         if (!repeatInfoList.isEmpty()) {
             caffeineUtils.put("file" + fileId, repeatInfoList);
+            // 设置状态为同表数据重复
             treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
             treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
             treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
@@ -194,12 +267,18 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     @SneakyThrows
+    @SuppressWarnings("unchecked")
     private List<TreasureTransactionDto> getDataList(String processKey, String fileId){
-        List<TreasureRuleFilterEntity> attributeRuleList = treasureRuleFilterService.list(Wrappers.<TreasureRuleFilterEntity>lambdaQuery()
-                .eq(TreasureRuleFilterEntity::getFilterType, TreasureFilterTypeEnum.STATEMENT_ATTRIBUTES.getCode()));
-        LocalDateTime localDateTime = LocalDateTime.now();
+        // todo 去掉流水属性感觉无用
+//        List<TreasureRuleFilterEntity> attributeRuleList = treasureRuleFilterService.
+//                list(Wrappers.<TreasureRuleFilterEntity>lambdaQuery()
+//                    .eq(TreasureRuleFilterEntity::getFilterType, TreasureFilterTypeEnum.STATEMENT_ATTRIBUTES.getCode()));
+
+        LocalDateTime localDateTime = FilePathUtil.getUniqueLocalDateTime();
         System.out.println("开始时间："+localDateTime);
+        // 计时器
         TimeInterval timer = DateUtil.timer();
+
         List<TreasureTransactionDto> treasureTransactionDtos = new ArrayList<>();
         // 表头
         Map<String, Integer> excelHeadMap;
@@ -213,27 +292,33 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 //        int dataSumNum = 0;
 ////                插入数据的数量
 //        int dataInsertNum = 0;
+
+        //1.将表头的中文信息转化为 数据库中的字段信息 excelHeadMap
         try {
             TreasureFileEntity treasureFile = baseMapper.selectById(fileId);
-            if (ObjectUtil.isNotNull(treasureFile) && ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode()) && ObjectUtil.notEqual(treasureFile.getTransformStatus(), TreasureFileTransformStatusEnum.FILE_TRANSITION_FAILED.getCode())) {
+            if (ObjectUtil.isNotNull(treasureFile)
+                    && ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
+                    && ObjectUtil.notEqual(treasureFile.getTransformStatus(), TreasureFileTransformStatusEnum.FILE_TRANSITION_FAILED.getCode())
+            ) {
                 // 获取文件输入流
                 InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
                 excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
-                //当执行了自动匹配规则时将excelHeadMap更改
-                if (ObjectUtil.isNotNull(caffeineUtils.get("transform"+fileId))){
-                    Map<String,String> map = caffeineUtils.get("transform" + fileId, Map.class);
+                //当执行了自动匹配规则时将excelHeadMap更改 todo
+                Map<String,String> transformMap = caffeineUtils.get("transform" + fileId, Map.class);
+                if (ObjectUtil.isNotNull(caffeineUtils.get("transform" + fileId)) && excelHeadMap != null){
                     for (String str : excelHeadMap.keySet()) {
-                        if (map.containsKey(str)){
-                            for (String s : map.keySet()) {
+                        if (transformMap.containsKey(str)){
+                            for (String s : transformMap.keySet()) {
                                 if (StrUtil.equals(str,s)){
-                                    Integer index= excelHeadMap.get(str);
+                                    Integer index = excelHeadMap.get(str);
                                     excelHeadMap.remove(str);
-                                    excelHeadMap.put(map.get(str),index);
+                                    excelHeadMap.put(transformMap.get(str),index);
                                 }
                             }
                         }
                     }
                 }
+                //2.读取数据
                 // 获取转化规则
                 TreasureRuleTransformEntity treasureTransform = treasureRuleTransformMapper.selectById(treasureFile.getTransformId());
                 // todo 删除 StrUtil.isNotBlank(treasureTransform.getRule())
@@ -249,33 +334,37 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         try {
                             //                                获取该文件所属专案id
                             String caseId = treasureFile.getCaseId();
-                            //infoList = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile.getFileName(), reflectMap,excelHeadMap);
                             TreasureTransactionDto treasureTransactionDto = new TreasureTransactionDto();
                             treasureTransactionDto.setCaseId(caseId);
                             treasureTransactionDto.setFileId(treasureFile.getId());
                             // 获取数据集
-                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
+                            List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
 
-                            //补全字段
+                            // 补全字段
                             transactionEntities.forEach(item -> {
                                 item.setSourceId(fileId);
                                 item.setCaseId(caseId);
-                                item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
+                                // todo 去掉流水属性感觉无用
+                                //item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
                             });
-                             transactionEntities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, transactionEntities);
-                             transactionEntities = transactionInfoService.handleOtherDataToSalaryDataByZzh(treasureFile.getCaseId(), transactionEntities);
-                             if (ObjectUtil.isNull(transactionEntities)){
-                                 treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
-                                 treasureFile.setRemarks("文件内容为空");
-                                 baseMapper.updateById(treasureFile);
-                             }
+                            // 补全名称无效数据
+                            transactionEntities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, transactionEntities);
+                            // 处理数据，把其中的流水属性【其它】根据条件转为【工资】
+                            // todo 去掉流水属性感觉无用
+                            //transactionEntities = transactionInfoService.handleOtherDataToSalaryDataByZzh(treasureFile.getCaseId(), transactionEntities);
+
+                            if (ObjectUtil.isNull(transactionEntities)){
+                                treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
+                                treasureFile.setRemarks("文件内容为空");
+                                baseMapper.updateById(treasureFile);
+                            }
 
                             //利用雪花算法生成id并将创建时间创建出来
                             transactionEntities.forEach(treasureTransactionEntity ->{
                                         treasureTransactionEntity.setCreateTime1(localDateTime).setId(snowflakeGenerator.next().toString());
                                     }
                             );
-                            //将time放在caffeine
+                            //将每个表格的时间插入到 caffeine 中
                             Map<String, TimeDto> map = ObjectUtil.isNull(caffeineUtils.get("time"))
                                     ? new ConcurrentHashMap<>()
                                     : caffeineUtils.get("time", Map.class);
@@ -314,195 +403,67 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     }
 
 
-//
-//    /**
-//     * 判断该文件数据跟数据库中的数据是否重复
-//     * @param caseId
-//     * @param fileId
-//     * @param infoList
-//     */
-//    private void duplicateWithSql(String caseId, String fileId,
-//                           List<TreasureTransactionEntity> infoList) {
-//        // todo start
-//        TreasureFileEntity treasureFile = baseMapper.selectById(fileId);
-//        //重复数据
-//        List<TreasureTransactionEntity> repeatList = new ArrayList<>();
-//        List<RepeatVo> repeatInfoList = new ArrayList<>();
-//        // 获取重复数据map
-//        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap = getTreasureTransactionEntityListMap(caseId, infoList, repeatList);
-//        if (repeatMap.size()>0){
-//            //todo 数据重复处理手段
-//            //将repeatList中的重复数据与从数据库查出的对应数据进行合并
-//            repeatMap.forEach((key,value)->{
-//                RepeatVo repeatVo = new RepeatVo();
-//                BeanUtil.copyProperties(key,repeatVo);
-//                repeatVo.setChildren(value);
-//                repeatInfoList.add(repeatVo);
-//            });
-//            //存在缓存里面
-//            caffeineUtils.put(fileId,repeatInfoList);
-//            treasureFile.setStatus(TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
-//            treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
-//            updateById(treasureFile);
-//
-//        }
-//
-//    }
 
-//
-//    /**
-//     * 补全并保存数据
-//     * @param caseId
-//     * @param fileId
-//     * @param infoList
-//     */
-//    private void saveData(String caseId,  String fileId, List<TreasureTransactionEntity> infoList) {
-//        List<TreasureRuleFilterEntity> attributeRuleList = treasureRuleFilterService.list(Wrappers.<TreasureRuleFilterEntity>lambdaQuery()
-//                .eq(TreasureRuleFilterEntity::getFilterType, TreasureFilterTypeEnum.STATEMENT_ATTRIBUTES.getCode()));
-//        TreasureFileEntity treasureFile = baseMapper.selectById(fileId);
-//        if (CollUtil.isNotEmpty(infoList)) {
-//            String finalCaseId = caseId;
-//             //补全字段
-//            infoList.forEach(item -> {
-//                item.setSourceId(fileId);
-//                item.setCaseId(finalCaseId);
-//                item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
-//            });
-//
-//            int dataNum = infoList.size();
-//            //补全重点日期
-//            setFestivalDate(infoList);
-//            //dataSumNum += dataNum;
-//            //dataNum = infoList.size();
-//            //todo 增加一层过滤，排除掉一些不符合的数据
-//            //对手账户名称清洗，排除天猫，京东，淘宝，美团，拼多多，财付通
-//            //tradingCounterpartyName
-//            //对方账号清洗：9位，10位为商户号
-//            //AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + TreasureTransformRuleConstants.PROCESS_READ + TreasureTransformRuleConstants.PROCESS_REMOVE) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】的数据清洗结束，剩余" + dataNum + "条数据");
-//            for (int tmpIndex = 0; tmpIndex < dataNum; tmpIndex += TreasureTransformRuleConstants.BATCH_INSERT_NUM) {
-//                int tmpLen = tmpIndex + TreasureTransformRuleConstants.BATCH_INSERT_NUM;
-//                tmpLen = Math.min(tmpLen, dataNum);
-//                transactionInfoService.saveBatch(infoList.subList(tmpIndex, tmpLen));
-//                //AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + TreasureTransformRuleConstants.PROCESS_READ + TreasureTransformRuleConstants.PROCESS_REMOVE + TreasureTransformRuleConstants.PROCESS_SAVE * tmpLen / dataNum) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】的数据进行存储,已插入" + (tmpLen + 1) + "条数据，共有" + dataNum + "条数据.");
+//    public void setFestivalDate(List<TreasureTransactionEntity> infoList) {
+//        List<KeyDatesEntity> keyDatesEntities = keyDatesService.list();
+//        for (TreasureTransactionEntity treasureTransactionEntity : infoList) {
+//            //用DateUtil获取日期
+//            //判断一下日期
+//            if (treasureTransactionEntity.getTradingTime() == null) {
+//                continue;
 //            }
-//            //dataInsertNum += dataNum;
-//            if (!treasureFile.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode())&&!treasureFile.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())){
-//                treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-//                treasureFile.setRemarks("提取成功");
-//                baseMapper.updateById(treasureFile);
+//            LocalDate localDate = treasureTransactionEntity.getTradingTime().toLocalDate();
+//            //判断其是不是在某个节假日内
+//            List<KeyDatesEntity> keyDatesEntityList = keyDatesEntities.stream().filter(item -> item.getStartDate().isBefore(localDate) && item.getEndDate().isAfter(localDate)).collect(Collectors.toList());
+//            String importDate="";
+//            for (KeyDatesEntity keyDatesEntity : keyDatesEntityList){
+//                if (importDate.equals("")){
+//                    importDate=keyDatesEntity.getFestivalName();
+//                }
+//                else{
+//                    importDate=importDate+","+keyDatesEntity.getFestivalName();
+//                }
 //            }
-//            //successNum++;
-//            //AsyncRunProcessUtils.setProcess(processKey, ((TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE - 1) * (fileIndex + 1) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】提取成功");
-//        } else {
-//            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-//            treasureFile.setRemarks("可提取的数据条数为0！");
+//            treasureTransactionEntity.setImportantDate(importDate);
 //
-//            //AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + 1) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】提取失败");
-//            baseMapper.updateById(treasureFile);
 //        }
 //    }
 
-    public void setFestivalDate(List<TreasureTransactionEntity> infoList) {
-        List<KeyDatesEntity> keyDatesEntities = keyDatesService.list();
-        for (TreasureTransactionEntity treasureTransactionEntity : infoList) {
-            //用DateUtil获取日期
-            //判断一下日期
-            if (treasureTransactionEntity.getTradingTime() == null) {
-                continue;
-            }
-            LocalDate localDate = treasureTransactionEntity.getTradingTime().toLocalDate();
-            //判断其是不是在某个节假日内
-            List<KeyDatesEntity> keyDatesEntityList = keyDatesEntities.stream().filter(item -> item.getStartDate().isBefore(localDate) && item.getEndDate().isAfter(localDate)).collect(Collectors.toList());
-            String importDate="";
-            for (KeyDatesEntity keyDatesEntity : keyDatesEntityList){
-                if (importDate.equals("")){
-                    importDate=keyDatesEntity.getFestivalName();
-                }
-                else{
-                    importDate=importDate+","+keyDatesEntity.getFestivalName();
-                }
-            }
-            treasureTransactionEntity.setImportantDate(importDate);
-
-        }
-    }
-
-//
-//    //数据去重函数
-//    private Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> getTreasureTransactionEntityListMap( String caseId,  List<TreasureTransactionEntity> infoList, List<TreasureTransactionEntity> repeatList) {
-//        //  获取属于该专案的流水数据哈希列表
-//        // todo 相当于获取数据库中的数据
-//        Set<Long> hashMixSet = transactionInfoService.selectHashMixValueList(caseId);
-//        Set<Long> hashHfSet = transactionInfoService.selectHashHfValueList(caseId);
-//        //todo 去重判断
-//        Map<TreasureTransactionEntity,List<TreasureTransactionEntity>> repeatMap=new HashMap<>();
-//        //列表中的数据
-//        Iterator<TreasureTransactionEntity> iterator = infoList.iterator();
-//        while (iterator.hasNext()) {
-//            TreasureTransactionEntity element = iterator.next();
-//            /* 根据具体条件判断是否删除元素 */
-//            if (hashMixSet.contains(element.getHashMix()) && hashHfSet.contains(element.getHashHf())) {
-//                //将重复的数据放在repeatList中不应该将其删除
-//                 repeatList.add(element);
-//
-////                 List<TreasureTransactionEntity> treasureTransactionEntities = transactionInfoService.selectByHashMixAndHashHf(element.getHashMix(), element.getHashHf(), caseId);
-//                 for (TreasureTransactionEntity treasureTransactionEntity : treasureTransactionEntities){
-//
-//                     if (!repeatMap.containsKey(treasureTransactionEntity)){
-//                         List<TreasureTransactionEntity> list=new ArrayList<>();
-//                         list.add(element);
-//                         repeatMap.put(treasureTransactionEntity,list);
-//                     }else {
-//                         repeatMap.get(treasureTransactionEntity).add(element);
-//                     }
-//
-//                 }
-//
-//            } else {
-//                hashMixSet.add(element.getHashMix());
-//                hashHfSet.add(element.getHashHf());
-//            }
-//        }
-//        return repeatMap;
-//    }
-//
 
 
     @Override
     public CompletableFuture<Void> extractData(String fileId, Map<String, Object> resultMap)  {
 
-            Map<String, Integer> excelHeadMap = new HashMap<>(20);
+            Map<String, Integer> excelHeadMap = new HashMap<>(32);
             // 1.获取所有的转换规则,转换规则只有管理员角色才能加
             List<TreasureRuleTransformEntity> transformList = treasureRuleTransformService.list(Wrappers.<TreasureRuleTransformEntity>lambdaQuery()
                     .eq(TreasureRuleTransformEntity::getDelFlag, CommonConstants.FLAG_NO)
                     .orderByAsc(TreasureRuleTransformEntity::getSort)
             );
             //获取transformList中的ruleDict
-            List<Map<String,String>> ruleDicts=transformList.stream().map(TreasureRuleTransformEntity::getRuleDict).toList();
-            /*for(Map<String,String> ruleDict:ruleDicts){
-                ruleDict.forEach((key, value) -> {
-                    System.out.println(key+":"+value);
-                });
-            }*/
+            List<Map<String,String>> ruleDicts = transformList.stream().map(TreasureRuleTransformEntity::getRuleDict).toList();
+
             Integer successNum = 0;
             Integer failedNum = 0;
-            // 获取文件
+            // 获取文件对象
             TreasureFileEntity treasureFile = getById(fileId);
-                //只有未处理的文件数据才可以提取
-                if (ObjectUtil.isNotNull(treasureFile)
-                        && ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
+                // 只有未处理的文件数据才可以提取
+                if (
+                        ObjectUtil.isNotNull(treasureFile)
+                        && ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
                         && StrUtil.isNotBlank(treasureFile.getFilePath())
                 ) {
                     // 获取文件输入流
                     InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
                     try {
+                        // 获取要提前表格的表头信息
                         excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
                         if (ObjectUtil.isNotNull(excelHeadMap)){
-                            caffeineUtils.put("head"+fileId,excelHeadMap.keySet());
-                            caffeineUtils.put(fileId+"_status", 15);
+                            caffeineUtils.put("head" + fileId , excelHeadMap.keySet());
+                            caffeineUtils.put(fileId + "_status", 15);
                         }
                     } catch (Exception e) {
-                        caffeineUtils.put(fileId+"_status", 100);
+                        caffeineUtils.put(fileId + "_status", 100);
                         treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
                         treasureFile.setRemarks("提取失败");
                         baseMapper.updateById(treasureFile);
@@ -515,7 +476,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     String transformId = "";
                     for (TreasureRuleTransformEntity treasureTransform : transformList) {
                         // 主要规则匹配
-                        System.out.println("treasureTransform  ==> name=" + treasureTransform.getName() + ";sort=" + treasureTransform.getSort());
+                        //System.out.println("treasureTransform  ==> name=" + treasureTransform.getName() + ";sort=" + treasureTransform.getSort());
                         Map<String, String> ruleDict = treasureTransform.getRuleDict();
                         isMate = true;
                         if (CollUtil.isNotEmpty(ruleDict)) {
@@ -571,35 +532,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                                 treasureFile.setRemarks("提取成功");
                         }
                     }
-                }
-                else {
-
+                } else {
                     treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
                     treasureFile.setRemarks("未获取到表头,请检查该文件是否正确！");
                     caffeineUtils.put(fileId + "_status", 100);
                     updateById(treasureFile);
-
-//                    // 表头匹配失败
-//                    boolean success = false;
-//                    try {
-//                        success = filterManager.executeFilters(treasureFile);
-//                    } catch (Exception e) {
-//                        success=true;
-//                        e.printStackTrace();
-//                    }
-//                    if (success){
-//                        treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-
-//                        caffeineUtils.put(fileId + "_status", 100);
-//                        updateById(treasureFile);
-//                        failedNum++;
-//                    }
-////                    else{
-////                            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-////                            treasureFile.setRemarks("提取成功");
-////                    }
-
-
                 }
 
         //开启自动匹配模式
@@ -633,12 +570,13 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             }
                         }
                     }
-                    if (count<0){
+                    if (count < 0){
                         break;
                     }
                 }
-                if (count>=0){
+                if (count >= 0){
                     treasureFile.setTransformId(tryTransformId);
+                    // 缓存转化规则
                     caffeineUtils.put("transform"+fileId,matchMap);
                     caffeineUtils.put(fileId + "_status", 30);
                     updateById(treasureFile);
@@ -768,7 +706,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     public void retain(List<String> ids) {
         //获取transactionInfo中的fileId
-        TreasureTransactionEntity transactionEntity = transactionInfoService.getById(ids.get(0));
+        TreasureTransactionEntity transactionEntity = transactionInfoService.getById(ids.getFirst());
         String fileId=transactionEntity.getSourceId();
         //将文件对应的status和remarks
         TreasureFileEntity treasureFile = getById(fileId);
@@ -776,7 +714,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<RepeatVo> repeatVoList= (List<RepeatVo>) caffeineUtils.get("file"+fileId);
         repeatVoList=repeatVoList.stream().filter(repeatVo -> !ids.contains(repeatVo.getId())).collect(Collectors.toList());
         caffeineUtils.delete("file"+fileId);
-        if (repeatVoList.size()>0){
+        if (!repeatVoList.isEmpty()){
             //删除对应的缓存
             caffeineUtils.put("file"+fileId,repeatVoList);
         }else{
@@ -844,15 +782,19 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      */
 
     @Override
+    @SuppressWarnings("unchecked")
     public void allDeleteAndMerge(String fileId) {
         //将文件对应的status和remarks
         TreasureFileEntity treasureFile = getById(fileId);
+        // 更新一下文件状态
         treasureFile.setFileStatus(TreasureFileStatus1Enum.NORMAl.getCode());
-        if (StrUtil.equals(treasureFile.getFileStatus(),TreasureFileStatus1Enum.NORMAl.getCode())&&StrUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())){
+        if (StrUtil.equals(treasureFile.getFileStatus(),TreasureFileStatus1Enum.NORMAl.getCode())
+                && StrUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())
+        ){
             treasureFile.setRemarks("提取成功");
         }
         updateById(treasureFile);
-        //将新数据删掉
+        //将新进的重复数据删掉
         List<RepeatVo> repeatVoList= (List<RepeatVo>) caffeineUtils.get("file"+fileId);
         for (RepeatVo repeatVo : repeatVoList) {
             for (TreasureTransactionEntity child : repeatVo.getChildren()) {
@@ -927,6 +869,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     public synchronized List<TreasureFileEntity>  getInfo(TreasureFileEntity treasureFile) throws IOException {
+
+
+        //url = OssStorageFactory.getStorageService().upload(file.getInputStream(), FilePathUtil.generatePath(file.getOriginalFilename()));
         //获取文件的信息:
         Workbook workbook = null;
         InputStream inputStream = null;
@@ -935,13 +880,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             System.out.println("-=-=-=-=-=-=");
             System.out.println(treasureFile.getFilePath());
             inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-
             IOUtils.setByteArrayMaxOverride(271676592);
-//            OPCPackage opcPackage = OPCPackage.open(inputStream);
-//            XSSFReader xssfReader = new XSSFReader(opcPackage);
-//             xssfReader.getSharedStringsTable();
-
-
             workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
             int numberOfSheets = workbook.getNumberOfSheets();
@@ -953,8 +892,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 treasureFileEntity.setSheetNum(i);
                 treasureFileEntity.setFileId(fileIdAll);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
+                //treasureFileEntity.setDelFlag(1);
                 save(treasureFileEntity);
-                System.out.println("保存成功");
+                // todo 直接将这数据设置为逻辑删除了
                 removeById(treasureFileEntity);
                 treasureFileEntities.add(treasureFileEntity);
             }
@@ -966,6 +906,108 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             }
         }
         return treasureFileEntities;
+    }
+
+    @Override
+    public synchronized List<TreasureFileEntity> getUploadTreasureInfo(MultipartFile file) throws IOException {
+
+        String url = OssStorageFactory.getStorageService().upload(file.getInputStream(), FilePathUtil.generatePath(file.getOriginalFilename()));
+        TreasureFileEntity treasureFile = new TreasureFileEntity();
+        treasureFile
+                .setFileName(file.getOriginalFilename())
+                .setFilePath(url)
+                .setUploadTime(LocalDateTime.now())
+                .setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
+                .setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
+        //获取文件的信息:
+        Workbook workbook = null;
+        InputStream inputStream = null;
+        List<TreasureFileEntity> treasureFileEntities = new ArrayList<>();
+        try{
+            inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
+            IOUtils.setByteArrayMaxOverride(271676592);
+            workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
+            //获取其有几个sheet
+            int numberOfSheets = workbook.getNumberOfSheets();
+            //利用雪花算法生成file_id
+            String fileIdAll = snowflakeGenerator.next().toString();
+            for (int i = 0; i < numberOfSheets; i++) {
+                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
+                treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileIdAll);
+                treasureFileEntity.setSheetName(workbook.getSheetName(i));
+                //treasureFileEntity.setDelFlag(1);
+                save(treasureFileEntity);
+                removeById(treasureFileEntity);
+                treasureFileEntities.add(treasureFileEntity);
+            }
+
+        } finally {
+            if (inputStream != null) {
+                inputStream.close();
+            }
+            if(ObjectUtil.isNotNull(workbook)){
+                workbook.close();
+            }
+        }
+        return treasureFileEntities;
+    }
+
+    @Override
+    public Page<TreasureFileEntity> pageTreasureFileEntity(Page<TreasureFileEntity> page,TreasureFileEntity treasureFile) {
+        PageUtils.setPageOrderByParams(page, treasureFile.getParams());
+        treasureFile.setCreateBy(SecurityUtils.getUserId());
+
+        //当源文件数据重复时status，进行status的转换 todo 5是什么意识 为什么没有放到常量中
+        if (StrUtil.equals(treasureFile.getStatus(),"5")){
+            treasureFile= treasureFile.setStatus(null).
+                    setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
+        }
+        // todo  simpleQuery 对性能要求高考虑不要用
+//        return Result.success(treasureFileService.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile)));
+
+
+//        LambdaQueryWrapper<TreasureFileEntity> wrapper = new LambdaQueryWrapper<>();
+//        wrapper
+//                .eq(TreasureFileEntity::getCreateBy,treasureFile.getCreateBy())
+//                .eq(StrUtil.isNotBlank(treasureFile.getStatus()),TreasureFileEntity::getFileStatus,treasureFile.getFileStatus())
+//                .eq(StrUtil.isNotBlank(treasureFile.getFileName()),TreasureFileEntity::getFileName,treasureFile.getFileName())
+//                .eq(TreasureFileEntity::getCaseId,treasureFile.getCaseId())
+//        ;
+        Page<TreasureFileEntity> fileEntityPage = this.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile));
+
+        // 嵌套表格（分页以子表为基础）
+        List<TreasureFileEntity> records = fileEntityPage.getRecords();
+        Set<String> fileIds = records.stream().map(i -> i.getFileId()).collect(Collectors.toSet());
+        List<TreasureFileEntity> newRecords = new ArrayList<>();
+        for (String fileId : fileIds) {
+            List<TreasureFileEntity> fileEntities = records.stream().filter(i -> i.getFileId().equals(fileId)).collect(Collectors.toList());
+            if (fileEntities.size()==1){
+                // 一个sheet
+                newRecords.add(fileEntities.get(0));
+            }else{
+                TreasureFileEntity entity = new TreasureFileEntity();
+                BeanUtil.copyProperties(fileEntities.get(0),entity);
+                entity.setId(fileId);
+                //Integer flag = 0;
+                //children
+                List<TreasureFileEntity> children = new ArrayList<>();
+                for (TreasureFileEntity fileEntity : fileEntities) {
+
+                    fileEntity.setFileName(fileEntity.getSheetName());
+                    children.add(fileEntity);
+                }
+                entity.setChildren(children);
+                newRecords.add(entity);
+            }
+        }
+        // 对newRecords按createTime倒序
+//        newRecords.sort(Comparator.comparing(TreasureFileEntity::getCreateTime).reversed());
+        fileEntityPage.setRecords(newRecords);
+        //设置total
+        fileEntityPage.setTotal(page.getTotal());
+        return fileEntityPage;
     }
 
 

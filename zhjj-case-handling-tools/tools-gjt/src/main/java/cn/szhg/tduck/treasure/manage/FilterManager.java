@@ -1,41 +1,28 @@
 package cn.szhg.tduck.treasure.manage;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
+
 import cn.hutool.extra.spring.SpringUtil;
-import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.annotation.Order;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
-import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
-import cn.szhg.tduck.treasure.entity.TreasureFileEntity;
-import cn.szhg.tduck.treasure.entity.TreasureRuleFilterEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.handler.FileTemplateService;
 import cn.szhg.tduck.treasure.listener.RepeatListener;
-import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
-import cn.szhg.tduck.treasure.service.KeyDatesService;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
 import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
-import cn.szhg.tduck.treasure.vo.RepeatVo;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
-@Component
-
 // 定义一个过滤器管理器类
+@Component
 public class FilterManager {
 
 
@@ -46,20 +33,7 @@ public class FilterManager {
     private TreasureTransactionService treasureTransactionService;
 
     @Autowired
-    private TreasureFileMapper treasureFileMapper;
-
-    @Autowired
-    private KeyDatesService keyDatesService;
-
-    @Autowired
-    private CaffeineUtils caffeineUtils;
-
-    @Autowired
     private TreasureAccountService treasureAccountService;
-
-    @Autowired
-    private   ApplicationEventPublisher applicationEventPublisher;
-
 
     @Autowired
     private  @Lazy RepeatListener repeatListener;
@@ -116,10 +90,11 @@ public class FilterManager {
                     item.setCaseId(treasureFile.getCaseId());
                     item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
                 });
+                // todo
                 infoList = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, infoList);
                 infoList = treasureTransactionService.handleOtherDataToSalaryDataByZzh(treasureFile.getCaseId(), infoList);
                 //判断源文件内的数据是否重复
-                duplicate(treasureFile.getId(),infoList);
+                //duplicate(treasureFile.getId(),infoList);
                 //发布订阅模式
                 RepeatDto repeatDto = new RepeatDto();
                 repeatDto.setFileId(treasureFile.getId());
@@ -175,71 +150,49 @@ public class FilterManager {
 //    }
 
     /**
-     * 判断源文件数据是否重复
+     * 判断源文件数据是否重复 todo 好像没用
      * @param fileId
      * @param infoList
      */
 
-    private void duplicate( String fileId, List<TreasureTransactionEntity> infoList) {
-        TreasureFileEntity treasureFile = treasureFileMapper.selectById(fileId);
-        HashMap<String, List<TreasureTransactionEntity>> hashMap = new HashMap<>();
-        for (TreasureTransactionEntity treasureTransactionEntity : infoList) {
-            String key = treasureTransactionEntity.getHashMix().toString()+treasureTransactionEntity.getHashHf().toString();
-            if (hashMap.containsKey(key)){
-                hashMap.get(key).add(treasureTransactionEntity);
-            }else{
-                hashMap.put(key, new ArrayList<>(Collections.singletonList(treasureTransactionEntity)));
-            }
-        }
-        List<RepeatVo> repeatInfoList = new ArrayList<>();
-        hashMap.forEach((key, value) -> {
-            if (value.size()>1){
-                RepeatVo repeatVo = new RepeatVo();
-                repeatVo.setChildren(new ArrayList<>());
-                for (int i = 0; i < value.size(); i++) {
-                    if (i==0){
-                        BeanUtil.copyProperties(value.get(i),repeatVo);
-                    }else{
-                        List<TreasureTransactionEntity> children = repeatVo.getChildren();
-                        children.add(value.get(i));
-                    }
-                }
-                repeatInfoList.add(repeatVo);
-            }
-        });
-
-        if (ObjectUtil.isNotNull(repeatInfoList)&& !repeatInfoList.isEmpty()){
-            caffeineUtils.put("file"+fileId,repeatInfoList);
-            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
-            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-            treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
-            treasureFileMapper.updateById(treasureFile);
-        }
-    }
-
-    public void setFestivalDate(List<TreasureTransactionEntity> infoList) {
-        List<KeyDatesEntity> keyDatesEntities = keyDatesService.list();
-        for (TreasureTransactionEntity treasureTransactionEntity : infoList) {
-            if (treasureTransactionEntity.getTradingTime()==null){
-                continue;
-            }
-            //用DateUtil获取日期
-            LocalDate localDate = treasureTransactionEntity.getTradingTime().toLocalDate();
-            //判断其是不是在某个节假日内
-            List<KeyDatesEntity> keyDatesEntityList = keyDatesEntities.stream().filter(item -> item.getStartDate().isBefore(localDate) && item.getEndDate().isAfter(localDate)).collect(Collectors.toList());
-            String importDate="";
-            for (KeyDatesEntity keyDatesEntity : keyDatesEntityList){
-                if (importDate.equals("")){
-                    importDate=keyDatesEntity.getFestivalName();
-                }
-                else{
-                    importDate=importDate+","+keyDatesEntity.getFestivalName();
-                }
-            }
-            treasureTransactionEntity.setImportantDate(importDate);
-
-        }
-    }
+//    private void duplicate( String fileId, List<TreasureTransactionEntity> infoList) {
+//        TreasureFileEntity treasureFile = treasureFileMapper.selectById(fileId);
+//        HashMap<String, List<TreasureTransactionEntity>> hashMap = new HashMap<>();
+//        for (TreasureTransactionEntity treasureTransactionEntity : infoList) {
+//            String key = treasureTransactionEntity.getHashMix().toString()+treasureTransactionEntity.getHashHf().toString();
+//            if (hashMap.containsKey(key)){
+//                hashMap.get(key).add(treasureTransactionEntity);
+//            }else{
+//                hashMap.put(key, new ArrayList<>(Collections.singletonList(treasureTransactionEntity)));
+//            }
+//        }
+//        List<RepeatVo> repeatInfoList = new ArrayList<>();
+//        hashMap.forEach((key, value) -> {
+//            if (value.size()>1){
+//                RepeatVo repeatVo = new RepeatVo();
+//                repeatVo.setChildren(new ArrayList<>());
+//                for (int i = 0; i < value.size(); i++) {
+//                    if (i==0){
+//                        BeanUtil.copyProperties(value.get(i),repeatVo);
+//                    }else{
+//                        List<TreasureTransactionEntity> children = repeatVo.getChildren();
+//                        children.add(value.get(i));
+//                    }
+//                }
+//                repeatInfoList.add(repeatVo);
+//            }
+//        });
+//
+//        if (ObjectUtil.isNotNull(repeatInfoList)&& !repeatInfoList.isEmpty()){
+//            caffeineUtils.put("file"+fileId,repeatInfoList);
+//            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
+//            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
+//            treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
+//            treasureFileMapper.updateById(treasureFile);
+//        }
+//    }
+//
+//
 
 
 }

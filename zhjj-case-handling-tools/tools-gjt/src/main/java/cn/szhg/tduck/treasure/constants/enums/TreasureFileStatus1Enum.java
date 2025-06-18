@@ -14,14 +14,15 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TreasureFileStatus1Enum {
     /**
-      *正常
+      * 不能代表正常，status为4时为异表数据重复
      */
     NORMAl("0", "正常"),
 
     /**
-     * 数据重复 1
+     * 必定数据重复
      */
     FILE_DUPLICATE("1", "源文件数据重复");
+    // 当 状态为1时，status 为 2（同表重复），4（同表+异表重复）
 
 
 

@@ -1,7 +1,7 @@
 package cn.szhg.tduck.treasure.service;
 
-import cn.szhg.tduck.treasure.entity.TreasureAccountEntity;
-import cn.szhg.tduck.treasure.entity.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 
@@ -23,14 +23,14 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
      */
     List<TreasureAccountEntity> selectAllValidBlankBankAccount(String caseId, String anonymousName);
 
-    /**
-     * 获取所有有效和不同的银行账号信息数据列表*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户名称
-     * @return 有效数据列表
-     */
-    List<TreasureAccountEntity> selectAllValidAndDistinctBlankBankAccount(String caseId, String anonymousName);
+//    /**
+//     * 获取所有有效和不同的银行账号信息数据列表*
+//     *
+//     * @param caseId        专案id
+//     * @param anonymousName 匿名用户名称
+//     * @return 有效数据列表
+//     */
+//    List<TreasureAccountEntity> selectAllValidAndDistinctBlankBankAccount(String caseId, String anonymousName);
 
     /**
      * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
@@ -43,7 +43,7 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
 
     /**
      *
-     * @param
+     * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
      * @param caseId
      * @param infoLists
      * @return
