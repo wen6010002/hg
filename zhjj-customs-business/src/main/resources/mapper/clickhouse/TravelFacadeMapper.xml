@@ -85,13 +85,13 @@
             <if test="dto.flag!=null and dto.flag!=''">
                 AND i_e_flag = #{dto.flag}
             </if>
-            <if test="dto.passName!=null and dto.passName!=''">
-                pass_name like concat('%',#{dto.passName},'%') or pass_id like concat('%',#{dto.passName},'%')
+            <if test="dto.passName != null and dto.passName != ''">
+                AND (pass_name LIKE CONCAT('%', #{dto.passName}, '%') OR pass_id LIKE CONCAT('%', #{dto.passName}, '%'))
             </if>
             <if test="dto.dutyDept!=null and dto.dutyDept!=''">
                 AND duty_dept like concat('%',#{dto.dutyDept},'%')
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null">
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 AND pass_time between #{dto.startTime} and #{dto.endTime}
             </if>
         </where>
@@ -138,17 +138,17 @@
             <if test="dto.inspectNo!=null and dto.inspectNo!=''">
                 and INSPECTIONINFONO like concat('%',#{dto.inspectNo},'%')
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null">
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 and I_E_TIME between #{dto.startTime} and #{dto.endTime}
             </if>
             <if test="dto.inspectionuserFirst!=null and dto.inspectionuserFirst!=''">
-                and INSPECTIONUSER1NUMBER like concat('%',#{dto.inspectionuserFirst},'%') or INSPECTIONUSER1NAME like concat('%',#{dto.inspectionuserFirst},'%')
+                and (INSPECTIONUSER1NUMBER like concat('%',#{dto.inspectionuserFirst},'%') or INSPECTIONUSER1NAME like concat('%',#{dto.inspectionuserFirst},'%'))
             </if>
             <if test="dto.inspectionuserSecond!=null and dto.inspectionuserSecond!=''">
-                and INSPECTIONUSER2NUMBER like concat('%',#{dto.inspectionuserSecond},'%') or INSPECTIONUSER2NAME like concat('%',#{dto.inspectionuserSecond},'%')
+                and (INSPECTIONUSER2NUMBER like concat('%',#{dto.inspectionuserSecond},'%') or INSPECTIONUSER2NAME like concat('%',#{dto.inspectionuserSecond},'%'))
             </if>
             <if test="dto.chief!=null and dto.chief!=''">
-                and CHECKUSERNUMBER like concat('%',#{dto.chief},'%') or CHECKUSERNAME like concat('%',#{dto.chief},'%')
+                and (CHECKUSERNUMBER like concat('%',#{dto.chief},'%') or CHECKUSERNAME like concat('%',#{dto.chief},'%'))
             </if>
             <if test="dto.flag!=null and dto.flag!=''">
                 and i_e_flag=#{dto.flag}

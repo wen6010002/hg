@@ -1095,7 +1095,7 @@
         <if test="dto.tradeName != null and dto.tradeName != ''">
             AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
         </if>
-        <if test="dto.startTime != null and dto.endTime != null">
+        <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
             AND I_E_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
         </if>
     </sql>
@@ -1265,7 +1265,7 @@
             <if test="dto.checkChiefNotes!=null and dto.checkChiefNotes!=''">
                 and CHECK_CHIEF_NOTES like concat('%',#{dto.checkChiefNotes},'%')
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null">
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 and dateVal between #{dto.startTime} and #{dto.endTime}
             </if>
         </where>
