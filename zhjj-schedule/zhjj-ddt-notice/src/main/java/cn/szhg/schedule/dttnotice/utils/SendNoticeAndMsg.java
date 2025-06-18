@@ -2,11 +2,13 @@ package cn.szhg.schedule.dttnotice.utils;
 
 
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.response.data.UserModelCustomInfo;
 import cn.szhg.api.admin.service.SysUserDeptFacadeService;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.utils.RemoteCallWrapper;
+import cn.szhg.schedule.dttnotice.domain.constant.NoticeConstant;
 import cn.szhg.schedule.dttnotice.domain.constant.UserConstant;
 import cn.szhg.schedule.dttnotice.infrastructure.mysql.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +39,7 @@ public class SendNoticeAndMsg {
         // 查询 信息数据监督科 人员信息
         MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserDeptFacadeService::getUsersByDeptId, "1912039923256115201");
         if (!userInfoList.getSuccess()) {
-            log.info("没有查询到信息数据监督科人员信息");
+            log.info(NoticeConstant.NOTICE_FAIL_FIND);
             return Boolean.FALSE;
         }
         // 转化为 map key：santongyiid value：username
@@ -48,8 +50,8 @@ public class SendNoticeAndMsg {
         userMap.forEach((String relUid, String username) -> {
             log.info("发送了短信至" + relUid + " " + username);
             log.info("内容为:" + "线索推送成功" + "线索推送成功");
-            noticeFacadeService.sendH2012Notice(relUid, username, "智慧纪检：线索推送成功");
-            noticeFacadeService.sendMsg(relUid, username, "智慧纪检：线索推送成功");
+            noticeFacadeService.sendH2012Notice(relUid, username, NoticeConstant.NOTICE_SUCCESS_SEND);
+            noticeFacadeService.sendMsg(relUid, username, NoticeConstant.NOTICE_SUCCESS_SEND);
 //            msgFeignClient.sendMsgCode(username, relUid, "智慧纪检：线索推送成功");
 //            msgFeignClient.sendNotice("线索推送成功", "线索推送成功", relUid, username);
         });
@@ -71,13 +73,45 @@ public class SendNoticeAndMsg {
             // 查询需要通知的人
             log.info("查询需要通知的人");
             // todo 不需要这个了
-            List<Map<String, String>> notices = userMapper.PrepareNotice(model_code, customs_code);
+            /*List<Map<String, String>> notices = userMapper.PrepareNotice(model_code, customs_code);
             List<String> ids = notices.stream()
                     .map(i -> i.get("id"))
                     .toList();
 
             // 查询用户信息
             MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserFacadeService::getUserInfoByUserIds, ids);
+            Map<String, UserInfo> userMap = userInfoList.getDatas().stream()
+                    .collect(Collectors.toMap(UserInfo::getUserId, u -> u));
+            // 使用交集补充用户信息
+            notices = notices.stream()
+                    .filter(i -> userMap.containsKey(i.get("id")))
+                    .peek(m -> {
+                        m.put("username", userMap.get(m.get("id")).getUsername());
+                        m.put("santongyiId", userMap.get(m.get("id")).getUserSantongyiId());
+                    })
+                    .collect(Collectors.toCollection(ArrayList::new));*/
+            UserModelCustomInfo userModelCustomInfo = new UserModelCustomInfo();
+            userModelCustomInfo.setModelId(model_code);
+            userModelCustomInfo.setCustomsCode(customs_code);
+            userModelCustomInfo.setStatus(status);
+            List<Map<String,String>> notices=RemoteCallWrapper.call(sysUserFacadeService::getUserInfo,userModelCustomInfo);
+
+            /*for(Map<String,String> notice:notices){
+                log.info("发送了短信至 {} {}", notice.get("id"), notice.get("name"));
+            }*/
+            List<String> ids = notices.stream()
+                    .map(i -> {
+                        Object idObj = i.get("id");
+                        return idObj == null ? null : idObj.toString();
+                    })
+                    .collect(Collectors.toList());
+
+
+            // 查询用户信息
+            MultiResponse<UserInfo> userInfoList = RemoteCallWrapper.call(sysUserFacadeService::getUserInfoByUserIds, ids);
+            /*for(UserInfo userInfo:userInfoList.getDatas()){
+                log.info("发送了短信至" + userInfo.getUserSantongyiId() + " " + userInfo.getUsername());
+            }*/
             Map<String, UserInfo> userMap = userInfoList.getDatas().stream()
                     .collect(Collectors.toMap(UserInfo::getUserId, u -> u));
             // 使用交集补充用户信息

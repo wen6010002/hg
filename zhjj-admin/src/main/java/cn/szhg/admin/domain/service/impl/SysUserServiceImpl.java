@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author 30597
@@ -69,6 +70,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         return this.lambdaQuery().in(SysUser::getUserSantongyiId, userSantongyiIds).list();
     }
 
+    @Override
+    public List<Map<String, String>> getUserInfo(String customCode, String modelCode) {
+        return baseMapper.getUserInfo(customCode, modelCode);
+    }
 }
 
 
