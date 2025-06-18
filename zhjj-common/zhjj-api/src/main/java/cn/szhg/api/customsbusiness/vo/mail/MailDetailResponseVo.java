@@ -1,6 +1,12 @@
 package cn.szhg.api.customsbusiness.vo.mail;
 
 
+import cn.hutool.core.date.DatePattern;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,6 +26,18 @@ public class MailDetailResponseVo implements Serializable {
 
     /** 申报口岸 */
     private String declPort;
+
+    /** 进出境时间 */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private String iEDate;
+
+    /** 申报时间 */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private String createDate;
 
     /** 进出境标志 */
     private String flag;
@@ -55,10 +73,23 @@ public class MailDetailResponseVo implements Serializable {
     private String checkPersonSecond;
 
     /** 查验时间 */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
     private String checkDate;
 
     /** 查验结果 */
     private String checkResult;
+
+
+    /** 风险提示 */
+    private String riskInfo;
+
+    /** 风险对象 */
+    private String riskObject;
+
+    /** 风险类型 */
+    private String riskType;
 
 }
 

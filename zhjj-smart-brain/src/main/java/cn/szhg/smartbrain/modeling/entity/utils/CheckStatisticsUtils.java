@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
@@ -111,6 +112,7 @@ public class CheckStatisticsUtils {
     }
 
     /**
+     * 查验集中度、查验改派集中度
      * 根据人员类型是查验人员进行双倍赋值
      * @param list 查验详情数据列表
      * @return 双倍结果
@@ -131,6 +133,39 @@ public class CheckStatisticsUtils {
                 try {
                     CheckDetailResponseVo clonedVo = (CheckDetailResponseVo) vo.clone();
                     clonedVo.setOnlyPerson(vo.getMacChkPersonSecond());
+                    resultList.add(clonedVo);
+                } catch (CloneNotSupportedException e) {
+                    log.error("查验人员克隆失败"+e);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return resultList;
+    }
+
+
+    /**
+     * 邮件查验集中度
+     * 根据人员类型是查验人员进行双倍赋值
+     * @param list 查验详情数据列表
+     * @return 双倍结果
+     */
+
+    public static List<MailDetailResponseLocalVo>  splitAndAddOnlyNameMail(List<MailDetailResponseLocalVo>  list) {
+        List<MailDetailResponseLocalVo> resultList = new ArrayList<>();
+
+        for (MailDetailResponseLocalVo vo : list) {
+            // 处理第一个查验人员
+            if (vo.getCheckPersonFirst() != null) {
+                vo.setOnlyPerson(vo.getCheckPersonFirst());
+                resultList.add(vo);
+            }
+
+            // 处理第二个查验人员
+            if (vo.getCheckPersonSecond() != null) {
+                try {
+                    MailDetailResponseLocalVo clonedVo = (MailDetailResponseLocalVo) vo.clone();
+                    clonedVo.setOnlyPerson(vo.getCheckPersonSecond());
                     resultList.add(clonedVo);
                 } catch (CloneNotSupportedException e) {
                     log.error("查验人员克隆失败"+e);

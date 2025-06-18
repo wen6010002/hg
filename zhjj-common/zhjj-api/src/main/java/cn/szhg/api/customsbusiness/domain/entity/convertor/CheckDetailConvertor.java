@@ -7,6 +7,8 @@ import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
@@ -32,6 +34,8 @@ public interface CheckDetailConvertor {
 
     HitNotCheckInformationVo mapHitDetailToVo(HitNotCheckInformation hitNotCheckInformation);
 
+    MailDetailResponseLocalVo mapHitDetailToVo(MailDetailResponseVo mailDetailResponseVo);
+
     SearchManDetailVo mapCheckSearchDetailToVo(HeadManifestExam headManifestExam);
 
     SearchMachineDetailVo mapCheckSearchMachineDetailToVo(HeadManifestExam headManifestExam);
@@ -46,6 +50,8 @@ public interface CheckDetailConvertor {
      * @return
      */
     public List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
+
+    public List<MailDetailResponseLocalVo> mapMailCheckDetailToVo(List<MailDetailResponseVo> request);
 
     public Page<SearchManDetailVo> mapCheckSearchDetailToVo(Page<HeadManifestExam> request);
 

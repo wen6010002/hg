@@ -6,7 +6,7 @@ import lombok.Data;
 
 import java.util.List;
 /**
- * 模型散点回参
+ * 货运查验模型散点回参
  * */
 
 @Data
