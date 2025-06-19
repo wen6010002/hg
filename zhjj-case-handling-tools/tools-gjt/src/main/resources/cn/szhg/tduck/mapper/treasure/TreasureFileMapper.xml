@@ -41,17 +41,7 @@
         from treasure_file
     </sql>
 
-    <!--    通过专案id获取该专案的已删除文件列表-->
-    <select id="selectDeletedFileList" parameterType="java.lang.String" resultMap="TreasureFileResult">
-        <include refid="selectTreasureFileVo"/>
-        WHERE treasure_file.del_flag = '1'
-        <if test="caseId != null and caseId != ''">
-            AND treasure_file.case_id = #{caseId}
-        </if>
-        <if test="createBy != null and createBy != ''">
-            AND treasure_file.create_by = #{createBy}
-        </if>
-    </select>
+
     <!--    根据路径逻辑恢复文件-->
     <update id="restoreFile" parameterType="String">
         UPDATE treasure_file SET del_flag = 0

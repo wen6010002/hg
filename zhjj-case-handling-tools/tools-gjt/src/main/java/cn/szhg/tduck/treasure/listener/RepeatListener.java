@@ -7,9 +7,11 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
+import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
@@ -57,100 +59,216 @@ public class RepeatListener {
     @Resource(name="asyncExecutor")
     private Executor asyncExecutor;
 
+    public CompletableFuture<Void> handleEvent(RepeatDto repeatDto) {
+        if (ObjectUtil.isNull(repeatDto)) {
+            return null;
+        }
 
+        String fileId = repeatDto.getFileId();
+        String caseId = repeatDto.getCaseId();
+        List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
 
+        CompletableFuture<Void> voidCompletableFuture = CompletableFuture.runAsync(() -> {
+                    try {
+                        log.info("【{}】开始保存数据到数据库", fileId);
+                        saveData(caseId, fileId, infoList);
+                        caffeineUtils.put(fileId + "_status", 70);
 
+                        updateGlobalTimeCache(fileId);
+
+                    } catch (Exception e) {
+                        log.error("【{}】保存数据时发生异常", fileId, e);
+                        caffeineUtils.put(fileId + "_status", -1); // 标记失败
+                    }
+                }, asyncExecutor)
+                .thenRunAsync(() -> {
+                    try {
+                        log.info("【{}】开始执行数据重复处理", fileId);
+                        System.out.println(Thread.currentThread().getName() + " : 777777777777777777777");
+
+                        //duplicateWithSql2(caseId);
+                        caffeineUtils.put(fileId + "_status", 100);
+
+                        removeFileFromTimeCache(fileId);
+                        updateFileStatus(fileId);
+
+                    } catch (Exception e) {
+                        log.error("【{}】数据重复处理阶段异常", fileId, e);
+                    }
+                }, asyncExecutor);// 使用自定义线程池
+        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 100);
+        return voidCompletableFuture;
+    }
+
+    private void updateGlobalTimeCache(String fileId) {
+        Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
+        if (map != null && map.containsKey(fileId)) {
+            TimeDto timeDto = map.get(fileId);
+            if (timeDto != null) {
+                timeDto.setSuccess(true);
+                caffeineUtils.put("time", map);
+            }
+        }
+    }
+    private void removeFileFromTimeCache(String fileId) {
+        Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
+        if (map != null) {
+            map.remove(fileId);
+            caffeineUtils.put("time", map);
+        }
+    }
+    private void updateFileStatus(String fileId) {
+        TreasureFileEntity file = treasureFileService.getById(fileId);
+        if (file == null) return;
+
+        if (TreasureFileStatusEnum.FILE_DUPLICATE.getCode().equals(file.getStatus())
+                || TreasureFileStatus1Enum.FILE_DUPLICATE.getCode().equals(file.getFileStatus())) {
+            return; // 跳过重复文件
+        }
+
+        String remark = buildRemarkMessage(fileId);
+        file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
+        file.setRemarks(remark);
+        updateById(file);
+    }
+
+    private String buildRemarkMessage(String fileId) {
+        StringBuilder remark = new StringBuilder("提取成功");
+        Map<String, String> transformMap = caffeineUtils.get("transform" + fileId, Map.class);
+
+        if (transformMap != null && !transformMap.isEmpty()) {
+            for (Map.Entry<String, String> entry : transformMap.entrySet()) {
+                remark.append(";表中的").append(entry.getKey()).append("改成").append(entry.getValue());
+            }
+        }
+
+        return remark.toString();
+    }
 
 
     @SuppressWarnings("unchecked")
-    public void handleEvent(RepeatDto repeatDto) {
-       if (ObjectUtil.isNull(repeatDto)){
-           return;
-       }
-       String fileId = repeatDto.getFileId();
-       String caseId=repeatDto.getCaseId();
-       List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
-       CompletableFuture.runAsync(() -> {
-           //先存入数据库
-           saveData(caseId, fileId, infoList);
-           caffeineUtils.put(fileId + "_status", 70);
-           // 缓存插入数据的全局时间
-           Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
-           if (ObjectUtil.isNotNull(map)&&map.containsKey(fileId)) {
-               TimeDto timeDto = map.get(fileId);
-               if (ObjectUtil.isNotNull(timeDto)) {
-                   timeDto.setSuccess(true);
-                   caffeineUtils.put("time", map);
-               }
+//    public void handleEvent2(RepeatDto repeatDto) {
+//       if (ObjectUtil.isNull(repeatDto)){
+//           return;
+//       }
+//       String fileId = repeatDto.getFileId();
+//       String caseId=repeatDto.getCaseId();
+//       List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
+//       CompletableFuture.runAsync(() -> {
+//           //先存入数据库
+//           saveData(caseId, fileId, infoList);
+//           caffeineUtils.put(fileId + "_status", 70);
+//           // 缓存插入数据的全局时间
+//           Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
+//           if (ObjectUtil.isNotNull(map)&&map.containsKey(fileId)) {
+//               TimeDto timeDto = map.get(fileId);
+//               if (ObjectUtil.isNotNull(timeDto)) {
+//                   timeDto.setSuccess(true);
+//                   caffeineUtils.put("time", map);
+//               }
+//
+//           }
+//       }, asyncExecutor).thenRun(()-> {
+//               caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 100);
+//               //删除缓存中fileId
+//              Map<String, TimeDto> map = caffeineUtils.get(CaffeineConstants.TABLE_TIME, Map.class);
+//              if (ObjectUtil.isNotNull(map)) {
+//                  map.remove(fileId);
+//                  caffeineUtils.put(CaffeineConstants.TABLE_TIME, map);
+//              }
+//
+//               TreasureFileEntity file = treasureFileService.getById(fileId);
+//               if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode())&&!file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())){
+//                   String remark = "提取成功";
+//                   if(ObjectUtil.isNotNull(caffeineUtils.get(CaffeineConstants.TRANSFORM+fileId))){
+//                       Map<String,String> map1 = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
+//                       for (String s : map1.keySet()) {
+//                           remark = remark + ";表中的"+s+"改成"+map1.get(s);
+//                       }
+//                   }
+//                   file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
+//                   caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 100);
+//                   file.setRemarks(remark);
+//                   updateById(file);
+//               }
+//
+//       });
+//
+//
+//    }
+//
+//    /**
+//     * 判断该文件数据跟数据库中的数据是否重复
+//     *
+//     * @param caseId
+//     * @param fileId
+//     * @param infoList
+//     */
+//    public void duplicateWithSql(String caseId, String fileId,
+//                                  List<TreasureTransactionEntity> infoList) {
+//        // 获取所有的文件数据
+//        TreasureFileEntity treasureFile = treasureFileMapper.selectById(fileId);
+//        // 重复数据
+//        List<RepeatVo> repeatInfoList = new ArrayList<>();
+//        // 获取重复数据map
+//        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap =
+//                getTreasureTransactionEntityListMap(fileId,caseId,infoList);
+//
+//        //构造返回值
+//        if (ObjectUtil.isNotNull(repeatMap)&& !repeatMap.isEmpty()) {
+//            //todo 数据重复处理手段
+//            //将repeatList中的重复数据与从数据库查出的对应数据进行合并
+//            repeatMap.forEach((key, value) -> {
+//                RepeatVo repeatVo = new RepeatVo();
+//                BeanUtil.copyProperties(key, repeatVo);
+//                repeatVo.setChildren(value);
+//                repeatInfoList.add(repeatVo);
+//            });
+//            //将重复数据存在缓存里面
+//            caffeineUtils.put(fileId, repeatInfoList);
+//            // 设置状态为 【异表数据重复】
+//            treasureFile.setStatus(TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
+//            treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
+//            treasureFileService.updateById(treasureFile);
+//        }
+//
+//    }
+    public void duplicateWithSql2(String caseId) {
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
 
-           }
-       }, asyncExecutor).thenRun(()-> {
-           System.out.println("更新文件数据");
-                // todo 为什么要进行数据重复处理
-               duplicateWithSql(caseId, fileId, infoList);
-               caffeineUtils.put(fileId + "_status", 100);
-               //删除缓存中fileId
-              Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
-              if (ObjectUtil.isNotNull(map)) {
-                  map.remove(fileId);
-                  caffeineUtils.put("time", map);
-              }
-
-               TreasureFileEntity file = treasureFileService.getById(fileId);
-               if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode())&&!file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())){
-                   String remark = "提取成功";
-                   if(ObjectUtil.isNotNull(caffeineUtils.get("transform"+fileId))){
-                       Map<String,String> map1 = caffeineUtils.get("transform" + fileId, Map.class);
-                       for (String s : map1.keySet()) {
-                           remark = remark + ";表中的"+s+"改成"+map1.get(s);
-                       }
-                   }
-                   file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-                   caffeineUtils.put(fileId + "_status", 100);
-                   file.setRemarks(remark);
-                   updateById(file);
-               }
-
-       });
-
-
-    }
-
-    /**
-     * 判断该文件数据跟数据库中的数据是否重复
-     *
-     * @param caseId
-     * @param fileId
-     * @param infoList
-     */
-    public void duplicateWithSql(String caseId, String fileId,
-                                  List<TreasureTransactionEntity> infoList) {
-        // 获取所有的文件数据
-        TreasureFileEntity treasureFile = treasureFileMapper.selectById(fileId);
-        // 重复数据
-        List<RepeatVo> repeatInfoList = new ArrayList<>();
-        // 获取重复数据map
-        Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap =
-                getTreasureTransactionEntityListMap(fileId,caseId,infoList);
-
-        //构造返回值
-        if (ObjectUtil.isNotNull(repeatMap)&& !repeatMap.isEmpty()) {
-            //todo 数据重复处理手段
-            //将repeatList中的重复数据与从数据库查出的对应数据进行合并
-            repeatMap.forEach((key, value) -> {
-                RepeatVo repeatVo = new RepeatVo();
-                BeanUtil.copyProperties(key, repeatVo);
-                repeatVo.setChildren(value);
-                repeatInfoList.add(repeatVo);
-            });
-            //将重复数据存在缓存里面
-            caffeineUtils.put(fileId, repeatInfoList);
-            // 设置状态为 【异表数据重复】
+        List<TreasureTransactionEntity>  transactionEntities = transactionInfoService.getFileNameAndSheetNameByCaseId(caseId);
+        // 使用 Java Stream 进行分组
+        Map<String, List<TreasureTransactionEntity>> groupedMap = transactionEntities.stream()
+                .collect(Collectors.groupingBy(
+                        TreasureTransactionEntity::getCodeStr
+                ))
+                .entrySet().stream()
+                .filter(e -> e.getValue().size() > 1)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        // 通过groupedMap 中的key查找出所有的sourceId 然后 更新这些 TreasureFileEntity 为 数据重复
+        Set<String> strings = groupedMap.keySet();
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
+        wrapper1.in(TreasureTransactionEntity::getCodeStr,strings).select(TreasureTransactionEntity::getSourceId);
+        List<String>  ids = transactionInfoService.list(wrapper1).stream().map(TreasureTransactionEntity::getSourceId).toList();
+        List<TreasureFileEntity> treasureFiles = treasureFileMapper.selectBatchIds(ids);
+        treasureFiles.forEach(treasureFile ->{
             treasureFile.setStatus(TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
             treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
             treasureFileService.updateById(treasureFile);
-        }
+        });
 
+        // 转换为 List<DuplicateDto>
+        List<DuplicateDto> collect = groupedMap.entrySet().stream()
+                .map(entry -> {
+                    DuplicateDto dto = new DuplicateDto();
+                    dto.setHashCodeStr(entry.getKey());
+                    dto.setTransactionEntities(entry.getValue());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+        caffeineUtils.delete(caseId);
+        caffeineUtils.put(caseId, collect);
     }
 
 
@@ -173,8 +291,6 @@ public class RepeatListener {
         if (ObjectUtil.isNull(infoList) || infoList.isEmpty()) {
             return Collections.emptyMap(); // 返回空Map而不是null
         }
-        System.out.println("1111111111111111111111111111");
-        System.out.println(infoList.getFirst().getCreateTime1());
         Map<TreasureTransactionEntity, List<TreasureTransactionEntity>> repeatMap = new HashMap<>();
 
         // 将数据库中入库时间在当前数据之前的的list全部查找出来

@@ -21,14 +21,6 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface TreasureFileService extends IService<TreasureFileEntity> {
 
-    /**
-     * 通过专案id获取该专案的已删除文件列表*
-     *
-     * @param caseId   专案id
-     * @param createBy createBy
-     * @return 已删除文件列表
-     */
-    List<TreasureFileEntity> selectDeletedFileList(String caseId, String createBy);
 
     /**
      * 根据路径逻辑恢复文件*
@@ -59,10 +51,10 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
 
     /**
      *
-     * @param fileId
+     * @param caseId
      * @param ids
      */
-    void merge(String fileId,List<String> ids);
+    Boolean merge(String caseId,List<String> ids);
 
     /**
      *
@@ -98,7 +90,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param  fileId
      */
 
-    void allDeleteAndMerge(String fileId);
+    Boolean allDeleteAndMerge(String fileId);
 
 
     /**
@@ -172,7 +164,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param resultMap 结果映射，用于存储处理结果（未使用）
      * @return CompletableFuture<Void> 异步处理完成的Future对象
      */
-    CompletableFuture<Void> extractData(String fileId, Map<String, Object> resultMap) throws IOException;
+    void extractData(String fileId, Map<String, Object> resultMap) throws IOException;
 
 
 
@@ -184,6 +176,8 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param fileId        文件id
      */
     RepeatDto asyncGovernData(String processKey, String fileId);
+
+
 
 
 

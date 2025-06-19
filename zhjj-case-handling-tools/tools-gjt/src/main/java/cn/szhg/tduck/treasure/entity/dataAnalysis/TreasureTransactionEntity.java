@@ -52,6 +52,14 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     /**
      * 反馈单位
      */
+    @Schema(description = "重复数据标识")
+    @ExcelProperty(value = "重复数据标识")
+    private String codeStr;
+
+
+    /**
+     * 反馈单位
+     */
     @Schema(description = "反馈单位")
     @ExcelProperty(value = "反馈单位")
     private String feedbackUnit;
@@ -238,6 +246,16 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Schema(description = "哈希值-Hf算法")
     private Long hashHf;
 
+
+
+    @Schema(description = "文件名称")
+    @TableField(exist = false)
+    private String fileName;
+
+    @Schema(description = "表格名称")
+    @TableField(exist = false)
+    private String sheetName;
+
     /**
      * 哈希值-mix算法
      */
@@ -288,6 +306,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Schema(description = "现金规则类型")
     @TableField(exist = false)
     private String cashType;
+
 
     /**
      * 交易总金额

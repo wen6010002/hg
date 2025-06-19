@@ -19,15 +19,6 @@ import java.util.List;
 public interface TreasureFileMapper extends BaseMapper<TreasureFileEntity> {
 
     /**
-     * 通过专案id获取该专案的已删除文件列表*
-     *
-     * @param caseId   专案id
-     * @param createBy createBy
-     * @return 已删除文件列表
-     */
-    List<TreasureFileEntity> selectDeletedFileList(@Param("caseId") String caseId, @Param("createBy") String createBy);
-
-    /**
      * 根据路径逻辑恢复文件*
      *
      * @param caseId   专案id

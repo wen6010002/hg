@@ -474,4 +474,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      */
 
     List<TreasureTransactionEntity> selectByFileId(String id);
+
+    List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId);
 }

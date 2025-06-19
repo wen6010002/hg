@@ -1111,4 +1111,9 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
 
     }
+
+    @Override
+    public List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(String caseId) {
+        return baseMapper.getFileNameAndSheetNameByCaseId(caseId);
+    }
 }

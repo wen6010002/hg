@@ -2183,6 +2183,15 @@
             AND treasure_transaction.source_id = #{fileId}
         </if>
     </select>
+    <select id="getFileNameAndSheetNameByCaseId"
+            resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
+        select
+            t1.*,
+            t2.SHEET_NAME as sheetName,
+            t2.FILE_NAME as fileName
+        from treasure_transaction t1 left join treasure_file t2 on  t1.source_id = t2.id
+        where t1.DEL_FLAG = 0 and t2.DEL_FLAG = 0 and t1.case_id = #{caseId}
+    </select>
 
     <!--    根据专案id物理删除数据-->
     <delete id="deleteByFileId" parameterType="String">
