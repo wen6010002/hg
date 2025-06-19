@@ -202,8 +202,6 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
             checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
             checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
             checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
-            checkCustomInformationVo.setStrCheckPersons(statisticsResult.get("checkPerson"));
-            checkCustomInformationVo.setStrChiefs(statisticsResult.get("chief"));
 
             return checkCustomInformationVo;
         }else {

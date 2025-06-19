@@ -189,8 +189,6 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-            List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
-
             /** 当人员类型是审批科长*/
             if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
@@ -201,18 +199,8 @@ public class ImageFocusServiceImpl implements ImageFocusService {
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**按照报关号进行去重*/
-                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
-                /**按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : uniqueEntryList) {
-                    vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
-                    vo.setScatterTime(vo.getMacCheckDate());
-                    vo.setScatterYaxis(vo.getOnlyPerson());
-                }
-
                 /**封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
                 checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
@@ -224,7 +212,6 @@ public class ImageFocusServiceImpl implements ImageFocusService {
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyNameImage(checkDetailResponseVoList);
 
-                List<CheckDetailResponseVo> checkDetailResponseCheckPersonEntry = new ArrayList<>(checkDetailResponseDuplicates);
 
                 processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
 
@@ -234,17 +221,8 @@ public class ImageFocusServiceImpl implements ImageFocusService {
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**按照报关号进行去重*/
-                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(checkDetailResponseCheckPersonEntry);
-                /**按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : uniqueEntryList) {
-                    vo.setScatterTime(vo.getMacCheckDate());
-                    vo.setScatterYaxis(vo.getOnlyPerson());
-                }
-
                 /**封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
                 checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());

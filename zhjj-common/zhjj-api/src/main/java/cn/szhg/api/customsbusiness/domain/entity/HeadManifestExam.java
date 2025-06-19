@@ -500,7 +500,7 @@ public class HeadManifestExam implements Serializable {
     private String mrRecordNo;
 
     @TableField("CHECK_PROC_IDEA")
-    private String macProcIdea;
+    private Integer macProcIdea;
 
     @TableField("CHECK_RESULT")
     private String checkResult;

@@ -157,7 +157,7 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Clonea
     private Integer isSamplingInspection;
 
     /** 机件查验处理意见 */
-    private String macProcIdea;
+    private Integer macProcIdea;
 
     /** 平均查验时效 */
     private String examMinute;
