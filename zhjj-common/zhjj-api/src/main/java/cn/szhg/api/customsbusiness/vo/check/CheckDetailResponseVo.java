@@ -91,7 +91,6 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Clonea
     private String manChkPersonSecond;
 
     /** 人工审批科长 */
-    //todo head表无对应
     private String chief;
 
     /** 查验开始时间 */
@@ -121,23 +120,38 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Clonea
     /** 查验方式 */
     private String cfCheckType;
 
-    /** 机件查验结果 */
-    private String macCheckResult;
-
     /** 查验指令备注 */
     private String remark;
 
     /** 机检查验人员1 */
     private String macChkPersonFirst;
 
+    /** 初审结果 */
+    private String macCheckFirstResult;
+
+    /** 初审时间 */
+    private String macCheckFirstTime;
+
     /** 机检查验人员2 */
     private String macChkPersonSecond;
+
+    /** 复审结果 */
+    private String macCheckSecondResult;
+
+    /** 复审时间 */
+    private String macCheckSecondTime;
 
     /** 机检审批科长 */
     private String macChief;
 
     /** 机检查验日期 */
     private String macCheckDate;
+
+    /** 机检查验日期 */
+    private String macCheckResult;
+
+    /** 机检查验描述 */
+    private String macCheckNotes;
 
     /**是否取样送检*/
     private Integer isSamplingInspection;

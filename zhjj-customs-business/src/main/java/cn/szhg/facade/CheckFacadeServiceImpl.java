@@ -50,6 +50,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
+    public List<HeadManifestExam> selectFreightImage(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectFreightImage(checkDetailRequestDto);
+    }
+
+    @Override
     public List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
         if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
             return checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto);

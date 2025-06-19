@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 public class CheckStatisticsUtils {
 
     /**
+     * 查验集中度、查验改派集中度
      * 根据查验详情数据分组统计查验次数、查获次数和查获率
-     *
      * @param list 查验详情数据列表
      * @return 分组统计结果
      */
@@ -49,6 +49,46 @@ public class CheckStatisticsUtils {
 
                                     CheckStatisticsVo vo = new CheckStatisticsVo();
                                     vo.setDeptName(grouped.get(0).getCmCheckCustomsCode()+"-"+grouped.get(0).getManChkDeptName());
+                                    vo.setCheckPerson(grouped.get(0).getOnlyPerson());
+                                    vo.setCheckCount(checkCount);
+                                    vo.setCaughtCount(caughtCount);
+                                    vo.setCaughtRate(caughtRate);
+                                    return vo;
+                                }
+                        )
+                ));
+    }
+
+    /**
+     * 审像集中度
+     * 根据查验详情数据分组统计查验次数、查获次数和查获率
+     * @param list 查验详情数据列表
+     * @return 分组统计结果
+     */
+    public  static Map<String, CheckStatisticsVo> groupAndCountImage(List<CheckDetailResponseVo> list) {
+
+        return list.stream()
+                .collect(Collectors.groupingBy(
+                        vo -> vo.getOnlyPerson(), // 按人员分组
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                grouped -> {
+                                    // 统计全部唯一key数量
+                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                            .map(CheckDetailResponseVo::getOnlyKey)
+                                            .distinct()
+                                            .count());
+                                    // 统计包含“发现异常”的唯一key数量
+                                    Integer caughtCount = Math.toIntExact(grouped.stream()
+                                            .filter(vo -> ParamsType.DISCOVERY_ANOMALIES.getCode().equals(vo.getCheckResult()))
+                                            .map(CheckDetailResponseVo::getOnlyKey)
+                                            .distinct()
+                                            .count());
+                                    // 计算查获率
+                                    double caughtRate = checkCount > 0 ? (double) caughtCount / checkCount : 0;
+
+                                    CheckStatisticsVo vo = new CheckStatisticsVo();
+                                    vo.setDeptName(null);
                                     vo.setCheckPerson(grouped.get(0).getOnlyPerson());
                                     vo.setCheckCount(checkCount);
                                     vo.setCaughtCount(caughtCount);
@@ -119,6 +159,39 @@ public class CheckStatisticsUtils {
      */
 
     public static List<CheckDetailResponseVo> splitAndAddOnlyName(List<CheckDetailResponseVo> list) {
+        List<CheckDetailResponseVo> resultList = new ArrayList<>();
+
+        for (CheckDetailResponseVo vo : list) {
+            // 处理第一个查验人员
+            if (vo.getManChkPersonFirst() != null) {
+                vo.setOnlyPerson(vo.getManChkPersonFirst());
+                resultList.add(vo);
+            }
+
+            // 处理第二个查验人员
+            if (vo.getManChkPersonSecond() != null) {
+                try {
+                    CheckDetailResponseVo clonedVo = (CheckDetailResponseVo) vo.clone();
+                    clonedVo.setOnlyPerson(vo.getManChkPersonSecond());
+                    resultList.add(clonedVo);
+                } catch (CloneNotSupportedException e) {
+                    log.error("查验人员克隆失败"+e);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return resultList;
+    }
+
+
+    /**
+     * 审像集中度
+     * 根据人员类型是查验人员进行双倍赋值
+     * @param list 查验详情数据列表
+     * @return 双倍结果
+     */
+
+    public static List<CheckDetailResponseVo> splitAndAddOnlyNameImage(List<CheckDetailResponseVo> list) {
         List<CheckDetailResponseVo> resultList = new ArrayList<>();
 
         for (CheckDetailResponseVo vo : list) {

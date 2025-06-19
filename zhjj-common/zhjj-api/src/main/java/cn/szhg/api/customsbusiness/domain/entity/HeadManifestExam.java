@@ -518,37 +518,40 @@ public class HeadManifestExam implements Serializable {
     private String macChkPersonSecond;
 
     @TableField("CHECK_FIRST_RESULT")
-    private String checkFirstResult;
+    private String macCheckFirstResult;
 
     @TableField("CHECK_FIRST_NOTES")
-    private String checkFirstNotes;
+    private String macCheckFirstNotes;
 
     @TableField("CHECK_FIRST_TIME")
-    private Timestamp checkFirstTime;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckFirstTime;
 
     @TableField("CHECK_SECOND_RESULT")
-    private String checkSecondResult;
+    private String macCheckSecondResult;
 
     @TableField("CHECK_SECOND_NOTES")
-    private String checkSecondNotes;
+    private String macCheckSecondNotes;
 
     @TableField("CHECK_SECOND_TIME")
-    private Timestamp checkSecondTime;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckSecondTime;
 
     @TableField("CHECK_CHIEF_CODE")
-    private String checkChiefCode;
+    private String macChief;
 
     @TableField("CHECK_CHIEF_NAME")
     private String macChiefName;
 
-    @TableField(exist = false)
-    private String macChief;
-
     @TableField("CHECK_CHIEF_RESULT")
-    private String checkChiefResult;
+    private String macCheckResult;
 
     @TableField("CHECK_CHIEF_NOTES")
-    private String checkChiefNotes;
+    private String macCheckNotes;
 
     @TableField("CHECK_CHIEF_DATE")
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
@@ -580,9 +583,6 @@ public class HeadManifestExam implements Serializable {
 
     @TableField("MODIFY_COMMAND_REASON")
     private String modifyCommandReason;
-
-    @TableField("CHECK_RESULT_CONTENT")
-    private String macCheckResult;
 
     @TableField("MR_ENTRY_ID")
     private String mrEntryId;

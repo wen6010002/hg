@@ -7,6 +7,8 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,5 +55,25 @@ public class ImageFocusController {
     @PostMapping ("/queryImageFocusDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryImageFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(imageFocusService.queryImageFocusDetail(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 审像集中度总览页-查验/审批统计
+     * @return
+     */
+    @PostMapping ("/queryImageFocusStatistics")
+    public ResponseEntity<List<CheckStatisticsVo>> queryImageFocusStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(imageFocusService.queryImageFocusStatistics(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 审像集中度总览页-查验分布散点
+     * @return
+     */
+    @PostMapping ("/queryImageFocusSplashed")
+    public ResponseEntity<CheckSplashedVo> queryImageFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(imageFocusService.queryImageFocusSplashed(checkDetailRequestDto));
     }
 }

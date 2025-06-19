@@ -165,7 +165,7 @@ public class DropDuplicatesUtils {
     }
 
     /**
-     * 查验集中度、查验改派集中度
+     * 查验集中度、查验改派集中度、审像集中度
      * 去重并统一key,用于查验审批统计
      * @param  responseVoList 当前企业列表
      * @param  allResponseVoList 全部企业列表

@@ -46,6 +46,39 @@
             head_manifest_exam
     </sql>
 
+    <sql id="selectFreightImageVo">
+        SELECT distinct
+            ENTRY_ID,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            CHECK_PERSON1_CODE AS macChkPersonFirst,
+            CHECK_FIRST_RESULT AS macCheckFirstResult,
+            CHECK_FIRST_TIME AS macCheckFirstTime,
+            CHECK_PERSON2_CODE AS macChkPersonSecond,
+            CHECK_SECOND_RESULT AS macCheckSecondResult,
+            CHECK_SECOND_TIEM AS macCheckSecondTime,
+            CHECK_CHIEF_CODE AS macChief,
+            CHECK_CHIEF_DATE AS macCheckDate,
+            CHECK_CHIEF_RESULT AS macCheckResult,
+            CHECK_CHIEF_NOTES AS macCheckNotes
+        from
+            head_manifest_exam
+    </sql>
+
     <sql id="selectFreightInspection5316Vo">
         SELECT distinct
             ENTRY_ID,
@@ -331,7 +364,7 @@
         END AS manProcIdea,
 
         REMARK AS remark,
-        CHECK_CHIEF_NOTES AS checkChiefNotes,
+        CHECK_CHIEF_NOTES AS macCheckNotes,
         DECL_PORT_CN AS declPortCn,
         MAN_CHK_NOTES AS manChkNotes,
 
@@ -383,7 +416,7 @@
             ELSE CF_CHECK_TYPE
         END AS cfCheckType,
         REMARK AS remark,
-        CHECK_CHIEF_NOTES AS checkChiefNotes,
+        CHECK_CHIEF_NOTES AS macCheckNotes,
         DECL_PORT_CN AS declPortCn,
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
@@ -477,7 +510,7 @@
             ELSE MAN_PROC_IDEA
         END AS manProcIdea,
         REMARK as remark,
-        CHECK_CHIEF_NOTES as checkChiefNotes,
+        CHECK_CHIEF_NOTES as macCheckNotes,
         DECL_PORT_CN AS declPortCn,
         MAN_CHK_NOTES AS checkNotes,
         CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
@@ -550,7 +583,7 @@
             CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
             REMARK as remark,
-            CHECK_CHIEF_NOTES as checkChiefNotes,
+            CHECK_CHIEF_NOTES as macCheckNotes,
             DECL_PORT_CN AS declPortCn,
             MAN_CHK_NOTES AS checkNotes,
             CASE
@@ -600,14 +633,17 @@
             CHECK_CHIEF_CODE as macChief,CHECK_CHIEF_DATE as macCheckDate,CHECK_CHIEF_RESULT as macCheckResult
         FROM
             head_manifest_exam
-        where 1= 1
-          AND CHECK_CHIEF_CODE is not null
-          AND  CHECK_CHIEF_CODE != '9999999'
-        AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
-        AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.entityName}
-        AND I_E_FLAG = #{dto.flag}
-        and ${dto.entityType} = #{dto.entityName}
-        and TRAF_MODE_CN = #{dto.trafMode}
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CHECK_CHIEF_CODE is not null
+            AND  CHECK_CHIEF_CODE != '9999999'
+            AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
+            AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.entityName}
+            AND I_E_FLAG = #{dto.flag}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+        </where>
     </select>
     <select id="selectDetailEntryWorkflow"
             resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailEntryWorkFlowVo">
@@ -663,7 +699,7 @@
             ELSE MAN_PROC_IDEA
         END AS manProcIdea,
         REMARK as remark,
-        CHECK_CHIEF_NOTES as checkChiefNotes,
+        CHECK_CHIEF_NOTES as macCheckNotes,
         DECL_PORT_CN AS declPortCn,
         MAN_CHK_NOTES AS checkNotes,
         CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
@@ -1180,16 +1216,16 @@
         <result property="iEPort" column="I_E_PORT"/>
         <result property="dutyDept" column="DUTY_DEPT"/>
         <result property="remark" column="REMARK"/>
-        <result property="checkChiefNotes" column="CHECK_CHIEF_NOTES"/>
+        <result property="macCheckNotes" column="CHECK_CHIEF_NOTES"/>
         <result property="checkResult" column="CHECK_RESULT"/>
         <result property="macProcIdea" column="MAN_PROC_IDEA"/>
         <result property="macChkPersonFirst" column="CHECK_PERSON1"/>
         <result property="macChkPersonSecond" column="CHECK_PERSON2"/>
         <result property="chief" column="CHIEF"/>
         <result property="macCheckDate" column="MAC_ASSISTANCE_TIME"/>
-        <result property="checkFirstResult" column="CHECK_FIRST_RESULT"/>
-        <result property="checkSecondResult" column="CHECK_SECOND_RESULT"/>
-        <result property="checkChiefResult" column="CHECK_CHIEF_RESULT"/>
+        <result property="macCheckFirstResult" column="CHECK_FIRST_RESULT"/>
+        <result property="macCheckSecondResult" column="CHECK_SECOND_RESULT"/>
+        <result property="macCheckResult" column="CHECK_CHIEF_RESULT"/>
     </resultMap>
 
     <select id="machineCode" resultMap="SearchMachine">
@@ -1273,8 +1309,8 @@
             <if test="dto.checkResult!=null and dto.checkResult!=''">
                 and CHECK_CHIEF_RESULT= #{dto.checkResult}
             </if>
-            <if test="dto.checkChiefNotes!=null and dto.checkChiefNotes!=''">
-                and CHECK_CHIEF_NOTES like concat('%',#{dto.checkChiefNotes},'%')
+            <if test="dto.macCheckNotes!=null and dto.macCheckNotes!=''">
+                and CHECK_CHIEF_NOTES like concat('%',#{dto.macCheckNotes},'%')
             </if>
             <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 and dateVal between #{dto.startTime} and #{dto.endTime}
@@ -1326,6 +1362,32 @@
             AND CM_MODIFIER != 'system'
             AND MAN_RESULT_TOTAL IS NOT NULL
         </where>
+    </select>
+    <select id="selectFreightImage" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        with head_manifest_exam_selected as (
+        <include refid="selectFreightImageVo"/>
+        <where>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'ImageFocus'">
+                AND CHECK_CHIEF_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'ImageFocus')">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ImageFocus'">
+                AND CHECK_CHIEF_CODE is not null
+                AND  CHECK_CHIEF_CODE != '9999999'
+                AND  CHECK_PERSON1_CODE != '9999999'
+                AND  CHECK_PERSON2_CODE != '9999999'
+                AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
+            </if>
+        </where>)
+        <include refid="selectFreightInspectionListVo"/>
     </select>
 
 </mapper>
