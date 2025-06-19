@@ -8,6 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
+import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
@@ -72,22 +73,20 @@ public class RepeatListener {
                     try {
                         log.info("【{}】开始保存数据到数据库", fileId);
                         saveData(caseId, fileId, infoList);
-                        caffeineUtils.put(fileId + "_status", 70);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.SEVENTY);
 
                         updateGlobalTimeCache(fileId);
 
                     } catch (Exception e) {
                         log.error("【{}】保存数据时发生异常", fileId, e);
-                        caffeineUtils.put(fileId + "_status", -1); // 标记失败
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, -1); // 标记失败
                     }
                 }, asyncExecutor)
                 .thenRunAsync(() -> {
                     try {
                         log.info("【{}】开始执行数据重复处理", fileId);
-                        System.out.println(Thread.currentThread().getName() + " : 777777777777777777777");
-
                         //duplicateWithSql2(caseId);
-                        caffeineUtils.put(fileId + "_status", 100);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
 
                         removeFileFromTimeCache(fileId);
                         updateFileStatus(fileId);
@@ -96,25 +95,25 @@ public class RepeatListener {
                         log.error("【{}】数据重复处理阶段异常", fileId, e);
                     }
                 }, asyncExecutor);// 使用自定义线程池
-        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 100);
+        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
         return voidCompletableFuture;
     }
 
     private void updateGlobalTimeCache(String fileId) {
-        Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
+        Map<String, TimeDto> map = caffeineUtils.get(CaffeineConstants.FILE_STATUS, Map.class);
         if (map != null && map.containsKey(fileId)) {
             TimeDto timeDto = map.get(fileId);
             if (timeDto != null) {
                 timeDto.setSuccess(true);
-                caffeineUtils.put("time", map);
+                caffeineUtils.put(CaffeineConstants.TABLE_TIME, map);
             }
         }
     }
     private void removeFileFromTimeCache(String fileId) {
-        Map<String, TimeDto> map = caffeineUtils.get("time", Map.class);
+        Map<String, TimeDto> map = caffeineUtils.get(CaffeineConstants.TABLE_TIME, Map.class);
         if (map != null) {
             map.remove(fileId);
-            caffeineUtils.put("time", map);
+            caffeineUtils.put(CaffeineConstants.TABLE_TIME, map);
         }
     }
     private void updateFileStatus(String fileId) {
@@ -132,9 +131,10 @@ public class RepeatListener {
         updateById(file);
     }
 
+    @SuppressWarnings("unchecked")
     private String buildRemarkMessage(String fileId) {
         StringBuilder remark = new StringBuilder("提取成功");
-        Map<String, String> transformMap = caffeineUtils.get("transform" + fileId, Map.class);
+        Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
 
         if (transformMap != null && !transformMap.isEmpty()) {
             for (Map.Entry<String, String> entry : transformMap.entrySet()) {

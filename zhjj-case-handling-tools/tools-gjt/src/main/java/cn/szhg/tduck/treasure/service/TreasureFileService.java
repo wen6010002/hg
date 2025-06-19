@@ -32,73 +32,75 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     boolean restoreFile(String caseId, String filePath);
 
 
+//
+//    /**
+//     * 查询缓存中的重复数据
+//     * @param fileId
+//     * @return
+//     */
+//
+//    List<RepeatVo> selectDuplicateData(String fileId);
 
-    /**
-     * 查询缓存中的重复数据
-     * @param fileId
-     * @return
-     */
 
-    List<RepeatVo> selectDuplicateData(String fileId);
-
-
-    /**
-     *
-     * @param fileId
-     * @param ids
-     */
-    void keepNew(String fileId,List<String> ids);
+//    /**
+//     *
+//     * @param fileId
+//     * @param ids
+//     */
+//    void keepNew(String fileId,List<String> ids);
 
     /**
      *
      * @param caseId
      * @param ids
      */
-    Boolean merge(String caseId,List<String> ids);
+    Boolean merge(String caseId,List<String> ids,String fileId);
 
-    /**
-     *
-     * @param ids traninfo的ids
-     */
-
-    void deleteAndMerge(List<String> ids);
-
-
-    /**
-     *
-     * @param ids
-     */
-
-    void retain(List<String> ids);
-
-
-    /**
-     *
-     * @param fileId
-     */
-    void allKeepNew(String fileId);
-
-    /**
-     *
-     * @param fileId
-     * @return
-     */
-    void allMerge(String fileId);
-
-    /**
-     *
-     * @param  fileId
-     */
-
-    Boolean allDeleteAndMerge(String fileId);
+//    /**
+//     *
+//     * @param ids traninfo的ids
+//     */
+//
+//    void deleteAndMerge(List<String> ids);
+//
+//
+//    /**
+//     *
+//     * @param ids
+//     */
+//
+//    void retain(List<String> ids);
 
 
     /**
      *
      * @param fileId
+     * @param caseId
      */
+    Boolean allKeepNew(String fileId,String caseId);
 
-    void allRetain(String fileId);
+    /**
+     *
+     * @param fileId
+     * @param caseId
+     * @return Boolean
+     */
+    Boolean allMerge(String fileId,String caseId);
+
+//    /**
+//     *
+//     * @param  fileId
+//     */
+//
+//    Boolean allDeleteAndMerge(String fileId);
+
+
+//    /**
+//     *
+//     * @param fileId
+//     */
+//
+//    void allRetain(String fileId);
 
     /**
      * 获取与当前表头匹配度最高的规则
@@ -178,7 +180,9 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     RepeatDto asyncGovernData(String processKey, String fileId);
 
 
+    Boolean changeTreasureFileEntityStatus(String fileId);
 
+    Boolean changeTreasureFileEntityStatusByCaseId(String fileId);
 
 
 }

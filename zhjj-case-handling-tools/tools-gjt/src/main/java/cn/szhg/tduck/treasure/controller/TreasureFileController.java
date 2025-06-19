@@ -12,6 +12,7 @@ import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
+import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
@@ -140,16 +141,18 @@ public class TreasureFileController {
                 new LambdaQueryWrapper<TreasureFileEntity>()
                         .eq(StrUtil.isNotBlank(caseId), TreasureFileEntity::getCaseId, caseId)
                         .select(TreasureFileEntity::getId, TreasureFileEntity::getStatus, TreasureFileEntity::getFileStatus,TreasureFileEntity::getRemarks));
-
         List<String> ids = list.stream().map(BaseEntity::getId).toList();
         List<String> fileIds = treasureFileService.list().stream().map(TreasureFileEntity::getFileId).distinct().filter(i->!ids.contains(i)).collect(Collectors.toList());
-        Map<Object,Object> map = list.stream().collect(Collectors.toMap(BaseEntity::getId, i -> i.setProgress(ObjectUtil.isNull(caffeineUtils.get(i.getId()+"" +
-                ""))?100: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))) );
+        Map<Object,Object> map = list.stream().collect(Collectors.toMap(BaseEntity::getId,
+                i -> i.setProgress(
+                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))?ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
+                )
+                )
+        );
         //将fileIds加入map中,并且fileId中不能为空
         if (ObjectUtil.isNotNull(fileIds)){
-            fileIds.forEach(i->map.put(i,new TreasureFileEntity().setProgress(100)));
+            fileIds.forEach(i->map.put(i,new TreasureFileEntity().setProgress(ProgressConstants.HUNDRED)));
         }
-
         return Result.success(map);
     }
 
@@ -180,7 +183,6 @@ public class TreasureFileController {
      */
     @Operation(summary = "数据批量上传")
     @SuppressWarnings("unchecked")
-    @Log(title = "数据宝典-文件管理", businessType = BusinessType.INSERT)
     @PostMapping("/batch/add")
     public Result<?> batchAdd(@Validated(AddGroup.class) @RequestBody List<TreasureFileEntity> fileList)  {
         String caseId;
@@ -211,7 +213,7 @@ public class TreasureFileController {
             // 入库
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                         try {
-                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 10);
+                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
                             treasureFileService.extractData(fileId, resultMap);
                         } catch (IOException e) {
                             log.error("提取数据失败，fileId: {}", fileId, e);
@@ -239,16 +241,6 @@ public class TreasureFileController {
                     log.error("所有任务完成后的处理出现异常", ex);
                     return null;
                 });
-
-        // 将进度设为100
-        List<String> fileId = treasureFileService.list(
-                new LambdaQueryWrapper<>(TreasureFileEntity.class)
-                        .select(TreasureFileEntity::getId))
-                .stream()
-                .map(TreasureFileEntity::getFileId).toList();
-        for (String id : fileId) {
-            caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, 100);
-        }
         return Result.success(resultMap);
     }
 
@@ -260,13 +252,11 @@ public class TreasureFileController {
             log.warn("未找到时间统计缓存信息");
             return;
         }
-
         List<TreasureFileEntity> filesToUpdate = new ArrayList<>();
-
         for (String fileId : timeMap.keySet()) {
             try {
                 // 更新缓存状态
-                caffeineUtils.put(fileId + "_status", 100);
+                caffeineUtils.put(fileId + "_status", ProgressConstants.HUNDRED);
 
                 TreasureFileEntity file = treasureFileService.getById(fileId);
                 if (file == null) {
@@ -291,7 +281,16 @@ public class TreasureFileController {
             } catch (Exception e) {
                 log.error("处理文件收尾逻辑失败，fileId: {}", fileId, e);
             }
+        }        // 将进度设为100
+        List<String> fileId = treasureFileService.list(
+                        new LambdaQueryWrapper<>(TreasureFileEntity.class)
+                                .select(TreasureFileEntity::getId))
+                .stream()
+                .map(TreasureFileEntity::getFileId).toList();
+        for (String id : fileId) {
+            caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
         }
+
 
         // 批量更新文件状态
         if (!filesToUpdate.isEmpty()) {
@@ -301,10 +300,11 @@ public class TreasureFileController {
         log.info("收尾操作执行完毕");
     }
 
+    @SuppressWarnings("unchecked")
     private String buildRemarkMessage(String fileId) {
         StringBuilder remark = new StringBuilder("提取成功");
 
-        Map<String, String> transformMap = caffeineUtils.get("transform_" + fileId, Map.class);
+        Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
         if (transformMap != null && !transformMap.isEmpty()) {
             for (Map.Entry<String, String> entry : transformMap.entrySet()) {
                 remark.append(";表中的").append(entry.getKey()).append("改成").append(entry.getValue());
@@ -325,11 +325,6 @@ public class TreasureFileController {
 
         PageUtils.setPageOrderByParams(page, treasureFile.getParams());
 
-        //当源文件数据重复时status，进行status的转换 todo 为啥要重新修改状态
-//        if (StrUtil.equals(treasureFile.getStatus(),"5")) {
-//            treasureFile = treasureFile.setStatus(null).
-//                    setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
-//        }
         treasureFile.setCreateBy(SecurityUtils.getUserId());
         LambdaQueryWrapper<TreasureFileEntity> queryWrapper=new LambdaQueryWrapper<>();
         queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
@@ -434,7 +429,7 @@ public class TreasureFileController {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
         // 过滤出duplicateDtos中transactionEntities中TreasureTransactionEntity的sourceId包含fileId的transactionEntities，返回 List<DuplicateDto>
         if(ObjectUtil.isEmpty(duplicateDtos)){
-            return Result.failed("重启后重复数据已被清空！");
+            return Result.failed("数据重复已经合并无需再操作");
         }
         List<DuplicateDto> repeatVoList = duplicateDtos.stream()
                 .filter(dto -> dto.getTransactionEntities() != null &&
@@ -442,8 +437,10 @@ public class TreasureFileController {
                                 .anyMatch(entity -> fileId.equals(entity.getSourceId()))
                 )
                 .toList();
-
-
+        if (ObjectUtil.isNull(repeatVoList)){
+            treasureFileService.changeTreasureFileEntityStatus(fileId);
+            return Result.success(new PageVo<>(0, Collections.emptyList()));
+        }
 
 //        repeatVoList = repeatVoList.stream()
 //                .map(dto -> {
@@ -492,25 +489,25 @@ public class TreasureFileController {
 
     /**
      *
-     * 合并去重--当前file跟数据库之间的数据重复 todo
+     * 选中合并
      */
     @Operation(summary = "合并去重--当前file跟数据库之间的数据重复")
     @GetMapping("/merge")
-    public Result<?> merge(@RequestParam("caseId") String caseId,@RequestParam("ids") List<String> ids) {
-        return Result.success(treasureFileService.merge(caseId,ids));
+    public Result<?> merge(@RequestParam("caseId") String caseId,@RequestParam("fileId")String fileId,@RequestParam("ids") List<String> ids) {
+        return Result.success(treasureFileService.merge(caseId,ids,fileId));
     }
 
 
 
-    /**
-     *
-     * 同表合并并去重数据重复
-     */
-    @Operation(summary = "并去重--当前file内的数据重复")
-    @GetMapping("/allContrast/{fileId}")
-    public Result<?> allContrast(@PathVariable("fileId") String fileId) {
-        return Result.success(treasureFileService.allDeleteAndMerge(fileId));
-    }
+//    /**
+//     *
+//     * 同表合并并去重数据重复
+//     */
+//    @Operation(summary = "并去重--当前file内的数据重复")
+//    @GetMapping("/allContrast")
+//    public Result<?> allContrast(String fileId) {
+//        return Result.success(treasureFileService.allDeleteAndMerge(fileId));
+//    }
 
 
     /**
@@ -518,10 +515,9 @@ public class TreasureFileController {
      * 异表重复合并--当前file跟数据库之间的数据重复
      */
     @Operation(summary = "合并去重--当前file跟数据库之间的数据重复")
-    @GetMapping("/allMerge/{fileid}")
-    public Result<?> allMerge(@PathVariable("fileid") String fileId) {
-        treasureFileService.allMerge(fileId);
-        return Result.success();
+    @GetMapping("/allMerge")
+    public Result<?> allMerge( String fileId,String caseId) {
+        return Result.success(treasureFileService.allMerge(fileId,caseId));
     }
 
 
@@ -556,74 +552,72 @@ public class TreasureFileController {
 
 
     //
+//
+//    /**
+//     * 保留新数据--当前file内的数据重复 todo
+//     */
+//    @Operation(summary = "保留新数据--当前file内的数据重复")
+//    @GetMapping("/retain/{ids}")
+//    public Result<?> retain(@PathVariable("ids") List<String> ids) {
+//        treasureFileService.retain(ids);
+//        return Result.success();
+//
+//    }
+//    /**
+//     * 合并去重--当前file内的数据重复
+//     */
+//    @Operation(summary = "并去重--当前file内的数据重复")
+//    @GetMapping("/contrast/{ids}")
+//    public Result<?> contrast(@PathVariable("ids") List<String> ids) {
+//        //去重
+//        treasureFileService.deleteAndMerge(ids);
+//        return Result.success();
+//
+//    }
 
-    /**
-     * 保留新数据--当前file内的数据重复 todo
-     */
-    @Operation(summary = "保留新数据--当前file内的数据重复")
-    @GetMapping("/retain/{ids}")
-    public Result<?> retain(@PathVariable("ids") List<String> ids) {
-        treasureFileService.retain(ids);
-        return Result.success();
 
-    }
-    /**
-     * 合并去重--当前file内的数据重复 todo
-     */
-    @Operation(summary = "并去重--当前file内的数据重复")
-    @GetMapping("/contrast/{ids}")
-    public Result<?> contrast(@PathVariable("ids") List<String> ids) {
-        //去重
-        treasureFileService.deleteAndMerge(ids);
-        return Result.success();
+//    /**
+//     *
+//     * 保留新数据--当前file跟数据库之间的数据重复
+//     */
+//    @Operation(summary = "保留新数据--当前file跟数据库之间的数据重复")
+//    @GetMapping("/keepNew")
+//    public Result<?> keepNew(@RequestParam("fileId") String fileId,@RequestParam("ids") List<String> ids) {
+//        treasureFileService.keepNew(fileId,ids);
+//        return Result.success();
+//
+//    }
 
-    }
 
 
     /**
      *
-     * 保留新数据--当前file跟数据库之间的数据重复 todo
+     * 全部保留新数据--当前file跟数据库之间的数据重复
      */
     @Operation(summary = "保留新数据--当前file跟数据库之间的数据重复")
-    @GetMapping("/keepNew")
-    public Result<?> keepNew(@RequestParam("fileId") String fileId,@RequestParam("ids") List<String> ids) {
-        treasureFileService.keepNew(fileId,ids);
-        return Result.success();
-
+    @GetMapping("/allKeepNew")
+    public Result<?> allKeepNew( String fileId,String caseId) {
+        return Result.success(treasureFileService.allKeepNew(fileId,caseId));
     }
 
 
 
 
+//    /**
+//     *
+//     * 全部保留新数据--当前file内的数据重复 todo
+//     */
+//    @Operation(summary = "保留新数据--当前file内的数据重复")
+//    @GetMapping("/allRetain/{fileId}")
+//    public Result<?> allRetain(@PathVariable("fileId") String fileId) {
+//        treasureFileService.allRetain(fileId);
+//        return Result.success();
+//
+//    }
 
 
 
 
-    /**
-     *
-     * 全部保留新数据--当前file内的数据重复 todo
-     */
-    @Operation(summary = "保留新数据--当前file内的数据重复")
-    @GetMapping("/allRetain/{fileid}")
-    public Result<?> allRetain(@PathVariable("fileid") String fileId) {
-        treasureFileService.allRetain(fileId);
-        return Result.success();
-
-    }
-
-
-
-    /**
-     *
-     * 全部保留新数据--当前file跟数据库之间的数据重复 todo
-     */
-    @Operation(summary = "保留新数据--当前file跟数据库之间的数据重复")
-    @GetMapping("/allKeepNew/{fileid}")
-    public Result<?> allKeepNew(@PathVariable("fileid") String fileId) {
-        treasureFileService.allKeepNew(fileId);
-        return Result.success();
-
-    }
 
 
 
