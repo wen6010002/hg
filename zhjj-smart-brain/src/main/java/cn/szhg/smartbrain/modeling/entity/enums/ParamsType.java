@@ -2,7 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.enums;
 
 public enum ParamsType {
 
-    CHIEF("审批科长", "人员类型"),
+    CHIEF("科长", "人员类型"),
     CHECK_PERSON("查验人员", "人员类型"),
     ROAD_TRANSPORT("公路运输", "运输方式"),
     WATER_TRANSPORT("水路运输", "运输方式"),

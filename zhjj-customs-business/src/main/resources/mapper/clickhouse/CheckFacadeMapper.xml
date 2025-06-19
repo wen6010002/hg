@@ -1008,7 +1008,7 @@
         SELECT
             CONCAT(MODIFIER_ID,' ',MODIFIER) as chief,
             formatDateTime(ASSIGN_TIME,'%Y-%m-%d %H:%M:%S') as updateTime,
-            MAN_CHK_DEPT_NAME as dept,
+            MAN_CHK_DEPT_NAME as deptName,
             multiIf(
                         MAN_PROC_IDEA = '00', '建议放行',
                         MAN_PROC_IDEA = '01','待处理',
@@ -1382,8 +1382,6 @@
             <if test="dto.modelCode != null and dto.modelCode == 'ImageFocus'">
                 AND CHECK_CHIEF_CODE is not null
                 AND  CHECK_CHIEF_CODE != '9999999'
-                AND  CHECK_PERSON1_CODE != '9999999'
-                AND  CHECK_PERSON2_CODE != '9999999'
                 AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
             </if>
         </where>)

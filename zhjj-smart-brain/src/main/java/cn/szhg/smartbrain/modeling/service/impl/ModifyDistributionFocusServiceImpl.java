@@ -138,7 +138,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
             List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
 
             /** 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().equals(ParamsType.CHIEF.getCode())) {
+            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
                 /**按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
@@ -240,7 +240,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
             /** 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().equals(ParamsType.CHIEF.getCode())) {
+            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);

@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -15,6 +16,7 @@ import cn.szhg.smartbrain.modeling.entity.image.ImageFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.UserMapUtil;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -117,16 +119,16 @@ public class ImageFocusServiceImpl implements ImageFocusService {
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
 
             /** 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().equals(ParamsType.CHIEF.getCode())) {
+            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
                 /** 统一分组单位*/
                 for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
-                    vo.setOnlyPerson(vo.getMacChief());
+                    vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                 }
                 for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
-                    vo.setOnlyPerson(vo.getMacChief());
+                    vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                 }
                 /** 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
@@ -190,11 +192,11 @@ public class ImageFocusServiceImpl implements ImageFocusService {
             List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
 
             /** 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().equals(ParamsType.CHIEF.getCode())) {
+            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
                 /**按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-                    vo.setOnlyPerson(vo.getMacChief());
+                    vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
@@ -203,7 +205,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
                 List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
                 /**按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : uniqueEntryList) {
-                    vo.setOnlyPerson(vo.getMacChief());
+                    vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
@@ -253,6 +255,14 @@ public class ImageFocusServiceImpl implements ImageFocusService {
             log.info("查询数据为空！");
             return new CheckSplashedVo();
         }
+    }
+
+    /**
+     * 补全机检人员关号+姓名
+     * */
+    @Override
+    public List<UserInfoEntity> selectUserInfo() {
+        return imageFocusMapper.selectUserInfo();
     }
 
 }
