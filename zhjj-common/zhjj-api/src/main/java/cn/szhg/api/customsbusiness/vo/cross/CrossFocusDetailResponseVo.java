@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.vo.cross;
 
 
+import cn.szhg.api.customsbusiness.vo.check.FreightInspectionVo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CrossFocusDetailResponseVo implements Serializable {
+public class CrossFocusDetailResponseVo extends FreightInspectionVo implements Cloneable,Serializable{
 
     /** 提运单号 */
     private String billNo;
@@ -48,5 +49,18 @@ public class CrossFocusDetailResponseVo implements Serializable {
     /** 查验结果 */
     private String checkResult;
 
+    /** 查验科室 */
+    private String deptName;
+
+    /** 查验记录 */
+    private String notes;
+
+    /** 清单号 */
+    private String invtNo;
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
 }
 

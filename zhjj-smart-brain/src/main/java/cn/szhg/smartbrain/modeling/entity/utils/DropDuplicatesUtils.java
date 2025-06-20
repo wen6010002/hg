@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 
 import java.util.*;
@@ -218,5 +219,21 @@ public class DropDuplicatesUtils {
         } else {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestIdCheckPerson(responseVoList);
         }
+    }
+
+
+    /**
+     * 跨境电商查验-按照提运单进行去重
+     * @param crossFocusDetailResponseVo 输入的列表
+     * @return 去重后的列表
+     */
+    public static List<CrossFocusDetailResponseVo>  dropDuplicatesForBill(List<CrossFocusDetailResponseVo>  crossFocusDetailResponseVo) {
+        Map<String, CrossFocusDetailResponseVo> uniqueByEntryId = new LinkedHashMap<>();
+        for (CrossFocusDetailResponseVo vo : crossFocusDetailResponseVo) {
+            uniqueByEntryId.putIfAbsent(vo.getBillNo(), vo);
+        }
+        List<CrossFocusDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
+
+        return uniqueList;
     }
 }

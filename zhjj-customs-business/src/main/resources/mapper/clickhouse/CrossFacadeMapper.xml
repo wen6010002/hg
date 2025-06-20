@@ -9,7 +9,7 @@
             BILL_NO as billNo,CUSTOMS_CODE as customsCode,I_E_FLAG as flag,
             EBC_CODE as ebcCode,EBC_NAME as ebcName,LOGISTICS_CODE as logisticsCode,LOGISTICS_NAME as logisticsName,
             OPERATE_USER_1 as ChkPersonFirst,OPERATE_USER_2_CLEAN as ChkPersonSecond,
-            CHECK_DATE as checkDate,
+            CHECK_DATE as checkDate,NOTE as notes,CHK_DEPT_NAME as deptName,INVT_NO as invtNo,
             case when CHECK_RESULT = '1' then '未见异常'
                  when CHECK_RESULT = '2' then '发现异常'
                  else CHECK_RESULT

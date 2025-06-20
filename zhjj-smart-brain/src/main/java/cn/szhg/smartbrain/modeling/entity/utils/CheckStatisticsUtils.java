@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
@@ -206,6 +207,39 @@ public class CheckStatisticsUtils {
                 try {
                     CheckDetailResponseVo clonedVo = (CheckDetailResponseVo) vo.clone();
                     clonedVo.setOnlyPerson(vo.getMacChkPersonSecond());
+                    resultList.add(clonedVo);
+                } catch (CloneNotSupportedException e) {
+                    log.error("查验人员克隆失败"+e);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return resultList;
+    }
+
+
+    /**
+     * 跨境电商查验集中度
+     * 根据人员类型是查验人员进行双倍赋值
+     * @param list 查验详情数据列表
+     * @return 双倍结果
+     */
+
+    public static List<CrossFocusDetailResponseVo> splitAndAddOnlyNameCross(List<CrossFocusDetailResponseVo> list) {
+        List<CrossFocusDetailResponseVo> resultList = new ArrayList<>();
+
+        for (CrossFocusDetailResponseVo vo : list) {
+            // 处理第一个查验人员
+            if (vo.getChkPersonFirst() != null) {
+                vo.setOnlyPerson(vo.getChkPersonFirst());
+                resultList.add(vo);
+            }
+
+            // 处理第二个查验人员
+            if (vo.getChkPersonSecond() != null) {
+                try {
+                    CrossFocusDetailResponseVo clonedVo = (CrossFocusDetailResponseVo) vo.clone();
+                    clonedVo.setOnlyPerson(vo.getChkPersonSecond());
                     resultList.add(clonedVo);
                 } catch (CloneNotSupportedException e) {
                     log.error("查验人员克隆失败"+e);
