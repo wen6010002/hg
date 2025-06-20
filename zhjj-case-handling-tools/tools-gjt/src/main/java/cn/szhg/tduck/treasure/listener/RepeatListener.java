@@ -234,6 +234,7 @@ public class RepeatListener {
 //
 //    }
     public void duplicateWithSql2(String caseId) {
+        System.out.println(Thread.currentThread().getName()+"--duplicateWithSql2");
         LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
 
@@ -268,6 +269,7 @@ public class RepeatListener {
                 })
                 .collect(Collectors.toList());
         caffeineUtils.delete(caseId);
+        System.out.println("collect::size---->"+ collect.size());
         caffeineUtils.put(caseId, collect);
     }
 

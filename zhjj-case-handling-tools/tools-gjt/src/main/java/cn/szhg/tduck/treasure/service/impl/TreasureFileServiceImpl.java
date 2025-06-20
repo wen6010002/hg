@@ -600,20 +600,29 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     @Override
     @SuppressWarnings("unchecked")
-    public Boolean merge(String caseId,List<String> ids,String fileId) {
+    public Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr) {
         // 1.删除缓存中的数据
-        System.out.println(ids);
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
-                .filter(dto -> dto.getTransactionEntities() != null &&
-                        dto.getTransactionEntities().stream().noneMatch(entity -> ids.contains(entity.getId()))
-                )
-                .toList();
-        if (repeatVoList.isEmpty()) {
+        //1.1 删除hashCodeStr
+        if(!hashCodeStr.isEmpty()){
+            duplicateDtos = duplicateDtos.stream()
+                    .filter(dto -> dto.getTransactionEntities() != null &&
+                            !hashCodeStr.contains(dto.getHashCodeStr())
+                    ).toList();
+        }
+
+        if(!ids.isEmpty()){
+            duplicateDtos = duplicateDtos.stream()
+                    .filter(dto -> dto.getTransactionEntities() != null &&
+                            dto.getTransactionEntities().stream().noneMatch(entity -> ids.contains(entity.getId()))
+                    )
+                    .toList();
+        }
+        if (duplicateDtos.isEmpty()) {
             //this.changeTreasureFileEntityStatus(fileId);
             this.changeTreasureFileEntityStatusByCaseId(caseId);
         }
-        caffeineUtils.put(caseId, repeatVoList);
+        caffeineUtils.put(caseId, duplicateDtos);
         // 2.删除数据库中的数据
         return transactionInfoService.removeByIds(ids);
     }

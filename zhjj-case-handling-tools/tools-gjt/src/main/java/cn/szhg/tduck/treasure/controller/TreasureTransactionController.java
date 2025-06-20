@@ -325,27 +325,6 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.pageQueryRevenueExpenseWithCashSummary(page, transactionInfo, shieldWrapper, yesWrapper, noWrapper));
     }
 
-//    /**
-//     * 现金存取-分页查询
-//     */
-//    @Operation(summary = "现金存取-分页查询")
-//    @GetMapping("/page/cashStorePay")
-//    public Result<?> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
-//        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-//            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-//        }
-//        PageUtils.setPageOrderByParams(page, vo.getParams());
-//        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-//        String addressWrapper = null;
-//        if (StrUtil.isNotBlank(vo.getAddress())) {
-//            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-//        }
-//        if (StrUtil.isBlank(cashWrapper)) {
-//            return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
-//        }
-//        Page<TransactionCashVO> transactionCashVOPage = transactionInfoService.pageQueryCashStoreAndPaySummary(page, vo, null, cashWrapper, addressWrapper);
-//        return Result.success(transactionCashVOPage);
-//    }
 
     /**
      * 现金存取-分页查询
@@ -366,12 +345,17 @@ public class TreasureTransactionController {
         if (StrUtil.isBlank(cashWrapper)) {
             return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
         }
+
         List<TreasureTransactionEntity> transactions = transactionInfoService.pageQueryCash(vo, null, cashWrapper, addressWrapper);
         //过滤掉amount<1000的数据
-        transactions = transactions.stream().filter(transaction -> transaction.getAmount().compareTo(BigDecimal.valueOf(1000)) > 0).collect(Collectors.toList());
+        //transactions = transactions.stream().filter(transaction -> transaction.getAmount().compareTo(BigDecimal.valueOf(1000)) > 0).collect(Collectors.toList());
         //按照交易时间进行升序排序
         List<TreasureTransactionEntity> sortedTransactions = transactions.stream().filter(transaction -> transaction.getTradingTime() != null).sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).collect(Collectors.toList());
+        System.out.println("------------------");
+        System.out.println(sortedTransactions.size());
         List<TransactionCashVO> calculate = calculate(sortedTransactions, vo.getIntervalDays());
+        System.out.println("------------------");
+        System.out.println(calculate.size());
         //根据vo中的name,过滤出指定的规则
         if (ObjectUtil.isNotNull(vo.getPayName())) {
             calculate = calculate.stream().filter(transactionCashVO -> StrUtil.contains(transactionCashVO.getPayName(), vo.getPayName())).collect(Collectors.toList());

@@ -54,7 +54,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param caseId
      * @param ids
      */
-    Boolean merge(String caseId,List<String> ids,String fileId);
+    Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr);
 
 //    /**
 //     *

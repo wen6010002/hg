@@ -458,13 +458,15 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * 列表查询-分页查询*
      * @param entity
      * @param shieldWrapper
-     * @param yesWrapper
-     * @param noWrapper
+     * @param cashWrapper
+     * @param addressWrapper
      * @return
      */
 
-    List<TreasureTransactionEntity> pageQueryCash(@Param("entity") TransactionCashVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                               @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    List<TreasureTransactionEntity> pageQueryCash(@Param("entity") TransactionCashVO entity,
+                                                  @Param("shieldWrapper") String shieldWrapper,
+                                                  @Param("cashWrapper") String cashWrapper,
+                                                  @Param("addressWrapper") String addressWrapper);
 
 
     /**
