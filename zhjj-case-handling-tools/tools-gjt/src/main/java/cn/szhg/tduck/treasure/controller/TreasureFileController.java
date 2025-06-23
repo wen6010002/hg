@@ -107,8 +107,8 @@ public class TreasureFileController {
      */
     @Operation(summary = "删除数据宝典文件")
     @Log(title = "数据宝典-文件管理", businessType = BusinessType.DELETE)
-    @GetMapping("/delete/{ids}")
-    public Result<Boolean> delete(@PathVariable("ids") List<String> ids,String caseId) {
+    @GetMapping("/delete")
+    public Result<Boolean> delete( List<String> ids,String caseId) {
         return Result.success(treasureFileService.deleteFileByFileIds(ids,caseId));
     }
 
