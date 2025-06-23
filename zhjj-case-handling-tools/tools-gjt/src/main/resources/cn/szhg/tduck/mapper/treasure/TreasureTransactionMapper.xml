@@ -2191,8 +2191,22 @@
             t2.SHEET_NAME as sheetName,
             t2.FILE_NAME as fileName
         from treasure_transaction t1 left join treasure_file t2 on  t1.source_id = t2.id
-        where t1.DEL_FLAG = 0 and t2.DEL_FLAG = 0 and t1.case_id = #{caseId}
+        where t1.DEL_FLAG = 0 and t2.DEL_FLAG = 0 and t1.case_id = #{caseId} and t1.id in
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
     </select>
+    <select id="findDuplicateCodeStrs" resultType="java.lang.String">
+        SELECT ID
+        FROM (
+                 SELECT ID, CODE_STR,
+                        COUNT(*) OVER (PARTITION BY CODE_STR) AS cnt
+                 FROM treasure_transaction
+                 WHERE del_flag = 0 AND case_id = #{caseId}
+             ) t
+        WHERE cnt > 1;
+    </select>
+
 
     <!--    根据专案id物理删除数据-->
     <delete id="deleteByFileId" parameterType="String">
