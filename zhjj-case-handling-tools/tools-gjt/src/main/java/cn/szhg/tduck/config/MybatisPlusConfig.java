@@ -1,6 +1,6 @@
 package cn.szhg.tduck.config;
 
-import cn.szhg.tduck.framework.datapermission.interceptor.PlusDataPermissionInterceptor;
+//import cn.szhg.tduck.framework.datapermission.interceptor.PlusDataPermissionInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
@@ -34,7 +34,7 @@ public class MybatisPlusConfig {
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
 //        添加数据权限插件
-        interceptor.addInnerInterceptor(dataPermissionInterceptor());
+//        interceptor.addInnerInterceptor(dataPermissionInterceptor());
         //        添加分页插件
         interceptor.addInnerInterceptor(paginationInnerInterceptor());
         // 添加防止全表更新与删除插件
@@ -44,12 +44,12 @@ public class MybatisPlusConfig {
         return interceptor;
     }
 
-    /**
-     * 数据权限拦截器
-     */
-    public PlusDataPermissionInterceptor dataPermissionInterceptor() {
-        return new PlusDataPermissionInterceptor();
-    }
+//    /**
+//     * 数据权限拦截器
+//     */
+//    public PlusDataPermissionInterceptor dataPermissionInterceptor() {
+//        return new PlusDataPermissionInterceptor();
+//    }
 
     /**
      * 分页插件，自动识别数据库类型

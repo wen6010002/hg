@@ -94,7 +94,6 @@ public class  SecurityConfig {
 
         // 获得 @PermitAll 带来的 URL 列表，免登录
         Multimap<HttpMethod, String> permitAllUrls = getPermitAllUrlsFromAnnotations();
-        System.out.println("加入白名单");
         // 登出
         httpSecurity
                 // 开启跨域

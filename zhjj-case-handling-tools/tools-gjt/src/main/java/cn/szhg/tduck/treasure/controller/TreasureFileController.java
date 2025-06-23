@@ -73,10 +73,9 @@ public class TreasureFileController {
 
     private final TreasureRuleTransformService treasureRuleTransformService;
 
-    @Resource(name="asyncExecutor")
-    private Executor executor;
 
-    private final RepeatListener repeatListener;
+
+
 
 
 
@@ -185,135 +184,13 @@ public class TreasureFileController {
     @SuppressWarnings("unchecked")
     @PostMapping("/batch/add")
     public Result<?> batchAdd(@Validated(AddGroup.class) @RequestBody List<TreasureFileEntity> fileList)  {
-        String caseId;
-        if (!fileList.isEmpty() && StrUtil.isNotBlank(fileList.getFirst().getCaseId())) {
-            caseId = fileList.getFirst().getCaseId();
-        } else {
+
+        if( !(!fileList.isEmpty() && StrUtil.isNotBlank(fileList.getFirst().getCaseId()))) {
             return Result.failed("需要携带专案id");
         }
-        // 1.恢复文件为正常状态 (上传时给文件数据设置了禁用状态（逻辑删除）)
-        for (TreasureFileEntity treasureFile : fileList) {
-            treasureFileService.restoreFile(treasureFile.getCaseId(), treasureFile.getUrl());
-        }
-
-
-        // 3.文件数据入库
-        //批量获取fileList的id
-        List<String> ids = fileList.stream().map(TreasureFileEntity::getId).toList();
-        //数据治理
-        if (CollectionUtil.isEmpty(ids)) {
-            return Result.failed("没有数据可提取");
-        }
-        Map<String, Object> resultMap = new HashMap<>();
-        String uuid = IdUtil.simpleUUID();
-        // 一个文件开启一个 线程进行 处理
-        List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
-
-        for (String fileId : ids) {
-            // 入库
-            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-                        try {
-                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
-                            treasureFileService.extractData(fileId, resultMap);
-                        } catch (IOException e) {
-                            log.error("提取数据失败，fileId: {}", fileId, e);
-                            throw new RuntimeException("文件提取失败: " + fileId, e);
-                        }
-                    }, executor)
-                    .thenApplyAsync(res -> {
-                        // 补全数据（异步）
-                        return treasureFileService.asyncGovernData(uuid, fileId);
-                    }, executor)
-                    .thenCompose(repeatListener::handleEvent)
-                    .exceptionally(ex -> {
-                        log.error("文件处理异常，fileId: {}", fileId, ex);
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, -1); // 标记失败
-                        return null;
-                    });
-
-            completableFutures.add(future);
-        }
-        // 等待所有任务完成并执行后续处理
-        CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
-                .thenRunAsync(()->repeatListener.duplicateWithSql2(caseId))
-                .thenRunAsync(this::handleAllTasksCompleted, executor)
-                .exceptionally(ex -> {
-                    log.error("所有任务完成后的处理出现异常", ex);
-                    return null;
-                });
-        return Result.success(resultMap);
+        return Result.success(treasureFileService.batchAdd(fileList));
     }
 
-    @SuppressWarnings("unchecked")
-    private void handleAllTasksCompleted() {
-        System.out.println(Thread.currentThread().getName() + "handleAllTasksCompleted");
-        log.info("所有文件异步处理已完成，开始执行收尾操作...");
-        Map<String, TimeDto> timeMap = caffeineUtils.get(CaffeineConstants.TABLE_TIME, Map.class);
-        if (timeMap == null || timeMap.isEmpty()) {
-            log.warn("未找到时间统计缓存信息");
-            return;
-        }
-        List<TreasureFileEntity> filesToUpdate = new ArrayList<>();
-        for (String fileId : timeMap.keySet()) {
-            try {
-                // 更新缓存状态
-                caffeineUtils.put(fileId + "_status", ProgressConstants.HUNDRED);
-
-                TreasureFileEntity file = treasureFileService.getById(fileId);
-                if (file == null) {
-                    log.warn("文件不存在，fileId: {}", fileId);
-                    continue;
-                }
-
-                // 跳过重复文件
-                if (StrUtil.equals(file.getFileStatus(), TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())) {
-                    continue;
-                }
-
-                // 构建备注信息
-                String remark = buildRemarkMessage(fileId);
-
-                // 设置文件状态与备注
-                file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-                file.setRemarks(remark);
-
-                filesToUpdate.add(file);
-
-            } catch (Exception e) {
-                log.error("处理文件收尾逻辑失败，fileId: {}", fileId, e);
-            }
-        }        // 将进度设为100
-        List<String> fileId = treasureFileService.list(
-                        new LambdaQueryWrapper<>(TreasureFileEntity.class)
-                                .select(TreasureFileEntity::getId))
-                .stream()
-                .map(TreasureFileEntity::getFileId).toList();
-        for (String id : fileId) {
-            caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-        }
-
-
-        // 批量更新文件状态
-        if (!filesToUpdate.isEmpty()) {
-            treasureFileService.updateBatchById(filesToUpdate);
-        }
-
-        log.info("收尾操作执行完毕");
-    }
-
-    @SuppressWarnings("unchecked")
-    private String buildRemarkMessage(String fileId) {
-        StringBuilder remark = new StringBuilder("提取成功");
-
-        Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
-        if (transformMap != null && !transformMap.isEmpty()) {
-            for (Map.Entry<String, String> entry : transformMap.entrySet()) {
-                remark.append(";表中的").append(entry.getKey()).append("改成").append(entry.getValue());
-            }
-        }
-
-        return remark.toString();
-    }
 
 
     /**

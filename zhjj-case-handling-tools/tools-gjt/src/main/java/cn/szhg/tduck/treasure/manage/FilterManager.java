@@ -91,16 +91,17 @@ public class FilterManager {
                     item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
                 });
                 // todo
-                infoList = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, infoList);
-                infoList = treasureTransactionService.handleOtherDataToSalaryDataByZzh(treasureFile.getCaseId(), infoList);
+                //infoList = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, infoList);
+                // 这里将流水中的其他转化为工资
+                //infoList = treasureTransactionService.handleOtherDataToSalaryDataByZzh(treasureFile.getCaseId(), infoList);
                 //判断源文件内的数据是否重复
                 //duplicate(treasureFile.getId(),infoList);
                 //发布订阅模式
-                RepeatDto repeatDto = new RepeatDto();
-                repeatDto.setFileId(treasureFile.getId());
-                repeatDto.setInfoList(infoList);
-                repeatDto.setCaseId(treasureFile.getCaseId());
-                repeatListener.handleEvent(repeatDto);
+//                RepeatDto repeatDto = new RepeatDto();
+//                repeatDto.setFileId(treasureFile.getId());
+//                repeatDto.setInfoList(infoList);
+//                repeatDto.setCaseId(treasureFile.getCaseId());
+//                repeatListener.handleEvent(repeatDto);
                 return false;
             }
         }

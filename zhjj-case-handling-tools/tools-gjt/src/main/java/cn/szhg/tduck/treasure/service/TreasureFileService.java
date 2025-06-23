@@ -185,4 +185,5 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     Boolean changeTreasureFileEntityStatusByCaseId(String fileId);
 
 
+    Map<String, Object> batchAdd(List<TreasureFileEntity> fileList);
 }

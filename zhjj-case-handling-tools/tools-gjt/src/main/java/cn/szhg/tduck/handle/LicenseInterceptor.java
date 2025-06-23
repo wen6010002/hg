@@ -32,7 +32,7 @@ public class LicenseInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull Object handler) {
          String servletPath = request.getServletPath();
-        System.out.println("进入LicenseInterceptor拦截器,URL:"+servletPath);
+        //System.out.println("进入LicenseInterceptor拦截器,URL:"+servletPath);
         if (!licenseEnabled) {
             return true;
         }
