@@ -108,8 +108,8 @@ public class TreasureFileController {
     @Operation(summary = "删除数据宝典文件")
     @Log(title = "数据宝典-文件管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
-    public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
-        return Result.success(treasureFileService.deleteFileByFileIds(ids));
+    public Result<Boolean> delete(@PathVariable("ids") List<String> ids,String caseId) {
+        return Result.success(treasureFileService.deleteFileByFileIds(ids,caseId));
     }
 
 
@@ -119,6 +119,7 @@ public class TreasureFileController {
     @Operation(summary = "【物理重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
     @GetMapping("/clear/delete/{caseId}")
     public Result<?> clearDelete(@PathVariable("caseId") String caseId) {
+        // todo 清空文件 直接使用caseId进行清除
         //清空上传文件列表
         List<TreasureFileEntity> treasureFileEntities = treasureFileService.lambdaQuery().eq(TreasureFileEntity::getCaseId, caseId).list();
         for (TreasureFileEntity treasureFileEntity : treasureFileEntities) {
@@ -144,9 +145,9 @@ public class TreasureFileController {
         List<String> fileIds = treasureFileService.list().stream().map(TreasureFileEntity::getFileId).distinct().filter(i->!ids.contains(i)).collect(Collectors.toList());
         Map<Object,Object> map = list.stream().collect(Collectors.toMap(BaseEntity::getId,
                 i -> i.setProgress(
-                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))?ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
-                )
-                )
+                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))?
+                                ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
+                ))
         );
         //将fileIds加入map中,并且fileId中不能为空
         if (ObjectUtil.isNotNull(fileIds)){
@@ -382,9 +383,9 @@ public class TreasureFileController {
 
     /**
      *
-     * 异表重复合并--当前file跟数据库之间的数据重复
+     * 保留第一条
      */
-    @Operation(summary = "合并去重--当前file跟数据库之间的数据重复")
+    @Operation(summary = "保留第一条")
     @GetMapping("/allMerge")
     public Result<?> allMerge( String fileId,String caseId) {
         return Result.success(treasureFileService.allMerge(fileId,caseId));
@@ -396,9 +397,9 @@ public class TreasureFileController {
 
     /**
      *
-     * 全部保留新数据--当前file跟数据库之间的数据重复
+     * 全部保留
      */
-    @Operation(summary = "保留新数据--当前file跟数据库之间的数据重复")
+    @Operation(summary = "全部保留")
     @GetMapping("/allKeepNew")
     public Result<?> allKeepNew( String fileId,String caseId) {
         return Result.success(treasureFileService.allKeepNew(fileId,caseId));

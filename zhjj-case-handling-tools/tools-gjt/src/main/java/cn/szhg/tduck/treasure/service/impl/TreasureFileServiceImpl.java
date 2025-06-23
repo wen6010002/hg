@@ -124,34 +124,36 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     }
 
     @Override
-    public Boolean deleteFileByFileIds(List<String> ids) {
+    @SuppressWarnings("unchecked")
+    public Boolean deleteFileByFileIds(List<String> ids,String caseId) {
         // 获取当前对象的代理对象
-        TreasureFileServiceImpl proxy = (TreasureFileServiceImpl) AopContext.currentProxy();
-        for (String id : ids) {
-            // 查出所有的文件信息 进行过滤
-            List<TreasureFileEntity> fileLists = proxy.list().stream().filter(item -> item.getFileId().equals(id)).distinct().toList();
-            List<String> filePaths = proxy.list().stream().filter(item -> item.getFileId().equals(id)).map(TreasureFileEntity::getFilePath)
-                    .distinct().toList();
-            if (fileLists.isEmpty()){
-                TreasureFileEntity treasureFileEntity = proxy.getById(id);
-                //根据文件id删除对应的交易记录
-                transactionInfoService.deleteByFileId(id);
-                //逻辑删除文件
-                proxy.removeById(id);
-                //删除文件
+        LambdaQueryWrapper<TreasureFileEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(TreasureFileEntity::getId, ids);
+        List<TreasureFileEntity> treasureFileEntities = this.list(wrapper);
+        if (!treasureFileEntities.isEmpty()){
+            // 删除自己
+            this.removeByIds(ids);
+            treasureFileEntities.forEach(treasureFileEntity ->{
+                // 删除流水数据
+                transactionInfoService.deleteByFileId(treasureFileEntity.getId());
+                // 删除文件
                 OssStorageFactory.getStorageService().delete(treasureFileEntity.getFilePath());
-                proxy.deleteFile(id, null, null);
-            }else{
-                for (TreasureFileEntity fileList : fileLists) {
-                    //根据文件id删除对应的交易记录
-                    transactionInfoService.deleteByFileId(fileList.getId());
-                    //逻辑删除文件
-                    proxy.removeById(fileList.getId());
+                // 删除重复数据
+                List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
+                List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
+                        .filter(dto -> {
+                            List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                            return entities != null &&
+                                    entities.stream().noneMatch(e -> ids.contains(e.getSourceId()));
+                        })
+                        .toList();
+
+                if (repeatVoList.isEmpty()) {
+                    this.changeTreasureFileEntityStatusByCaseId(caseId);
                 }
-                //删除文件
-                OssStorageFactory.getStorageService().delete(filePaths.get(0));
-                proxy.deleteFile(id, null, null);
-            }
+                caffeineUtils.put(caseId, repeatVoList);
+            });
+
         }
         return Boolean.TRUE;
     }
@@ -532,18 +534,20 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     /**
-     * 保留第一条
+     * 全部保留
      * @param fileId
      */
     @Override
     @SuppressWarnings("unchecked")
     public Boolean allKeepNew(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
-                .filter(dto -> dto.getTransactionEntities() != null &&
-                        dto.getTransactionEntities().stream()
-                                .noneMatch(entity -> fileId.equals(entity.getSourceId()))
-                )
+
+        List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
+                .filter(dto -> {
+                    List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                    return entities != null &&
+                            entities.stream().noneMatch(e -> fileId.equals(e.getSourceId()));
+                })
                 .toList();
 
         if (repeatVoList.isEmpty()) {
@@ -559,21 +563,28 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     }
 
     /**
-     * 全部保留
+     * 保留第一个条
      * @param fileId
      */
 
     @Override
     @SuppressWarnings("unchecked")
     public Boolean allMerge(String fileId,String caseId) {
-
-
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
-                .filter(dto -> dto.getTransactionEntities() != null &&
-                        dto.getTransactionEntities().stream()
-                                .noneMatch(entity -> fileId.equals(entity.getSourceId()))
-                )
+//        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
+//                .filter(dto -> dto.getTransactionEntities() != null &&
+//                        dto.getTransactionEntities().stream()
+//                                .noneMatch(entity -> fileId.equals(entity.getSourceId()))
+//                )
+//                .toList();
+
+
+        List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
+                .filter(dto -> {
+                    List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                    return entities != null &&
+                            entities.stream().noneMatch(e -> fileId.equals(e.getSourceId()));
+                })
                 .toList();
 
         List<String> ids = duplicateDtos.stream()
@@ -582,7 +593,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .map(TreasureTransactionEntity::getId)
                 .distinct()
                 .collect(Collectors.toList());
-
         if (ObjectUtil.isEmpty(repeatVoList)){
             caffeineUtils.delete(caseId);
             return this.changeTreasureFileEntityStatusByCaseId(caseId);

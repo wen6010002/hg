@@ -140,7 +140,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param ids 专案id
      * 按照id进行文件删除和数据删除（直接删除而不是逻辑删除）
      */
-    Boolean deleteFileByFileIds(List<String> ids);
+    Boolean deleteFileByFileIds(List<String> ids,String caseId);
 
 
     /**

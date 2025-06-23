@@ -16,6 +16,8 @@ import cn.szhg.tduck.police.entity.PoliceCenusEntity;
 import cn.szhg.tduck.police.mapper.PoliceCnusMapper;
 import cn.szhg.tduck.police.service.PoliceCenusService;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
+import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -100,7 +102,7 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
                 try{
                     System.out.println("线程开始执行");
                     caffeineUtils.put("now", names);
-                    caffeineUtils.put(fileId+"_status",10);
+                    caffeineUtils.put(fileId+ CaffeineConstants.FILE_STATUS,ProgressConstants.TEN);
                     extractData(fileId);
                     System.out.println("线程开始执行");
                 }catch (Exception e){
@@ -116,7 +118,7 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
                 return asyncGovernData(fileId);
             }).thenAccept((result)->{
                 System.out.println(fileId + "11111111111111111111111111111111");
-                caffeineUtils.put(fileId+"_status", 100);
+                caffeineUtils.put(fileId+CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
             }).exceptionally((throwable)->{
                 log.error("文件数据入库失败", throwable);
                 throwable.printStackTrace();
