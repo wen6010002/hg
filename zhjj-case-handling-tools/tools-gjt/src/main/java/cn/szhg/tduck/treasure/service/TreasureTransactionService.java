@@ -1,6 +1,7 @@
 package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.common.echart.EchartOption;
+import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -458,10 +459,5 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 
     List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
 
-    /**
-     * 获取文件名和sheet名
-     * @param caseId
-     * @return
-     */
-    List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(String caseId);
+
 }

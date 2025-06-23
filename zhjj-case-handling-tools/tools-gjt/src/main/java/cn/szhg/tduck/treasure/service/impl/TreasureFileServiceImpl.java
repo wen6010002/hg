@@ -18,12 +18,10 @@ import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
-import cn.szhg.tduck.treasure.entity.*;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
@@ -35,7 +33,6 @@ import cn.szhg.tduck.treasure.mapper.TreasureTransactionMapper;
 import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.util.AsyncRunProcessUtils;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
-import cn.szhg.tduck.treasure.vo.RepeatVo;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -51,20 +48,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
 import org.springframework.aop.framework.AopContext;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -222,52 +215,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
          return null;
     }
 
-//    /**
-//     * 同表数据重复判断，并且标签重复数据 setRepeatFlag(1) 然后返回整个inforLIST
-//     * @param fileId
-//     * @param infoList
-//     */
-//    private List<TreasureTransactionEntity> duplicate(String fileId, List<TreasureTransactionEntity> infoList) {
-//        if (CollUtil.isEmpty(infoList)) {
-//            return Collections.emptyList();
-//        }
-//
-//        TreasureFileEntity treasureFile = baseMapper.selectById(fileId);
-//        if (ObjectUtil.isNull(treasureFile)) {
-//            // 可抛出异常或记录日志
-//            return Collections.emptyList();
-//        }
-//
-//        Map<String, List<TreasureTransactionEntity>> hashMap = new HashMap<>();
-//        for (TreasureTransactionEntity entity : infoList) {
-//            String key = entity.getHashMix().toString() + entity.getHashHf().toString();
-//            hashMap.computeIfAbsent(key, k -> new ArrayList<>()).add(entity);
-//        }
-//
-//        List<RepeatVo> repeatInfoList = new ArrayList<>();
-//        List<TreasureTransactionEntity> duplicates = new ArrayList<>();
-//
-//        for (List<TreasureTransactionEntity> group : hashMap.values()) {
-//            if (group.size() > 1) {
-//                RepeatVo repeatVo = new RepeatVo();
-//                repeatVo.setChildren(group.subList(1, group.size()));
-//                BeanUtil.copyProperties(group.getFirst(), repeatVo);
-//                repeatInfoList.add(repeatVo);
-//
-//            }
-//            duplicates.addAll(group);
-//        }
-//
-//        if (!repeatInfoList.isEmpty()) {
-//            caffeineUtils.put("file" + fileId, repeatInfoList);
-//            // 设置状态为同表数据重复
-//            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
-//            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-//            treasureFile.setRemarks("数据重复,请确定数据是否替换或保留原数据");
-//            updateById(treasureFile);
-//        }
-//        return duplicates; // 返回重复数据
-//    }
+
 
 
     /**
@@ -905,7 +853,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @SuppressWarnings("unchecked")
     private String buildRemarkMessage(String fileId) {
         StringBuilder remark = new StringBuilder("提取成功");
-
         Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
         if (transformMap != null && !transformMap.isEmpty()) {
             for (Map.Entry<String, String> entry : transformMap.entrySet()) {

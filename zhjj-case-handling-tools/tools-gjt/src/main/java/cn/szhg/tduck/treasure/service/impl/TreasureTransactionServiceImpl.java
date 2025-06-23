@@ -12,6 +12,7 @@ import cn.szhg.tduck.common.echart.EchartSeriesData;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureTransactionMapper;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
@@ -1112,8 +1113,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     }
 
-    @Override
-    public List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(String caseId) {
-        return baseMapper.getFileNameAndSheetNameByCaseId(caseId);
-    }
+
+
 }

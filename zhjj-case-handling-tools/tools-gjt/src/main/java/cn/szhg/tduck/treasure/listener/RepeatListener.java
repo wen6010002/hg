@@ -4,21 +4,26 @@ package cn.szhg.tduck.treasure.listener;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 
+import cn.szhg.tduck.common.util.StreamUtils;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
+import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
+import cn.szhg.tduck.treasure.mapper.TreasureTransactionMapper;
 import cn.szhg.tduck.treasure.service.*;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -47,6 +52,8 @@ import static com.baomidou.mybatisplus.extension.toolkit.Db.updateById;
 public class RepeatListener {
 
     private final TreasureFileMapper treasureFileMapper;
+
+    private final TreasureTransactionMapper treasureTransactionMapper;
 
     private final CaffeineUtils caffeineUtils;
 
@@ -134,41 +141,68 @@ public class RepeatListener {
     }
 
     public void duplicateWithSql2(String caseId) {
-        try{
-        System.out.println(Thread.currentThread().getName()+"--数据重复");
-        LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
-        List<TreasureTransactionEntity>  transactionEntities = treasureTransactionServiceImpl.getFileNameAndSheetNameByCaseId(caseId);
-        // 使用 Java Stream 进行分组
-        Map<String, List<TreasureTransactionEntity>> groupedMap = transactionEntities.stream()
-                .collect(Collectors.groupingBy(
-                        TreasureTransactionEntity::getCodeStr
-                ))
-                .entrySet().stream()
-                .filter(e -> e.getValue().size() > 1)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        // 通过groupedMap 中的key查找出所有的sourceId 然后 更新这些 TreasureFileEntity 为 数据重复
-        Set<String> strings = groupedMap.keySet();
-        LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
-        wrapper1.in(TreasureTransactionEntity::getCodeStr,strings).select(TreasureTransactionEntity::getSourceId);
-        Set<String> ids = treasureTransactionServiceImpl.list(wrapper1).stream().map(TreasureTransactionEntity::getSourceId).collect(Collectors.toSet());
-            System.out.println("数据重复数量："+ids.size());
-            LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>().in(TreasureFileEntity::getId, ids)
+        long startTime = System.currentTimeMillis(); // 开始时间
+
+        try {
+            System.out.println(Thread.currentThread().getName() + "--数据重复");
+            // 1. 先查出所有重复的id
+            List<String> treasureTransactionEntitieIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);
+            System.out.println("数据重复数量：" + treasureTransactionEntitieIds.size());
+
+            // 2.查询复合条件的TreasureTransactionEntity
+            List<TreasureTransactionEntity> treasureTransactionEntities = new ArrayList<>();
+            int batchSize = 1000;
+            for (int i = 0; i < treasureTransactionEntitieIds.size(); i += batchSize) {
+                int end = Math.min(i + batchSize, treasureTransactionEntitieIds.size());
+                List<String> subIds = treasureTransactionEntitieIds.subList(i, end);
+
+                List<TreasureTransactionEntity> batchResult = treasureTransactionMapper.getFileNameAndSheetNameByCaseId(caseId, subIds);
+                treasureTransactionEntities.addAll(batchResult); // 或者按逻辑合并成 DuplicateDto
+            }
+
+            System.out.println("数据重复对象数量：" + treasureTransactionEntities.size());
+
+            // 使用 Java Stream 进行分组
+            Map<String, List<TreasureTransactionEntity>> groupedMap = treasureTransactionEntities.stream()
+                    .collect(Collectors.groupingBy(
+                            TreasureTransactionEntity::getCodeStr
+                    ))
+                    .entrySet().stream()
+                    .filter(e -> e.getValue().size() > 1)
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+            Set<String> ids = treasureTransactionEntities.stream()
+                    .map(TreasureTransactionEntity::getSourceId)
+                    .collect(Collectors.toSet());
+
+            System.out.println("数据重复数量：" + ids.size());
+
+            LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
+                    .in(TreasureFileEntity::getId, ids)
                     .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
                     .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
-            treasureFileMapper.update(updateWrapper);
-        // 转换为 List<DuplicateDto>
-        List<DuplicateDto> collect = groupedMap.entrySet().stream()
-                .map(entry -> {
-                    DuplicateDto dto = new DuplicateDto();
-                    dto.setHashCodeStr(entry.getKey());
-                    dto.setTransactionEntities(entry.getValue());
-                    return dto;
-                })
-                .collect(Collectors.toList());
-        caffeineUtils.put(caseId, collect);
-        }catch (Exception e){
+
+            int update = treasureFileMapper.update(updateWrapper);
+            System.out.println("更新数量:" + update);
+
+            // 转换为 List<DuplicateDto>
+            List<DuplicateDto> collect = groupedMap.entrySet().stream()
+                    .map(entry -> {
+                        DuplicateDto dto = new DuplicateDto();
+                        dto.setHashCodeStr(entry.getKey());
+                        dto.setTransactionEntities(entry.getValue());
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
+
+            caffeineUtils.put(caseId, collect);
+
+        } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            long endTime = System.currentTimeMillis(); // 结束时间
+            long duration = endTime - startTime; // 消耗时间（毫秒）
+            System.out.println(Thread.currentThread().getName() + " -- 方法执行耗时: " + duration + " 毫秒 (" + (duration / 1000.0) + " 秒)");
         }
     }
 

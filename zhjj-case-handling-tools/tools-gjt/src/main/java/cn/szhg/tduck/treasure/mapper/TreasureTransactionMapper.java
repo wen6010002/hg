@@ -1,5 +1,6 @@
 package cn.szhg.tduck.treasure.mapper;
 
+import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -477,5 +478,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 
     List<TreasureTransactionEntity> selectByFileId(String id);
 
-    List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId);
+    List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId, @Param("ids") List<String> ids);
+
+    List<String> findDuplicateCodeStrs(String caseId);
 }

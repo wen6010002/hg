@@ -31,7 +31,7 @@ public class ExecutorConfig {
     /**
      * 指定最大线程数,只有在缓冲队列满了之后才会申请超过核心线程数的线程
      */
-    private final Integer MAX_POOL_SIZE = 35;
+    private final Integer MAX_POOL_SIZE = 55;
     /**
      * 队列中最大的数目*
      */
@@ -68,45 +68,45 @@ public class ExecutorConfig {
     }
 
 
-    @Bean(name = "fileExecutor")
-    public Executor fileExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        //配置核心线程数
-        executor.setCorePoolSize(CORE_POOL_SIZE);
-        //配置最大线程数
-        executor.setMaxPoolSize(MAX_POOL_SIZE);
-        //配置队列大小
-        executor.setQueueCapacity(QUEUE_CAPACITY);
-        //配置线程池中的线程的名称前缀
-        executor.setThreadNamePrefix(THREAD_NAME_PREFIX);
-        // rejection-policy：当pool已经达到max size的时候，如何处理新任务
-        // CALLER_RUNS：不在新线程中执行任务，而是有调用者所在的线程来执行
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        executor.setThreadFactory(Thread.ofVirtual().name("current-zzh",0).factory());
-        //执行初始化
-        executor.initialize();
-        return executor;
-    }
+//    @Bean(name = "fileExecutor")
+//    public Executor fileExecutor() {
+//        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+//        //配置核心线程数
+//        executor.setCorePoolSize(CORE_POOL_SIZE);
+//        //配置最大线程数
+//        executor.setMaxPoolSize(MAX_POOL_SIZE);
+//        //配置队列大小
+//        executor.setQueueCapacity(QUEUE_CAPACITY);
+//        //配置线程池中的线程的名称前缀
+//        executor.setThreadNamePrefix(THREAD_NAME_PREFIX);
+//        // rejection-policy：当pool已经达到max size的时候，如何处理新任务
+//        // CALLER_RUNS：不在新线程中执行任务，而是有调用者所在的线程来执行
+//        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+//        executor.setThreadFactory(Thread.ofVirtual().name("current-zzh",0).factory());
+//        //执行初始化
+//        executor.initialize();
+//        return executor;
+//    }
 
 
-    @Bean(name = "saveExecutor")
-    public Executor saveExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        //配置核心线程数
-        executor.setCorePoolSize(CORE_POOL_SIZE);
-        //配置最大线程数
-        executor.setMaxPoolSize(MAX_POOL_SIZE);
-        //配置队列大小
-        executor.setQueueCapacity(QUEUE_CAPACITY);
-        //配置线程池中的线程的名称前缀
-        executor.setThreadNamePrefix(THREAD_NAME_PREFIX);
-        // rejection-policy：当pool已经达到max size的时候，如何处理新任务
-        // CALLER_RUNS：不在新线程中执行任务，而是有调用者所在的线程来执行
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        executor.setThreadFactory(Thread.ofVirtual().name("current-zzh",0).factory());
-        //执行初始化
-        executor.initialize();
-        return executor;
-    }
+//    @Bean(name = "saveExecutor")
+//    public Executor saveExecutor() {
+//        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+//        //配置核心线程数
+//        executor.setCorePoolSize(CORE_POOL_SIZE);
+//        //配置最大线程数
+//        executor.setMaxPoolSize(MAX_POOL_SIZE);
+//        //配置队列大小
+//        executor.setQueueCapacity(QUEUE_CAPACITY);
+//        //配置线程池中的线程的名称前缀
+//        executor.setThreadNamePrefix(THREAD_NAME_PREFIX);
+//        // rejection-policy：当pool已经达到max size的时候，如何处理新任务
+//        // CALLER_RUNS：不在新线程中执行任务，而是有调用者所在的线程来执行
+//        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+//        executor.setThreadFactory(Thread.ofVirtual().name("current-zzh",0).factory());
+//        //执行初始化
+//        executor.initialize();
+//        return executor;
+//    }
 
 }
