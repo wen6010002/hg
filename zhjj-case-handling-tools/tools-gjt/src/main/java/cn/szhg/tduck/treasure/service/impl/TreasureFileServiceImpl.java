@@ -813,6 +813,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     .thenCompose(repeatListener::handleEvent)
                     .exceptionally(ex -> {
                         log.error("文件处理异常，fileId: {}", fileId, ex);
+                        // 修改文件状态
+
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
                         return null;
                     });
@@ -868,16 +870,19 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
         // 批量更新文件状态
         if (!filesToUpdate.isEmpty()) {
-            this.updateBatchById(filesToUpdate);
+            boolean b = updateBatchById(filesToUpdate);
+            if (b) {
+                List<String> fileId = this.list(
+                                new LambdaQueryWrapper<>(TreasureFileEntity.class)
+                                        .select(TreasureFileEntity::getId))
+                        .stream()
+                        .map(TreasureFileEntity::getFileId).toList();
+                for (String id : fileId) {
+                    caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                }
+            }
         }
-        List<String> fileId = this.list(
-                        new LambdaQueryWrapper<>(TreasureFileEntity.class)
-                                .select(TreasureFileEntity::getId))
-                .stream()
-                .map(TreasureFileEntity::getFileId).toList();
-        for (String id : fileId) {
-            caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-        }
+
         log.info("收尾操作执行完毕");
     }
 

@@ -151,7 +151,7 @@ public class RepeatListener {
 
             // 2.查询复合条件的TreasureTransactionEntity
             List<TreasureTransactionEntity> treasureTransactionEntities = new ArrayList<>();
-            int batchSize = 1000;
+            int batchSize = 2000;
             for (int i = 0; i < treasureTransactionEntityIds.size(); i += batchSize) {
                 int end = Math.min(i + batchSize, treasureTransactionEntityIds.size());
                 List<String> subIds = treasureTransactionEntityIds.subList(i, end);
@@ -183,6 +183,7 @@ public class RepeatListener {
                     .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
 
             int update = treasureFileMapper.update(updateWrapper);
+            System.out.println(ids);
             System.out.println("更新数量:" + update);
 
             // 转换为 List<DuplicateDto>
