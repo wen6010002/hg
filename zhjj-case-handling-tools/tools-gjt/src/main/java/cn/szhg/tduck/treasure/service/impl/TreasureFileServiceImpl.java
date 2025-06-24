@@ -590,35 +590,48 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     @SuppressWarnings("unchecked")
     public Boolean allMerge(String fileId,String caseId) {
-        List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
+            // 1. 获取缓存数据（带空值处理）
+            List<DuplicateDto> duplicateDtos = Optional.ofNullable((List<DuplicateDto>) caffeineUtils.get(caseId))
+                    .orElse(Collections.emptyList());
 
-        // 1. 将 duplicateDtos 分成两组：包含 fileId 和不包含 fileId 的
-        Map<Boolean, List<DuplicateDto>> partitioned = duplicateDtos.parallelStream()
-                .filter(dto -> dto.getTransactionEntities() != null && !dto.getTransactionEntities().isEmpty())
-                .collect(Collectors.partitioningBy(dto ->
-                        dto.getTransactionEntities().stream()
-                                .anyMatch(e -> fileId.equals(e.getSourceId()))
-                ));
+            // 2. 分类处理：分为包含 fileId 和 不包含 fileId 的 DTO
+            Map<Boolean, List<DuplicateDto>> partitioned = duplicateDtos.parallelStream()
+                    .filter(dto -> dto.getTransactionEntities() != null)
+                    .collect(Collectors.partitioningBy(dto ->
+                            dto.getTransactionEntities().stream()
+                                    .anyMatch(e -> fileId.equals(e.getSourceId()))
+                    ));
 
-        List<DuplicateDto> repeatVoList = partitioned.get(true);  // 包含 fileId 的 DTO
-        List<DuplicateDto> repeatVoList2 = partitioned.get(false); // 不包含 fileId 的 DTO
+            List<DuplicateDto> repeatVoList = partitioned.get(true);  // 包含 fileId 的 DTO
+            List<DuplicateDto> repeatVoList2 = partitioned.get(false); // 不包含 fileId 的 DTO
 
-        // 2. 提取需要删除的 ID（每组跳过第一个）
-        List<String> ids = repeatVoList.parallelStream()
-                .flatMap(dto -> dto.getTransactionEntities().stream().skip(1))
-                .map(TreasureTransactionEntity::getId)
-                .distinct()
-                .collect(Collectors.toList());
+            // 3. 提取要删除的 ID（每组中除第一个外的所有记录）
+            List<String> ids = new ArrayList<>();
+            if (!repeatVoList.isEmpty()) {
+                ids = repeatVoList.parallelStream()
+                        .flatMap(dto -> dto.getTransactionEntities().stream().skip(1))
+                        .map(TreasureTransactionEntity::getId)
+                        .distinct()
+                        .collect(Collectors.toList());
 
-        // 3. 更新缓存
-        if (repeatVoList2.isEmpty()) {
-            caffeineUtils.delete(caseId);
-            return this.changeTreasureFileEntityStatusByCaseId(caseId);
-        } else {
+                // 🔐 加事务控制（推荐）
+                try {
+                    treasureTransactionMapper.deleteBatchIds(ids);
+                } catch (Exception e) {
+                    log.error("删除数据库记录失败", e);
+                    return Boolean.FALSE ;
+                }
+            }
+
+            // 4. 如果已无重复数据，清理缓存并返回
+            if (repeatVoList2.isEmpty()) {
+                caffeineUtils.delete(caseId);
+                return this.changeTreasureFileEntityStatusByCaseId(caseId);
+            }
+
+            // 5. 否则更新缓存
             caffeineUtils.put(caseId, repeatVoList2);
-            treasureTransactionMapper.deleteBatchIds(ids);
             return this.changeTreasureFileEntityStatus(fileId);
-        }
 
     }
 
