@@ -21,7 +21,11 @@ public class SysApproval implements Serializable {
      */
     @TableId(value = "id")
     private String id;
-
+    /**
+     *
+     */
+    @TableField(value = "user_id")
+    private String userId;
     /**
      * 
      */
@@ -46,9 +50,7 @@ public class SysApproval implements Serializable {
     @TableField(value = "rank_name")
     private String rankName;
 
-    /**
-     * 
-     */
+
     @TableField(value = "rank_code")
     private String rankCode;
 
@@ -58,11 +60,6 @@ public class SysApproval implements Serializable {
     @TableField(value = "custom_number")
     private String customNumber;
 
-    /**
-     * 
-     */
-    @TableField(value = "user_id")
-    private String userId;
 
     /**
      * 

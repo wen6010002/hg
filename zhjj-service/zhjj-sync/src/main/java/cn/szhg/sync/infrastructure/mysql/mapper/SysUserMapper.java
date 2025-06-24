@@ -1,5 +1,6 @@
 package cn.szhg.sync.infrastructure.mysql.mapper;
 
+import cn.szhg.sync.domain.entity.old.SysApproval;
 import cn.szhg.sync.domain.entity.old.SysUser;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
@@ -16,6 +17,7 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
 
     Integer insertOrUpdateBatch(@Param("entities") List<SysUser> entities);
 
+    List<SysApproval> selectAsApprovals();
 }
 
 
