@@ -522,29 +522,24 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             !hashCodeStr.contains(dto.getHashCodeStr())
                     ).toList();
         }
-        // 1.2 删除ids
+        // 1.2 删除ids对应的组
         if(!ids.isEmpty()){
-            duplicateDtos = duplicateDtos.parallelStream()
-                    .map(dto -> {
-                        List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
-                                .filter(e -> !ids.contains(e.getId()))
-                                .toList();
-
-                        DuplicateDto newDto = new DuplicateDto();
-                        newDto.setHashCodeStr(dto.getHashCodeStr());
-                        newDto.setTransactionEntities(filtered);
-                        return newDto;
+            // 将id不在这个里面的组保留
+            duplicateDtos= duplicateDtos.parallelStream()
+                    .filter(dto -> {
+                        List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                        return entities != null &&
+                                entities.stream().noneMatch(e -> ids.contains(e.getId())
+                                );
                     })
-                    .filter(dto -> dto.getTransactionEntities() != null &&
-                            dto.getTransactionEntities().size() > 1
-                    )
                     .toList();
         }
         if (duplicateDtos.isEmpty()) {
             //this.changeTreasureFileEntityStatus(fileId);
             this.changeTreasureFileEntityStatusByCaseId(caseId);
+        }else{
+            caffeineUtils.put(caseId, duplicateDtos);
         }
-        caffeineUtils.put(caseId, duplicateDtos);
         // 2.删除数据库中的数据
         return transactionInfoService.removeByIds(ids);
     }

@@ -315,7 +315,8 @@ public class TreasureFileController {
                                 .anyMatch(entity -> fileId.equals(entity.getSourceId()))
                 )
                 .toList();
-        if (ObjectUtil.isNull(repeatVoList)){
+
+        if (repeatVoList.isEmpty()){
             treasureFileService.changeTreasureFileEntityStatus(fileId);
             return Result.success("当前数据重复已合并");
         }

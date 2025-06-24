@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  * @author tduck
  * @since 2023-12-04 15:06:17
  */
-@Tag(name = "关纪通-银行流水交易数据管理模块")
+@Tag(name = "关纪通-银行流水数据分析")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/treasure/transaction")
@@ -51,6 +51,32 @@ public class TreasureTransactionController {
     private final TreasureTransactionService transactionInfoService;
     private final TreasureRuleFilterService treasureRuleFilterService;
     private final QueryConditionUtils conditionUtils;
+
+    /**
+     * 分页查询-自定义查询银行流水交易信息列表
+     */
+    @Operation(summary = "分页查询-自定义查询银行流水交易信息列表")
+    @PostMapping("/page/custom")
+    public Result<?> pageQueryCustom(@RequestBody QueryRequestVO request) {
+        Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
+        PageUtils.setPageOrderByParams(page, request.getParams());
+        String wrapper = getQueryWrapper(request);
+        String shieldWrapper = "";
+        if (request.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        System.out.println(wrapper);
+        System.out.println("shieldWrapper");
+        System.out.println(shieldWrapper);
+        return Result.success(transactionInfoService.pageQueryCustom(page, wrapper, null, shieldWrapper, request));
+    }
+
+
+
+    /*----------------------------------------------------------------------------------------------------------------------------*/
+
+
+
 
     /**
      * 分页查询-查询银行流水交易信息列表
@@ -68,21 +94,7 @@ public class TreasureTransactionController {
     }
 
 
-    /**
-     * 分页查询-自定义查询银行流水交易信息列表
-     */
-    @Operation(summary = "分页查询-自定义查询银行流水交易信息列表")
-    @PostMapping("/page/custom")
-    public Result<?> pageQueryCustom(@RequestBody QueryRequestVO request) {
-        Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
-        PageUtils.setPageOrderByParams(page, request.getParams());
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return Result.success(transactionInfoService.pageQueryCustom(page, wrapper, null, shieldWrapper, request));
-    }
+
 
     /**
      * 关系图谱数据-查询银行流水交易信息列表 todo 分页优化

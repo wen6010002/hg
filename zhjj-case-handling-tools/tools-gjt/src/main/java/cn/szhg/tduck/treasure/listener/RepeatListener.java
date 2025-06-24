@@ -189,7 +189,7 @@ public class RepeatListener {
                     .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
 
             int update = treasureFileMapper.update(updateWrapper);
-            System.out.println(ids);
+            //System.out.println(ids);
             System.out.println("更新数量:" + update);
             LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
