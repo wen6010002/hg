@@ -591,12 +591,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @SuppressWarnings("unchecked")
     public Boolean allMerge(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-//        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
-//                .filter(dto -> dto.getTransactionEntities() != null &&
-//                        dto.getTransactionEntities().stream()
-//                                .noneMatch(entity -> fileId.equals(entity.getSourceId()))
-//                )
-//                .toList();
 
 
         List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
@@ -813,8 +807,13 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     .thenCompose(repeatListener::handleEvent)
                     .exceptionally(ex -> {
                         log.error("文件处理异常，fileId: {}", fileId, ex);
-                        // 修改文件状态
+                        // 修改文件状态为提取失败
+                        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
+                                .in(TreasureFileEntity::getId, ids)
+                                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+                                .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
 
+                        this.update(updateWrapper);
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
                         return null;
                     });
@@ -823,7 +822,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 等待所有任务完成并执行后续处理
         CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
                 .thenRunAsync(()->repeatListener.duplicateWithSql2(caseId))
-                .thenRunAsync(this::handleAllTasksCompleted, executor)
                 .exceptionally(ex -> {
                     log.error("所有任务完成后的处理出现异常", ex);
                     return null;
@@ -832,59 +830,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     }
 
 
-    @SuppressWarnings("unchecked")
-    private void handleAllTasksCompleted() {
-        System.out.println(Thread.currentThread().getName()+"----"+"收尾");
-        log.info("所有文件异步处理已完成，开始执行收尾操作...");
-        Map<String, TimeDto> timeMap = caffeineUtils.get(CaffeineConstants.TABLE_TIME, Map.class);
-        if (timeMap == null || timeMap.isEmpty()) {
-            log.warn("未找到时间统计缓存信息");
-            return;
-        }
-        List<TreasureFileEntity> filesToUpdate = new ArrayList<>();
-        for (String fileId : timeMap.keySet()) {
-            try {
-                // 更新缓存状态
-                //caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-                TreasureFileEntity file = this.getById(fileId);
-                if (file == null) {
-                    log.warn("文件不存在，fileId: {}", fileId);
-                    continue;
-                }
 
-                // 跳过重复文件
-                if (StrUtil.equals(file.getFileStatus(), TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())) {
-                    continue;
-                }
-                // 构建备注信息
-                String remark = buildRemarkMessage(fileId);
-                // 设置文件状态与备注
-                file.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-                file.setRemarks(remark);
-                filesToUpdate.add(file);
-            } catch (Exception e) {
-                log.error("处理文件收尾逻辑失败，fileId: {}", fileId, e);
-            }
-        }
-        // 将所有文件的进度设置为100
-
-        // 批量更新文件状态
-        if (!filesToUpdate.isEmpty()) {
-            boolean b = updateBatchById(filesToUpdate);
-            if (b) {
-                List<String> fileId = this.list(
-                                new LambdaQueryWrapper<>(TreasureFileEntity.class)
-                                        .select(TreasureFileEntity::getId))
-                        .stream()
-                        .map(TreasureFileEntity::getFileId).toList();
-                for (String id : fileId) {
-                    caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-                }
-            }
-        }
-
-        log.info("收尾操作执行完毕");
-    }
 
     @SuppressWarnings("unchecked")
     private String buildRemarkMessage(String fileId) {

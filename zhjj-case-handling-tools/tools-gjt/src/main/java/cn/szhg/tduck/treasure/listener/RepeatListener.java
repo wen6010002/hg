@@ -100,17 +100,22 @@ public class RepeatListener {
                     try {
                         log.info("【{}】开始执行数据重复处理", fileId);
                         System.out.println(Thread.currentThread().getName()+"----"+"入库完成");
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                         removeFileFromTimeCache(fileId);
                         updateFileStatus(fileId);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                     } catch (Exception e) {
                         log.error("【{}】数据重复处理阶段异常", fileId, e);
                     }
                 }, asyncExecutor);// 使用自定义线程池
-        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+        //caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
         return voidCompletableFuture;
     }
 
+    @SuppressWarnings("unchecked")
+    private void handleAllTasksCompleted() {
+        //todo
+
+    }
 
     private void updateFileStatus(String fileId) {
         TreasureFileEntity file = treasureFileService.getById(fileId);
