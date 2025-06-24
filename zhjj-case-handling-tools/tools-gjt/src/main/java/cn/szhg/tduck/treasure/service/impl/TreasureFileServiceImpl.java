@@ -596,6 +596,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
                 .filter(dto -> {
                     List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                    // 只要本组有文件id的数据就保留
                     return entities != null &&
                             entities.stream().anyMatch(e -> fileId.equals(e.getSourceId()));
                 })
