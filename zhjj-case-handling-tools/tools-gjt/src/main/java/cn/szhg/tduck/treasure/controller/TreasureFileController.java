@@ -185,7 +185,6 @@ public class TreasureFileController {
     @SuppressWarnings("unchecked")
     @PostMapping("/batch/add")
     public Result<?> batchAdd(@Validated(AddGroup.class) @RequestBody List<TreasureFileEntity> fileList)  {
-
         if( !(!fileList.isEmpty() && StrUtil.isNotBlank(fileList.getFirst().getCaseId()))) {
             return Result.failed("需要携带专案id");
         }

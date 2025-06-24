@@ -102,7 +102,7 @@ public class RepeatListener {
                         System.out.println(Thread.currentThread().getName()+"----"+"入库完成");
                         removeFileFromTimeCache(fileId);
                         updateFileStatus(fileId);
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.EIGHTY_FIVE);
                     } catch (Exception e) {
                         log.error("【{}】数据重复处理阶段异常", fileId, e);
                     }
@@ -182,6 +182,7 @@ public class RepeatListener {
 
             System.out.println("数据重复数量：" + ids.size());
 
+
             LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
                     .in(TreasureFileEntity::getId, ids)
                     .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
@@ -190,7 +191,13 @@ public class RepeatListener {
             int update = treasureFileMapper.update(updateWrapper);
             System.out.println(ids);
             System.out.println("更新数量:" + update);
-
+            LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
+            treasureFileMapper.selectList(queryWrapper).stream().map(treasureFileEntity -> treasureFileEntity.getId()).forEach(
+                    fileId -> {
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                    }
+            );
             // 转换为 List<DuplicateDto>
             List<DuplicateDto> collect = groupedMap.entrySet().stream()
                     .map(entry -> {
