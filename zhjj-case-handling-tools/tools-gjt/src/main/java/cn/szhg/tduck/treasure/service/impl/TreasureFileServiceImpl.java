@@ -140,18 +140,28 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 OssStorageFactory.getStorageService().delete(treasureFileEntity.getFilePath());
                 // 删除重复数据
                 List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-                List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
-                        .filter(dto -> {
-                            List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
-                            return entities != null &&
-                                    entities.stream().noneMatch(e -> ids.contains(e.getSourceId()));
-                        })
-                        .toList();
+                if (ObjectUtil.isNotEmpty(duplicateDtos)){
+                    List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
+                            .map(dto -> {
+                                List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
+                                        .filter(e -> !ids.contains(e.getSourceId()))
+                                        .toList();
 
-                if (repeatVoList.isEmpty()) {
-                    this.changeTreasureFileEntityStatusByCaseId(caseId);
+                                DuplicateDto newDto = new DuplicateDto();
+                                newDto.setHashCodeStr(dto.getHashCodeStr());
+                                newDto.setTransactionEntities(filtered);
+                                return newDto;
+                            })
+                            .filter(dto -> dto.getTransactionEntities() != null &&
+                                    dto.getTransactionEntities().size() > 1
+                            )
+                            .toList();
+                    if (repeatVoList.isEmpty()) {
+                        this.changeTreasureFileEntityStatusByCaseId(caseId);
+                    }
+                    caffeineUtils.put(caseId, repeatVoList);
                 }
-                caffeineUtils.put(caseId, repeatVoList);
+
             });
 
         }
@@ -496,7 +506,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     /**
-     * 合并去重--当前file跟数据库之间的数据重复
+     * 选中合并
      * @param ids
      */
 
@@ -505,18 +515,28 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr) {
         // 1.删除缓存中的数据
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        //1.1 删除hashCodeStr
+        // 1.1 删除hashCodeStr
         if(!hashCodeStr.isEmpty()){
-            duplicateDtos = duplicateDtos.stream()
+            duplicateDtos = duplicateDtos.parallelStream()
                     .filter(dto -> dto.getTransactionEntities() != null &&
                             !hashCodeStr.contains(dto.getHashCodeStr())
                     ).toList();
         }
-
+        // 1.2 删除ids
         if(!ids.isEmpty()){
-            duplicateDtos = duplicateDtos.stream()
+            duplicateDtos = duplicateDtos.parallelStream()
+                    .map(dto -> {
+                        List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
+                                .filter(e -> !ids.contains(e.getId()))
+                                .toList();
+
+                        DuplicateDto newDto = new DuplicateDto();
+                        newDto.setHashCodeStr(dto.getHashCodeStr());
+                        newDto.setTransactionEntities(filtered);
+                        return newDto;
+                    })
                     .filter(dto -> dto.getTransactionEntities() != null &&
-                            dto.getTransactionEntities().stream().noneMatch(entity -> ids.contains(entity.getId()))
+                            dto.getTransactionEntities().size() > 1
                     )
                     .toList();
         }
@@ -541,7 +561,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @SuppressWarnings("unchecked")
     public Boolean allKeepNew(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-
+        // 把不包含这个文件id的数据全部保留
         List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
                 .filter(dto -> {
                     List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
@@ -793,7 +813,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     .thenCompose(repeatListener::handleEvent)
                     .exceptionally(ex -> {
                         log.error("文件处理异常，fileId: {}", fileId, ex);
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, -1); // 标记失败
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
                         return null;
                     });
             completableFutures.add(future);
@@ -823,7 +843,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         for (String fileId : timeMap.keySet()) {
             try {
                 // 更新缓存状态
-                caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                //caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                 TreasureFileEntity file = this.getById(fileId);
                 if (file == null) {
                     log.warn("文件不存在，fileId: {}", fileId);
@@ -845,6 +865,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             }
         }
         // 将所有文件的进度设置为100
+
+        // 批量更新文件状态
+        if (!filesToUpdate.isEmpty()) {
+            this.updateBatchById(filesToUpdate);
+        }
         List<String> fileId = this.list(
                         new LambdaQueryWrapper<>(TreasureFileEntity.class)
                                 .select(TreasureFileEntity::getId))
@@ -852,10 +877,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .map(TreasureFileEntity::getFileId).toList();
         for (String id : fileId) {
             caffeineUtils.put(id + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-        }
-        // 批量更新文件状态
-        if (!filesToUpdate.isEmpty()) {
-            this.updateBatchById(filesToUpdate);
         }
         log.info("收尾操作执行完毕");
     }

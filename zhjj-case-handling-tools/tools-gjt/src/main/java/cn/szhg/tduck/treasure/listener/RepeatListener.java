@@ -146,15 +146,15 @@ public class RepeatListener {
         try {
             System.out.println(Thread.currentThread().getName() + "--数据重复");
             // 1. 先查出所有重复的id
-            List<String> treasureTransactionEntitieIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);
-            System.out.println("数据重复数量：" + treasureTransactionEntitieIds.size());
+            List<String> treasureTransactionEntityIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);
+            System.out.println("数据重复数量：" + treasureTransactionEntityIds.size());
 
             // 2.查询复合条件的TreasureTransactionEntity
             List<TreasureTransactionEntity> treasureTransactionEntities = new ArrayList<>();
             int batchSize = 1000;
-            for (int i = 0; i < treasureTransactionEntitieIds.size(); i += batchSize) {
-                int end = Math.min(i + batchSize, treasureTransactionEntitieIds.size());
-                List<String> subIds = treasureTransactionEntitieIds.subList(i, end);
+            for (int i = 0; i < treasureTransactionEntityIds.size(); i += batchSize) {
+                int end = Math.min(i + batchSize, treasureTransactionEntityIds.size());
+                List<String> subIds = treasureTransactionEntityIds.subList(i, end);
 
                 List<TreasureTransactionEntity> batchResult = treasureTransactionMapper.getFileNameAndSheetNameByCaseId(caseId, subIds);
                 treasureTransactionEntities.addAll(batchResult); // 或者按逻辑合并成 DuplicateDto
@@ -163,7 +163,7 @@ public class RepeatListener {
             System.out.println("数据重复对象数量：" + treasureTransactionEntities.size());
 
             // 使用 Java Stream 进行分组
-            Map<String, List<TreasureTransactionEntity>> groupedMap = treasureTransactionEntities.stream()
+            Map<String, List<TreasureTransactionEntity>> groupedMap = treasureTransactionEntities.parallelStream()
                     .collect(Collectors.groupingBy(
                             TreasureTransactionEntity::getCodeStr
                     ))

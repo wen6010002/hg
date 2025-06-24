@@ -32,23 +32,6 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     boolean restoreFile(String caseId, String filePath);
 
 
-//
-//    /**
-//     * 查询缓存中的重复数据
-//     * @param fileId
-//     * @return
-//     */
-//
-//    List<RepeatVo> selectDuplicateData(String fileId);
-
-
-//    /**
-//     *
-//     * @param fileId
-//     * @param ids
-//     */
-//    void keepNew(String fileId,List<String> ids);
-
     /**
      *
      * @param caseId
@@ -56,20 +39,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      */
     Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr);
 
-//    /**
-//     *
-//     * @param ids traninfo的ids
-//     */
-//
-//    void deleteAndMerge(List<String> ids);
-//
-//
-//    /**
-//     *
-//     * @param ids
-//     */
-//
-//    void retain(List<String> ids);
+
 
 
     /**

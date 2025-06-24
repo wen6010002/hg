@@ -108,7 +108,7 @@ public class TreasureFileController {
     @Operation(summary = "删除数据宝典文件")
     @Log(title = "数据宝典-文件管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete")
-    public Result<Boolean> delete( List<String> ids,String caseId) {
+    public Result<Boolean> delete( @RequestParam("ids") List<String> ids,@RequestParam("caseId") String caseId) {
         return Result.success(treasureFileService.deleteFileByFileIds(ids,caseId));
     }
 
@@ -370,7 +370,7 @@ public class TreasureFileController {
      *
      * 选中合并
      */
-    @Operation(summary = "合并去重--当前file跟数据库之间的数据重复")
+    @Operation(summary = "选中合并")
     @GetMapping("/merge")
     public Result<?> merge(@RequestParam("caseId") String caseId,
                            @RequestParam("fileId")String fileId,
