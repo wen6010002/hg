@@ -592,7 +592,17 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Boolean allMerge(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
 
-        // 提取出fileId中的数据重复数据
+        // 1.获取不含有fileId的数据
+        List<DuplicateDto> repeatVoList2 = duplicateDtos.parallelStream()
+                .filter(dto -> {
+                    List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
+                    // 只要本组有文件id的数据就保留
+                    return entities != null &&
+                            entities.stream().noneMatch(e -> fileId.equals(e.getSourceId()));
+                })
+                .toList();
+
+        // 2.1.先将有fileId的数据提取出来
         List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
                 .filter(dto -> {
                     List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
@@ -602,16 +612,14 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 })
                 .toList();
 
-
-        System.out.println("repeatVoList::size---->"+ repeatVoList.size());
+        // 2.2.获取这些含有fileId的第一条数据
         List<String> ids = repeatVoList.parallelStream()
                 .filter(dto -> dto.getTransactionEntities() != null && !dto.getTransactionEntities().isEmpty())
                 .flatMap(dto -> dto.getTransactionEntities().stream().skip(1))
                 .map(TreasureTransactionEntity::getId)
                 .distinct()
                 .collect(Collectors.toList());
-        System.out.println("ids::size---->"+ ids.size());
-        if (ObjectUtil.isEmpty(repeatVoList)){
+        if (ObjectUtil.isEmpty(repeatVoList2)){
             caffeineUtils.delete(caseId);
             return this.changeTreasureFileEntityStatusByCaseId(caseId);
         }else{
