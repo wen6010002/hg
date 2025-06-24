@@ -592,39 +592,30 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Boolean allMerge(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
 
-        // 1.获取不含有fileId的数据
-        List<DuplicateDto> repeatVoList2 = duplicateDtos.parallelStream()
-                .filter(dto -> {
-                    List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
-                    // 只要本组有文件id的数据就保留
-                    return entities != null &&
-                            entities.stream().noneMatch(e -> fileId.equals(e.getSourceId()));
-                })
-                .toList();
-
-        // 2.1.先将有fileId的数据提取出来
-        List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
-                .filter(dto -> {
-                    List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
-                    // 只要本组有文件id的数据就保留
-                    return entities != null &&
-                            entities.stream().anyMatch(e -> fileId.equals(e.getSourceId()));
-                })
-                .toList();
-
-        // 2.2.获取这些含有fileId的第一条数据
-        List<String> ids = repeatVoList.parallelStream()
+        // 1. 将 duplicateDtos 分成两组：包含 fileId 和不包含 fileId 的
+        Map<Boolean, List<DuplicateDto>> partitioned = duplicateDtos.parallelStream()
                 .filter(dto -> dto.getTransactionEntities() != null && !dto.getTransactionEntities().isEmpty())
+                .collect(Collectors.partitioningBy(dto ->
+                        dto.getTransactionEntities().stream()
+                                .anyMatch(e -> fileId.equals(e.getSourceId()))
+                ));
+
+        List<DuplicateDto> repeatVoList = partitioned.get(true);  // 包含 fileId 的 DTO
+        List<DuplicateDto> repeatVoList2 = partitioned.get(false); // 不包含 fileId 的 DTO
+
+        // 2. 提取需要删除的 ID（每组跳过第一个）
+        List<String> ids = repeatVoList.parallelStream()
                 .flatMap(dto -> dto.getTransactionEntities().stream().skip(1))
                 .map(TreasureTransactionEntity::getId)
                 .distinct()
                 .collect(Collectors.toList());
-        if (ObjectUtil.isEmpty(repeatVoList2)){
+
+        // 3. 更新缓存
+        if (repeatVoList2.isEmpty()) {
             caffeineUtils.delete(caseId);
             return this.changeTreasureFileEntityStatusByCaseId(caseId);
-        }else{
-            caffeineUtils.put(caseId, repeatVoList);
-            // 删除数据库中的数据
+        } else {
+            caffeineUtils.put(caseId, repeatVoList2);
             treasureTransactionMapper.deleteBatchIds(ids);
             return this.changeTreasureFileEntityStatus(fileId);
         }
