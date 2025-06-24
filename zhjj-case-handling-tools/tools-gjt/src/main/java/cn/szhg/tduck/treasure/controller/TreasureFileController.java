@@ -317,7 +317,7 @@ public class TreasureFileController {
                 .toList();
         if (ObjectUtil.isNull(repeatVoList)){
             treasureFileService.changeTreasureFileEntityStatus(fileId);
-            return Result.success(new PageVo<>(0, Collections.emptyList()));
+            return Result.success("当前数据重复已合并");
         }
 
 //        repeatVoList = repeatVoList.stream()
