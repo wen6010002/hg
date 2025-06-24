@@ -515,7 +515,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr) {
         // 1.删除缓存中的数据
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        // 1.1 删除hashCodeStr
+        // 1.1 排除hashCodeStr
         if(!hashCodeStr.isEmpty()){
             duplicateDtos = duplicateDtos.parallelStream()
                     .filter(dto -> dto.getTransactionEntities() != null &&
@@ -592,21 +592,24 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Boolean allMerge(String fileId,String caseId) {
         List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
 
-
+        // 提取出fileId中的数据重复数据
         List<DuplicateDto> repeatVoList = duplicateDtos.parallelStream()
                 .filter(dto -> {
                     List<TreasureTransactionEntity> entities = dto.getTransactionEntities();
                     return entities != null &&
-                            entities.stream().noneMatch(e -> fileId.equals(e.getSourceId()));
+                            entities.stream().anyMatch(e -> fileId.equals(e.getSourceId()));
                 })
                 .toList();
 
-        List<String> ids = duplicateDtos.stream()
+
+        System.out.println("repeatVoList::size---->"+ repeatVoList.size());
+        List<String> ids = repeatVoList.parallelStream()
                 .filter(dto -> dto.getTransactionEntities() != null && !dto.getTransactionEntities().isEmpty())
                 .flatMap(dto -> dto.getTransactionEntities().stream().skip(1))
                 .map(TreasureTransactionEntity::getId)
                 .distinct()
                 .collect(Collectors.toList());
+        System.out.println("ids::size---->"+ ids.size());
         if (ObjectUtil.isEmpty(repeatVoList)){
             caffeineUtils.delete(caseId);
             return this.changeTreasureFileEntityStatusByCaseId(caseId);
