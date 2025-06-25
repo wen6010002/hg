@@ -50,8 +50,7 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        String flag=animalPlantDetailRequestDto.getFlag();
-        if(flag.equals("I")){
+        if(animalPlantDetailRequestDto.getFlag().equals("I") || animalPlantDetailRequestDto.getModelCode().equals("ConsistencyInspection")){
             return animalPlantFacadeMapper.selectFreightInspection1(animalPlantDetailRequestDto);
         }
         else{

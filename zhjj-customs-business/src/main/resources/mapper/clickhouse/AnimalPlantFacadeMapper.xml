@@ -373,16 +373,24 @@
         SELECT T1.*, T2.G_NO  as goodsNo, T2.CODE_TS as codeTs, T2.G_NAME as goodsName, T2.ORIGIN_COUNTRY_CN as country
         FROM (
         <include refid="selectFreightInspectionVo"/>
-                 WHERE MAN_CHK_PERSON1_NAME IS NOT NULL
-                   AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
-              AND I_E_FLAG = 'I'
-              AND I_E_PORT = #{dto.customsCode}
-                   AND ${dto.entityType} = #{dto.entityName}
-                   AND MAN_CHK_DEPT_NAME = #{dto.deptName}
-                   AND TRAF_MODE_CN = #{dto.trafMode}
-                   AND ASSIGN_DEPT_NAME = #{dto.deptName}
-                   AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-                   AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+        <where>
+            <if test="dto.modelCode != null and dto.modelCode == 'ConcentrationInspection'">
+                AND I_E_PORT = #{dto.customsCode}
+                AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ConsistencyInspection'">
+                AND MAN_CHK_DEPT_NAME = #{dto.deptName}
+                AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            </if>
+            AND ${dto.entityType} = #{dto.entityName}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = 'I'
+            AND MAN_CHK_PERSON1_NAME IS NOT NULL
+            AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
+        </where>
              ) T1
                  JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
     </select>

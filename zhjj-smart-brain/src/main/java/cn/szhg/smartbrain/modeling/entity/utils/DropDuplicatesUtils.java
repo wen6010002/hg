@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
@@ -165,6 +166,24 @@ public class DropDuplicatesUtils {
         }
     }
 
+
+    /**
+     * 动植检查验能力
+     * 散点审批科长去重，用于散点
+     * @param  responseVoList 当前企业列表
+     * @return 去重并定义后的列表
+     */
+    public static void processDuplicatesAndSetChiefAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
+        /** 根据运输方式进行去重*/
+        if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
+        } else if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForConta(responseVoList);
+        } else {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(responseVoList);
+        }
+    }
+
     /**
      * 查验集中度、查验改派集中度、审像集中度
      * 去重并统一key,用于查验审批统计
@@ -223,6 +242,24 @@ public class DropDuplicatesUtils {
 
 
     /**
+     * 动植检查验能力
+     * 散点查验人员去重，用于散点
+     * @param  responseVoList 当前企业列表
+     * @return 去重并定义后的列表
+     */
+    public static void processDuplicatesAndSetCheckPersonAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
+        /** 根据运输方式进行去重*/
+        if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicenseCheckPerson(responseVoList);
+        } else if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForContaCheckPerson(responseVoList);
+        } else {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestIdCheckPerson(responseVoList);
+        }
+    }
+
+
+    /**
      * 跨境电商查验-按照提运单进行去重
      * @param crossFocusDetailResponseVo 输入的列表
      * @return 去重后的列表
@@ -235,5 +272,46 @@ public class DropDuplicatesUtils {
         List<CrossFocusDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
 
         return uniqueList;
+    }
+
+
+
+    /**
+     * 动植检查验能力
+     * 去重并统一key,用于查验审批统计
+     * @param  responseVoList 当前企业列表
+     * @param  allResponseVoList 全部企业列表
+     * @return 去重并定义后的列表
+     */
+    public static void processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
+        /** 根据运输方式进行去重*/
+        if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
+            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(allResponseVoList);
+            for (CheckDetailResponseVo vo : responseVoList) {
+                vo.setOnlyKey(vo.getVeLicense() + vo.getManifestId());
+            }
+            for (CheckDetailResponseVo vo : allResponseVoList) {
+                vo.setOnlyKey(vo.getVeLicense() + vo.getManifestId());
+            }
+        } else if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForConta(responseVoList);
+            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForConta(allResponseVoList);
+            for (CheckDetailResponseVo vo : responseVoList) {
+                vo.setOnlyKey(vo.getContaId() + vo.getManifestId());
+            }
+            for (CheckDetailResponseVo vo : allResponseVoList) {
+                vo.setOnlyKey(vo.getContaId() + vo.getManifestId());
+            }
+        } else {
+            responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(responseVoList);
+            allResponseVoList = DropDuplicatesUtils.dropDuplicatesForManifestId(allResponseVoList);
+            for (CheckDetailResponseVo vo : responseVoList) {
+                vo.setOnlyKey(vo.getManifestId());
+            }
+            for (CheckDetailResponseVo vo : allResponseVoList) {
+                vo.setOnlyKey(vo.getManifestId());
+            }
+        }
     }
 }
