@@ -1,6 +1,7 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
@@ -45,5 +46,16 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
     @Override
     public List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return animalPlantFacadeMapper.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+    }
+
+    @Override
+    public List<HeadManifestExam> selectFreightInspection(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        String flag=animalPlantDetailRequestDto.getFlag();
+        if(flag.equals("I")){
+            return animalPlantFacadeMapper.selectFreightInspection1(animalPlantDetailRequestDto);
+        }
+        else{
+            return animalPlantFacadeMapper.selectFreightInspection2(animalPlantDetailRequestDto);
+        }
     }
 }
