@@ -151,7 +151,7 @@
                 and (CHECKUSERNUMBER like concat('%',#{dto.chief},'%') or CHECKUSERNAME like concat('%',#{dto.chief},'%'))
             </if>
             <if test="dto.flag!=null and dto.flag!=''">
-                and i_e_flag=#{dto.flag}
+                and I_E_FLAG=#{dto.flag}
             </if>
             <if test="dto.opinion!=null and dto.opinion!=''">
                 OPINION=#{dto.opinion}
@@ -164,6 +164,38 @@
             </if>
         </where>
         order by I_E_TIME desc
+    </select>
+    <select id="selectTravelDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle">
+        select
+            DOMESTIC_LISENCE_NO as licence,
+            DUTY_DEPT as dutyDept,
+            INSPECTIONRESULT as inspectionResult,
+            OPINION as opinion,
+            INSPECTIONINFONO as inspectionInfoNo,
+            INSPECTIONRECORD as inspectionRecord,
+            I_E_TIME as iETime,
+            concat(INSPECTIONUSER1NUMBER,' ',INSPECTIONUSER1NAME) as inspectionUserFirst,
+            concat(INSPECTIONUSER2NUMBER,' ',INSPECTIONUSER2NAME) as inspectionUserSecond,
+            concat(CHECKUSERNUMBER,' ',CHECKUSERNAME) as chief,
+            HITTIME as hitTime,
+            ASSIGNTIME as assignTime,
+            MACHINERESULT as machineResult,
+            MACHINENO as machineNo,
+            MACHINEDESC as machineDesc,
+            CUSTOMS_CODE as customsCode
+        from
+            passenger_vehicle
+        <where>
+            <if test="dto.licence!=null and dto.licence!=''">
+                DOMESTIC_LISENCE_NO=#{dto.license}
+            </if>
+            <if test="dto.flag!=null and dto.flag!=''">
+                and I_E_FLAG=#{dto.flag}
+            </if>
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+                and I_E_TIME between #{dto.startTime} and #{dto.endTime}
+            </if>
+        </where>
     </select>
 
 

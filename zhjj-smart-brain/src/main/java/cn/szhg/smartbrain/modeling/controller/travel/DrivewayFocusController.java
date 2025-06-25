@@ -3,7 +3,7 @@ package cn.szhg.smartbrain.modeling.controller.travel;
 
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
-import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;

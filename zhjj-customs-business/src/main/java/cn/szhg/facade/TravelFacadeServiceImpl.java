@@ -6,6 +6,7 @@ import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
@@ -55,5 +56,10 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     @Override
     public Page<PassengerVehicle> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane) {
         return travelFacadeMapper.getLaneList(page,lane);
+    }
+
+    @Override
+    public List<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        return travelFacadeMapper.selectTravelDetail(travelDetailRequestDto);
     }
 }

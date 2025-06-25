@@ -2,7 +2,7 @@ package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.inspect.DisclosureWorkRequestDto;
-import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
@@ -12,7 +12,6 @@ import cn.szhg.smartbrain.modeling.service.DisclosureWorkService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
