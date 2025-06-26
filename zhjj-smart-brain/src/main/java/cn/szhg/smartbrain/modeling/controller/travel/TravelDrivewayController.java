@@ -1,15 +1,14 @@
 package cn.szhg.smartbrain.modeling.controller.travel;
 
 
-import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -62,8 +61,8 @@ public class TravelDrivewayController {
      * 小车道跟科总览页-通关分布散点
      * @return
      */
-//    @PostMapping ("/queryTravelDrivewaySplashed")
-//    public ResponseEntity<CheckSplashedVo> queryTravelDrivewaySplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-//        return ResponseEntity.ok(travelDrivewayService.queryTravelDrivewaySplashed(checkDetailRequestDto));
-//    }
+    @PostMapping ("/queryTravelDrivewaySplashed")
+    public ResponseEntity<TravelSplashedVo> queryTravelDrivewaySplashed(@RequestBody TravelDetailRequestDto travelDetailRequestDto) {
+        return ResponseEntity.ok(travelDrivewayService.queryTravelDrivewaySplashed(travelDetailRequestDto));
+    }
 }

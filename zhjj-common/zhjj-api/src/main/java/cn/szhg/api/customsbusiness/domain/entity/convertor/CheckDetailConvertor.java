@@ -40,9 +40,6 @@ public interface CheckDetailConvertor {
 
     SearchMachineDetailVo mapCheckSearchMachineDetailToVo(HeadManifestExam headManifestExam);
 
-    SearchTrajectoryDetailVo  mapCheckSearchTrajectoryDetailToVo(PassengerIeUnique headManifestExam);
-
-    SearchLaneDetailVo  mapCheckSearchLaneDetailToVo(PassengerVehicle passengerVehicle);
     /**
      * 转换为VO
      *
@@ -58,9 +55,5 @@ public interface CheckDetailConvertor {
     public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
 
     public  Page<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(Page<HeadManifestExam> request);
-
-    public Page<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(Page<PassengerIeUnique> request);
-
-    public Page<SearchLaneDetailVo> mapCheckSearchLaneDetailToVo(Page<PassengerVehicle> request);
 
 }

@@ -1,18 +1,29 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelDrivewayEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,5 +113,30 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         travelDrivewayDetailVo.setEndTime(travelDrivewayEntity.getEndTime());
 
         return travelDrivewayDetailVo;
+    }
+
+    @Override
+    public TravelSplashedVo queryTravelDrivewaySplashed(TravelDetailRequestDto travelDetailRequestDto) {
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        if (!passengerVehicles.isEmpty()){
+            List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
+
+            /**按照进出境入场时间进行分配*/
+            for (TravelResponseDetailVo vo : travelResponseDetailVos) {
+                vo.setScatterTime(vo.getIETime());
+                vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDutyDept());
+            }
+
+            /**封装返回结果*/
+            TravelSplashedVo travelSplashedVo = new TravelSplashedVo();
+            travelSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeTravel(travelResponseDetailVos));
+            travelSplashedVo.setStartTime(travelDetailRequestDto.getStartTime());
+            travelSplashedVo.setEndTime(travelDetailRequestDto.getEndTime());
+
+            return travelSplashedVo;
+        }else {
+            log.info("查询数据为空！");
+            return new TravelSplashedVo();
+        }
     }
 }

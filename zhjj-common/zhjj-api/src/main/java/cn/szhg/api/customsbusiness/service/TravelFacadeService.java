@@ -47,7 +47,6 @@ public interface TravelFacadeService {
 
     /**
      *旅检详情信息
-     * @return 人数
      */
     List<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto);
 }
