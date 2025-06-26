@@ -3,7 +3,6 @@ package cn.szhg.tduck.treasure.entity.dataAnalysis;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.entity.TreasureBaseEntity;
 import cn.szhg.tduck.common.util.LocalDateTimeDeserializer1;
 import cn.szhg.tduck.common.util.LocalDateTimeSerializer1;
@@ -27,8 +26,13 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * 银行流水交易信息对象 treasure_transaction
@@ -47,10 +51,13 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = false)
 public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransactionEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
+
+
     /**
-     * 反馈单位
+     * 重复数据标识
      */
     @Schema(description = "重复数据标识")
     @ExcelProperty(value = "重复数据标识")
@@ -69,12 +76,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Schema(description = "卡种（有借记卡、存储卡、信用卡等等类型）")
     @ExcelProperty(value = "卡种")
     private String cardType;
-    /**
-     * 名称
-     */
-    @Schema(description = "名称")
-    @ExcelProperty(value = "名称")
-    private String name;
+
     /**
      * 身份证
      */
@@ -82,19 +84,19 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @ExcelProperty(value = "身份证")
     private String idCard;
     /**
-     * 查询卡号
+     * 查询卡号 todo
      */
     @Schema(description = "查询卡号")
     @ExcelProperty(value = "查询卡号")
     private String queryCardNumber;
     /**
-     * 本方账号
+     * 本方账号 todo
      */
     @Schema(description = "本方账号")
     @ExcelProperty(value = "本方账号")
     private String currentCount;
     /**
-     * 本方卡号
+     * 本方卡号 todo
      */
     @Schema(description = "本方卡号")
     @ExcelProperty(value = "本方卡号")
@@ -138,12 +140,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Schema(description = "交易流水号")
     @ExcelProperty(value = "交易流水号")
     private String serialNumber;
-    /**
-     * 交易对方名称
-     */
-    @Schema(description = "交易对方名称")
-    @ExcelProperty(value = "交易对方名称")
-    private String tradingCounterpartyName;
+
     /**
      * 关系名称
      */
@@ -188,7 +185,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @ExcelProperty(value = "交易网点名称")
     private String transactionProxyName;
     /**
-     * 交易发生地
+     * 交易发生地 大部分为空
      */
     @Schema(description = "交易发生地")
     @ExcelProperty(value = "交易发生地")
@@ -379,49 +376,6 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
 
 
 
-/**
-     * 获取哈希值-mix*
-     *
-     * @return 哈希值
-     */
-
-    public Long getHashMixAll() {
-        if (ObjectUtil.isNull(this.hashMix)) {
-//            hash字符串拼接为： 名称+本方账号+本方卡号（当本方账号为空时）
-//            +借贷标志+币种+交易金额+交易余额+交易时间+交易流水号
-//            +交易对方名称+交易对方账号+交易对方卡号（当交易对方账号为空时）
-            return HashUtil.mixHash(this.name + this.currentCount + (StrUtil.isEmpty(this.currentCount) ? this.currentCard : "")
-                    + this.borrowFlag + this.currencyType + this.amount + this.balance + this.tradingTime + this.serialNumber
-                    + this.tradingCounterpartyName + this.tradingCounterpartyCount + (StrUtil.isEmpty(this.tradingCounterpartyCount) ? this.tradingCounterpartyCard : "")
-            );
-        }
-        return this.hashMix;
-    }
-
-
-/**
-     * 获取哈希值-Hf*
-     *
-     * @return 哈希值
-     */
-
-    public Long getHashHfAll() {
-        if (ObjectUtil.isNull(this.hashHf)) {
-//            hash字符串拼接为： 名称+本方账号+本方卡号（当本方账号为空时）
-//            +借贷标志+币种+交易金额+交易余额+交易时间+交易流水号
-//            +交易对方名称+交易对方账号+交易对方卡号（当交易对方账号为空时）
-            return HashUtil.hfHash(this.name + this.currentCount + (StrUtil.isEmpty(this.currentCount) ? this.currentCard : "")
-                    + this.borrowFlag + this.currencyType + this.amount + this.balance + this.tradingTime + this.serialNumber
-                    + this.tradingCounterpartyName + this.tradingCounterpartyCount + (StrUtil.isEmpty(this.tradingCounterpartyCount) ? this.tradingCounterpartyCard : "")
-            );
-        }
-        return this.hashHf;
-    }
-
-
-
-
-
 
     /**
      * 获取哈希值-mix*
@@ -504,5 +458,38 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
         }
         return this.tradingTimeSlotFormat;
     }
+
+    /**
+     * 名称
+     */
+    @Schema(description = "名称")
+    public String name;
+    /**
+     * 交易对方名称
+     */
+    @Schema(description = "交易对方名称")
+    public String tradingCounterpartyName;
+
+    /**
+     * 名称组合（通过排序后将名称组合用于连表查询，索引）
+     */
+    @Schema(description = "名称组合")
+    public String groupName;
+
+
+    public void buildGroupName() {
+        String name = this.name;
+        String counterParty = this.tradingCounterpartyName;
+        if (name != null && counterParty != null && !(name.isEmpty() || counterParty.isEmpty())){
+            String[] chineseArray = {name, counterParty};
+            Collator collator = Collator.getInstance(Locale.CHINA);
+            Arrays.sort(chineseArray, collator::compare);
+            this.groupName = String.join("-", chineseArray);
+        }
+
+    }
+
+
+
 
 }

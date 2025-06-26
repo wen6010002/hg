@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.controller;
+package cn.szhg.tduck.treasure.controller.mange;
 
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
@@ -7,8 +7,8 @@ import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
-import cn.szhg.tduck.treasure.entity.TreasureRelationEntity;
-import cn.szhg.tduck.treasure.service.TreasureRelationService;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
+import cn.szhg.tduck.treasure.service.mange.TreasureRelationService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -73,7 +73,7 @@ public class TreasureRelationController {
     @Log(title = "数据宝典-人员关系", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureRelationEntity treasureRelation) {
-        return Result.success(treasureRelationService.save(treasureRelation));
+        return Result.success(treasureRelationService.saveTreasureRelationEntity(treasureRelation));
     }
 
     /**

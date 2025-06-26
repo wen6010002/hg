@@ -1,8 +1,8 @@
-package cn.szhg.tduck.treasure.service.impl;
+package cn.szhg.tduck.treasure.service.mange.impl;
 
-import cn.szhg.tduck.treasure.entity.TreasureRelationEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureRelationMapper;
-import cn.szhg.tduck.treasure.service.TreasureRelationService;
+import cn.szhg.tduck.treasure.service.mange.TreasureRelationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import org.springframework.stereotype.Service;
@@ -16,4 +16,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMapper, TreasureRelationEntity> implements TreasureRelationService {
 
+    @Override
+    public Boolean saveTreasureRelationEntity(TreasureRelationEntity treasureRelation) {
+        treasureRelation.buildGroupName();
+        return save(treasureRelation);
+    }
 }

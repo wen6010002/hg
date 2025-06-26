@@ -9,13 +9,17 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.echart.EchartOption;
 import cn.szhg.tduck.common.echart.EchartSeries;
 import cn.szhg.tduck.common.echart.EchartSeriesData;
+import cn.szhg.tduck.common.util.PageUtils;
+import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.dto.CardDto;
 import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureTransactionMapper;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
+import cn.szhg.tduck.treasure.util.QueryConditionUtils;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -47,42 +51,54 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     private final TreasureRuleFilterServiceImpl treasureRuleFilterService;
 
 
+    private final QueryConditionUtils conditionUtils;
+
+
     /***
      * 分页查询数据宝典-对象
-     * @param page 分页对象
-     * @param wrapper 分页查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request       请求参数
      * @return 分页查询结果
      */
     @Override
-    public Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page, String wrapper, String jointWrapper, String shieldWrapper, QueryRequestVO request) {
-        return baseMapper.pageQueryCustom(page, wrapper, jointWrapper, shieldWrapper, request);
+    public Page<TreasureTransactionEntity> pageQueryCustom(QueryRequestVO request) {
+        Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
+        PageUtils.setPageOrderByParams(page, request.getParams());
+        String wrapper = getQueryWrapper(request);
+        String shieldWrapper = "";
+        if (request.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        return baseMapper.pageQueryCustom(page, wrapper, null, shieldWrapper, request);
     }
 
     /***
      * 列表查询数据宝典-对象
-     * @param wrapper 分页查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request       请求参数
      * @return 分页查询结果
      */
     @Override
-    public List<TreasureTransactionEntity> listQueryCustom(String wrapper, String shieldWrapper, String jointWrapper, QueryRequestVO request) {
-        System.out.println(shieldWrapper);
-        return baseMapper.pageQueryCustom(wrapper, shieldWrapper, jointWrapper, request);
+    public List<TreasureTransactionEntity> listQueryCustom(QueryRequestVO request) {
+        String wrapper = getQueryWrapper(request);
+        String shieldWrapper = "";
+        if (request.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        return baseMapper.pageQueryCustom(wrapper, shieldWrapper, null, request);
     }
 
     /**
      * 查询交易关系*
      *
-     * @param wrapper       查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request       请求参数
      * @return 关系结果
      */
     @Override
-    public List<TransactionRelationGraphVO> selectGraphRelation(String wrapper, String shieldWrapper, QueryRequestVO request) {
+    public List<TransactionRelationGraphVO> selectGraphRelation(QueryRequestVO request) {
+        String wrapper = getQueryWrapper(request);
+        String shieldWrapper = "";
+        if (request.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
         return baseMapper.selectGraphRelation(wrapper, shieldWrapper, request);
     }
 
@@ -433,25 +449,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return baseMapper.pageQueryRevenueExpenseWithCashSummary(entity, shieldWrapper, yesWrapper, noWrapper);
     }
 
-    /**
-     * 现金存取-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
-     * @return 分页查询结果
-     */
-    @Override
-    public Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
-        return baseMapper.pageQueryCashStoreAndPaySummary(page, entity, shieldWrapper, yesWrapper, noWrapper);
-    }
 
 
-    /**
-     *
-     */
 
     /**
      * 现金存取-列表查询*
@@ -467,19 +466,21 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return baseMapper.pageQueryCashStoreAndPaySummary(entity, shieldWrapper, yesWrapper, noWrapper);
     }
 
-    /**
-     * 现金存取-更多详情对话框-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
-     * @return 分页查询结果
-     */
     @Override
-    public Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
-        return baseMapper.pageQueryCashStoreAndPayMore(page, entity, shieldWrapper, yesWrapper, noWrapper);
+    public Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo) {
+        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+        }
+        PageUtils.setPageOrderByParams(page, vo.getParams());
+        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
+        String addressWrapper = null;
+        if (StrUtil.isNotBlank(vo.getAddress())) {
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+        }
+        if (StrUtil.isBlank(cashWrapper)) {
+            return new Page<>();
+        }
+        return baseMapper.pageQueryCashStoreAndPayMore(page, vo, null, cashWrapper, addressWrapper);
     }
 
     /**
@@ -851,10 +852,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
-    @Override
-    public List<TreasureTransactionEntity> selectByFileId(String id) {
-        return baseMapper.selectByFileId(id);
-    }
 
 
     @Override
@@ -866,11 +863,9 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (vo.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         }
-        //todo 录入要用与
+
         String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        List<TreasureTransactionEntity> list = listQueryCustom(null, shieldWrapper, jointWrapper, null);
-
-
+        List<TreasureTransactionEntity> list =  baseMapper.pageQueryCustom(null, shieldWrapper, jointWrapper, null);
         Map<String, TransactionJointVO> resMap = new HashMap<>();
         for (TreasureTransactionEntity item : list) {
             String key = item.getName() + "-" + item.getBorrowFlag() + "-" + item.getTradingCounterpartyName();
@@ -1113,6 +1108,203 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     }
 
+    /**
+     * 现金存取-分页查询*
+     *
+     * @param page          分页对象
+     * @param vo        查询参数
+     * @return 分页查询结果
+     */
+    @Override
+    public Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
+        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+        }
+        //走过滤规则组名
+        String name = "现金支取;现金存入";
+        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true, name);
+        String addressWrapper = null;
+        // 区域规则
+        if (StrUtil.isNotBlank(vo.getAddress())) {
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+        }
+        if (StrUtil.isBlank(cashWrapper)) {
+            return null;
+        }
+        // 现金数据
+        List<TreasureTransactionEntity> transactions = this.pageQueryCash(vo, null, cashWrapper, addressWrapper);
+        //按照交易时间进行升序排序
+        List<TreasureTransactionEntity> sortedTransactions = transactions.stream().sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).toList();
+        List<TransactionCashVO> calculate = calculate(sortedTransactions, vo.getIntervalDays());
+        //根据vo中的name,过滤出指定的规则
+        if (ObjectUtil.isNotNull(vo.getPayName())) {
+            calculate = calculate.stream().filter(transactionCashVO -> StrUtil.contains(transactionCashVO.getPayName(), vo.getPayName())).collect(Collectors.toList());
+        }
+        if (ObjectUtil.isNotNull(vo.getStoreName())) {
+            calculate = calculate.stream().filter(transactionCashVO -> StrUtil.contains(transactionCashVO.getStoreName(), vo.getStoreName())).collect(Collectors.toList());
+        }
+        if (ObjectUtil.isNotNull(vo.getPayTradeSumAmount())) {
+            calculate = calculate.stream().filter(transactionCashVO -> transactionCashVO.getPayTradeSumAmount().compareTo(vo.getPayTradeSumAmount()) >= 0).collect(Collectors.toList());
+        }
+        if (ObjectUtil.isNotNull(vo.getStoreTradeSumAmount())) {
+            calculate = calculate.stream().filter( transactionCashVO -> transactionCashVO.getStoreTradeSumAmount().compareTo(vo.getStoreTradeSumAmount()) >= 0).collect(Collectors.toList());
+        }
+        Page<TransactionCashVO> transactionCashVOS = PageUtils.getPage(page.getCurrent(), page.getSize(), vo.getParams());
+        // 计算分页后的数据
+        List<TransactionCashVO> paginatedList = calculate.stream()
+                .skip((long) (transactionCashVOS.getCurrent() - 1) * transactionCashVOS.getSize())
+                .limit(transactionCashVOS.getSize())
+                .collect(Collectors.toList());
+        //将list构造成Page对象返回
+        transactionCashVOS.setRecords(paginatedList);
+        return transactionCashVOS.setTotal(calculate.size());
+    }
+
+
+
+
+
+    public static List<TransactionCashVO> calculate(List<TreasureTransactionEntity> events, Long stepSize) {
+        if (events == null || stepSize == null || stepSize <= 0) {
+            return Collections.emptyList();
+        }
+
+        // 先按交易时间排序
+        List<TreasureTransactionEntity> sortedEvents = events.stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime))
+                .toList();
+
+        List<TransactionCashVO> results = new ArrayList<>();
+
+        for (int i = 0; i < sortedEvents.size(); i++) {
+            TreasureTransactionEntity event = sortedEvents.get(i);
+
+            if (!isOutgoing(event)) continue;
+
+            LocalDateTime windowStart = event.getTradingTime();
+            LocalDateTime windowEnd = windowStart.plusDays(stepSize);
+
+            Map<String, CardDto> cardDtoMap = new HashMap<>();
+
+            for (int j = i; j < sortedEvents.size(); j++) {
+                TreasureTransactionEntity nextEvent = sortedEvents.get(j);
+                LocalDateTime tradingTime = nextEvent.getTradingTime();
+
+                if (tradingTime == null || tradingTime.isAfter(windowEnd)) {
+                    // 时间超出窗口，进行匹配分析
+                    processAndCollectMatches(cardDtoMap, windowStart, windowEnd, results);
+                    break;
+                }
+
+                if (shouldSkip(nextEvent, event)) {
+                    continue;
+                }
+
+                updateCardDtoMap(cardDtoMap, nextEvent);
+            }
+        }
+
+        return results;
+    }
+
+    // 判断是否是出账
+    private static boolean isOutgoing(TreasureTransactionEntity event) {
+        return StrUtil.equals(event.getBorrowFlag(), "出");
+    }
+
+    // 是否跳过该事件
+    private static boolean shouldSkip(TreasureTransactionEntity nextEvent, TreasureTransactionEntity baseEvent) {
+        return StrUtil.equals(nextEvent.getBorrowFlag(), "出")
+                && !StrUtil.equals(nextEvent.getName(), baseEvent.getName());
+    }
+
+    // 更新卡信息
+    private static void updateCardDtoMap(Map<String, CardDto> cardDtoMap, TreasureTransactionEntity event) {
+        String key = event.getName() + "_" + event.getBorrowFlag();
+        CardDto dto = cardDtoMap.getOrDefault(
+                key,
+                new CardDto(event.getName(), BigDecimal.ZERO, 0L, event.getBorrowFlag(), event.getTransactionProxyName())
+        );
+        dto.setAmount(dto.getAmount().add(event.getAmount()));
+        dto.setNumber(dto.getNumber() + 1);
+        if (event.getTransactionProxyName() != null && !event.getTransactionProxyName().isEmpty()) {
+            dto.getLocations().add(event.getTransactionProxyName());
+        }
+        cardDtoMap.put(key, dto);
+    }
+
+    // 处理匹配关系并收集结果
+    private static void processAndCollectMatches(Map<String, CardDto> cardDtoMap,
+                                                 LocalDateTime windowStart,
+                                                 LocalDateTime windowEnd,
+                                                 List<TransactionCashVO> results) {
+        if (cardDtoMap.isEmpty()) return;
+
+        List<CardDto> outList = cardDtoMap.values().stream()
+                .filter(dto -> "出".equals(dto.getType()))
+                .toList();
+
+        List<CardDto> inList = cardDtoMap.values().stream()
+                .filter(dto -> "进".equals(dto.getType()))
+                .toList();
+
+        for (CardDto out : outList) {
+            for (CardDto in : inList) {
+                if (StrUtil.equals(out.getName(), in.getName())) {
+                    continue;
+                }
+
+                if (isValidMatch(out.getAmount(), in.getAmount())) {
+                    TransactionCashVO vo = new TransactionCashVO();
+                    vo.setPayName(out.getName());
+                    vo.setPayTradeCount(out.getNumber());
+                    vo.setPayTradeSumAmount(out.getAmount());
+                    vo.setStoreName(in.getName());
+                    vo.setStoreTradeCount(in.getNumber());
+                    vo.setStoreTradeSumAmount(in.getAmount());
+                    vo.setTradingTimeSlotStart(windowStart);
+                    vo.setTradingTimeSlotEnd(windowEnd);
+                    // 设置交易地点
+                    vo.setTransactionProxyNameE(out.getLocations()); // 取出方地点
+                    vo.setTransactionProxyNameI(in.getLocations()); // 存入方地点
+                    results.add(vo);
+                }
+            }
+        }
+    }
+    /**
+     * 判断两个金额是否满足匹配条件：相互之间不超过 10%
+     */
+    private static boolean isValidMatch(BigDecimal outAmount, BigDecimal inAmount) {
+        if (outAmount == null || inAmount == null || outAmount.compareTo(BigDecimal.ZERO) <= 0 || inAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        // 计算允许的最大偏差（10%）
+        BigDecimal tenPercentOut = outAmount.multiply(BigDecimal.valueOf(1.1));
+        BigDecimal tenPercentIn = inAmount.multiply(BigDecimal.valueOf(1.1));
+
+        // 双向限制：出账和进账都不能超过对方的 110%
+        return outAmount.compareTo(tenPercentIn) <= 0 && inAmount.compareTo(tenPercentOut) <= 0;
+    }
+
+
+
+
+
+    /**
+     * 根据QueryRequestVO 请求获取查询条件wrapper
+     *
+     * @param request 请求
+     * @return 查询条件wrapper
+     */
+    private String getQueryWrapper(QueryRequestVO request) {
+        StringBuffer whereBufferParams = new StringBuffer();
+        Map<String, Object> fields = conditionUtils.getFiledListInfo(new TreasureTransactionEntity());
+        conditionUtils.buildQueryStatement("treasure_transaction", fields, request.getConditionList(), whereBufferParams);
+        return whereBufferParams.toString();
+    }
 
 
 }

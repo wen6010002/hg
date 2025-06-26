@@ -1,11 +1,11 @@
 package cn.szhg.tduck.config;
 
 import cn.hutool.core.collection.CollUtil;
-
 import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
 import cn.szhg.tduck.handle.LicenseInterceptor;
-
+import cn.szhg.tduck.storage.cloud.OssStorageConfig;
+import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.storage.enums.OssTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -18,8 +18,6 @@ import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import cn.szhg.tduck.storage.cloud.OssStorageFactory;
-import cn.szhg.tduck.storage.cloud.OssStorageConfig;
 
 import java.util.Collections;
 import java.util.List;
@@ -44,11 +42,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
             "/treasure/license/**",
             "/treasure/process/**",
             //"/treasure/account/**", /*FIXME：本地测试用的！*/
-            "/*/*.html",
-            "/*/*.js",
-            "/*/*.css",
-            "/*/*.woff",
-            "/*/*.ttf");
+            "/**/*.html",
+            "/**/*.js",
+            "/**/*.css",
+            "/**/*.woff",
+            "/**/*.ttf");
 
     private final LicenseInterceptor licenseInterceptor;
 
@@ -64,6 +62,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         if (ObjectUtil.isNotNull(config) && OssStorageFactory.getConfig().getOssType() == OssTypeEnum.LOCAL) {
             // 文件上传
             String uploadFolder = config.getUploadFolder();
+            System.out.println("xxxxxxxxxxxxxxxxxxxxxx");
+            System.out.println(uploadFolder);
             uploadFolder = StringUtils.appendIfMissing(uploadFolder, CommonConstants.URL_SEPARATOR);
             registry.addResourceHandler(config.getAccessPathPattern())
                     .addResourceLocations("file:" + uploadFolder);
@@ -72,8 +72,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("swagger-ui.html").addResourceLocations("classpath:/META-INF/resources/");
         // swagger 配置
         registry.addResourceHandler("doc.html").addResourceLocations("classpath:/META-INF/resources/");
-        registry.addResourceHandler("/webjars/*").addResourceLocations("classpath:/META-INF/resources/webjars/");
-        registry.addResourceHandler("/*").addResourceLocations("classpath:/static/");
+        registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
+        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/");
 
     }
 
@@ -101,7 +101,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 设置访问源请求方法
         config.addAllowedMethod(CorsConfiguration.ALL);
         // 对接口配置跨域设置
-        source.registerCorsConfiguration("/*", config);
+        source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
     }
 }

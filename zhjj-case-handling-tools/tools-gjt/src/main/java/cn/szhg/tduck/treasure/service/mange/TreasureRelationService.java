@@ -1,6 +1,6 @@
-package cn.szhg.tduck.treasure.service;
+package cn.szhg.tduck.treasure.service.mange;
 
-import cn.szhg.tduck.treasure.entity.TreasureRelationEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 
@@ -12,4 +12,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface TreasureRelationService extends IService<TreasureRelationEntity> {
 
+    Boolean saveTreasureRelationEntity(TreasureRelationEntity treasureRelation);
 }

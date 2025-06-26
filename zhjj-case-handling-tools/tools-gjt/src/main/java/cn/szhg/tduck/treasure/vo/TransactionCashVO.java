@@ -17,10 +17,13 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * TreasureCashVO 关纪通银行流水交易信息对象-现金存取封装数据对象
@@ -35,15 +38,41 @@ import java.util.Map;
 @ExcelIgnoreUnannotated
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)
-public class TransactionCashVO {
+public class TransactionCashVO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
+
+
+    /**
+     * 交易人关系
+     */
+    @Schema(description = "关系")
+    @ExcelProperty(value = "关系")
+    private String relation;
+
+    /**
+     * 取出方交易地点
+     */
+    @Schema(description = "取出方交易地点")
+    @ExcelProperty(value = "取出方交易地点")
+    private Set<String> transactionProxyNameE;
+
+
+    /**
+     * 存入方交易地点
+     */
+    @Schema(description = "存入方交易地点")
+    @ExcelProperty(value = "存入方交易地点")
+    private Set<String> transactionProxyNameI;
 
     /**
      * 所属专案id
      */
     @Schema(description = "所属专案id")
     private String caseId;
+
+
     /**
      * 存储方名称
      */
@@ -135,23 +164,5 @@ public class TransactionCashVO {
             params = new HashMap<>(16);
         }
         return params;
-    }
-
-    public String getPayNameList() {
-        if (ObjectUtil.isNotNull(this.payName)) {
-            String[] names = this.payName.split(",");
-            StringBuilder merged = new StringBuilder();
-            for (int i = 0; i < names.length; i++) {
-                if (i > 0) {
-                    // 添加分隔符
-                    merged.append(",");
-                }
-                // 添加单引号并合并
-                merged.append("'").append(names[i]).append("'");
-            }
-            // 转换为字符串
-            return merged.toString();
-        }
-        return payNameList;
     }
 }

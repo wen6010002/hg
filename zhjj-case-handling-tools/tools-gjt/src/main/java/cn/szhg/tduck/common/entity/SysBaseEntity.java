@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -22,8 +23,9 @@ import java.io.Serializable;
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @Schema(description = "系统实体类")
-public class  SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
+public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

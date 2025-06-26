@@ -470,13 +470,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                   @Param("addressWrapper") String addressWrapper);
 
 
-    /**
-     * 查询文件id对应的数据
-     * @param id
-     * @return
-     */
-
-    List<TreasureTransactionEntity> selectByFileId(String id);
 
     List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId, @Param("ids") List<String> ids);
 

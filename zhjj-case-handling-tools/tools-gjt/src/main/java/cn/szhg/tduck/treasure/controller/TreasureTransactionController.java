@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 public class TreasureTransactionController {
     private final TreasureTransactionService transactionInfoService;
     private final TreasureRuleFilterService treasureRuleFilterService;
-    private final QueryConditionUtils conditionUtils;
+
 
     /**
      * 分页查询-自定义查询银行流水交易信息列表
@@ -58,17 +58,7 @@ public class TreasureTransactionController {
     @Operation(summary = "分页查询-自定义查询银行流水交易信息列表")
     @PostMapping("/page/custom")
     public Result<?> pageQueryCustom(@RequestBody QueryRequestVO request) {
-        Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
-        PageUtils.setPageOrderByParams(page, request.getParams());
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        System.out.println(wrapper);
-        System.out.println("shieldWrapper");
-        System.out.println(shieldWrapper);
-        return Result.success(transactionInfoService.pageQueryCustom(page, wrapper, null, shieldWrapper, request));
+        return Result.success(transactionInfoService.pageQueryCustom( request));
     }
 
 
@@ -84,7 +74,6 @@ public class TreasureTransactionController {
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     public Result<?> pageQuery(Page<TreasureTransactionEntity> page, TreasureTransactionEntity transactionInfo) {
-        System.out.println(transactionInfo);
         PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
         LambdaQueryWrapper<TreasureTransactionEntity> wrapper = Wrappers.<TreasureTransactionEntity>lambdaQuery()
                 .eq(TreasureTransactionEntity::getCreateBy, SecurityUtils.getUserId())
@@ -102,12 +91,8 @@ public class TreasureTransactionController {
     @Operation(summary = "关系图谱数据-查询银行流水交易信息列表")
     @PostMapping("/custom/relationGraph")
     public Result<?> selectGraphRelation(@RequestBody QueryRequestVO request) {
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return Result.success(transactionInfoService.selectGraphRelation(wrapper, shieldWrapper, request));
+
+        return Result.success(transactionInfoService.selectGraphRelation(request));
     }
 
     /**
@@ -344,130 +329,7 @@ public class TreasureTransactionController {
     @Operation(summary = "现金存取-分页查询")
     @GetMapping("/page/cashStorePay")
     public Result<?> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        //走过滤规则组名
-        String name = "现金支取;现金存入";
-        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true, name);
-        String addressWrapper = null;
-        if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-        }
-        if (StrUtil.isBlank(cashWrapper)) {
-            return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
-        }
-
-        List<TreasureTransactionEntity> transactions = transactionInfoService.pageQueryCash(vo, null, cashWrapper, addressWrapper);
-        //过滤掉amount<1000的数据
-        //transactions = transactions.stream().filter(transaction -> transaction.getAmount().compareTo(BigDecimal.valueOf(1000)) > 0).collect(Collectors.toList());
-        //按照交易时间进行升序排序
-        List<TreasureTransactionEntity> sortedTransactions = transactions.stream().filter(transaction -> transaction.getTradingTime() != null).sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).collect(Collectors.toList());
-        System.out.println("------------------");
-        System.out.println(sortedTransactions.size());
-        List<TransactionCashVO> calculate = calculate(sortedTransactions, vo.getIntervalDays());
-        System.out.println("------------------");
-        System.out.println(calculate.size());
-        //根据vo中的name,过滤出指定的规则
-        if (ObjectUtil.isNotNull(vo.getPayName())) {
-            calculate = calculate.stream().filter(transactionCashVO -> StrUtil.contains(transactionCashVO.getPayName(), vo.getPayName())).collect(Collectors.toList());
-        }
-        if (ObjectUtil.isNotNull(vo.getStoreName())) {
-            calculate = calculate.stream().filter(transactionCashVO -> StrUtil.contains(transactionCashVO.getStoreName(), vo.getStoreName())).collect(Collectors.toList());
-        }
-        if (ObjectUtil.isNotNull(vo.getPayTradeSumAmount())) {
-            calculate = calculate.stream().filter(transactionCashVO -> transactionCashVO.getPayTradeSumAmount().compareTo(vo.getPayTradeSumAmount()) >= 0).collect(Collectors.toList());
-        }
-        if (ObjectUtil.isNotNull(vo.getStoreTradeSumAmount())) {
-            calculate = calculate.stream().filter(transactionCashVO -> transactionCashVO.getStoreTradeSumAmount().compareTo(vo.getStoreTradeSumAmount()) >= 0).collect(Collectors.toList());
-        }
-        Page<TransactionCashVO> transactionCashVOS = PageUtils.getPage(page.getCurrent(), page.getSize(), vo.getParams());
-
-        // 计算分页后的数据
-        List<TransactionCashVO> paginatedList = calculate.stream()
-                .skip((long) (transactionCashVOS.getCurrent() - 1) * transactionCashVOS.getSize())
-                .limit(transactionCashVOS.getSize())
-                .collect(Collectors.toList());
-        //将list构造成Page对象返回
-        transactionCashVOS.setRecords(paginatedList);
-        transactionCashVOS.setTotal(calculate.size());
-
-        return Result.success(transactionCashVOS);
-
-    }
-
-    /**
-     * 计算滑动窗口内的count总和，并记录超过阈值的时间段。
-     *
-     * @param events   输入的事件列表
-     * @param stepSize 步长，单位为分钟
-     * @return 包含时间段和总count值的列表
-     */
-    public static List<TransactionCashVO> calculate(List<TreasureTransactionEntity> events, Long stepSize) {
-        List<TransactionCashVO> results = new ArrayList<>();
-        events = events.stream().sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).collect(Collectors.toList());
-        for (int i = 0; i < events.size(); i++) {
-            TreasureTransactionEntity event = events.get(i);
-            Map<String, CardDto> cardDtoMap = new HashMap<>();
-            if (StrUtil.equals(event.getBorrowFlag(), "出")) {
-                LocalDateTime windowStart = event.getTradingTime();
-                LocalDateTime windowEnd = windowStart.plusDays(stepSize);
-                for (int j = i; j < events.size(); j++) {
-                    TreasureTransactionEntity nextEvent = events.get(j);
-                    LocalDateTime tradingTime = nextEvent.getTradingTime();
-                    if (!tradingTime.isAfter(windowEnd)) {
-                        if (StrUtil.equals(nextEvent.getBorrowFlag(), "出") && !StrUtil.equals(nextEvent.getName(), event.getName())) {
-                            continue;
-                        }
-                        String key = nextEvent.getName() + "_" + nextEvent.getBorrowFlag();
-                        if (cardDtoMap.containsKey(key)) {
-                            CardDto cardDto = cardDtoMap.get(key);
-                            cardDto.setAmount(cardDto.getAmount().add(nextEvent.getAmount()));
-                            cardDto.setNumber(Long.valueOf(cardDto.getNumber() + 1));
-                            cardDtoMap.put(key, cardDto);
-                        } else {
-                            cardDtoMap.put(key, new CardDto(nextEvent.getName(), nextEvent.getAmount(), Long.valueOf(1), nextEvent.getBorrowFlag()));
-                        }
-                    } else {
-                        //遍历cardDto的key,取出进账的key
-                        String key = cardDtoMap.keySet().stream().filter(res -> res.contains("出")).collect(Collectors.toList()).get(0);
-                        CardDto cardDto = cardDtoMap.get(key);
-                        //当出的amount大于进的超过10%
-
-                        List<CardDto> cardDtos = cardDtoMap.entrySet().stream().filter(item -> {
-                            //存的金额
-                            BigDecimal amount = item.getValue().getAmount();
-                            if (cardDto.getAmount().compareTo(amount) >= 0 && StrUtil.equals(item.getValue().getType(), "进")) {
-                                //当出的amount大于进的超过10%
-                                return cardDto.getAmount().compareTo(amount.multiply(BigDecimal.valueOf(1.1))) <= 0;
-                            } else {
-                                return false;
-                            }
-                        }).map(Map.Entry::getValue).collect(Collectors.toList());
-
-                        for (CardDto dto : cardDtos) {
-                            TransactionCashVO transactionCashVO = new TransactionCashVO();
-                            transactionCashVO.setPayName(cardDto.getName());
-                            transactionCashVO.setPayTradeCount(cardDto.getNumber());
-                            transactionCashVO.setPayTradeSumAmount(cardDto.getAmount());
-                            transactionCashVO.setStoreName(dto.getName());
-                            transactionCashVO.setStoreTradeCount(dto.getNumber());
-                            transactionCashVO.setStoreTradeSumAmount(dto.getAmount());
-                            transactionCashVO.setTradingTimeSlotStart(windowStart);
-                            transactionCashVO.setTradingTimeSlotEnd(windowEnd);
-                            results.add(transactionCashVO);
-                        }
-                        cardDtoMap.clear();
-                        break;
-                    }
-
-                }
-
-            }
-        }
-
-
-        return results;
+        return Result.success(transactionInfoService.pageQueryCashStoreAndPaySummary(page,vo));
     }
 
     /**
@@ -476,19 +338,7 @@ public class TreasureTransactionController {
     @Operation(summary = "现金存取-更多详情对话框--分页查询")
     @GetMapping("/page/cashStorePay/more")
     public Result<?> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-        String addressWrapper = null;
-        if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-        }
-        if (StrUtil.isBlank(cashWrapper)) {
-            return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
-        }
-        return Result.success(transactionInfoService.pageQueryCashStoreAndPayMore(page, vo, null, cashWrapper, addressWrapper));
+        return Result.success(transactionInfoService.pageQueryCashStoreAndPayMore(page,vo));
     }
 
     /**
@@ -669,12 +519,8 @@ public class TreasureTransactionController {
     @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/all")
     public void exportAll(@RequestBody QueryRequestVO request) {
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCustom(wrapper, shieldWrapper, null, request);
+
+        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCustom(request);
         ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
     }
 
@@ -697,12 +543,7 @@ public class TreasureTransactionController {
     @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/relation")
     public void exportGraphRelation(@RequestBody QueryRequestVO request) {
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TransactionRelationGraphVO> list = transactionInfoService.selectGraphRelation(wrapper, shieldWrapper, request);
+        List<TransactionRelationGraphVO> list = transactionInfoService.selectGraphRelation(request);
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-关系图谱数据", TransactionRelationGraphVO.class);
     }
 
@@ -896,18 +737,8 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.removeByIds(ids));
     }
 
-    /**
-     * 根据QueryRequestVO 请求获取查询条件wrapper
-     *
-     * @param request 请求
-     * @return 查询条件wrapper
-     */
-    private String getQueryWrapper(QueryRequestVO request) {
-        StringBuffer whereBufferParams = new StringBuffer();
-        Map<String, Object> fields = conditionUtils.getFiledListInfo(new TreasureTransactionEntity());
-        conditionUtils.buildQueryStatement("treasure_transaction", fields, request.getConditionList(), whereBufferParams);
-        return whereBufferParams.toString();
-    }
+
+
 
     //根据文件id删除数据
     @Operation(summary = "根据文件id删除数据")

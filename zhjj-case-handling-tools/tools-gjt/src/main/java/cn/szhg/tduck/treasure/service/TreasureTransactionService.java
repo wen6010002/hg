@@ -21,32 +21,25 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 
     /***
      * 分页查询数据宝典-对象
-     * @param page 分页对象
-     * @param wrapper 分页查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request 参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page, String wrapper,String jointWrapper, String shieldWrapper, QueryRequestVO request);
+    Page<TreasureTransactionEntity> pageQueryCustom(QueryRequestVO request);
 
     /***
      * 列表查询数据宝典-对象
-     * @param wrapper 分页查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request 参数
      * @return 分页查询结果
      */
-    List<TreasureTransactionEntity> listQueryCustom(String wrapper, String shieldWrapper,String jointWrapper, QueryRequestVO request);
+    List<TreasureTransactionEntity> listQueryCustom( QueryRequestVO request);
 
     /**
      * 查询交易关系*
      *
-     * @param wrapper       查询参数
-     * @param shieldWrapper 屏蔽规则
      * @param request       请求参数
      * @return 关系结果
      */
-    List<TransactionRelationGraphVO> selectGraphRelation(String wrapper, String shieldWrapper, QueryRequestVO request);
+    List<TransactionRelationGraphVO> selectGraphRelation(QueryRequestVO request);
 
     /**
      * 分页查询-单笔大金额*
@@ -182,12 +175,9 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
      * @return 分页查询结果
      */
-    Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO entity);
 
     /**
      * 现金存取-列表查询*
@@ -204,13 +194,10 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * 现金存取-更多详情对话框-分页查询*
      *
      * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
+     * @param vo        查询参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo);
 
     /**
      * 现金存取-更多详情对话框-列表查询*
@@ -417,13 +404,6 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     List<TreasureTransactionEntity> pageQueryCash(TransactionCashVO vo, String shieldWrapper, String cashWrapper, String addressWrapper);
 
 
-    /**
-     * 根据fileId查询数据
-     * @param id
-     * @return
-     */
-
-    List<TreasureTransactionEntity> selectByFileId(String id);
 
     /**
      * 查询choiceList
