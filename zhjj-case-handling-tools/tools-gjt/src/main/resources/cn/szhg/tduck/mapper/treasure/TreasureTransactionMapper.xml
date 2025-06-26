@@ -132,7 +132,6 @@
     </sql>
     <!--    自定义分页查询数据宝典-->
     <select id="pageQueryCustom" parameterType="java.lang.String" resultMap="TransactionInfoResult">
-
         select treasure_transaction.id,
         treasure_transaction.feedback_unit,
         treasure_transaction.name,
@@ -162,15 +161,8 @@
         treasure_transaction.case_id
         from treasure_transaction
         left join treasure_relation
-        ON treasure_relation.del_flag = '0'
-        AND (
-        (treasure_transaction.name = treasure_relation.name AND treasure_transaction.trading_counterparty_name =
-        treasure_relation.trading_counterparty_name)
-        OR
-        (treasure_transaction.name = treasure_relation.trading_counterparty_name AND
-        treasure_transaction.trading_counterparty_name = treasure_relation.name)
-        )
-
+        ON treasure_transaction.group_name = treasure_relation.group_name
+        AND treasure_relation.del_flag = '0' and treasure_relation.group_name is not null
         <if test="entity!=null and entity.caseId != null and entity.caseId != ''">
             AND treasure_relation.case_id = #{entity.caseId}
         </if>
@@ -2153,6 +2145,8 @@
             treasure_transaction
         WHERE
             treasure_transaction.del_flag = '0'
+            and treasure_transaction.amount >= '1000'
+            and treasure_transaction.trading_time is not null
             <if test="entity.caseId != null and entity.caseId != ''">
                 AND treasure_transaction.case_id = #{entity.caseId}
             </if>
@@ -2173,17 +2167,7 @@
                 ${addressWrapper}
             </if>
     </select>
-    <select id="selectByFileId" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
-        SELECT
-        *
-        FROM
-        treasure_transaction
-        WHERE
-        treasure_transaction.del_flag = '0'
-        <if test="fileId != null and fileId != ''">
-            AND treasure_transaction.source_id = #{fileId}
-        </if>
-    </select>
+
     <select id="getFileNameAndSheetNameByCaseId"
             resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         select

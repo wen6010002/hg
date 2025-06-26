@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureRelationMapper">
 
-    <resultMap type="cn.szhg.tduck.treasure.entity.TreasureRelationEntity" id="TreasureRelationResult">
+    <resultMap type="cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity" id="TreasureRelationResult">
         <result property="id" column="id"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
