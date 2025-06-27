@@ -4,6 +4,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
@@ -90,6 +91,47 @@ public class CheckStatisticsUtils {
 
                                     CheckStatisticsVo vo = new CheckStatisticsVo();
                                     vo.setDeptName(null);
+                                    vo.setCheckPerson(grouped.get(0).getOnlyPerson());
+                                    vo.setCheckCount(checkCount);
+                                    vo.setCaughtCount(caughtCount);
+                                    vo.setCaughtRate(caughtRate);
+                                    return vo;
+                                }
+                        )
+                ));
+    }
+
+
+    /**
+     * 车道集中度
+     * 根据查验详情数据分组统计查验次数、查获次数和查获率
+     * @param list 查验详情数据列表
+     * @return 分组统计结果
+     */
+    public  static Map<String, CheckStatisticsVo> groupAndCountTravel(List<TravelResponseDetailVo> list) {
+
+        return list.stream()
+                .collect(Collectors.groupingBy(
+                        vo -> vo.getCustomsCode()+ "-" + vo.getTravelChkDeptName() + "-" + vo.getOnlyPerson(), // 按关区、科室和人员分组
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                grouped -> {
+                                    // 统计全部唯一key数量
+                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                            .map(TravelResponseDetailVo::getOnlyKey)
+                                            .distinct()
+                                            .count());
+                                    // 统计包含“发现异常”的唯一key数量
+                                    Integer caughtCount = Math.toIntExact(grouped.stream()
+                                            .filter(vo -> ParamsType.DISCOVERY_ANOMALIES.getCode().equals(vo.getInspectionResult()))
+                                            .map(TravelResponseDetailVo::getOnlyKey)
+                                            .distinct()
+                                            .count());
+                                    // 计算查获率
+                                    double caughtRate = checkCount > 0 ? (double) caughtCount / checkCount : 0;
+
+                                    CheckStatisticsVo vo = new CheckStatisticsVo();
+                                    vo.setDeptName(grouped.get(0).getCustomsCode()+"-"+grouped.get(0).getTravelChkDeptName());
                                     vo.setCheckPerson(grouped.get(0).getOnlyPerson());
                                     vo.setCheckCount(checkCount);
                                     vo.setCaughtCount(caughtCount);
@@ -273,6 +315,39 @@ public class CheckStatisticsUtils {
                 try {
                     MailDetailResponseLocalVo clonedVo = (MailDetailResponseLocalVo) vo.clone();
                     clonedVo.setOnlyPerson(vo.getCheckPersonSecond());
+                    resultList.add(clonedVo);
+                } catch (CloneNotSupportedException e) {
+                    log.error("查验人员克隆失败"+e);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return resultList;
+    }
+
+
+    /**
+     * 车道集中度
+     * 根据人员类型是查验人员进行双倍赋值
+     * @param list 查验详情数据列表
+     * @return 双倍结果
+     */
+
+    public static List<TravelResponseDetailVo> splitAndAddOnlyNameTravel(List<TravelResponseDetailVo> list) {
+        List<TravelResponseDetailVo> resultList = new ArrayList<>();
+
+        for (TravelResponseDetailVo vo : list) {
+            // 处理第一个查验人员
+            if (vo.getInspectionUserFirst() != null) {
+                vo.setOnlyPerson(vo.getInspectionUserFirst());
+                resultList.add(vo);
+            }
+
+            // 处理第二个查验人员
+            if (vo.getInspectionUserSecond() != null) {
+                try {
+                    TravelResponseDetailVo clonedVo = (TravelResponseDetailVo) vo.clone();
+                    clonedVo.setOnlyPerson(vo.getInspectionUserSecond());
                     resultList.add(clonedVo);
                 } catch (CloneNotSupportedException e) {
                     log.error("查验人员克隆失败"+e);

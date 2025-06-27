@@ -12,13 +12,16 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class TravelResponseDetailVo extends FreightInspectionVo implements Serializable {
+public class TravelResponseDetailVo extends FreightInspectionVo implements Cloneable,Serializable {
 
     /** 车牌 */
     private String licence;
 
     /** 当班科室 */
     private String dutyDept;
+
+    /** 查验科室 */
+    private String travelChkDeptName;
 
     /** 查验结果 */
     private String inspectionResult;
@@ -62,6 +65,12 @@ public class TravelResponseDetailVo extends FreightInspectionVo implements Seria
     /** 关区 */
     private String customsCode;
 
+
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
 }
 
 

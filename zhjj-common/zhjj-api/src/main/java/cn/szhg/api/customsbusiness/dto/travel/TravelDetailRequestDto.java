@@ -35,6 +35,12 @@ public class TravelDetailRequestDto implements Serializable {
     /** 科室 */
     private String deptName;
 
+    /** 人员 */
+    private String personName;
+
+    /** 人员类型 */
+    private String personType;
+
 
 }
 

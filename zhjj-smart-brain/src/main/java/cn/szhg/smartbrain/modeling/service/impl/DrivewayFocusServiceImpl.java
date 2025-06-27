@@ -4,6 +4,7 @@ import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
@@ -11,11 +12,13 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.DrivewayFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
@@ -28,7 +31,11 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.*;
+import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.dropDuplicatesTravelForRecord;
+import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetOnlyKey;
 
 
 @Service
@@ -166,6 +173,87 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
             return travelResponseDetailVos;
         } else {
+            log.info("查询数据为空！");
+            return new ArrayList<>();
+        }
+    }
+
+    @Override
+    public List<CheckStatisticsVo> queryTravelStatistics(TravelDetailRequestDto travelDetailRequestDto) {
+        /** 筛选当前车辆*/
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
+        if (!travelResponseDetailVos.isEmpty()){
+            /** 筛选全部企业*/
+            travelDetailRequestDto.setLicense("");
+            List<PassengerVehicle> passengerVehicleAll = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+            List<TravelResponseDetailVo> travelResponseDetailVoAll = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicleAll);
+
+
+            /** 当人员类型是审批科长*/
+            if (travelDetailRequestDto.getPersonType().contains(ParamsType.EXAMINE.getCode())) {
+                List<TravelResponseDetailVo> passengerVehicleList = new ArrayList<>(travelResponseDetailVos);
+                List<TravelResponseDetailVo> passengerVehicleAllList = new ArrayList<>(travelResponseDetailVoAll);
+
+                List<TravelResponseDetailVo> DropDuplicatesVehicleList = dropDuplicatesTravelForRecord(passengerVehicleList);
+                List<TravelResponseDetailVo> DropDuplicatesVehicleAllList = dropDuplicatesTravelForRecord(passengerVehicleAllList);
+
+                /** 统一分组单位*/
+                for (TravelResponseDetailVo vo : DropDuplicatesVehicleList) {
+                    vo.setOnlyPerson(vo.getChief());
+                }
+                for (TravelResponseDetailVo vo : DropDuplicatesVehicleAllList) {
+                    vo.setOnlyPerson(vo.getChief());
+                }
+                /** 统计当前企业的数据*/
+                Map<String, CheckStatisticsVo> statisticsMap = groupAndCountTravel(DropDuplicatesVehicleList);
+                /** 统计全部企业的数据*/
+                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCountTravel(DropDuplicatesVehicleAllList);
+
+                /** 将统计结果合并到一个列表中*/
+                List<CheckStatisticsVo> result = new ArrayList<>();
+                for (String key : statisticsMap.keySet()) {
+                    CheckStatisticsVo vo = statisticsMap.get(key);
+                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
+
+                    vo.setCheckAllCount(allVo.getCheckCount());
+                    vo.setCaughtAllCount(allVo.getCaughtCount());
+                    vo.setCaughtAllRate(allVo.getCaughtRate());
+
+                    result.add(vo);
+                }
+
+                return result;
+            }
+            /** 当人员类型是查验人员*/
+            else {
+                List<TravelResponseDetailVo> travelDetailResponseDuplicates = splitAndAddOnlyNameTravel(travelResponseDetailVos);
+                List<TravelResponseDetailVo> travelDetailAllResponseDuplicates = splitAndAddOnlyNameTravel(travelResponseDetailVoAll);
+
+                List<TravelResponseDetailVo> DropDuplicatesVehicleList = dropDuplicatesTravelForRecord(travelDetailResponseDuplicates);
+                List<TravelResponseDetailVo> DropDuplicatesVehicleAllList = dropDuplicatesTravelForRecord(travelDetailAllResponseDuplicates);
+
+                /** 统计当前企业的数据*/
+                Map<String, CheckStatisticsVo> statisticsMap = groupAndCountTravel(DropDuplicatesVehicleList);
+                /** 统计全部企业的数据*/
+                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCountTravel(DropDuplicatesVehicleAllList);
+
+                /** 将统计结果合并到一个列表中*/
+                List<CheckStatisticsVo> result = new ArrayList<>();
+                for (String key : statisticsMap.keySet()) {
+                    CheckStatisticsVo vo = statisticsMap.get(key);
+                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
+
+                    vo.setCheckAllCount(allVo.getCheckCount());
+                    vo.setCaughtAllCount(allVo.getCaughtCount());
+                    vo.setCaughtAllRate(allVo.getCaughtRate());
+
+                    result.add(vo);
+                }
+
+                return result;
+            }
+        }else {
             log.info("查询数据为空！");
             return new ArrayList<>();
         }

@@ -101,14 +101,14 @@
     <resultMap id="LaneList" type="cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle">
         <result property="divisionname" column="DIVISIONNAME"/>
         <result property="flag" column="I_E_FLAG"/>
-        <result property="departmentname" column="DEPARTMENTNAME"/>
-        <result property="domesticLisenceNo" column="DOMESTIC_LISENCE_NO"/>
-        <result property="inspectioninfono" column="INSPECTIONINFONO"/>
+        <result property="travelChkDeptName" column="DEPARTMENTNAME"/>
+        <result property="licence" column="DOMESTIC_LISENCE_NO"/>
+        <result property="inspectionInfoNo" column="INSPECTIONINFONO"/>
         <result property="iETime" column="I_E_TIME"/>
         <result property="opinion" column="OPINION"/>
-        <result property="inspectionresult" column="INSPECTIONRESULT"/>
-        <result property="inspectionuserFirst" column="INSPECT_PERSON1"/>
-        <result property="inspectionuserSecond" column="INSPECT_PERSON2"/>
+        <result property="inspectionResult" column="INSPECTIONRESULT"/>
+        <result property="inspectionUserFirst" column="INSPECT_PERSON1"/>
+        <result property="inspectionUserSecond" column="INSPECT_PERSON2"/>
         <result property="chief" column="CHIEF"/>
     </resultMap>
 
@@ -154,13 +154,13 @@
                 and I_E_FLAG=#{dto.flag}
             </if>
             <if test="dto.opinion!=null and dto.opinion!=''">
-                OPINION=#{dto.opinion}
+                and OPINION=#{dto.opinion}
             </if>
             <if test="dto.inspectionResult!=null and dto.inspectionResult!=''">
-                INSPECTIONRESULT= #{dto.inspectionResult}
+                and INSPECTIONRESULT= #{dto.inspectionResult}
             </if>
             <if test="dto.dutyDept!=null and dto.dutyDept!=''">
-                DEPARTMENTNAME like concat('%',#{dto.dutyDept},'%')
+                and DEPARTMENTNAME like concat('%',#{dto.dutyDept},'%')
             </if>
         </where>
         order by I_E_TIME desc
@@ -169,7 +169,10 @@
         select
             DOMESTIC_LISENCE_NO as licence,
             DUTY_DEPT as dutyDept,
-            INSPECTIONRESULT as inspectionResult,
+            case when INSPECTIONRESULT = '0' then '未见异常'
+            when INSPECTIONRESULT = '1' then '发现异常'
+            else INSPECTIONRESULT
+            end as inspectionResult,
             OPINION as opinion,
             INSPECTIONINFONO as inspectionInfoNo,
             INSPECTIONRECORD as inspectionRecord,
@@ -183,12 +186,13 @@
             MACHINERESULT as machineResult,
             MACHINENO as machineNo,
             MACHINEDESC as machineDesc,
-            CUSTOMS_CODE as customsCode
+            CUSTOMS_CODE as customsCode,
+            DEPARTMENTNAME as travelChkDeptName
         from
             passenger_vehicle
         <where>
             <if test="dto.licence!=null and dto.licence!=''">
-                DOMESTIC_LISENCE_NO=#{dto.license}
+                and DOMESTIC_LISENCE_NO=#{dto.license}
             </if>
             <if test="dto.flag!=null and dto.flag!=''">
                 and I_E_FLAG=#{dto.flag}
@@ -196,8 +200,11 @@
             <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 and I_E_TIME between #{dto.startTime} and #{dto.endTime}
             </if>
-            <if test="dto.deptName!=null and dto.deptName == 'DrivewayFocus'">
+            <if test="dto.deptName!=null and dto.deptName != '' and dto.modelCode == 'DrivewayFocus'">
                 and DEPARTMENTNAME=#{dto.deptName}
+            </if>
+            <if test="dto.modelCode!=null and dto.modelCode == 'DrivewayFocus'">
+                and INSPECTIONRESULT is not null
             </if>
         </where>
     </select>

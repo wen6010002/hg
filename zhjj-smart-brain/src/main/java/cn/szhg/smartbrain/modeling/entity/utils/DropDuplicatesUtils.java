@@ -4,6 +4,7 @@ import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 
 import java.util.*;
@@ -52,6 +53,22 @@ public class DropDuplicatesUtils {
             uniqueByRecordId.putIfAbsent(vo.getInspectionRecordNo(), vo);
         }
         List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
+
+        return uniqueList;
+    }
+
+
+    /**
+     * 旅检查验-按照查验任务进行去重
+     * @param travelResponseDetailVos 输入的列表
+     * @return 去重后的列表
+     */
+    public static List<TravelResponseDetailVo> dropDuplicatesTravelForRecord(List<TravelResponseDetailVo> travelResponseDetailVos) {
+        Map<String, TravelResponseDetailVo> uniqueByRecordId = new LinkedHashMap<>();
+        for (TravelResponseDetailVo vo : travelResponseDetailVos) {
+            uniqueByRecordId.putIfAbsent(vo.getInspectionInfoNo(), vo);
+        }
+        List<TravelResponseDetailVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
         return uniqueList;
     }

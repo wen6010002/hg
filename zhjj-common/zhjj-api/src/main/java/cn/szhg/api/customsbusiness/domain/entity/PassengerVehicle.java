@@ -113,7 +113,7 @@ public class PassengerVehicle implements Serializable {
   private String portname;
 
   @TableField("DEPARTMENTNAME")
-  private String departmentname;
+  private String travelChkDeptName;
 
   @TableField("INOUTTYPE")
   private long inouttype;

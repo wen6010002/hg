@@ -27,13 +27,13 @@ public class CheckStatisticsVo {
     /** 查获率 */
     private Double caughtRate;
 
-    /** 查验次数（全部企业） */
+    /** 查验次数（全部企业/车辆） */
     private Integer checkAllCount;
 
-    /** 查获次数（全部企业） */
+    /** 查获次数（全部企业/车辆） */
     private Integer caughtAllCount;
 
-    /** 查获率（全部企业） */
+    /** 查获率（全部企业/车辆） */
     private Double caughtAllRate;
 
 }
