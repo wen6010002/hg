@@ -196,6 +196,9 @@
             <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
                 and I_E_TIME between #{dto.startTime} and #{dto.endTime}
             </if>
+            <if test="dto.deptName!=null and dto.deptName == 'DrivewayFocus'">
+                and DEPARTMENTNAME=#{dto.deptName}
+            </if>
         </where>
     </select>
 

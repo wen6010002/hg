@@ -29,6 +29,12 @@ public class TravelDetailRequestDto implements Serializable {
     /** 进出境标志 */
     private String flag;
 
+    /** 模型代码 */
+    private String modelCode;
+
+    /** 科室 */
+    private String deptName;
+
 
 }
 
