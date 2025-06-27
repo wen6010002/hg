@@ -12,6 +12,7 @@ import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.mapstruct.Mapper;
@@ -32,6 +33,8 @@ public interface TravelDetailConvertor {
 
     TravelResponseDetailVo mapTravelDetailToVo(PassengerVehicle passengerVehicle);
 
+    TravelPassOutVo mapTravelPassOutToVo(PassengerVehicle passengerVehicle);
+
     SearchTrajectoryDetailVo  mapCheckSearchTrajectoryDetailToVo(PassengerIeUnique headManifestExam);
 
     SearchLaneDetailVo  mapCheckSearchLaneDetailToVo(PassengerVehicle passengerVehicle);
@@ -43,6 +46,8 @@ public interface TravelDetailConvertor {
      */
     public List<TravelResponseDetailVo> mapTravelDetailToVo(List<PassengerVehicle> request);
 
+
+    public List<TravelPassOutVo> mapTravelPassOutToVo(List<PassengerVehicle> request);
     public Page<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(Page<PassengerIeUnique> request);
 
     public Page<SearchLaneDetailVo> mapCheckSearchLaneDetailToVo(Page<PassengerVehicle> request);

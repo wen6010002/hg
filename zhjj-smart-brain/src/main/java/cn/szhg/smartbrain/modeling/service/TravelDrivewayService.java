@@ -6,10 +6,12 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
+import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 public interface TravelDrivewayService {
@@ -23,4 +25,7 @@ public interface TravelDrivewayService {
     TravelDrivewayDetailVo queryTravelDrivewayDetail(TravelDetailRequestDto travelDetailRequestDto);
 
     TravelSplashedVo queryTravelDrivewaySplashed(TravelDetailRequestDto travelDetailRequestDto);
+
+    List<TravelPassOutVo> queryTravelDrivewayPassOut(TravelDetailRequestDto travelDetailRequestDto);
+
 }

@@ -38,7 +38,6 @@ public interface TravelFacadeService {
      */
     List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
 
-
     Page<PassengerIeUnique> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
 
     Page<PassengerVehicle> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane);
@@ -49,4 +48,5 @@ public interface TravelFacadeService {
      *旅检详情信息
      */
     List<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto);
+
 }

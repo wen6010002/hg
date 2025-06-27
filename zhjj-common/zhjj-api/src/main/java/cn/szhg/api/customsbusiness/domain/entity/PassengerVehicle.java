@@ -32,7 +32,7 @@ public class PassengerVehicle implements Serializable {
   private String customsCode;
 
   @TableField("I_E_FLAG")
-  private String iEFlag;
+  private String flag;
 
   @TableField("I_E_TIME")
   @JsonDeserialize(using = LocalDateTimeDeserializer.class)
@@ -105,9 +105,6 @@ public class PassengerVehicle implements Serializable {
 
   @TableField("OPUSERNUMBER")
   private String opusernumber;
-
-  @TableField("FLAG")
-  private long flag;
 
   @TableField("DIVISIONNAME")
   private String divisionname;
