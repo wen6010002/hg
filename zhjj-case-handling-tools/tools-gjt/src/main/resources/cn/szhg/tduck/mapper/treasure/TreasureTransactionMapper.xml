@@ -1323,7 +1323,7 @@
 
 
     <!--    现金存取-分页查询-->
-    <select id="pageQueryCashStoreAndPaySummary"
+    <select id="listQueryCashStoreAndPaySummary"
             parameterType="cn.szhg.tduck.treasure.vo.TransactionCashVO"
             resultType="cn.szhg.tduck.treasure.vo.TransactionCashVO">
         WITH all_ AS (
@@ -1410,16 +1410,21 @@
     </select>
 
 
-<!--&lt;!&ndash;        现金存取-分页查询&ndash;&gt;-->
-<!--    <select id="pageQueryCashStoreAndPaySummary"-->
-<!--            parameterType="com.tduck.cloud.treasure.vo.TransactionCashVO"-->
-<!--            resultType="com.tduck.cloud.treasure.vo.TransactionCashVO">-->
+
+
+<!--    &lt;!&ndash;    现金存取-更多详情对话框-分页查询&ndash;&gt;-->
+<!--    <select id="pageQueryCashStoreAndPayMore"-->
+<!--            parameterType="cn.szhg.tduck.treasure.vo.TransactionCashVO"-->
+<!--            resultMap="TransactionInfoResult">-->
+
 <!--        SELECT-->
 <!--        *-->
 <!--        FROM-->
 <!--        treasure_transaction-->
 <!--        WHERE-->
 <!--        treasure_transaction.del_flag = '0'-->
+<!--        and treasure_transaction.amount >= '1000'-->
+<!--        and treasure_transaction.trading_time is not null-->
 <!--        <if test="entity.caseId != null and entity.caseId != ''">-->
 <!--            AND treasure_transaction.case_id = #{entity.caseId}-->
 <!--        </if>-->
@@ -1429,8 +1434,65 @@
 <!--        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">-->
 <!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
 <!--        </if>-->
+
 <!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
-<!--            ${shieldWrapper}-->
+<!--            AND ( 0  ${shieldWrapper} )-->
+<!--        </if>-->
+<!--        <if test="cashWrapper != null and cashWrapper != ''">-->
+<!--            ${cashWrapper}-->
+<!--        </if>-->
+<!--        <if test="addressWrapper != null and addressWrapper != ''">-->
+<!--            ${addressWrapper}-->
+<!--        </if>-->
+
+<!--    </select>-->
+
+<!--    &lt;!&ndash;    共同交易-分页查询&ndash;&gt;-->
+<!--    <select id="pageQueryJointTransactionSummary"-->
+<!--            parameterType="cn.szhg.tduck.treasure.vo.TransactionJointVO"-->
+<!--            resultType="cn.szhg.tduck.treasure.vo.TransactionJointVO">-->
+<!--        WITH all_merge AS (-->
+<!--        SELECT-->
+<!--        MIN( merge_transaction.trading_time ) AS trading_time_slot_start,-->
+<!--        MAX( merge_transaction.trading_time ) AS trading_time_slot_end,-->
+<!--        SUM( merge_transaction.amount ) AS trade_sum_amount,-->
+<!--        COUNT(distinct merge_transaction.id ) AS trade_count,-->
+<!--        merge_transaction.borrow_flag,-->
+<!--        <if test="entity.groupByFlag == 'count' ">-->
+<!--            merge_transaction.current_count,-->
+<!--            merge_transaction.trading_counterparty_count,-->
+<!--        </if>-->
+<!--        merge_transaction.`name`,-->
+<!--        merge_transaction.trading_counterparty_name-->
+<!--        FROM-->
+<!--        (-->
+<!--        SELECT-->
+<!--        treasure_transaction.id,-->
+<!--        treasure_transaction.trading_time,-->
+<!--        treasure_transaction.amount,-->
+<!--        treasure_transaction.borrow_flag,-->
+<!--        treasure_transaction.current_count,-->
+<!--        treasure_transaction.trading_counterparty_count,-->
+<!--        treasure_transaction.`name`,-->
+<!--        treasure_transaction.trading_counterparty_name-->
+<!--        FROM-->
+<!--        treasure_transaction-->
+<!--        WHERE-->
+<!--        treasure_transaction.del_flag = '0'-->
+<!--        AND treasure_transaction.`name` != treasure_transaction.trading_counterparty_name-->
+<!--        <if test="entity.caseId != null and entity.caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{entity.caseId}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">-->
+<!--            &lt;!&ndash; 开始时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">-->
+<!--            &lt;!&ndash; 结束时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
+<!--        </if>-->
+<!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
+<!--            AND ( 0  ${shieldWrapper} )-->
 <!--        </if>-->
 <!--        <if test="yesWrapper != null and yesWrapper != ''">-->
 <!--            ${yesWrapper}-->
@@ -1438,237 +1500,135 @@
 <!--        <if test="noWrapper != null and noWrapper != ''">-->
 <!--            ${noWrapper}-->
 <!--        </if>-->
-
+<!--        UNION ALL-->
+<!--        SELECT-->
+<!--        treasure_transaction.id,-->
+<!--        treasure_transaction.trading_time,-->
+<!--        treasure_transaction.amount,-->
+<!--        ( CASE treasure_transaction.borrow_flag WHEN '进' THEN '出' ELSE '进' END ) AS `borrow_flag`,-->
+<!--        treasure_transaction.trading_counterparty_count AS `current_count`,-->
+<!--        treasure_transaction.current_count AS `trading_counterparty_count`,-->
+<!--        treasure_transaction.trading_counterparty_name AS `name`,-->
+<!--        treasure_transaction.`name` AS `trading_counterparty_name`-->
+<!--        FROM-->
+<!--        treasure_transaction-->
+<!--        WHERE-->
+<!--        treasure_transaction.del_flag = '0'-->
+<!--        AND treasure_transaction.`name` != treasure_transaction.trading_counterparty_name-->
+<!--        <if test="entity.caseId != null and entity.caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{entity.caseId}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">-->
+<!--            &lt;!&ndash; 开始时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">-->
+<!--            &lt;!&ndash; 结束时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
+<!--        </if>-->
+<!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
+<!--            AND ( 0  ${shieldWrapper} )-->
+<!--        </if>-->
+<!--        <if test="yesWrapper != null and yesWrapper != ''">-->
+<!--            ${yesWrapper}-->
+<!--        </if>-->
+<!--        <if test="noWrapper != null and noWrapper != ''">-->
+<!--            ${noWrapper}-->
+<!--        </if>-->
+<!--        ) AS merge_transaction-->
+<!--        GROUP BY-->
+<!--        <if test="entity.groupByFlag == 'count' ">-->
+<!--            merge_transaction.current_count,-->
+<!--            merge_transaction.trading_counterparty_count,-->
+<!--        </if>-->
+<!--        merge_transaction.`name`,-->
+<!--        merge_transaction.trading_counterparty_name,-->
+<!--        merge_transaction.borrow_flag-->
+<!--        ) SELECT-->
+<!--        all_merge.trading_time_slot_start,-->
+<!--        all_merge.trading_time_slot_end,-->
+<!--        all_merge.trade_sum_amount,-->
+<!--        all_merge.trade_count,-->
+<!--        all_merge.borrow_flag,-->
+<!--        <if test="entity.groupByFlag == 'count' ">-->
+<!--            all_merge.current_count,-->
+<!--            all_merge.trading_counterparty_count,-->
+<!--        </if>-->
+<!--        all_merge.`name`,-->
+<!--        all_merge.trading_counterparty_name,-->
+<!--        treasure_relation.relation-->
+<!--        FROM-->
+<!--        all_merge-->
+<!--        LEFT JOIN treasure_relation ON treasure_relation.del_flag = '0'-->
+<!--        AND (-->
+<!--        ( all_merge.`name` = treasure_relation.`name` AND all_merge.trading_counterparty_name =-->
+<!--        treasure_relation.trading_counterparty_name )-->
+<!--        OR ( all_merge.`name` = treasure_relation.trading_counterparty_name AND all_merge.trading_counterparty_name =-->
+<!--        treasure_relation.`name` )-->
+<!--        )-->
+<!--        WHERE-->
+<!--        1-->
+<!--        <if test="entity.groupByFlag == 'count' and entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''  ">-->
+<!--            AND all_merge.trading_counterparty_count like concat('%', #{entity.tradingCounterpartyCount}, '%')-->
+<!--        </if>-->
+<!--        <if test="entity.groupByFlag == 'count' and entity.currentCount != null and entity.currentCount != '' ">-->
+<!--            AND (all_merge.current_count like concat('%', #{entity.currentCount}, '%')-->
+<!--            OR-->
+<!--            all_merge.current_count in-->
+<!--            <foreach item='currentItem' index='index' collection='entity.currentCountList' open='(' separator=','-->
+<!--                     close=')'>-->
+<!--                #{currentItem}-->
+<!--            </foreach>-->
+<!--            )-->
+<!--        </if>-->
+<!--        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">-->
+<!--            AND all_merge.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')-->
+<!--        </if>-->
+<!--        <if test="entity.name != null and entity.name != '' ">-->
+<!--            AND (all_merge.`name` like concat('%', #{entity.name}, '%')-->
+<!--            OR-->
+<!--            all_merge.`name` in-->
+<!--            <foreach item='nameItem' index='index' collection='entity.nameList' open='(' separator=',' close=')'>-->
+<!--                #{nameItem}-->
+<!--            </foreach>-->
+<!--            )-->
+<!--        </if>-->
+<!--        <if test="entity.tradeSumAmount != null  ">-->
+<!--            AND all_merge.trade_sum_amount &gt;= #{entity.tradeSumAmount}-->
+<!--        </if>-->
+<!--        <if test="entity.tradeCount != null  ">-->
+<!--            AND all_merge.trade_count &gt;= #{entity.tradeCount}-->
+<!--        </if>-->
+<!--        <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">-->
+<!--            AND all_merge.`borrow_flag` = #{entity.borrowFlag}-->
+<!--        </if>-->
+<!--        <if test="entity.nameList != null and entity.nameList.size() > 1 ">-->
+<!--            AND all_merge.trading_counterparty_name IN ( SELECT all_merge.trading_counterparty_name FROM all_merge WHERE-->
+<!--            1-->
+<!--            <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">-->
+<!--                AND all_merge.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')-->
+<!--            </if>-->
+<!--            <if test="entity.tradeSumAmount != null  ">-->
+<!--                AND all_merge.trade_sum_amount &gt;= #{entity.tradeSumAmount}-->
+<!--            </if>-->
+<!--            <if test="entity.tradeCount != null  ">-->
+<!--                AND all_merge.trade_count &gt;= #{entity.tradeCount}-->
+<!--            </if>-->
+<!--            <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">-->
+<!--                AND all_merge.`borrow_flag` = #{entity.borrowFlag}-->
+<!--            </if>-->
+<!--            <if test="entity.name != null and entity.name != '' ">-->
+<!--                AND (all_merge.`name` like concat('%', #{entity.name}, '%')-->
+<!--                OR-->
+<!--                all_merge.`name` in-->
+<!--                <foreach item='nameItem' index='index' collection='entity.nameList' open='(' separator=',' close=')'>-->
+<!--                    #{nameItem}-->
+<!--                </foreach>-->
+<!--                )-->
+<!--            </if>-->
+<!--            GROUP BY all_merge.trading_counterparty_name HAVING count( DISTINCT all_merge.`name` ) > 1 )-->
+<!--        </if>-->
 <!--    </select>-->
-
-    <!--    现金存取-更多详情对话框-分页查询-->
-    <select id="pageQueryCashStoreAndPayMore"
-            parameterType="cn.szhg.tduck.treasure.vo.TransactionCashVO"
-            resultMap="TransactionInfoResult">
-        <include refid="selectTransactionInfoAndRelationVo"/>
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_relation.case_id = #{entity.caseId}
-        </if>
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_transaction.case_id = #{entity.caseId}
-        </if>
-        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
-            <!-- 开始时间检索 -->
-            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}
-        </if>
-        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
-            <!-- 结束时间检索 -->
-            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
-        </if>
-        <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
-        </if>
-        <if test="yesWrapper != null and yesWrapper != ''">
-            ${yesWrapper}
-        </if>
-        <if test="noWrapper != null and noWrapper != ''">
-            ${noWrapper}
-        </if>
-        <if test="entity.tradingTimeSlotStart != null  ">
-            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
-        </if>
-        <if test="entity.tradingTimeSlotEnd != null  ">
-            AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}
-        </if>
-        AND (
-
-        <if test="entity.storeName != null and entity.storeName != ''">
-            treasure_transaction.`name` = #{entity.storeName}
-        </if>
-        <if test="entity.payNameList != null and entity.payNameList != ''">
-            OR treasure_transaction.`name` in (${entity.payNameList})
-        </if>
-        )
-    </select>
-
-    <!--    共同交易-分页查询-->
-    <select id="pageQueryJointTransactionSummary"
-            parameterType="cn.szhg.tduck.treasure.vo.TransactionJointVO"
-            resultType="cn.szhg.tduck.treasure.vo.TransactionJointVO">
-        WITH all_merge AS (
-        SELECT
-        MIN( merge_transaction.trading_time ) AS trading_time_slot_start,
-        MAX( merge_transaction.trading_time ) AS trading_time_slot_end,
-        SUM( merge_transaction.amount ) AS trade_sum_amount,
-        COUNT(distinct merge_transaction.id ) AS trade_count,
-        merge_transaction.borrow_flag,
-        <if test="entity.groupByFlag == 'count' ">
-            merge_transaction.current_count,
-            merge_transaction.trading_counterparty_count,
-        </if>
-        merge_transaction.`name`,
-        merge_transaction.trading_counterparty_name
-        FROM
-        (
-        SELECT
-        treasure_transaction.id,
-        treasure_transaction.trading_time,
-        treasure_transaction.amount,
-        treasure_transaction.borrow_flag,
-        treasure_transaction.current_count,
-        treasure_transaction.trading_counterparty_count,
-        treasure_transaction.`name`,
-        treasure_transaction.trading_counterparty_name
-        FROM
-        treasure_transaction
-        WHERE
-        treasure_transaction.del_flag = '0'
-        AND treasure_transaction.`name` != treasure_transaction.trading_counterparty_name
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_transaction.case_id = #{entity.caseId}
-        </if>
-        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
-            <!-- 开始时间检索 -->
-            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}
-        </if>
-        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
-            <!-- 结束时间检索 -->
-            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
-        </if>
-        <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
-        </if>
-        <if test="yesWrapper != null and yesWrapper != ''">
-            ${yesWrapper}
-        </if>
-        <if test="noWrapper != null and noWrapper != ''">
-            ${noWrapper}
-        </if>
-        UNION ALL
-        SELECT
-        treasure_transaction.id,
-        treasure_transaction.trading_time,
-        treasure_transaction.amount,
-        ( CASE treasure_transaction.borrow_flag WHEN '进' THEN '出' ELSE '进' END ) AS `borrow_flag`,
-        treasure_transaction.trading_counterparty_count AS `current_count`,
-        treasure_transaction.current_count AS `trading_counterparty_count`,
-        treasure_transaction.trading_counterparty_name AS `name`,
-        treasure_transaction.`name` AS `trading_counterparty_name`
-        FROM
-        treasure_transaction
-        WHERE
-        treasure_transaction.del_flag = '0'
-        AND treasure_transaction.`name` != treasure_transaction.trading_counterparty_name
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_transaction.case_id = #{entity.caseId}
-        </if>
-        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
-            <!-- 开始时间检索 -->
-            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}
-        </if>
-        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
-            <!-- 结束时间检索 -->
-            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
-        </if>
-        <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
-        </if>
-        <if test="yesWrapper != null and yesWrapper != ''">
-            ${yesWrapper}
-        </if>
-        <if test="noWrapper != null and noWrapper != ''">
-            ${noWrapper}
-        </if>
-        ) AS merge_transaction
-        GROUP BY
-        <if test="entity.groupByFlag == 'count' ">
-            merge_transaction.current_count,
-            merge_transaction.trading_counterparty_count,
-        </if>
-        merge_transaction.`name`,
-        merge_transaction.trading_counterparty_name,
-        merge_transaction.borrow_flag
-        ) SELECT
-        all_merge.trading_time_slot_start,
-        all_merge.trading_time_slot_end,
-        all_merge.trade_sum_amount,
-        all_merge.trade_count,
-        all_merge.borrow_flag,
-        <if test="entity.groupByFlag == 'count' ">
-            all_merge.current_count,
-            all_merge.trading_counterparty_count,
-        </if>
-        all_merge.`name`,
-        all_merge.trading_counterparty_name,
-        treasure_relation.relation
-        FROM
-        all_merge
-        LEFT JOIN treasure_relation ON treasure_relation.del_flag = '0'
-        AND (
-        ( all_merge.`name` = treasure_relation.`name` AND all_merge.trading_counterparty_name =
-        treasure_relation.trading_counterparty_name )
-        OR ( all_merge.`name` = treasure_relation.trading_counterparty_name AND all_merge.trading_counterparty_name =
-        treasure_relation.`name` )
-        )
-        WHERE
-        1
-        <if test="entity.groupByFlag == 'count' and entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''  ">
-            AND all_merge.trading_counterparty_count like concat('%', #{entity.tradingCounterpartyCount}, '%')
-        </if>
-        <if test="entity.groupByFlag == 'count' and entity.currentCount != null and entity.currentCount != '' ">
-            AND (all_merge.current_count like concat('%', #{entity.currentCount}, '%')
-            OR
-            all_merge.current_count in
-            <foreach item='currentItem' index='index' collection='entity.currentCountList' open='(' separator=','
-                     close=')'>
-                #{currentItem}
-            </foreach>
-            )
-        </if>
-        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-            AND all_merge.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')
-        </if>
-        <if test="entity.name != null and entity.name != '' ">
-            AND (all_merge.`name` like concat('%', #{entity.name}, '%')
-            OR
-            all_merge.`name` in
-            <foreach item='nameItem' index='index' collection='entity.nameList' open='(' separator=',' close=')'>
-                #{nameItem}
-            </foreach>
-            )
-        </if>
-        <if test="entity.tradeSumAmount != null  ">
-            AND all_merge.trade_sum_amount &gt;= #{entity.tradeSumAmount}
-        </if>
-        <if test="entity.tradeCount != null  ">
-            AND all_merge.trade_count &gt;= #{entity.tradeCount}
-        </if>
-        <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">
-            AND all_merge.`borrow_flag` = #{entity.borrowFlag}
-        </if>
-        <if test="entity.nameList != null and entity.nameList.size() > 1 ">
-            AND all_merge.trading_counterparty_name IN ( SELECT all_merge.trading_counterparty_name FROM all_merge WHERE
-            1
-            <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-                AND all_merge.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')
-            </if>
-            <if test="entity.tradeSumAmount != null  ">
-                AND all_merge.trade_sum_amount &gt;= #{entity.tradeSumAmount}
-            </if>
-            <if test="entity.tradeCount != null  ">
-                AND all_merge.trade_count &gt;= #{entity.tradeCount}
-            </if>
-            <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">
-                AND all_merge.`borrow_flag` = #{entity.borrowFlag}
-            </if>
-            <if test="entity.name != null and entity.name != '' ">
-                AND (all_merge.`name` like concat('%', #{entity.name}, '%')
-                OR
-                all_merge.`name` in
-                <foreach item='nameItem' index='index' collection='entity.nameList' open='(' separator=',' close=')'>
-                    #{nameItem}
-                </foreach>
-                )
-            </if>
-            GROUP BY all_merge.trading_counterparty_name HAVING count( DISTINCT all_merge.`name` ) > 1 )
-        </if>
-    </select>
 
     <!--    共同交易-关系图谱（没有账号信息）-->
     <select id="listQueryJointTransactionGraph"
@@ -2041,54 +2001,54 @@
         </if>
     </select>
 
-    <!--    获取已有的哈希列表-->
-    <select id="selectHashMixValueList" parameterType="java.lang.String" resultType="java.lang.Long">
-        select distinct treasure_transaction.hash_mix from treasure_transaction
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="caseId != null and caseId != ''">
-            AND treasure_transaction.case_id = #{caseId}
-        </if>
-    </select>
+<!--    &lt;!&ndash;    获取已有的哈希列表&ndash;&gt;-->
+<!--    <select id="selectHashMixValueList" parameterType="java.lang.String" resultType="java.lang.Long">-->
+<!--        select distinct treasure_transaction.hash_mix from treasure_transaction-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{caseId}-->
+<!--        </if>-->
+<!--    </select>-->
 
     <!--    获取已有的哈希列表-->
-    <select id="selectHashHfValueList" parameterType="java.lang.String" resultType="java.lang.Long">
-        select distinct treasure_transaction.hash_hf from treasure_transaction
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="caseId != null and caseId != ''">
-            AND treasure_transaction.case_id = #{caseId}
-        </if>
-    </select>
+<!--    <select id="selectHashHfValueList" parameterType="java.lang.String" resultType="java.lang.Long">-->
+<!--        select distinct treasure_transaction.hash_hf from treasure_transaction-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{caseId}-->
+<!--        </if>-->
+<!--    </select>-->
 
     <!--    获取已有的哈希列表-->
-    <select id="selectHashMixValueListByFileIdAndCreateTime"  resultType="java.lang.Long">
-        select distinct treasure_transaction.hash_mix from treasure_transaction
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="caseId != null and caseId != ''">
-            AND treasure_transaction.case_id = #{caseId}
-        </if>
-        <if test="fileId != null and fileId != ''">
-            AND treasure_transaction.source_id != #{fileId}
-        </if>
-        <if test="createTime != null and createTime != ''">
-            AND treasure_transaction.create_time1 &lt; #{createTime}
-        </if>
-    </select>
+<!--    <select id="selectHashMixValueListByFileIdAndCreateTime"  resultType="java.lang.Long">-->
+<!--        select distinct treasure_transaction.hash_mix from treasure_transaction-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        <if test="fileId != null and fileId != ''">-->
+<!--            AND treasure_transaction.source_id != #{fileId}-->
+<!--        </if>-->
+<!--        <if test="createTime != null and createTime != ''">-->
+<!--            AND treasure_transaction.create_time1 &lt; #{createTime}-->
+<!--        </if>-->
+<!--    </select>-->
 
     <!--    获取已有的哈希列表-->
-    <select id="selectHashHfValueListByFileIdAndCreateTime" resultType="java.lang.Long">
-        select distinct treasure_transaction.hash_hf from treasure_transaction
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="caseId != null and caseId != ''">
-            AND treasure_transaction.case_id = #{caseId}
-        </if>
-        <if test="fileId != null and fileId != ''">
-            AND treasure_transaction.source_id != #{fileId}
-        </if>
-        <if test="createTime != null and createTime != ''">
-            AND treasure_transaction.create_time1 &lt; #{createTime}
-        </if>
+<!--    <select id="selectHashHfValueListByFileIdAndCreateTime" resultType="java.lang.Long">-->
+<!--        select distinct treasure_transaction.hash_hf from treasure_transaction-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        <if test="fileId != null and fileId != ''">-->
+<!--            AND treasure_transaction.source_id != #{fileId}-->
+<!--        </if>-->
+<!--        <if test="createTime != null and createTime != ''">-->
+<!--            AND treasure_transaction.create_time1 &lt; #{createTime}-->
+<!--        </if>-->
 
-    </select>
+<!--    </select>-->
     <!--    根据专案id物理删除数据-->
     <delete id="deleteTransactionByCaseId" parameterType="String">
         delete from treasure_transaction where treasure_transaction.case_id = #{caseId}
@@ -2122,23 +2082,23 @@
         )
     </select>
 <!--    获取数据库中与参数hashmax和hashhf对应还有对应专案-->
-    <select id="selectByHashMixAndHashHf" resultMap="TransactionInfoResult">
-        <include refid="selectTransactionInfoVo"/>
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="hashMix!= null and hashMix != ''">
-            AND treasure_transaction.hash_mix = #{hashMix}
-        </if>
-        <if test="hashHf!= null and hashHf != ''">
-            AND treasure_transaction.hash_hf= #{hashHf}
-        </if>
-        <if test="caseId!= null and caseId != ''">
-            AND treasure_transaction.case_id = #{caseId}
-        </if>
+<!--    <select id="selectByHashMixAndHashHf" resultMap="TransactionInfoResult">-->
+<!--        <include refid="selectTransactionInfoVo"/>-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="hashMix!= null and hashMix != ''">-->
+<!--            AND treasure_transaction.hash_mix = #{hashMix}-->
+<!--        </if>-->
+<!--        <if test="hashHf!= null and hashHf != ''">-->
+<!--            AND treasure_transaction.hash_hf= #{hashHf}-->
+<!--        </if>-->
+<!--        <if test="caseId!= null and caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{caseId}-->
+<!--        </if>-->
 
 
-    </select>
+<!--    </select>-->
 <!--    -->
-    <select id="pageQueryCash" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
+    <select id="listQueryCash" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         SELECT
          *
         FROM
@@ -2150,11 +2110,15 @@
             <if test="entity.caseId != null and entity.caseId != ''">
                 AND treasure_transaction.case_id = #{entity.caseId}
             </if>
-            <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
-                AND treasure_transaction.trading_time >= #{entity.params.beginTime}
+            <if test="entity.storeName != null and entity.storeName != '' and entity.payName != null and entity.payName != ''">
+                AND (treasure_transaction.name = #{entity.storeName}  or treasure_transaction.name = #{entity.payName})
             </if>
-            <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
-                AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
+
+            <if test="entity.tradingTimeSlotStart != null ">
+                AND treasure_transaction.trading_time >= #{entity.tradingTimeSlotStart}
+            </if>
+            <if test="entity.tradingTimeSlotEnd != null ">
+                AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}
             </if>
 
             <if test="shieldWrapper != null and shieldWrapper != ''">
@@ -2167,6 +2131,10 @@
                 ${addressWrapper}
             </if>
     </select>
+
+
+
+
 
     <select id="getFileNameAndSheetNameByCaseId"
             resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
@@ -2192,11 +2160,51 @@
     </select>
 
 
+
     <!--    根据专案id物理删除数据-->
     <delete id="deleteByFileId" parameterType="String">
         delete
         from treasure_transaction
         where treasure_transaction.source_id = #{fileId}
     </delete>
+
+    <!--****************************************共同交易**************************************** -->
+
+    <select id="queryPublicGroupName"
+            resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
+        select current_count,current_card,query_card_number,name,trading_counterparty_name,trading_time
+        from treasure_transaction
+        WHERE del_flag = 0 and trading_counterparty_name is not null
+        <if test="entity.caseId != null and entity.caseId != ''">
+            AND treasure_transaction.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.tradingTimeSlotStart != null  ">
+            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
+        </if>
+        <if test="entity.tradingTimeSlotEnd != null  ">
+            AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}
+        </if>
+
+        <if test="entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''">
+            AND treasure_transaction.trading_counterparty_count = #{entity.tradingCounterpartyCount}
+        </if>
+        <if test="entity.currentCount != null and entity.currentCount !='' ">
+            AND treasure_transaction.current_count = #{entity.currentCount}
+        </if>
+        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
+            AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
+        </if>
+        <if test="entity.name != null and entity.name != '' and entity.name2 != null and entity.name2 != ''">
+            AND (treasure_transaction.`name` like concat('%',#{entity.name},'%') OR treasure_transaction.`name`  like concat('%',#{entity.name2},'%') )
+        </if>
+
+        <if test="shieldWrapper != null and shieldWrapper != ''">
+            AND ( 0 ${shieldWrapper} )
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            ${globalWrapper}
+        </if>
+
+    </select>
 
 </mapper>
