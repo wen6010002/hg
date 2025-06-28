@@ -19,6 +19,76 @@ import java.util.Set;
  */
 public interface TreasureTransactionService extends IService<TreasureTransactionEntity> {
 
+
+
+    /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
+
+
+    /**
+     * 现金存取-分页查询*
+     *
+     * @param page          分页对象
+     * @param entity        查询参数
+     * @return 分页查询结果
+     */
+    Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO entity);
+
+
+
+
+    /**
+     * 现金存取-更多详情对话框-分页查询*
+     *
+     * @param vo        查询参数
+     * @return 分页查询结果
+     */
+    Page<TreasureTransactionEntity> listQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo);
+
+
+
+    /**
+     * 现金存取-文件导出
+     *
+     * @param vo        查询参数
+     */
+    void export(TransactionCashVO vo);
+
+
+    /*----------------------------------------------------现金存取end------------------------------------------------------------------------*/
+
+
+    /**
+     * 共同交易
+     * @param vo
+     * @return
+     */
+
+    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
+
+
+        /**
+     * 共同交易-分页查询*
+     *
+     * @param page          分页对象
+     * @param entity        查询参数
+     * @return 分页查询结果
+     */
+    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
+
+
+
+    /**
+     * 共同交易-更多详情对话框-分页查询*
+     *
+     * @param page          分页对象
+     * @param entity        查询参数
+     * @return 分页查询结果
+     */
+    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
+
+    /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
+
+
     /***
      * 分页查询数据宝典-对象
      * @param request 参数
@@ -113,16 +183,16 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 列表查询-查询收入支出(理财)数据*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有理财规则
-     * @param noWrapper     无理财规则
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> listQueryRevenueExpenseWithFinanceSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
+//    /**
+//     * 列表查询-查询收入支出(理财)数据*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    有理财规则
+//     * @param noWrapper     无理财规则
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> listQueryRevenueExpenseWithFinanceSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
 
     /**
@@ -159,102 +229,41 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 列表查询-查询收入支出(现金)数据*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有现金规则
-     * @param noWrapper     无现金规则
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> listQueryRevenueExpenseWithCashSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
+//    /**
+//     * 列表查询-查询收入支出(现金)数据*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    有现金规则
+//     * @param noWrapper     无现金规则
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> listQueryRevenueExpenseWithCashSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 现金存取-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @return 分页查询结果
-     */
-    Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO entity);
 
-    /**
-     * 现金存取-列表查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
-     * @return 分页查询结果
-     */
-    List<TransactionCashVO> listQueryCashStoreAndPaySummary(TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 现金存取-更多详情对话框-分页查询*
-     *
-     * @param page          分页对象
-     * @param vo        查询参数
-     * @return 分页查询结果
-     */
-    Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo);
+//    /**
+//     * 共同交易-列表查询*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    共同交易规则规则
+//     * @param noWrapper     无规则
+//     * @return 分页查询结果
+//     */
+//    List<TransactionJointVO> listQueryJointTransactionSummary(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 现金存取-更多详情对话框-列表查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    现金规则+可能交易网点地址规则
-     * @param noWrapper     无现金规则
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> listQueryCashStoreAndPayMore(TransactionCashVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+//    /**
+//     * 共同交易-关系图谱（没有账号信息）
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    共同交易规则规则
+//     * @param noWrapper     无规则
+//     * @return 分页查询结果
+//     */
+//    List<TransactionJointVO> listQueryJointTransactionGraph(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 共同交易-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    Page<TransactionJointVO> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-    /**
-     * 共同交易-列表查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    List<TransactionJointVO> listQueryJointTransactionSummary(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-    /**
-     * 共同交易-关系图谱（没有账号信息）
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    List<TransactionJointVO> listQueryJointTransactionGraph(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-    /**
-     * 共同交易-更多详情对话框-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
     /**
      * 共同交易-更多详情对话框-分页查询*
@@ -303,38 +312,38 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
                                                                                            String yesWrapper, String noWrapper);
+//
+//    /**
+//     * 获取已有的哈希列表*
+//     *
+//     * @param caseId 专案id
+//     * @return 哈希列表
+//     */
+//    Set<Long> selectHashMixValueList(String caseId);
 
-    /**
-     * 获取已有的哈希列表*
-     *
-     * @param caseId 专案id
-     * @return 哈希列表
-     */
-    Set<Long> selectHashMixValueList(String caseId);
+//    /**
+//     * 获取已有的哈希列表*
+//     *
+//     * @param caseId 专案id
+//     * @return 哈希列表
+//     */
+//    Set<Long> selectHashHfValueList(String caseId);
 
-    /**
-     * 获取已有的哈希列表*
-     *
-     * @param caseId 专案id
-     * @return 哈希列表
-     */
-    Set<Long> selectHashHfValueList(String caseId);
+//    /**
+//     * 获取已有的哈希列表*
+//     *
+//     * @param caseId 专案id
+//     * @return 哈希列表
+//     */
+//    Set<Long> selectHashMixValueListByFileIdAndCreateTime(String caseId, String fileId, String createTime);
 
-    /**
-     * 获取已有的哈希列表*
-     *
-     * @param caseId 专案id
-     * @return 哈希列表
-     */
-    Set<Long> selectHashMixValueListByFileIdAndCreateTime(String caseId, String fileId, String createTime);
-
-    /**
-     * 获取已有的哈希列表*
-     *
-     * @param caseId 专案id
-     * @return 哈希列表
-     */
-    Set<Long> selectHashHfValueListByFileIdAndCreateTime(String caseId,String fileId,String createTime);
+//    /**
+//     * 获取已有的哈希列表*
+//     *
+//     * @param caseId 专案id
+//     * @return 哈希列表
+//     */
+//    Set<Long> selectHashHfValueListByFileIdAndCreateTime(String caseId,String fileId,String createTime);
 
     /**
      * 根据专案id物理删除数据*
@@ -362,28 +371,28 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(String caseId, String anonymousName);
 
-    /**
-     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
-     *
-     * @param caseId 专案id
-     * @return 是否处理成功
-     */
-    boolean handleOtherDataToSalaryData(String caseId);
+//    /**
+//     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
+//     *
+//     * @param caseId 专案id
+//     * @return 是否处理成功
+//     */
+//    boolean handleOtherDataToSalaryData(String caseId);
 
 
-    /**
-     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
-     * @param caseId
-     * @return
-     */
-    List<TreasureTransactionEntity> handleOtherDataToSalaryDataByZzh(String caseId,List<TreasureTransactionEntity> infoLists);
+//    /**
+//     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
+//     * @param caseId
+//     * @return
+//     */
+//    List<TreasureTransactionEntity> handleOtherDataToSalaryDataByZzh(String caseId,List<TreasureTransactionEntity> infoLists);
 
-
-    /**
-     * 根据hashMix和hashHf查询出对应的数据集
-     */
-    List<TreasureTransactionEntity> selectByHashMixAndHashHf(Long hashMix, Long hashHf, String caseId);
-
+//
+//    /**
+//     * 根据hashMix和hashHf查询出对应的数据集
+//     */
+//    List<TreasureTransactionEntity> selectByHashMixAndHashHf(Long hashMix, Long hashHf, String caseId);
+//
 
     /**
      * 根据fileId删除数据
@@ -392,17 +401,17 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Boolean deleteByFileId(String fileId);
 
-
-    /**
-     * 查询现金交易
-     * @param vo
-     * @param shieldWrapper
-     * @param cashWrapper
-     * @param addressWrapper
-     * @return
-     */
-    List<TreasureTransactionEntity> pageQueryCash(TransactionCashVO vo, String shieldWrapper, String cashWrapper, String addressWrapper);
-
+//
+//    /**
+//     * 查询现金交易
+//     * @param vo
+//     * @param shieldWrapper
+//     * @param cashWrapper
+//     * @param addressWrapper
+//     * @return
+//     */
+//    List<TreasureTransactionEntity> pageQueryCash(TransactionCashVO vo, String shieldWrapper, String cashWrapper, String addressWrapper);
+//
 
 
     /**
@@ -413,13 +422,6 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 
     ChoiceListVO queryChoiceList(String caseId);
 
-    /**
-     * 共同交易
-     * @param vo
-     * @return
-     */
-
-    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
 
     /**
      * 共同交易图谱
@@ -438,6 +440,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
 
     List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
+
 
 
 }

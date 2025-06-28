@@ -15,7 +15,7 @@ import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
-import cn.szhg.tduck.treasure.dto.CardDto;
+
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
@@ -52,6 +52,7 @@ public class TreasureTransactionController {
     private final TreasureRuleFilterService treasureRuleFilterService;
 
 
+    /*----------------------------------------------------流水数据分析------------------------------------------------------------------------*/
     /**
      * 分页查询-自定义查询银行流水交易信息列表
      */
@@ -63,8 +64,122 @@ public class TreasureTransactionController {
 
 
 
-    /*----------------------------------------------------------------------------------------------------------------------------*/
 
+
+
+
+
+    /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
+
+
+    /**
+     * 现金存取-分页查询
+     */
+    @Operation(summary = "现金存取-分页查询")
+    @GetMapping("/page/cashStorePay")
+    public Result<?> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
+        return Result.success(transactionInfoService.pageQueryCashStoreAndPaySummary(page,vo));
+    }
+
+    /**
+     * 现金存取-更多详情对话框--分页查询
+     */
+    @Operation(summary = "现金存取-更多详情对话框--分页查询")
+    @GetMapping("/page/cashStorePay/more")
+    public Result<?> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo) {
+        return Result.success(transactionInfoService.listQueryCashStoreAndPayMore(page,vo));
+    }
+
+
+
+    /**
+     * 导出银行流水交易信息列表-现金存取-列表查询
+     */
+    @Operation(summary = "导出银行流水交易信息列表-现金存取-列表查询")
+    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+    @PostMapping("/export/cashStorePay")
+    public void exportCashStoreAndPaySummary(@RequestBody TransactionCashVO vo) {
+        transactionInfoService.export(vo);
+    }
+
+
+//    /**
+//     * 导出银行流水交易信息列表-现金存取-更多-列表查询
+//     */
+//    @Operation(summary = "导出银行流水交易信息列表-现金存取-更多-列表查询")
+//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export/cashStorePay/more")
+//    public void exportCashStoreAndPayMore(@RequestBody TransactionCashVO vo) {
+//        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+//            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+//        }
+//        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
+//        String addressWrapper = null;
+//        if (StrUtil.isNotBlank(vo.getAddress())) {
+//            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+//        }
+//        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCashStoreAndPayMore(vo, null, cashWrapper, addressWrapper);
+//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-现金存取-更多", TreasureTransactionEntity.class);
+//    }
+
+    /*----------------------------------------------------现金存取end------------------------------------------------------------------------*/
+    /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
+
+    /**
+     * 共同交易-分页查询---byzzh
+     */
+    @Operation(summary = "共同交易-分页查询-zzh")
+    @GetMapping("/page/jointTransaction")
+    public Result<?> pageQueryJointTransactionSummary1(Page<TransactionJointVO> page, TransactionJointVO vo) {
+        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page,vo));
+
+    }
+
+    /**
+     * 共同交易----更多信息
+     */
+    @Operation(summary = "共同交易----更多信息")
+    @GetMapping("/page/jointTransaction/more")
+    public Result<?> pageQueryJointTransactionSummaryMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
+        return Result.success(transactionInfoService.pageQueryJointTransactionMore(page,vo));
+    }
+
+
+//    /**
+//     * 共同交易-分页查询
+//     */
+//    @Operation(summary = "共同交易-分页查询")
+//    @GetMapping("/page/jointTransaction1")
+//    public Result<?> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
+//        System.out.println(vo);
+//        PageUtils.setPageOrderByParams(page, vo.getParams());
+//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
+//        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
+//    }
+
+//    /**
+//     * 共同交易-分页查询
+//     */
+//    @Operation(summary = "共同交易-分页查询")
+//    @GetMapping("/list/jointTransaction")
+//    public Result<?> listQueryJointTransactionSummary(TransactionJointVO vo) {
+//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
+//        return Result.success(transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null));
+//    }
+
+//    /**
+//     * 导出银行流水交易信息列表-共同交易-列表查询
+//     */
+//    @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
+//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export/jointTransaction")
+//    public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
+//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
+//        List<TransactionJointVO> list = transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null);
+//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
+//    }
+
+    /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 
 
 
@@ -91,7 +206,6 @@ public class TreasureTransactionController {
     @Operation(summary = "关系图谱数据-查询银行流水交易信息列表")
     @PostMapping("/custom/relationGraph")
     public Result<?> selectGraphRelation(@RequestBody QueryRequestVO request) {
-
         return Result.success(transactionInfoService.selectGraphRelation(request));
     }
 
@@ -323,83 +437,12 @@ public class TreasureTransactionController {
     }
 
 
-    /**
-     * 现金存取-分页查询
-     */
-    @Operation(summary = "现金存取-分页查询")
-    @GetMapping("/page/cashStorePay")
-    public Result<?> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
-        return Result.success(transactionInfoService.pageQueryCashStoreAndPaySummary(page,vo));
-    }
-
-    /**
-     * 现金存取-更多详情对话框--分页查询
-     */
-    @Operation(summary = "现金存取-更多详情对话框--分页查询")
-    @GetMapping("/page/cashStorePay/more")
-    public Result<?> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page, TransactionCashVO vo) {
-        return Result.success(transactionInfoService.pageQueryCashStoreAndPayMore(page,vo));
-    }
-
-    /**
-     * 共同交易-分页查询
-     */
-    @Operation(summary = "共同交易-分页查询")
-    @GetMapping("/page/jointTransaction1")
-    public Result<?> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
-        System.out.println(vo);
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
-    }
-
-    /**
-     * 共同交易-分页查询---byzzh
-     */
-    @Operation(summary = "共同交易-分页查询-zzh")
-    @GetMapping("/page/jointTransaction")
-    public Result<?> pageQueryJointTransactionSummary1(Page<TransactionJointVO> page, TransactionJointVO vo) {
-//        PageUtils.setPageOrderByParams(page, vo.getParams());
-//        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
-
-        //System.out.println(vo);
-
-        List<TransactionJointVO> result = transactionInfoService.getJointResult(vo);
-        if (ObjectUtil.isNotEmpty(result)) {
-            result = result.stream().filter(item -> !StrUtil.equals(item.getName(), item.getTradingCounterpartyName())).toList();
-        }
-        //对result进行过滤
-        result = transactionInfoService.filterJointResult(result, vo);
 
 
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        page.setRecords(result);
-        //防止越界问题
-        if (page.getCurrent() <= 0) {
-            page.setCurrent(1);
-        }
-        int total = result.size();
-        long startIndex = (page.getCurrent() - 1) * page.getSize();
-        if (startIndex >= total) {
-            return Result.success(new JointPageVo<>(Collections.emptyList(), total, page.getSize(), page.getCurrent(), page.getPages()));
-        }
-        result = result.stream().skip(startIndex).limit(page.getSize()).collect(Collectors.toList());
-        JointPageVo<TransactionJointVO> pageVo = new JointPageVo<>(result, total, page.getSize(), page.getCurrent(), page.getPages());
-
-        return Result.success(pageVo);
-
-    }
 
 
-    /**
-     * 共同交易-分页查询
-     */
-    @Operation(summary = "共同交易-分页查询")
-    @GetMapping("/list/jointTransaction")
-    public Result<?> listQueryJointTransactionSummary(TransactionJointVO vo) {
-        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        return Result.success(transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null));
-    }
+
+
 
     /**
      * 共同交易-关系图谱（没有账号信息）
@@ -419,16 +462,7 @@ public class TreasureTransactionController {
         return Result.success(jointResultGraph);
     }
 
-    /**
-     * 共同交易----更多信息
-     */
-    @Operation(summary = "共同交易----更多信息")
-    @GetMapping("/page/jointTransaction/more")
-    public Result<?> pageQueryJointTransactionSummaryMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        return Result.success(transactionInfoService.pageQueryJointTransactionMore(page, vo, null, jointWrapper, null));
-    }
+
 
     /**
      * 重点消费（大额消费）-分页查询
@@ -595,55 +629,11 @@ public class TreasureTransactionController {
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-时段大金额-更多详情", TransactionLargeAmountVO.class);
     }
 
-    /**
-     * 导出银行流水交易信息列表-现金存取-列表查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-现金存取-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/cashStorePay")
-    public void exportCashStoreAndPaySummary(@RequestBody TransactionCashVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-        String addressWrapper = null;
-        if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-        }
-        List<TransactionCashVO> list = transactionInfoService.listQueryCashStoreAndPaySummary(vo, null, cashWrapper, addressWrapper);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据-现金存取", TransactionCashVO.class);
-    }
 
-    /**
-     * 导出银行流水交易信息列表-现金存取-更多-列表查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-现金存取-更多-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/cashStorePay/more")
-    public void exportCashStoreAndPayMore(@RequestBody TransactionCashVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-        String addressWrapper = null;
-        if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-        }
-        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCashStoreAndPayMore(vo, null, cashWrapper, addressWrapper);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据-现金存取-更多", TreasureTransactionEntity.class);
-    }
 
-    /**
-     * 导出银行流水交易信息列表-共同交易-列表查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/jointTransaction")
-    public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
-        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        List<TransactionJointVO> list = transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
-    }
+
+
+
 
     /**
      * 导出银行流水交易信息列表-共同交易-更多-列表查询

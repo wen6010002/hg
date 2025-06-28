@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -47,11 +48,20 @@ public class TransactionJointVO {
     @Schema(description = "所属专案id")
     private String caseId;
     /**
-     * 账号名称
+     * 本方1
      */
-    @Schema(description = "账号名称")
-    @ExcelProperty(value = "账号名称")
+    @Schema(description = "本方1")
+    @ExcelProperty(value = "本方1")
     private String name;
+
+    /**
+     * 本方2
+     */
+    @Schema(description = "本方2")
+    @ExcelProperty(value = "本方2")
+    private String name2;
+
+
     /**
      * 账号名称列表
      */
@@ -148,6 +158,14 @@ public class TransactionJointVO {
 
 
     /**
+     * 姓名组
+     */
+    @Schema(description = "姓名组")
+    @ExcelProperty(value = "姓名组")
+    private String groupName;
+
+
+    /**
      * 屏蔽标志
      */
     @Schema(description = "屏蔽规则")
@@ -185,5 +203,18 @@ public class TransactionJointVO {
             return new ArrayList<>();
         }
         return Arrays.asList(this.currentCount.split(TreasureTransformRuleConstants.REMARK_SEPARATOR_RE_STR));
+    }
+
+
+    public void buildGroupName() {
+        String name = this.name;
+        String counterParty = this.name2;
+        if (name != null && counterParty != null && !(name.isEmpty() || counterParty.isEmpty())){
+            String[] chineseArray = {name, counterParty};
+            Collator collator = Collator.getInstance(Locale.CHINA);
+            Arrays.sort(chineseArray, collator::compare);
+            this.groupName = String.join("-", chineseArray);
+        }
+
     }
 }

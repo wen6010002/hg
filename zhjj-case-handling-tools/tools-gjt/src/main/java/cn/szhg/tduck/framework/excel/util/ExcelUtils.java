@@ -11,6 +11,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.ServletUtils;
 import cn.szhg.tduck.framework.excel.annotation.ExcelPropertyType;
 import cn.szhg.tduck.framework.excel.convert.ExcelBigNumberConvert;
+import cn.szhg.tduck.framework.excel.convert.ListToStringConverter;
 import cn.szhg.tduck.framework.excel.core.CellMergeStrategy;
 import cn.szhg.tduck.framework.excel.core.DefaultExcelListener;
 import cn.szhg.tduck.framework.excel.core.ExcelListener;
@@ -124,6 +125,7 @@ public class ExcelUtils {
                     .autoCloseStream(false)
                     .excludeColumnFieldNames(excludeColumnFieldNames)
                     // 自动适配
+                    .registerConverter(new ListToStringConverter()) // 添加这一行
                     .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
                     // 大数值自动转换 防止失真
                     .registerConverter(new ExcelBigNumberConvert())

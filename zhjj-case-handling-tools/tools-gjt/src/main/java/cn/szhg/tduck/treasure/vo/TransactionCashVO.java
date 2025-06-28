@@ -22,6 +22,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -49,6 +50,14 @@ public class TransactionCashVO implements Serializable {
      */
     @Schema(description = "关系")
     @ExcelProperty(value = "关系")
+    private String groupName;
+
+
+    /**
+     * 交易人关系
+     */
+    @Schema(description = "关系")
+    @ExcelProperty(value = "关系")
     private String relation;
 
     /**
@@ -56,7 +65,7 @@ public class TransactionCashVO implements Serializable {
      */
     @Schema(description = "取出方交易地点")
     @ExcelProperty(value = "取出方交易地点")
-    private Set<String> transactionProxyNameE;
+    private List<String> transactionProxyNameE;
 
 
     /**
@@ -64,7 +73,7 @@ public class TransactionCashVO implements Serializable {
      */
     @Schema(description = "存入方交易地点")
     @ExcelProperty(value = "存入方交易地点")
-    private Set<String> transactionProxyNameI;
+    private List<String> transactionProxyNameI;
 
     /**
      * 所属专案id
@@ -165,4 +174,5 @@ public class TransactionCashVO implements Serializable {
         }
         return params;
     }
+
 }
