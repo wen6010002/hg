@@ -4,7 +4,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.constant.ConfigConstants;
-import cn.szhg.tduck.common.constant.RedisKeyConstants;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.entity.SystemEnvConfig;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.JsonUtils;
@@ -48,7 +48,7 @@ public class SysEnvConfigServiceImpl extends ServiceImpl<SysEnvConfigMapper, Sys
         List<SysEnvConfigEntity> list = this.list();
         list.forEach(config -> {
             cacheMap.put(config.getEnvKey(), JsonUtils.objToJson(config.getEnvValue()));
-            caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + StrUtil.format(RedisKeyConstants.ENV_CONFIG, config.getEnvKey()), JsonUtils.objToJson(config.getEnvValue()));
+            caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + StrUtil.format(CacheConstants.ENV_CONFIG, config.getEnvKey()), JsonUtils.objToJson(config.getEnvValue()));
         });
     }
 
@@ -69,7 +69,7 @@ public class SysEnvConfigServiceImpl extends ServiceImpl<SysEnvConfigMapper, Sys
         if (StringUtils.isNotEmpty(cacheValue)) {
             return cacheValue;
         }
-        String configValue = Convert.toStr(caffeineUtils.get(RedisKeyConstants.REDIS_DIRECTORY + StrUtil.format(RedisKeyConstants.ENV_CONFIG, key)));
+        String configValue = Convert.toStr(caffeineUtils.get(CacheConstants.REDIS_DIRECTORY + StrUtil.format(CacheConstants.ENV_CONFIG, key)));
         if (StringUtils.isNotEmpty(configValue)) {
             return configValue;
         }
@@ -91,7 +91,7 @@ public class SysEnvConfigServiceImpl extends ServiceImpl<SysEnvConfigMapper, Sys
         envConfig.setEnvValue(config.getEnvValue());
         this.saveOrUpdate(envConfig);
         cacheMap.put(config.getEnvKey(), JsonUtils.objToJson(config.getEnvValue()));
-        caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + StrUtil.format(RedisKeyConstants.ENV_CONFIG, config.getEnvKey()), JsonUtils.objToJson(config.getEnvValue()));
+        caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + StrUtil.format(CacheConstants.ENV_CONFIG, config.getEnvKey()), JsonUtils.objToJson(config.getEnvValue()));
         SpringContextUtils.publishEvent(new EnvConfigRefreshEvent(this, config));
     }
 }

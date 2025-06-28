@@ -4,7 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
-import cn.szhg.tduck.common.constant.RedisKeyConstants;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.entity.security.LoginUserEntity;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.system.constant.SystemConstants;
@@ -64,7 +64,7 @@ public class TokenService {
                 // 解析对应的权限以及用户信息
                 String uuid = (String) claims.get(SystemConstants.LOGIN_USER_KEY);
                 String userKey = getTokenKey(uuid);
-                return caffeineUtils.get(RedisKeyConstants.REDIS_DIRECTORY + userKey, LoginUserEntity.class);
+                return caffeineUtils.get(CacheConstants.REDIS_DIRECTORY + userKey, LoginUserEntity.class);
             }
         } catch (Exception e) {
             log.error("解析用户身份信息失败", e);
@@ -87,7 +87,7 @@ public class TokenService {
     public void delLoginUser(String token) {
         if (StrUtil.isNotEmpty(token)) {
             String userKey = getTokenKey(token);
-            caffeineUtils.delete(RedisKeyConstants.REDIS_DIRECTORY + userKey);
+            caffeineUtils.delete(CacheConstants.REDIS_DIRECTORY + userKey);
         }
     }
 
@@ -130,7 +130,7 @@ public class TokenService {
         loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
         // 根据uuid将loginUser缓存
         String userKey = getTokenKey(loginUser.getToken());
-        caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + userKey, loginUser);
+        caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + userKey, loginUser);
     }
 
 

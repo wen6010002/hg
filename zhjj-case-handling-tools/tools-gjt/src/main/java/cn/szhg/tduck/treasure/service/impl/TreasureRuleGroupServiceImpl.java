@@ -1,6 +1,8 @@
 package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.szhg.tduck.common.constant.CacheConstants;
+import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileGroupStatusEnum;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
@@ -11,6 +13,7 @@ import cn.szhg.tduck.treasure.vo.RuleFilterVO;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +30,12 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupMapper, TreasureRuleGroupEntity> implements TreasureRuleGroupService {
 
 
-    @Resource
-    private TreasureRuleFilterService treasureRuleFilterService;
+
+    private final TreasureRuleFilterService treasureRuleFilterService;
 
 
     /**
@@ -124,7 +128,6 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
         }
         boolean filter_group = saveOrUpdate(treasureRuleGroupEntity);
         return filter_group && filter;
-
     }
 
 

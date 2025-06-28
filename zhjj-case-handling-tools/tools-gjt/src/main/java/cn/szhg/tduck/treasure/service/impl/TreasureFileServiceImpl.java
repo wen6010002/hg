@@ -833,10 +833,12 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 等待所有任务完成并执行后续处理
         CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
                 .thenRunAsync(()->repeatListener.duplicateWithSql2(caseId))
+                .thenRunAsync(()->repeatListener.postProcessing(caseId))
                 .exceptionally(ex -> {
                     log.error("所有任务完成后的处理出现异常", ex);
                     return null;
                 });
+
         return resultMap;
     }
 

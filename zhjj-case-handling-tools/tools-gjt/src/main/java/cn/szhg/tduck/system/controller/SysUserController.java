@@ -79,18 +79,18 @@ public class SysUserController {
         List<SysUserEntity> list = userService.list(QueryWrapperUtils.toSimpleQuery(user));
         ExcelUtils.exportExcel(list, "用户数据", SysUserEntity.class);
     }
-
-    /**
-     * 导入用户列表
-     */
-    @Operation(summary = "导入用户列表")
-    @Log(title = "用户管理", businessType = BusinessType.IMPORT)
-    @PreAuthorize("@ss.hasPermi('system:user:import')")
-    @PostMapping("/importData")
-    public Result<?> importData(MultipartFile file, boolean updateSupport) throws Exception {
-        ExcelResult<SysUserEntity> result = ExcelUtils.importExcel(file.getInputStream(), SysUserEntity.class, new SysUserImportListener(updateSupport));
-        return Result.success(null, result.getAnalysis());
-    }
+//
+//    /**
+//     * 导入用户列表
+//     */
+//    @Operation(summary = "导入用户列表")
+//    @Log(title = "用户管理", businessType = BusinessType.IMPORT)
+//    @PreAuthorize("@ss.hasPermi('system:user:import')")
+//    @PostMapping("/importData")
+//    public Result<?> importData(MultipartFile file, boolean updateSupport) throws Exception {
+//        ExcelResult<SysUserEntity> result = ExcelUtils.importExcel(file.getInputStream(), SysUserEntity.class, new SysUserImportListener(updateSupport));
+//        return Result.success(null, result.getAnalysis());
+//    }
 
     /**
      * 下载导入用户数据模板

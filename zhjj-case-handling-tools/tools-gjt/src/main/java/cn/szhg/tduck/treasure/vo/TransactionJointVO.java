@@ -19,6 +19,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.Collator;
 import java.time.LocalDateTime;
@@ -37,8 +39,9 @@ import java.util.*;
 @ExcelIgnoreUnannotated
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)
-public class TransactionJointVO {
+public class TransactionJointVO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
 

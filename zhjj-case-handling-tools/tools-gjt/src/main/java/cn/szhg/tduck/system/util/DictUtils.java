@@ -5,7 +5,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
-import cn.szhg.tduck.common.constant.RedisKeyConstants;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.SpringContextUtils;
 import cn.szhg.tduck.system.constant.SysRedisKeyConstants;
@@ -28,7 +28,7 @@ public class DictUtils {
      * @param dictDataList 字典数据列表
      */
     public static void setDictCache(String key, List<SysDictDataEntity> dictDataList) {
-        SpringContextUtils.getBean(CaffeineUtils.class).put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(key), dictDataList);
+        SpringContextUtils.getBean(CaffeineUtils.class).put(CacheConstants.REDIS_DIRECTORY + getCacheKey(key), dictDataList);
     }
 
     /**
@@ -38,7 +38,7 @@ public class DictUtils {
      * @return dictDataList 字典数据列表
      */
     public static List<SysDictDataEntity> getDictCache(String key) {
-        Object cacheObj = SpringContextUtils.getBean(CaffeineUtils.class).get(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(key));
+        Object cacheObj = SpringContextUtils.getBean(CaffeineUtils.class).get(CacheConstants.REDIS_DIRECTORY + getCacheKey(key));
         if (ObjectUtil.isNotNull(cacheObj)) {
             return Convert.toList(SysDictDataEntity.class, cacheObj);
         }
@@ -139,14 +139,14 @@ public class DictUtils {
      * @param key 字典键
      */
     public static void removeDictCache(String key) {
-        SpringContextUtils.getBean(CaffeineUtils.class).delete(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(key));
+        SpringContextUtils.getBean(CaffeineUtils.class).delete(CacheConstants.REDIS_DIRECTORY + getCacheKey(key));
     }
 
     /**
      * 清空字典缓存
      */
     public static void clearDictCache() {
-        SpringContextUtils.getBean(CaffeineUtils.class).removePattern(RedisKeyConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_DICT_KEY + "*");
+        SpringContextUtils.getBean(CaffeineUtils.class).removePattern(CacheConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_DICT_KEY + "*");
     }
 
     /**
@@ -156,7 +156,7 @@ public class DictUtils {
      * @return 缓存键key
      */
     public static String getCacheKey(String configKey) {
-        return RedisKeyConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_DICT_KEY + configKey;
+        return CacheConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_DICT_KEY + configKey;
     }
 
 }

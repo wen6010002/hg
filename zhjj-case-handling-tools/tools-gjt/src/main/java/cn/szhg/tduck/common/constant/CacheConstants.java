@@ -5,7 +5,7 @@ package cn.szhg.tduck.common.constant;
  * @author: smalljop
  * @create: 2020-02-12 22:34
  **/
-public interface RedisKeyConstants {
+public interface CacheConstants {
 
     /**
      * redis的目录，方便与其他系统的redis存储区分*
@@ -26,4 +26,11 @@ public interface RedisKeyConstants {
      * redis消息通道名称
      */
     String REDIS_TOPIC_NAME = "redis:topic";
+
+
+
+    /**
+     * 共同交易对手列表
+     */
+    String JOINT_TRANSACTION_CACHE_KEY = "redis:topic";
 }

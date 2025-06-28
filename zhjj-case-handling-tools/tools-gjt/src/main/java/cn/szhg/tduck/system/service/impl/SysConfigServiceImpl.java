@@ -4,7 +4,7 @@ package cn.szhg.tduck.system.service.impl;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.constant.RedisKeyConstants;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.exception.BaseException;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.system.constant.SysRedisKeyConstants;
@@ -51,7 +51,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      */
     @Override
     public String getConfigValueByKey(String configKey) {
-        String configValue = Convert.toStr(caffeineUtils.get(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(configKey)));
+        String configValue = Convert.toStr(caffeineUtils.get(CacheConstants.REDIS_DIRECTORY + getCacheKey(configKey)));
         if (StringUtils.isNotEmpty(configValue)) {
             return configValue;
         }
@@ -75,7 +75,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
         config.setConfigKey(configKey);
         SysConfigEntity retConfig = configMapper.selectOne(Wrappers.<SysConfigEntity>lambdaQuery().eq(SysConfigEntity::getConfigKey, configKey));
         if (ObjectUtil.isNotNull(retConfig)) {
-            caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(configKey), retConfig.getConfigValue());
+            caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + getCacheKey(configKey), retConfig.getConfigValue());
             return retConfig;
         }
         return retConfig;
@@ -92,7 +92,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
     public int saveConfig(SysConfigEntity config) {
         int row = configMapper.insert(config);
         if (row > 0) {
-            caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
+            caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
         }
         return row;
     }
@@ -107,7 +107,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
     public int updateConfig(SysConfigEntity config) {
         int row = configMapper.updateById(config);
         if (row > 0) {
-            caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
+            caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
         }
         return row;
     }
@@ -126,7 +126,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
                 throw new BaseException(String.format("内置参数【%1$s】不能删除 ", config.getConfigKey()));
             }
             this.removeByIds(configIds);
-            caffeineUtils.delete(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()));
+            caffeineUtils.delete(CacheConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()));
         }
     }
 
@@ -137,7 +137,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
     public void loadingConfigCache() {
         List<SysConfigEntity> configsList = configMapper.selectList(null);
         for (SysConfigEntity config : configsList) {
-            caffeineUtils.put(RedisKeyConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
+            caffeineUtils.put(CacheConstants.REDIS_DIRECTORY + getCacheKey(config.getConfigKey()), config.getConfigValue());
         }
     }
 
@@ -146,7 +146,7 @@ public class SysConfigServiceImpl extends ServiceImpl<SysConfigMapper, SysConfig
      */
     @Override
     public void clearConfigCache() {
-        caffeineUtils.removePattern(RedisKeyConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_CONFIG_KEY + "*");
+        caffeineUtils.removePattern(CacheConstants.REDIS_DIRECTORY + SysRedisKeyConstants.SYS_CONFIG_KEY + "*");
     }
 
     /**

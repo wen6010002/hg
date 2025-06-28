@@ -5,6 +5,7 @@ package cn.szhg.tduck.treasure.listener;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 
 import cn.szhg.tduck.common.util.StreamUtils;
@@ -445,4 +446,7 @@ public class RepeatListener {
         }
     }
 
+    public void postProcessing(String caseId) {
+        caffeineUtils.delete(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId);
+    }
 }
