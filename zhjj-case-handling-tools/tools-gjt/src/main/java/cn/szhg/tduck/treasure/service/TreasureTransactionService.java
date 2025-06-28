@@ -1,11 +1,13 @@
 package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.common.echart.EchartOption;
+import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.apache.poi.ss.formula.functions.T;
 
 
 import java.util.List;
@@ -265,16 +267,16 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //    List<TransactionJointVO> listQueryJointTransactionGraph(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
 
-    /**
-     * 共同交易-更多详情对话框-分页查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+//    /**
+//     * 共同交易-更多详情对话框-分页查询*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    共同交易规则规则
+//     * @param noWrapper     无规则
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
     /**
      * 重点消费-分页查询*
@@ -442,5 +444,5 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
 
 
-
+    Boolean exportExcel(TransactionJointVO vo);
 }

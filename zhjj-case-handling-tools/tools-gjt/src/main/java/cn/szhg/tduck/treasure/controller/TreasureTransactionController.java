@@ -28,6 +28,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -103,6 +104,9 @@ public class TreasureTransactionController {
     }
 
 
+
+
+
 //    /**
 //     * 导出银行流水交易信息列表-现金存取-更多-列表查询
 //     */
@@ -128,7 +132,7 @@ public class TreasureTransactionController {
     /**
      * 共同交易-分页查询---byzzh
      */
-    @Operation(summary = "共同交易-分页查询-zzh")
+    @Operation(summary = "共同交易-分页查询")
     @GetMapping("/page/jointTransaction")
     public Result<?> pageQueryJointTransactionSummary1(Page<TransactionJointVO> page, TransactionJointVO vo) {
         return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page,vo));
@@ -144,6 +148,31 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.pageQueryJointTransactionMore(page,vo));
     }
 
+
+    /**
+     * 共同交易-关系图谱（没有账号信息）
+     */
+    @Operation(summary = "共同交易-关系图谱（没有账号信息）")
+    @GetMapping("/graph/jointTransaction")
+    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo) {
+        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(null,vo).getRecords());
+    }
+
+
+
+    /**
+     * 导出银行流水交易信息列表-共同交易-更多-列表查询
+     */
+    @Operation(summary = "导出银行流水交易信息列表-共同交易-更多-列表查询")
+    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+    @PostMapping("/export/jointTransaction/more")
+    public Result<?> exportJointTransactionMore(@RequestBody TransactionJointVO vo) {
+//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
+//        List<TreasureTransactionEntity> list = transactionInfoService.listQueryJointTransactionMore(vo, null, jointWrapper, null);
+//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易-更多", TreasureTransactionEntity.class);
+
+        return Result.success(transactionInfoService.exportExcel(vo));
+    }
 
 //    /**
 //     * 共同交易-分页查询
@@ -444,23 +473,7 @@ public class TreasureTransactionController {
 
 
 
-    /**
-     * 共同交易-关系图谱（没有账号信息）
-     */
-    @Operation(summary = "共同交易-关系图谱（没有账号信息）")
-    @GetMapping("/graph/jointTransaction")
-    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo) {
-        List<TransactionJointVO> result = transactionInfoService.getJointResult(vo);
-        if (ObjectUtil.isNotEmpty(result)) {
-            result = result.stream().filter(item -> !StrUtil.equals(item.getName(), item.getTradingCounterpartyName())).toList();
-        }
-        //对result进行过滤
-        result = transactionInfoService.filterJointResult(result, vo);
-        if (result.isEmpty()) return Result.success();
-        List<TransactionJointVO> jointResultGraph = transactionInfoService.getJointResultGraph(result, vo);
 
-        return Result.success(jointResultGraph);
-    }
 
 
 
@@ -635,17 +648,6 @@ public class TreasureTransactionController {
 
 
 
-    /**
-     * 导出银行流水交易信息列表-共同交易-更多-列表查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-共同交易-更多-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/jointTransaction/more")
-    public void exportJointTransactionMore(@RequestBody TransactionJointVO vo) {
-        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        List<TreasureTransactionEntity> list = transactionInfoService.listQueryJointTransactionMore(vo, null, jointWrapper, null);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易-更多", TreasureTransactionEntity.class);
-    }
 
     /**
      * 导出银行流水交易信息列表-重点消费（大额消费）-分页查询

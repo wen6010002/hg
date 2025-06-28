@@ -527,19 +527,19 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 //    }
 
 
-    /**
-     * 共同交易-更多详情对话框-分页查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    @Override
-    public List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
-        return baseMapper.pageQueryJointTransactionMore(entity, shieldWrapper, yesWrapper, noWrapper);
-    }
+//    /**
+//     * 共同交易-更多详情对话框-分页查询*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    共同交易规则规则
+//     * @param noWrapper     无规则
+//     * @return 分页查询结果
+//     */
+//    @Override
+//    public List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
+//        return baseMapper.pageQueryJointTransactionMore(entity, shieldWrapper, yesWrapper, noWrapper);
+//    }
 
     /**
      * 重点消费-分页查询*
@@ -1049,21 +1049,26 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 //        //对result进行过滤
 //        result = this.filterJointResult(result, vo);
 //
+        JointPageVo<TransactionJointVO> transactionJointVOJointPageVo = null;
+        if(ObjectUtil.isNotEmpty(page)){
+            PageUtils.setPageOrderByParams(page, vo.getParams());
+            page.setRecords(jointTransactionVoList);
+            //防止越界问题
+            if (page.getCurrent() <= 0) {
+                page.setCurrent(1);
+            }
+            int total = jointTransactionVoList.size();
+            long startIndex = (page.getCurrent() - 1) * page.getSize();
+            if (startIndex >= total) {
+                return null;
+            }
+            jointTransactionVoList = jointTransactionVoList.stream().skip(startIndex).limit(page.getSize()).collect(Collectors.toList());
+            transactionJointVOJointPageVo = new JointPageVo<>(jointTransactionVoList, total, page.getSize(), page.getCurrent(), page.getPages());
 
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        page.setRecords(jointTransactionVoList);
-        //防止越界问题
-        if (page.getCurrent() <= 0) {
-            page.setCurrent(1);
+        }else {
+            transactionJointVOJointPageVo = new JointPageVo<>(jointTransactionVoList, 0, 0L, 0L, 0L);
         }
-        int total = jointTransactionVoList.size();
-        long startIndex = (page.getCurrent() - 1) * page.getSize();
-        if (startIndex >= total) {
-            return null;
-        }
-        jointTransactionVoList = jointTransactionVoList.stream().skip(startIndex).limit(page.getSize()).collect(Collectors.toList());
-
-        return new JointPageVo<>(jointTransactionVoList, total, page.getSize(), page.getCurrent(), page.getPages());
+        return transactionJointVOJointPageVo;
     }
 
 
@@ -1234,6 +1239,18 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Boolean exportExcel(TransactionJointVO vo) {
+        List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId());
+
+        if(ObjectUtil.isEmpty(jointTransactionVoList)){
+
+        }
+        ExcelUtils.exportExcel(jointTransactionVoList, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
+        return null;
+    }
 
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/

@@ -1785,61 +1785,61 @@
     </select>
 
     <!--    共同交易-更多详情对话框-分页查询 -->
-    <select id="pageQueryJointTransactionMore"
-            parameterType="cn.szhg.tduck.treasure.vo.TransactionJointVO"
-            resultMap="TransactionInfoResult">
-        <include refid="selectTransactionInfoAndRelationVo"/>
-        WHERE treasure_transaction.del_flag = '0'
-        <if test="entity.caseId != null and entity.caseId != ''">
-            AND treasure_transaction.case_id = #{entity.caseId}
-        </if>
-        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
-            <!-- 开始时间检索 -->
-            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}
-        </if>
-        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
-            <!-- 结束时间检索 -->
-            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
-        </if>
-        <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
-        </if>
-        <if test="yesWrapper != null and yesWrapper != ''">
-            AND ( 0 ${yesWrapper} )
-        </if>
-        <if test="noWrapper != null and noWrapper != ''">
-            ${noWrapper}
-        </if>
-        <if test="entity.tradingTimeSlotStart != null  ">
-            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
-        </if>
-        <if test="entity.tradingTimeSlotEnd != null  ">
-            AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}
-        </if>
-        AND (
-        (
-        1
-        <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">
-            AND treasure_transaction.`borrow_flag` = #{entity.borrowFlag}
-        </if>
-        <if test="entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''">
-            AND treasure_transaction.trading_counterparty_count = #{entity.tradingCounterpartyCount}
-        </if>
-        <if test="entity.currentCount != null and entity.currentCount !='' ">
-            AND treasure_transaction.current_count = #{entity.currentCount}
-        </if>
-        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-            AND treasure_transaction.trading_counterparty_name = #{entity.tradingCounterpartyName}
-        </if>
-        <if test="entity.name != null and entity.name != '' ">
-            AND treasure_transaction.`name` = #{entity.name}
-        </if>
-        )
-        )
-        AND (
-        LENGTH(treasure_transaction.trading_counterparty_count) not in (9,10)
-        )
-    </select>
+<!--    <select id="pageQueryJointTransactionMore"-->
+<!--            parameterType="cn.szhg.tduck.treasure.vo.TransactionJointVO"-->
+<!--            resultMap="TransactionInfoResult">-->
+<!--        <include refid="selectTransactionInfoAndRelationVo"/>-->
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+<!--        <if test="entity.caseId != null and entity.caseId != ''">-->
+<!--            AND treasure_transaction.case_id = #{entity.caseId}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">-->
+<!--            &lt;!&ndash; 开始时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}-->
+<!--        </if>-->
+<!--        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">-->
+<!--            &lt;!&ndash; 结束时间检索 &ndash;&gt;-->
+<!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
+<!--        </if>-->
+<!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
+<!--            AND ( 0  ${shieldWrapper} )-->
+<!--        </if>-->
+<!--        <if test="yesWrapper != null and yesWrapper != ''">-->
+<!--            AND ( 0 ${yesWrapper} )-->
+<!--        </if>-->
+<!--        <if test="noWrapper != null and noWrapper != ''">-->
+<!--            ${noWrapper}-->
+<!--        </if>-->
+<!--        <if test="entity.tradingTimeSlotStart != null  ">-->
+<!--            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}-->
+<!--        </if>-->
+<!--        <if test="entity.tradingTimeSlotEnd != null  ">-->
+<!--            AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}-->
+<!--        </if>-->
+<!--        AND (-->
+<!--        (-->
+<!--        1-->
+<!--        <if test="entity.borrowFlag != null and entity.borrowFlag != ''  ">-->
+<!--            AND treasure_transaction.`borrow_flag` = #{entity.borrowFlag}-->
+<!--        </if>-->
+<!--        <if test="entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''">-->
+<!--            AND treasure_transaction.trading_counterparty_count = #{entity.tradingCounterpartyCount}-->
+<!--        </if>-->
+<!--        <if test="entity.currentCount != null and entity.currentCount !='' ">-->
+<!--            AND treasure_transaction.current_count = #{entity.currentCount}-->
+<!--        </if>-->
+<!--        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">-->
+<!--            AND treasure_transaction.trading_counterparty_name = #{entity.tradingCounterpartyName}-->
+<!--        </if>-->
+<!--        <if test="entity.name != null and entity.name != '' ">-->
+<!--            AND treasure_transaction.`name` = #{entity.name}-->
+<!--        </if>-->
+<!--        )-->
+<!--        )-->
+<!--        AND (-->
+<!--        LENGTH(treasure_transaction.trading_counterparty_count) not in (9,10)-->
+<!--        )-->
+<!--    </select>-->
 
 
 <!--    OR

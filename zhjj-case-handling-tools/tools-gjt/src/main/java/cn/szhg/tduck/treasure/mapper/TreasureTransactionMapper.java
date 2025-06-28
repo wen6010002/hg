@@ -338,17 +338,17 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                             @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
 
-    /**
-     * 共同交易-更多详情对话框-分页查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    共同交易规则规则
-     * @param noWrapper     无规则
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> pageQueryJointTransactionMore(@Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+//    /**
+//     * 共同交易-更多详情对话框-分页查询*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    共同交易规则规则
+//     * @param noWrapper     无规则
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> pageQueryJointTransactionMore(@Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
+//                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
     /**
      * 重点消费-分页查询*
