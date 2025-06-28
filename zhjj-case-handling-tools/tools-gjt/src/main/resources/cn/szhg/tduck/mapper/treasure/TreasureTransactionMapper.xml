@@ -2174,7 +2174,7 @@
             resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         select current_count,current_card,query_card_number,name,trading_counterparty_name,trading_time
         from treasure_transaction
-        WHERE del_flag = 0 and trading_counterparty_name is not null
+        WHERE del_flag = 0 and trading_counterparty_name is not null and and group_name is not null
         <if test="entity.caseId != null and entity.caseId != ''">
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
