@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.controller;
+package cn.szhg.tduck.treasure.controller.analysis;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
@@ -19,7 +19,6 @@ import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
-import cn.szhg.tduck.treasure.util.QueryConditionUtils;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -28,12 +27,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -62,12 +58,6 @@ public class TreasureTransactionController {
     public Result<?> pageQueryCustom(@RequestBody QueryRequestVO request) {
         return Result.success(transactionInfoService.pageQueryCustom( request));
     }
-
-
-
-
-
-
 
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
@@ -158,21 +148,29 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.pageQueryJointTransactionSummary(null,vo).getRecords());
     }
 
-
-
     /**
-     * 导出银行流水交易信息列表-共同交易-更多-列表查询
+     * 导出银行流水交易信息列表-共同交易-列表查询
      */
-    @Operation(summary = "导出银行流水交易信息列表-共同交易-更多-列表查询")
+    @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
     @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/jointTransaction/more")
-    public Result<?> exportJointTransactionMore(@RequestBody TransactionJointVO vo) {
-//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-//        List<TreasureTransactionEntity> list = transactionInfoService.listQueryJointTransactionMore(vo, null, jointWrapper, null);
-//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易-更多", TreasureTransactionEntity.class);
-
-        return Result.success(transactionInfoService.exportExcel(vo));
+    @PostMapping("/export/jointTransaction")
+    public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
+        transactionInfoService.exportExcel(vo);
     }
+
+
+//    /**
+//     * 导出银行流水交易信息列表-共同交易-更多-列表查询 todo
+//     */
+//    @Operation(summary = "导出银行流水交易信息列表-共同交易-更多-列表查询")
+//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export/jointTransaction/more")
+//    public void exportJointTransactionMore(@RequestBody TransactionJointVO vo) {
+////        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
+////        List<TreasureTransactionEntity> list = transactionInfoService.listQueryJointTransactionMore(vo, null, jointWrapper, null);
+////        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易-更多", TreasureTransactionEntity.class);
+//        transactionInfoService.exportExcel(vo);
+//    }
 
 //    /**
 //     * 共同交易-分页查询

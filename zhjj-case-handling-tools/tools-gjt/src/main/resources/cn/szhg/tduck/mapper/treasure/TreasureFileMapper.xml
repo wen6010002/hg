@@ -51,21 +51,21 @@
         WHERE treasure_file.del_flag = '1'
         AND treasure_file.file_path = #{filePath}
     </update>
-    <!--    根据专案id物理删除数据-->
-    <delete id="deleteFile" parameterType="String">
-        delete
-        from treasure_file
-        where treasure_file.del_flag = '1'
-        <if test="id != null and id != ''">
-            AND treasure_file.id = #{id}
-        </if>
-        <if test="caseId != null and caseId != ''">
-            AND treasure_file.case_id = #{caseId}
-        </if>
-        <if test="createBy != null and createBy != ''">
-            AND treasure_file.create_by = #{createBy}
-        </if>
-    </delete>
+<!--    &lt;!&ndash;    根据专案id物理删除数据&ndash;&gt;-->
+<!--    <delete id="deleteFile" parameterType="String">-->
+<!--        delete-->
+<!--        from treasure_file-->
+<!--        where treasure_file.del_flag = '1'-->
+<!--        <if test="id != null and id != ''">-->
+<!--            AND treasure_file.id = #{id}-->
+<!--        </if>-->
+<!--        <if test="caseId != null and caseId != ''">-->
+<!--            AND treasure_file.case_id = #{caseId}-->
+<!--        </if>-->
+<!--        <if test="createBy != null and createBy != ''">-->
+<!--            AND treasure_file.create_by = #{createBy}-->
+<!--        </if>-->
+<!--    </delete>-->
 
 
 

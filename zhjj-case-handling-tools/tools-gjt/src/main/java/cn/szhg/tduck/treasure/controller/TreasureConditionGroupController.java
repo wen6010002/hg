@@ -10,7 +10,9 @@ import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureConditionEntity;
 import cn.szhg.tduck.treasure.entity.TreasureConditionGroupEntity;
 import cn.szhg.tduck.treasure.service.TreasureConditionGroupService;
+import cn.szhg.tduck.treasure.service.TreasureConditionService;
 import cn.szhg.tduck.treasure.vo.ConditionVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -36,6 +38,7 @@ import java.util.stream.Collectors;
 public class TreasureConditionGroupController {
 
     private final TreasureConditionGroupService treasureConditionGroupService;
+    private final TreasureConditionService treasureConditionService;
 
 
     /**
@@ -61,8 +64,21 @@ public class TreasureConditionGroupController {
     @Operation(summary = "查询关纪通列表")
     @GetMapping("/list")
     public Result<?> list(){
-        List<TreasureConditionGroupEntity> list = treasureConditionGroupService.list();
-        list=list.stream().filter(item -> item.getStatus().equals("0")).sorted(Comparator.comparingInt(TreasureConditionGroupEntity::getDictSort)).collect(Collectors.toList());
+        List<TreasureConditionGroupEntity> list = treasureConditionGroupService.list(new LambdaQueryWrapper<TreasureConditionGroupEntity>()
+                .eq(TreasureConditionGroupEntity::getStatus, "0")
+                .orderByAsc(TreasureConditionGroupEntity::getDictSort));
+        List<TreasureConditionEntity> list2 = treasureConditionService.lambdaQuery()
+                .eq(TreasureConditionEntity::getOptionStatus, "0") // 数据库层面过滤
+                .orderByAsc(TreasureConditionEntity::getOptionSort) // 数据库层面排序
+                .list();
+        // 根据 groupId 和TreasureConditionGroupEntity 的id 进行匹配 set Children
+        list.forEach(group -> {
+            List<TreasureConditionEntity> children = list2.stream()
+                    .filter(condition -> condition.getGroupId().equals(group.getId()))
+                    .sorted(Comparator.comparingInt(TreasureConditionEntity::getOptionSort))
+                    .collect(Collectors.toList());
+            group.setChildren(children);
+        });
         return Result.success(list);
     }
 

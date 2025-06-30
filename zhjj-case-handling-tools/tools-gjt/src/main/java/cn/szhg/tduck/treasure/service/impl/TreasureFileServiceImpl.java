@@ -38,7 +38,6 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +93,70 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
 
+    @Override
+    public Page<TreasureFileEntity> pageTreasureFileEntity(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
+        // 1. 设置分页与排序
+        PageUtils.setPageOrderByParams(page, treasureFile.getParams());
+
+        // 2. 设置创建人信息
+        treasureFile.setCreateBy(SecurityUtils.getUserId());
+
+        // 3. 状态转换：如果 status == "5"，表示重复文件，需转换为新的状态码
+        if (StrUtil.equals(treasureFile.getStatus(), "5")) {
+            treasureFile.setStatus(null);
+            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
+        }
+
+        // 4. 执行分页查询
+        Page<TreasureFileEntity> fileEntityPage = this.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile));
+
+        // 5. 数据聚合处理：按 fileId 合并 sheet 数据
+        List<TreasureFileEntity> newRecords = groupFileEntities(fileEntityPage.getRecords());
+
+        // 6. 更新分页记录
+        fileEntityPage.setRecords(newRecords);
+
+        // 7. 设置总条数（保持不变）
+        fileEntityPage.setTotal(page.getTotal());
+
+        return fileEntityPage;
+    }
+    private List<TreasureFileEntity> groupFileEntities(List<TreasureFileEntity> records) {
+        if (CollectionUtil.isEmpty(records)) {
+            return Collections.emptyList();
+        }
+
+        Map<String, List<TreasureFileEntity>> grouped = records.stream()
+                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
+
+        List<TreasureFileEntity> newRecords = new ArrayList<>();
+
+        for (Map.Entry<String, List<TreasureFileEntity>> entry : grouped.entrySet()) {
+            List<TreasureFileEntity> entities = entry.getValue();
+
+            if (entities.size() == 1) {
+                newRecords.add(entities.getFirst());
+            } else {
+                TreasureFileEntity parent = new TreasureFileEntity();
+                BeanUtil.copyProperties(entities.getFirst(), parent);
+                parent.setId(entry.getKey());
+
+                List<TreasureFileEntity> children = entities.stream()
+                        .peek(e -> e.setFileName(e.getSheetName()))
+                        .toList();
+
+                parent.setChildren(children);
+                newRecords.add(parent);
+            }
+        }
+
+        // 按创建时间倒序排列
+        newRecords.sort(Comparator.comparing(TreasureFileEntity::getCreateTime).reversed());
+        return newRecords;
+    }
+
+
+
 
 
 
@@ -102,24 +165,13 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      *
      * @param caseId   专案id
      * @param filePath 路径
-     * @return 恢复结果
      */
     @Override
-    public boolean restoreFile(@Param("caseId") String caseId, String filePath) {
-        return SqlHelper.retBool(baseMapper.restoreFile(caseId, filePath));
+    public void restoreFile(@Param("caseId") String caseId, String filePath) {
+        baseMapper.restoreFile(caseId, filePath);
     }
 
-    /**
-     * 根据专案id物理删除数据*
-     *
-     * @param id       id
-     * @param caseId   专案id
-     * @param createBy createBy
-     */
-    @Override
-    public void deleteFile(String id, @Param("caseId") String caseId, String createBy) {
-        baseMapper.deleteFile(id, caseId, createBy);
-    }
+
 
     @Override
     @SuppressWarnings("unchecked")
@@ -168,40 +220,68 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     @Override
     public Map<String, Long> countFile(String caseId) {
-        // todo 直接使用 sql查询出数量，不要全查后过滤
-        //上传文件数量
-        long uploadNum = this.list().stream().filter(i -> ObjectUtil.isNotNull(i.getCaseId()) && StrUtil.equals(i.getCaseId(),caseId))
-                .map(TreasureFileEntity::getFileId).distinct().count();
+        // 已提取成功状态码
+        String extractionSuccess = TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode();
+        // 文件重复状态码
+        String duplicateFileStatus = TreasureFileStatus1Enum.FILE_DUPLICATE.getCode();
+        String duplicateStatus = TreasureFileStatusEnum.FILE_DUPLICATE.getCode();
 
-        //已提取数量
+        // 1. 查询上传文件数量：case_id == caseId 的所有不同 fileId 数量
+        LambdaQueryWrapper<TreasureFileEntity> uploadWrapper = new LambdaQueryWrapper<>();
+        uploadWrapper.eq(TreasureFileEntity::getCaseId, caseId)
+                .isNotNull(TreasureFileEntity::getCaseId)
+                .ne(TreasureFileEntity::getCaseId, "")
+                .select(TreasureFileEntity::getFileId);
+
+        long uploadNum = this.baseMapper.selectCount(uploadWrapper);
+
+        // 2. 查询重复文件数量：fileStatus 或 status 是重复状态
+        LambdaQueryWrapper<TreasureFileEntity> repeatWrapper = new LambdaQueryWrapper<>();
+        repeatWrapper.eq(TreasureFileEntity::getCaseId, caseId)
+                .and(wrapper -> wrapper
+                        .eq(TreasureFileEntity::getFileStatus, duplicateFileStatus)
+                        .or()
+                        .eq(TreasureFileEntity::getStatus, duplicateStatus))
+                .select(TreasureFileEntity::getFileId);
+
+        long repeatNum = this.baseMapper.selectCount(repeatWrapper);
+
+        // 3. 查询每个 fileId 分组，用于判断是否全部 sheet 都提取成功
+        LambdaQueryWrapper<TreasureFileEntity> extractGroupWrapper = new LambdaQueryWrapper<>();
+        extractGroupWrapper.eq(TreasureFileEntity::getCaseId, caseId)
+                .ne(TreasureFileEntity::getFileStatus, duplicateFileStatus)
+                .groupBy(TreasureFileEntity::getFileId)
+                .select(TreasureFileEntity::getFileId);
+
+        List<TreasureFileEntity> groupedFiles = this.baseMapper.selectList(extractGroupWrapper);
+
         long extractNum = 0;
-        List<String> fileIds = this.list().stream().filter(i -> ObjectUtil.isNotNull(i.getCaseId()) && i.getCaseId().equals(caseId)).map(TreasureFileEntity::getFileId).distinct().collect(Collectors.toList());
-        for (String fileId : fileIds) {
+        for (TreasureFileEntity file : groupedFiles) {
+            String fileId = file.getFileId();
 
-            List<TreasureFileEntity> files = this.list().stream().filter(i->i.getFileId().equals(fileId)).collect(Collectors.toList());
-            boolean flag=true;
-            for (TreasureFileEntity file : files) {
-                if (!file.getStatus().equals(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())||file.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())) {
-                    flag=false;
-                    break;
-                }
-            }
-            if (flag) {
+            LambdaQueryWrapper<TreasureFileEntity> sheetWrapper = new LambdaQueryWrapper<>();
+            sheetWrapper.eq(TreasureFileEntity::getFileId, fileId)
+                    .eq(TreasureFileEntity::getCaseId, caseId);
+
+            List<TreasureFileEntity> sheets = this.baseMapper.selectList(sheetWrapper);
+
+            boolean allExtracted = sheets.stream().allMatch(sheet ->
+                    extractionSuccess.equals(sheet.getStatus()) &&
+                            !duplicateFileStatus.equals(sheet.getFileStatus())
+            );
+
+            if (allExtracted) {
                 extractNum++;
             }
         }
-        //上传文件数量
-        long repeatNum = this.list().stream().filter(i->ObjectUtil.isNotNull(i.getCaseId())&&StrUtil.equals(i.getCaseId(),caseId))
-                .filter(i->i.getFileStatus().equals(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())||i.getStatus().equals(TreasureFileStatusEnum.FILE_DUPLICATE.getCode()))
-                .distinct().count();
 
+        // 4. 返回结果
         Map<String, Long> resultMap = new HashMap<>(8);
         resultMap.put("uploadNum", uploadNum);
         resultMap.put("extractNum", extractNum);
-        resultMap.put("repeatNum",repeatNum);
+        resultMap.put("repeatNum", repeatNum);
         return resultMap;
     }
-
     /**
      * 异步提取数据*
      *
@@ -722,52 +802,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             }
         }
         return treasureFileEntities;
-    }
-
-    @Override
-    public Page<TreasureFileEntity> pageTreasureFileEntity(Page<TreasureFileEntity> page,TreasureFileEntity treasureFile) {
-        PageUtils.setPageOrderByParams(page, treasureFile.getParams());
-        treasureFile.setCreateBy(SecurityUtils.getUserId());
-
-        //当源文件数据重复时status，进行status的转换 todo 5是什么意识 为什么没有放到常量中
-        if (StrUtil.equals(treasureFile.getStatus(),"5")){
-            treasureFile= treasureFile.setStatus(null).
-                    setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
-        }
-
-        Page<TreasureFileEntity> fileEntityPage = this.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile));
-
-        // 嵌套表格（分页以子表为基础）
-        List<TreasureFileEntity> records = fileEntityPage.getRecords();
-        Set<String> fileIds = records.stream().map(i -> i.getFileId()).collect(Collectors.toSet());
-        List<TreasureFileEntity> newRecords = new ArrayList<>();
-        for (String fileId : fileIds) {
-            List<TreasureFileEntity> fileEntities = records.stream().filter(i -> i.getFileId().equals(fileId)).collect(Collectors.toList());
-            if (fileEntities.size()==1){
-                // 一个sheet
-                newRecords.add(fileEntities.get(0));
-            }else{
-                TreasureFileEntity entity = new TreasureFileEntity();
-                BeanUtil.copyProperties(fileEntities.get(0),entity);
-                entity.setId(fileId);
-                //Integer flag = 0;
-                //children
-                List<TreasureFileEntity> children = new ArrayList<>();
-                for (TreasureFileEntity fileEntity : fileEntities) {
-
-                    fileEntity.setFileName(fileEntity.getSheetName());
-                    children.add(fileEntity);
-                }
-                entity.setChildren(children);
-                newRecords.add(entity);
-            }
-        }
-        // 对newRecords按createTime倒序
-//        newRecords.sort(Comparator.comparing(TreasureFileEntity::getCreateTime).reversed());
-        fileEntityPage.setRecords(newRecords);
-        //设置total
-        fileEntityPage.setTotal(page.getTotal());
-        return fileEntityPage;
     }
 
     public Boolean changeTreasureFileEntityStatus(String fileId){

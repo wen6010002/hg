@@ -88,6 +88,9 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
 
+
+    void exportExcel(TransactionJointVO vo);
+
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 
 
@@ -444,5 +447,5 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
 
 
-    Boolean exportExcel(TransactionJointVO vo);
+
 }

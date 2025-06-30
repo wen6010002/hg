@@ -8,7 +8,6 @@ import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.framework.security.service.SysLoginService;
 import cn.szhg.tduck.framework.security.service.SysPermissionService;
 import cn.szhg.tduck.framework.security.service.TokenService;
-import cn.szhg.tduck.system.constant.enums.AcheNameEnum;
 import cn.szhg.tduck.system.entity.SysMenuEntity;
 import cn.szhg.tduck.system.request.LoginRequest;
 import cn.szhg.tduck.system.service.SysMenuService;
@@ -18,9 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,8 +38,8 @@ public class SysLoginController {
     private final SysPermissionService permissionService;
     private final TokenService tokenService;
 
-    @Qualifier("redisTemplate")
-    private RedisTemplate redisTemplate;
+//    @Qualifier("redisTemplate")
+//    private RedisTemplate redisTemplate;
 
     /**
      * 登录方法
@@ -73,26 +69,26 @@ public class SysLoginController {
 
     }
 
-    /**
-     * 通过redisToken登录
-     *
-     * @param token 智慧纪检token
-     * @return 结果
-     */
-    @Operation(summary = "通过redisToken登录")
-    @GetMapping("/authLoginByRedisToken")
-    public Result<?> authLoginByRedisToken(@RequestParam String token) {
-        System.out.println("redisToken登录开始");
-        String isLogin = "isLogin";
-        if (!redisTemplate.opsForHash().hasKey(token, isLogin)) {
-            return Result.failed("用户门户未登录");
-        }
-        String username = (String) redisTemplate.opsForValue().get(AcheNameEnum.TOKEN.getAcheName() + token);
-        // 生成token
-        String resultToken = loginService.loginByUsername(username);
-
-        return Result.success(resultToken);
-    }
+//    /**
+//     * 通过redisToken登录
+//     *
+//     * @param token 智慧纪检token
+//     * @return 结果
+//     */
+//    @Operation(summary = "通过redisToken登录")
+//    @GetMapping("/authLoginByRedisToken")
+//    public Result<?> authLoginByRedisToken(@RequestParam String token) {
+//        System.out.println("redisToken登录开始");
+//        String isLogin = "isLogin";
+//        if (!redisTemplate.opsForHash().hasKey(token, isLogin)) {
+//            return Result.failed("用户门户未登录");
+//        }
+//        String username = (String) redisTemplate.opsForValue().get(AcheNameEnum.TOKEN.getAcheName() + token);
+//        // 生成token
+//        String resultToken = loginService.loginByUsername(username);
+//
+//        return Result.success(resultToken);
+//    }
 
     /**
      * 获取用户信息

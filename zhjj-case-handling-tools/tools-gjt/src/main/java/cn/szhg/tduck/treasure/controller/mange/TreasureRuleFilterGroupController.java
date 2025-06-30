@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.controller;
+package cn.szhg.tduck.treasure.controller.mange;
 
 
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
@@ -39,9 +39,9 @@ public class TreasureRuleFilterGroupController {
 
     /**
      * 查询关纪通 -过滤规则组列表
-     * @param page
-     * @param treasureRuleGroupEntity
-     * @return
+     * @param page 分页参数
+     * @param treasureRuleGroupEntity 查询参数
+     * @return  Result
      */
 
     @Operation(summary = "分页查询")
@@ -88,7 +88,7 @@ public class TreasureRuleFilterGroupController {
     }
 
     /**
-     * 修改关纪通-过滤规则组管理
+     * 修改关纪通-过滤规则组管理 todo 改成文字匹配而不是sql屏蔽
      */
     @Operation(summary = "修改关纪通-过滤规则组管理")
     @Log(title = "关纪通-过滤规则组管理", businessType = BusinessType.UPDATE)

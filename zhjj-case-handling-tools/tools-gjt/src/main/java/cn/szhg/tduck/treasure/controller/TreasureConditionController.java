@@ -51,14 +51,21 @@ public class TreasureConditionController {
     }
 
     /**
-     * 查询关纪通列表
+     * 查询关纪通列表 todo
      */
     @Operation(summary = "查询关纪通列表")
     @GetMapping("/list/{id}")
     public Result<?> list(@PathVariable("id") String id) {
-        List<TreasureConditionEntity> list = treasureConditionService.lambdaQuery().eq(TreasureConditionEntity::getGroupId, id).list();
-        //过滤掉状态为禁用的
-        list=list.stream().filter(item->item.getOptionStatus().equals("0")).sorted(Comparator.comparingInt(TreasureConditionEntity::getOptionSort)).collect(Collectors.toList());
+//        List<TreasureConditionEntity> list = treasureConditionService.lambdaQuery().eq(TreasureConditionEntity::getGroupId, id).list();
+//        //过滤掉状态为禁用的
+//        list=list.stream().filter(item->item.getOptionStatus().equals("0")).sorted(Comparator.comparingInt(TreasureConditionEntity::getOptionSort)).collect(Collectors.toList());
+//
+        List<TreasureConditionEntity> list = treasureConditionService.lambdaQuery()
+                .eq(TreasureConditionEntity::getGroupId, id)
+                .eq(TreasureConditionEntity::getOptionStatus, "0") // 数据库层面过滤
+                .orderByAsc(TreasureConditionEntity::getOptionSort) // 数据库层面排序
+                .list();
+
         return Result.success(list);
     }
     /**

@@ -8,6 +8,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+
 /**
  * 数据宝典-专案对象 treasure_case
  *
@@ -21,6 +23,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = false)
 public class TreasureCaseEntity extends TreasureBaseEntity<TreasureCaseEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

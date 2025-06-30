@@ -27,7 +27,11 @@ public interface CacheConstants {
      */
     String REDIS_TOPIC_NAME = "redis:topic";
 
-
+    /**
+     * 是否开启全局过滤规则
+     */
+    String GLOBAL_CONDITIONS = "global:conditions";
+    String GLOBAL_CONDITIONS_FLAG = "global:conditions";
 
     /**
      * 共同交易对手列表

@@ -3,6 +3,7 @@ package cn.szhg.tduck.treasure.entity.dataAnalysis;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.entity.TreasureBaseEntity;
 import cn.szhg.tduck.common.util.LocalDateTimeDeserializer1;
 import cn.szhg.tduck.common.util.LocalDateTimeSerializer1;
@@ -480,7 +481,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     public void buildGroupName() {
         String name = this.name;
         String counterParty = this.tradingCounterpartyName;
-        if (name != null && counterParty != null && !(name.isEmpty() || counterParty.isEmpty())){
+        if (name != null && counterParty != null && !(name.isEmpty() || counterParty.isEmpty()) && !StrUtil.equals(name, counterParty)){
             String[] chineseArray = {name, counterParty};
             Collator collator = Collator.getInstance(Locale.CHINA);
             Arrays.sort(chineseArray, collator::compare);

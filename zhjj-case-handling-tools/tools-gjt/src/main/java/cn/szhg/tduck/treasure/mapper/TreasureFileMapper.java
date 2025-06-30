@@ -27,15 +27,15 @@ public interface TreasureFileMapper extends BaseMapper<TreasureFileEntity> {
      */
     int restoreFile(@Param("caseId") String caseId, @Param("filePath") String filePath);
 
-    /**
-     * 根据专案id物理删除数据*
-     *
-     * @param id       id
-     * @param caseId   专案id
-     * @param createBy createBy
-     * @return 删除结果
-     */
-    int deleteFile(@Param("id") String id, @Param("caseId") String caseId, @Param("createBy") String createBy);
+//    /**
+//     * 根据专案id物理删除数据*
+//     *
+//     * @param id       id
+//     * @param caseId   专案id
+//     * @param createBy createBy
+//     * @return 删除结果
+//     */
+//    int deleteFile(@Param("id") String id, @Param("caseId") String caseId, @Param("createBy") String createBy);
 
 
 }

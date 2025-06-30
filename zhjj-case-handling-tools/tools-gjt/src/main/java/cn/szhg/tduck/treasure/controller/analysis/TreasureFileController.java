@@ -1,8 +1,7 @@
-package cn.szhg.tduck.treasure.controller;
+package cn.szhg.tduck.treasure.controller.analysis;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.entity.BaseEntity;
@@ -10,34 +9,32 @@ import cn.szhg.tduck.common.util.*;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
-import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
-import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
-import cn.szhg.tduck.treasure.listener.RepeatListener;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.vo.ExcelHeadVo;
 import cn.szhg.tduck.treasure.vo.ModelVo;
 import cn.szhg.tduck.treasure.vo.PageVo;
-import cn.szhg.tduck.treasure.vo.RepeatVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.initialization.qual.Initialized;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,11 +42,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
-
-import static com.baomidou.mybatisplus.extension.toolkit.Db.updateById;
 
 
 /**
@@ -74,17 +67,12 @@ public class TreasureFileController {
     private final TreasureRuleTransformService treasureRuleTransformService;
 
 
-
-
-
-
-
     /**
      * 查询数据宝典文件列表  (需要caseId)
      */
     @Operation(summary = "查询数据宝典文件列表  (需要caseId)")
     @GetMapping("/page")
-    public Result<?> queryPage(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
+    public Result<?> queryPage(Page<TreasureFileEntity> page,TreasureFileEntity treasureFile) {
         return Result.success(treasureFileService.pageTreasureFileEntity(page, treasureFile));
     }
 
@@ -119,13 +107,8 @@ public class TreasureFileController {
     @Operation(summary = "【物理重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
     @GetMapping("/clear/delete/{caseId}")
     public Result<?> clearDelete(@PathVariable("caseId") String caseId) {
-        // todo 清空文件 直接使用caseId进行清除
-        //清空上传文件列表
-        List<TreasureFileEntity> treasureFileEntities = treasureFileService.lambdaQuery().eq(TreasureFileEntity::getCaseId, caseId).list();
-        for (TreasureFileEntity treasureFileEntity : treasureFileEntities) {
-            treasureFileService.removeById(treasureFileEntity.getId());
-            //treasureFileService.deleteFile(null, caseId, SecurityUtils.getUserId());
-        }
+        LambdaQueryWrapper<TreasureFileEntity>  wrappers = new LambdaQueryWrapper<TreasureFileEntity>().eq(TreasureFileEntity::getCaseId,caseId);
+        treasureFileService.remove(wrappers);
         return Result.success(transactionInfoService.deleteTransactionByCaseId(caseId));
     }
 
@@ -182,7 +165,6 @@ public class TreasureFileController {
      * @return url
      */
     @Operation(summary = "数据批量上传")
-    @SuppressWarnings("unchecked")
     @PostMapping("/batch/add")
     public Result<?> batchAdd(@Validated(AddGroup.class) @RequestBody List<TreasureFileEntity> fileList)  {
         if( !(!fileList.isEmpty() && StrUtil.isNotBlank(fileList.getFirst().getCaseId()))) {
@@ -198,96 +180,54 @@ public class TreasureFileController {
      */
     @Operation(summary = "获取数据重复文件")
     @GetMapping("/getRepeat")
-    public Result<?> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile){
-
-
+    public Result<?> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
         PageUtils.setPageOrderByParams(page, treasureFile.getParams());
-
         treasureFile.setCreateBy(SecurityUtils.getUserId());
-        LambdaQueryWrapper<TreasureFileEntity> queryWrapper=new LambdaQueryWrapper<>();
+
+        // 构建查询条件
+        LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
         queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getStatus()), TreasureFileEntity::getStatus, treasureFile.getStatus());
         queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus());
-        List<TreasureFileEntity> records = treasureFileService.list(queryWrapper).stream()
-                .filter(i ->
-                        StrUtil.equals(i.getStatus(), TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                                || StrUtil.equals(i.getFileStatus(), TreasureFileStatus1Enum.FILE_DUPLICATE.getCode()))
-                .toList();
 
-        Set<String> fileIds = records.stream().map(TreasureFileEntity::getFileId).collect(Collectors.toSet());
+        // 只查询重复文件（status 或 fileStatus 为 FILE_DUPLICATE）
+        queryWrapper.and(wrapper -> wrapper
+                .eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+                .or()
+                .eq(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())
+        );
+
+        // 查询当前页数据（数据库分页）
+        Page<TreasureFileEntity> filePage = treasureFileService.page(page, queryWrapper);
+
+        // 聚合相同 fileId 的数据，构建父子结构
+        Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
+                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
+
         List<TreasureFileEntity> newRecords = new ArrayList<>();
-        for (String fileId : fileIds) {
-            List<TreasureFileEntity> fileEntities = records.stream().filter(i -> i.getFileId().equals(fileId)).toList();
-            TreasureFileEntity entity = new TreasureFileEntity();
-            BeanUtil.copyProperties(fileEntities.getFirst(),entity);
-            entity.setId(fileId);
-            //children
-            List<TreasureFileEntity> children = new ArrayList<>();
-            for (TreasureFileEntity fileEntity : fileEntities) {
-                fileEntity.setFileName(fileEntity.getSheetName());
-                children.add(fileEntity);
+
+        for (Map.Entry<String, List<TreasureFileEntity>> entry : groupedMap.entrySet()) {
+            List<TreasureFileEntity> entities = entry.getValue();
+            if (!entities.isEmpty()) {
+                TreasureFileEntity parent = new TreasureFileEntity();
+                BeanUtil.copyProperties(entities.get(0), parent);
+                parent.setId(entry.getKey());
+
+                List<TreasureFileEntity> children = entities.stream()
+                        .peek(e -> e.setFileName(e.getSheetName()))
+                        .toList();
+
+                parent.setChildren(children);
+                newRecords.add(parent);
             }
-            entity.setChildren(children);
-            newRecords.add(entity);
-
         }
 
-        //防止越界问题
-        if (page.getCurrent()<=0){
-            page.setCurrent(1);
-        }
-        int total=newRecords.size();
-        Long startIndex=(page.getCurrent()-1)*page.getTotal();
-        if (startIndex>=total){
-            return Result.success(new PageVo<>(total, Collections.emptyList()));
-        }
-        newRecords = newRecords.stream().skip(startIndex).limit(page.getSize()).collect(Collectors.toList());
-        PageVo<TreasureFileEntity> pageVo = new PageVo<>(total, newRecords);
+        // 返回分页结果
+        PageVo<TreasureFileEntity> pageVo = new PageVo<>((int) filePage.getTotal(), newRecords);
         return Result.success(pageVo);
-
     }
 
-//
-//    /**
-//     * 获取源文件数据重复
-//     */
-//    @Operation(summary = "获取源文件数据重复")
-//    @GetMapping("/repeat")
-//    @SuppressWarnings("unchecked")
-//    public Result<?> repeat(
-//            @RequestParam("fileId") String fileId,
-//            @RequestParam("size") Integer size,
-//            @RequestParam("current") Integer current,
-//            TreasureTransactionEntity treasureTransaction) {
-//        //从缓存中获取重复的文件数据
-//        List<RepeatVo> repeatVoList = (List<RepeatVo>) caffeineUtils.get("file"+fileId);
-//
-//        if (ObjectUtil.isNull(repeatVoList)){
-//            return Result.failed("重启后重复数据已被清空！");
-//        }
-//
-//        //按照条件过滤
-//        repeatVoList = repeatVoList.stream()
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getFeedbackUnit())&&ObjectUtil.isNotNull(treasureTransaction.getFeedbackUnit())&&repeatVo.getFeedbackUnit().contains(treasureTransaction.getFeedbackUnit()))||ObjectUtil.isNull(treasureTransaction.getFeedbackUnit()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getName())&&ObjectUtil.isNotNull(treasureTransaction.getName())&&repeatVo.getName().contains(treasureTransaction.getName()))||ObjectUtil.isNull(treasureTransaction.getName()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getAmount())&&ObjectUtil.isNotNull(treasureTransaction.getAmount())&&repeatVo.getAmount().compareTo(treasureTransaction.getAmount())>0)||ObjectUtil.isNull(treasureTransaction.getAmount()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getBalance())&&ObjectUtil.isNotNull(treasureTransaction.getBalance())&&repeatVo.getBalance().compareTo(treasureTransaction.getBalance())>0)||ObjectUtil.isNull(treasureTransaction.getBalance()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getBorrowFlag())&&ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag())&&repeatVo.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))||ObjectUtil.isNull(treasureTransaction.getBorrowFlag()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getTradingTime())&&ObjectUtil.isNotNull(treasureTransaction.getTradingTime())&&repeatVo.getTradingTime().toLocalDate().isEqual(treasureTransaction.getTradingTime().toLocalDate()))||ObjectUtil.isNull(treasureTransaction.getTradingTime()))
-//                .collect(Collectors.toList());
-//        //防止越界问题
-//        if (current<=0){
-//            current=1;
-//        }
-//        int total=repeatVoList.size();
-//        Integer startIndex=(current-1)*size;
-//        if (startIndex>=total){
-//            return Result.success(new PageVo<>(total, Collections.emptyList()));
-//        }
-//        repeatVoList = repeatVoList.stream().skip(startIndex).limit(size).collect(Collectors.toList());
-//        PageVo<RepeatVo> pageVo = new PageVo<>(total, repeatVoList);
-//        return Result.success(pageVo);
-//    }
+
 
 
 
@@ -414,12 +354,13 @@ public class TreasureFileController {
      */
     @Operation(summary = "查询匹配度")
     @GetMapping("/match/{fileId}")
+    @SuppressWarnings("unchecked")
     public Result<?> match(@PathVariable("fileId") String fileId) {
         // 直接从本地缓存中获取当前表头信息
         Set<String> excelHead1= (Set<String>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
         List<String> excelHead=new ArrayList<>();
         if (ObjectUtil.isNotNull(excelHead1)){
-            excelHead = excelHead1.stream().collect(Collectors.toList());
+            excelHead = new ArrayList<>(excelHead1);
         }
         //获取全部的规则模板
         return Result.success(treasureFileService.getMatch(excelHead));
@@ -429,62 +370,6 @@ public class TreasureFileController {
 
 
 
-
-    //
-//
-//    /**
-//     * 保留新数据--当前file内的数据重复 todo
-//     */
-//    @Operation(summary = "保留新数据--当前file内的数据重复")
-//    @GetMapping("/retain/{ids}")
-//    public Result<?> retain(@PathVariable("ids") List<String> ids) {
-//        treasureFileService.retain(ids);
-//        return Result.success();
-//
-//    }
-//    /**
-//     * 合并去重--当前file内的数据重复
-//     */
-//    @Operation(summary = "并去重--当前file内的数据重复")
-//    @GetMapping("/contrast/{ids}")
-//    public Result<?> contrast(@PathVariable("ids") List<String> ids) {
-//        //去重
-//        treasureFileService.deleteAndMerge(ids);
-//        return Result.success();
-//
-//    }
-
-
-//    /**
-//     *
-//     * 保留新数据--当前file跟数据库之间的数据重复
-//     */
-//    @Operation(summary = "保留新数据--当前file跟数据库之间的数据重复")
-//    @GetMapping("/keepNew")
-//    public Result<?> keepNew(@RequestParam("fileId") String fileId,@RequestParam("ids") List<String> ids) {
-//        treasureFileService.keepNew(fileId,ids);
-//        return Result.success();
-//
-//    }
-
-
-
-
-
-
-
-
-//    /**
-//     *
-//     * 全部保留新数据--当前file内的数据重复 todo
-//     */
-//    @Operation(summary = "保留新数据--当前file内的数据重复")
-//    @GetMapping("/allRetain/{fileId}")
-//    public Result<?> allRetain(@PathVariable("fileId") String fileId) {
-//        treasureFileService.allRetain(fileId);
-//        return Result.success();
-//
-//    }
 
 
 
@@ -534,6 +419,7 @@ public class TreasureFileController {
     @Operation(summary = "修改数据宝典文件")
     @Log(title = "数据宝典-文件管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
+
     public Result<Boolean> update(@RequestBody TreasureFileEntity treasureFile) {
         return Result.success(treasureFileService.updateById(treasureFile));
     }
@@ -589,92 +475,92 @@ public class TreasureFileController {
         return Result.success(uuid);
     }
 */
-
-    /**
-     * 【重置】把文件状态恢复成 status=0;transformStatus=0
-     *
-     * @param ids 主键串
-     */
-    @Operation(summary = "【重置】把文件状态恢复成 status=0;transformStatus=0")
-    @PostMapping("/reset/{ids}")
-    public Result<?> resetData(@PathVariable("ids") List<String> ids) {
-        if (CollectionUtil.isEmpty(ids)) {
-            return Result.failed("没有数据可重置");
-        }
-        boolean result = treasureFileService.update(new TreasureFileEntity() {{
-            setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode());
-            setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
-            setRemarks("无");
-        }}, Wrappers.<TreasureFileEntity>lambdaQuery().in(TreasureFileEntity::getId, ids));
-        return Result.success(result);
-    }
-
-
-    /**
-     * 【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)
-     */
-    @Operation(summary = "【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
-    @GetMapping("/clear/soft/{caseId}")
-    public Result<?> clearSoft(@PathVariable("caseId") String caseId) {
-        return Result.success(transactionInfoService.remove(Wrappers.<TreasureTransactionEntity>lambdaQuery()
-                .eq(ObjectUtil.isNotNull(caseId), TreasureTransactionEntity::getCaseId, caseId)
-        ));
-    }
-
-
-
-
-
-
-
-    @Operation(summary = "获取所有模板信息")
-    @GetMapping("/model")
-    public Result<?> getModel() {
-        // id 和 名称
-        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(TreasureRuleTransformEntity::getId, TreasureRuleTransformEntity::getName);
-        List<TreasureRuleTransformEntity> list = treasureRuleTransformService.list(wrapper);
-        List<ModelVo> modelVos = list.stream().map(i -> {
-            ModelVo modelVo = new ModelVo();
-            modelVo.setValue(i.getName());
-            modelVo.setId(i.getId());
-            return modelVo;
-        }).collect(Collectors.toList());
-        return Result.success(modelVos);
-    }
-
-
-
-    @Operation(summary = "获取模板表头信息")
-    @GetMapping("/model/head")
-    public Result<?> getModelHead(@RequestParam("fileId") String fileId,@RequestParam("templateId") String templateId) {
-        // 获取模板表头
-        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(TreasureRuleTransformEntity::getRule).eq(TreasureRuleTransformEntity::getId, templateId);
-        TreasureRuleTransformEntity treasureRuleTransformEntity = treasureRuleTransformService.getOne(wrapper);
-        Map<String, String> ruleDict = treasureRuleTransformEntity.getRuleDict();
-        List<String> modelHead=new ArrayList<>();
-        //规则表头
-        for (String value : ruleDict.values()) {
-            if (value.contains(";")){
-                String[] values = value.split(";");
-                modelHead.addAll(Arrays.asList(values));
-            }else {
-                modelHead.add(value);
-            }
-        }
-        // 直接从本地缓存中获取当前表头信息
-        Set<String> excelHead1= (Set<String>) caffeineUtils.get("head"+fileId);
-        List<String> excelHead=new ArrayList<>();
-        if (ObjectUtil.isNotNull(excelHead1)){
-            excelHead = excelHead1.stream().collect(Collectors.toList());
-        }
-        ExcelHeadVo excelHeadVo = new ExcelHeadVo();
-        excelHeadVo.setExcelHead(excelHead);
-        excelHeadVo.setModelHead(modelHead);
-        return Result.success(excelHeadVo);
-    }
-
+//--------------------------------1111111111111111111111111111111111111111111111111111111111111111
+//    /**
+//     * 【重置】把文件状态恢复成 status=0;transformStatus=0
+//     *
+//     * @param ids 主键串
+//     */
+//    @Operation(summary = "【重置】把文件状态恢复成 status=0;transformStatus=0")
+//    @PostMapping("/reset/{ids}")
+//    public Result<?> resetData(@PathVariable("ids") List<String> ids) {
+//        if (CollectionUtil.isEmpty(ids)) {
+//            return Result.failed("没有数据可重置");
+//        }
+//        boolean result = treasureFileService.update(new TreasureFileEntity() {{
+//            setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode());
+//            setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
+//            setRemarks("无");
+//        }}, Wrappers.<TreasureFileEntity>lambdaQuery().in(TreasureFileEntity::getId, ids));
+//        return Result.success(result);
+//    }
+//
+//
+//    /**
+//     * 【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)
+//     */
+//    @Operation(summary = "【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
+//    @GetMapping("/clear/soft/{caseId}")
+//    public Result<?> clearSoft(@PathVariable("caseId") String caseId) {
+//        return Result.success(transactionInfoService.remove(Wrappers.<TreasureTransactionEntity>lambdaQuery()
+//                .eq(ObjectUtil.isNotNull(caseId), TreasureTransactionEntity::getCaseId, caseId)
+//        ));
+//    }
+//
+//
+//
+//
+//
+//
+//
+//    @Operation(summary = "获取所有模板信息")
+//    @GetMapping("/model")
+//    public Result<?> getModel() {
+//        // id 和 名称
+//        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.select(TreasureRuleTransformEntity::getId, TreasureRuleTransformEntity::getName);
+//        List<TreasureRuleTransformEntity> list = treasureRuleTransformService.list(wrapper);
+//        List<ModelVo> modelVos = list.stream().map(i -> {
+//            ModelVo modelVo = new ModelVo();
+//            modelVo.setValue(i.getName());
+//            modelVo.setId(i.getId());
+//            return modelVo;
+//        }).collect(Collectors.toList());
+//        return Result.success(modelVos);
+//    }
+//
+//
+//
+//    @Operation(summary = "获取模板表头信息")
+//    @GetMapping("/model/head")
+//    public Result<?> getModelHead(@RequestParam("fileId") String fileId,@RequestParam("templateId") String templateId) {
+//        // 获取模板表头
+//        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.select(TreasureRuleTransformEntity::getRule).eq(TreasureRuleTransformEntity::getId, templateId);
+//        TreasureRuleTransformEntity treasureRuleTransformEntity = treasureRuleTransformService.getOne(wrapper);
+//        Map<String, String> ruleDict = treasureRuleTransformEntity.getRuleDict();
+//        List<String> modelHead=new ArrayList<>();
+//        //规则表头
+//        for (String value : ruleDict.values()) {
+//            if (value.contains(";")){
+//                String[] values = value.split(";");
+//                modelHead.addAll(Arrays.asList(values));
+//            }else {
+//                modelHead.add(value);
+//            }
+//        }
+//        // 直接从本地缓存中获取当前表头信息
+//        Set<String> excelHead1= (Set<String>) caffeineUtils.get("head"+fileId);
+//        List<String> excelHead=new ArrayList<>();
+//        if (ObjectUtil.isNotNull(excelHead1)){
+//            excelHead = excelHead1.stream().collect(Collectors.toList());
+//        }
+//        ExcelHeadVo excelHeadVo = new ExcelHeadVo();
+//        excelHeadVo.setExcelHead(excelHead);
+//        excelHeadVo.setModelHead(modelHead);
+//        return Result.success(excelHeadVo);
+//    }
+//
 
 
 

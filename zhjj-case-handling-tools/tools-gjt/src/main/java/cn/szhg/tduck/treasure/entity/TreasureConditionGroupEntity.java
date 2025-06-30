@@ -2,6 +2,7 @@ package cn.szhg.tduck.treasure.entity;
 
 
 import cn.szhg.tduck.common.entity.TreasureBaseEntity;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -9,6 +10,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Schema(description = "关纪通-条件对象分组")
 @Data
@@ -61,6 +64,12 @@ public class TreasureConditionGroupEntity extends TreasureBaseEntity<TreasureCon
     private Integer dictSort;
 
 
+    /**
+     * 排序参数
+     */
 
+    @Schema(description = "排序参数")
+    @TableField(exist = false)
+    private List<TreasureConditionEntity> children;
 
 }

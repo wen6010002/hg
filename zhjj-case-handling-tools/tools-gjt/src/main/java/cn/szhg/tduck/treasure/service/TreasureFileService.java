@@ -2,7 +2,6 @@ package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
-import cn.szhg.tduck.treasure.vo.RepeatVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,7 +10,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * 数据宝典文件Service接口
@@ -27,15 +25,14 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      *
      * @param caseId   专案id
      * @param filePath 路径
-     * @return 恢复结果
      */
-    boolean restoreFile(String caseId, String filePath);
+    void restoreFile(String caseId, String filePath);
 
 
     /**
      *
-     * @param caseId
-     * @param ids
+     * @param caseId 专案id
+     * @param ids 文件id
      */
     Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr);
 
@@ -44,38 +41,25 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
 
     /**
      *
-     * @param fileId
-     * @param caseId
+     * @param fileId 文件id
+     * @param caseId 专案id
      */
     Boolean allKeepNew(String fileId,String caseId);
 
     /**
      *
-     * @param fileId
-     * @param caseId
+     * @param fileId 文件id
+     * @param caseId 专案id
      * @return Boolean
      */
     Boolean allMerge(String fileId,String caseId);
 
-//    /**
-//     *
-//     * @param  fileId
-//     */
-//
-//    Boolean allDeleteAndMerge(String fileId);
 
-
-//    /**
-//     *
-//     * @param fileId
-//     */
-//
-//    void allRetain(String fileId);
 
     /**
      * 获取与当前表头匹配度最高的规则
-     * @param excelHead
-     * @return
+     * @param excelHead 表头
+     * @return 规则id
      */
 
     String getMatch(List<String> excelHead);
@@ -93,17 +77,6 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      */
 
     Page<TreasureFileEntity> pageTreasureFileEntity(Page<TreasureFileEntity> page,TreasureFileEntity treasureFile);
-
-
-
-    /**
-     * 根据专案id物理删除数据*
-     *
-     * @param id       id
-     * @param caseId   专案id
-     * @param createBy createBy
-     */
-    void deleteFile(String id, String caseId, String createBy);
 
 
     /**

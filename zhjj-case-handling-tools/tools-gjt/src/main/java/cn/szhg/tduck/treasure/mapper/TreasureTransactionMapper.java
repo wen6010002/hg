@@ -509,7 +509,8 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
             @Param("page") Page<TreasureTransactionEntity> page,
             @Param("entity")TransactionJointVO vo,
             @Param("globalWrapper") String globalWrapper,
-            @Param("shieldWrapper") String shieldWrapper);
+            @Param("shieldWrapper") String shieldWrapper,
+            @Param("globalFlag") Boolean globalFlag);
 
     /*----------------------------------------------------现金存储------------------------------------------------------------------------*/
 

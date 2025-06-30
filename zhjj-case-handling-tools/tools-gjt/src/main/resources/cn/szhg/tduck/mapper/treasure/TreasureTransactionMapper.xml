@@ -2185,6 +2185,7 @@
                 treasure_transaction.transaction_proxy_name,
                 treasure_transaction.company_name,
                 treasure_transaction.borrow_flag,
+                treasure_transaction.group_name,
                 treasure_relation.relation as relation
         from treasure_transaction left join treasure_relation on treasure_relation.group_name = treasure_relation.group_name
         WHERE
@@ -2195,23 +2196,23 @@
         <if test="entity.caseId != null and entity.caseId != ''">
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
-        <if test="entity.tradingTimeSlotStart != null  ">
+        <if test="entity.tradingTimeSlotStart != null and globalFlag">
             AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
         </if>
-        <if test="entity.tradingTimeSlotEnd != null  ">
+        <if test="entity.tradingTimeSlotEnd != null  and globalFlag">
             AND treasure_transaction.trading_time &lt;= #{entity.tradingTimeSlotEnd}
         </if>
 
-        <if test="entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != ''">
+        <if test="entity.tradingCounterpartyCount != null and entity.tradingCounterpartyCount != '' and globalFlag">
             AND treasure_transaction.trading_counterparty_count = #{entity.tradingCounterpartyCount}
         </if>
-        <if test="entity.currentCount != null and entity.currentCount !='' ">
+        <if test="entity.currentCount != null and entity.currentCount !='' and globalFlag">
             AND treasure_transaction.current_count = #{entity.currentCount}
         </if>
-        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
+        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  and globalFlag">
             AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
         </if>
-        <if test="entity.name != null and entity.name != '' and entity.name2 != null and entity.name2 != ''">
+        <if test="entity.name != null and entity.name != '' and entity.name2 != null and entity.name2 != '' and globalFlag">
             AND (treasure_transaction.`name` like concat('%',#{entity.name},'%') OR treasure_transaction.`name`  like concat('%',#{entity.name2},'%') )
         </if>
 
