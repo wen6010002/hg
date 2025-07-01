@@ -131,6 +131,61 @@
         from treasure_transaction
     </sql>
     <!--    自定义分页查询数据宝典-->
+<!--    <select id="pageQueryCustom" parameterType="map" resultMap="TransactionInfoResult">-->
+<!--        SELECT t2.*-->
+<!--        FROM treasure_transaction t2-->
+<!--        INNER JOIN (-->
+<!--        SELECT treasure_transaction.id-->
+<!--        FROM treasure_transaction-->
+<!--        LEFT JOIN treasure_relation r-->
+<!--        ON treasure_transaction.group_name = r.group_name-->
+<!--        AND r.del_flag = '0'-->
+<!--        AND r.group_name IS NOT NULL-->
+
+<!--        WHERE treasure_transaction.del_flag = '0'-->
+
+<!--        &lt;!&ndash; 动态条件 &ndash;&gt;-->
+<!--        <if test="entity != null">-->
+<!--            <if test="entity.caseId != null and entity.caseId != ''">-->
+<!--                AND treasure_transaction.case_id = #{entity.caseId}-->
+<!--            </if>-->
+<!--            <if test="entity.name != null">-->
+<!--                AND treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%')-->
+<!--            </if>-->
+<!--            <if test="entity.tradingCounterpartyName != null">-->
+<!--                AND treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.tradingCounterpartyName}, '%')-->
+<!--            </if>-->
+<!--            <if test="entity.borrowFlag != null">-->
+<!--                AND treasure_transaction.borrow_flag LIKE CONCAT('%', #{entity.borrowFlag}, '%')-->
+<!--            </if>-->
+<!--            <if test="entity.currencyType != null">-->
+<!--                AND treasure_transaction.currency_type LIKE CONCAT('%', #{entity.currencyType}, '%')-->
+<!--            </if>-->
+<!--            <if test="entity.amount != null">-->
+<!--                AND treasure_transaction.amount = #{entity.amount}-->
+<!--            </if>-->
+<!--            <if test="entity.importantDate != null">-->
+<!--                AND treasure_transaction.important_date LIKE CONCAT('%', #{entity.importantDate}, '%')-->
+<!--            </if>-->
+<!--        </if>-->
+
+<!--        &lt;!&ndash; 外部拼接的条件 &ndash;&gt;-->
+<!--        <if test="customWrapper != null and customWrapper != ''">-->
+<!--            AND ${customWrapper}-->
+<!--        </if>-->
+<!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
+<!--            AND (0 ${shieldWrapper})-->
+<!--        </if>-->
+<!--        <if test="jointWrapper != null and jointWrapper != ''">-->
+<!--            AND (0 ${jointWrapper})-->
+<!--        </if>-->
+
+<!--        ORDER BY treasure_transaction.id-->
+<!--        <if test="page.offset != null and page.offset != '' and page.size != null and page.size != ''">-->
+<!--            LIMIT #{(page.current - 1) * page.size}, #{page.size}-->
+<!--        </if>-->
+<!--        ) AS ids USING (id)-->
+<!--    </select>-->
     <select id="pageQueryCustom" parameterType="java.lang.String" resultMap="TransactionInfoResult">
         select treasure_transaction.id,
         treasure_transaction.feedback_unit,
