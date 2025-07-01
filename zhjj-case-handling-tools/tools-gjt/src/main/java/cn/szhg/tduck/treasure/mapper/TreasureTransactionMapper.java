@@ -102,7 +102,11 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param request 参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page, @Param("customWrapper") String customWrapper,@Param("jointWrapper") String jointWrapper, @Param("shieldWrapper") String shieldWrapper, @Param("entity") QueryRequestVO request);
+    Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page,
+                                                    @Param("customWrapper") String customWrapper,
+                                                    @Param("jointWrapper") String jointWrapper,
+                                                    @Param("shieldWrapper") String shieldWrapper,
+                                                    @Param("entity") QueryRequestVO request);
 
 
     /**
@@ -472,14 +476,19 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
 
-    /***
-     * 列表查询-自定义列表查询数据宝典
-     * @param customWrapper 分页查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param request 参数
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> pageQueryCustom(@Param("customWrapper") String customWrapper, @Param("shieldWrapper") String shieldWrapper, @Param("jointWrapper") String jointWrapper,@Param("entity") QueryRequestVO request);
+//    /***
+//     * 列表查询-自定义列表查询数据宝典
+//     * @param customWrapper 分页查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param request 参数
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> pageQueryCustom(
+//                @Param("customWrapper") String customWrapper,
+//                @Param("shieldWrapper") String shieldWrapper,
+//                @Param("jointWrapper") String jointWrapper,
+//                @Param("entity") QueryRequestVO request
+//    );
 
 
 

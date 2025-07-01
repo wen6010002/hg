@@ -557,9 +557,9 @@ public class TreasureTransactionController {
         ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
     }
 
-    /**
+/*    *//**
      * 导出银行流水交易信息列表-符合查询条件的全部
-     */
+     *//*
     @Operation(summary = "导出银行流水交易信息列表-符合查询条件的全部")
     @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/all")
@@ -567,7 +567,7 @@ public class TreasureTransactionController {
 
         List<TreasureTransactionEntity> list = transactionInfoService.listQueryCustom(request);
         ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
-    }
+    }*/
 
     /**
      * 导出银行流水交易信息列表-已选中

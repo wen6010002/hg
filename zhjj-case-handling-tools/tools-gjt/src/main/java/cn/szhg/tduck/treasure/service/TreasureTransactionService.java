@@ -101,12 +101,12 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Page<TreasureTransactionEntity> pageQueryCustom(QueryRequestVO request);
 
-    /***
-     * 列表查询数据宝典-对象
-     * @param request 参数
-     * @return 分页查询结果
-     */
-    List<TreasureTransactionEntity> listQueryCustom( QueryRequestVO request);
+//    /***
+//     * 列表查询数据宝典-对象
+//     * @param request 参数
+//     * @return 分页查询结果
+//     */
+//    List<TreasureTransactionEntity> listQueryCustom( QueryRequestVO request);
 
     /**
      * 查询交易关系*

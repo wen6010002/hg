@@ -31,7 +31,7 @@ public interface CacheConstants {
      * 是否开启全局过滤规则
      */
     String GLOBAL_CONDITIONS = "global:conditions";
-    String GLOBAL_CONDITIONS_FLAG = "global:conditions";
+    String GLOBAL_CONDITIONS_FLAG = "global:conditions:flag";
 
     /**
      * 共同交易对手列表

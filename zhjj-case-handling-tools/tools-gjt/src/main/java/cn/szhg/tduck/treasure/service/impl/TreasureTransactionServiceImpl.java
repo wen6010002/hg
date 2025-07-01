@@ -86,20 +86,20 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return baseMapper.pageQueryCustom(page, wrapper, null, shieldWrapper, request);
     }
 
-    /***
-     * 列表查询数据宝典-对象
-     * @param request       请求参数
-     * @return 分页查询结果
-     */
-    @Override
-    public List<TreasureTransactionEntity> listQueryCustom(QueryRequestVO request) {
-        String wrapper = getQueryWrapper(request);
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return baseMapper.pageQueryCustom(wrapper, shieldWrapper, null, request);
-    }
+//    /***
+//     * 列表查询数据宝典-对象
+//     * @param request       请求参数
+//     * @return 分页查询结果
+//     */
+//    @Override
+//    public List<TreasureTransactionEntity> listQueryCustom(QueryRequestVO request) {
+//        String wrapper = getQueryWrapper(request);
+//        String shieldWrapper = "";
+//        if (request.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
+//        return baseMapper.pageQueryCustom(wrapper, shieldWrapper, null, request);
+//    }
 
     /**
      * 查询交易关系*
@@ -1151,7 +1151,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
         // 获取共同交易规则
         String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-        List<TreasureTransactionEntity> list =  baseMapper.pageQueryCustom(null, shieldWrapper, jointWrapper, null);
+        List<TreasureTransactionEntity> list =  baseMapper.pageQueryCustom(null,null, shieldWrapper, jointWrapper, null).getRecords();
         Map<String, TransactionJointVO> resMap = new HashMap<>();
         for (TreasureTransactionEntity item : list) {
             String key = item.getName() + "-" + item.getBorrowFlag() + "-" + item.getTradingCounterpartyName();
