@@ -14,6 +14,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.net.URLEncoder;
@@ -29,9 +30,9 @@ import java.util.GregorianCalendar;
 @DubboService(version = "1.0.0")
 public class NoticeFacadeServiceImpl implements NoticeFacadeService {
 
-    private final NotifyService notifyService ;
+    private final NotifyService notifyService;
 
-    private final MsgService msgService ;
+    private final MsgService msgService;
     /**
      * 获取对应的appId
      */
@@ -44,13 +45,15 @@ public class NoticeFacadeServiceImpl implements NoticeFacadeService {
      * 向HB2012发送待办提醒
      *
      * @param toUserSanTongYiId 发送给关员的三统一id
-     * @param toCustomsCode 发送给关员的关号
-     * @param message 通知内容
+     * @param toCustomsCode     发送给关员的关号
+     * @param message           通知内容
      */
 
     @Override
-    public Boolean sendH2012Notice(String toUserSanTongYiId,String toCustomsCode,String message) {
-        try{
+    public Boolean sendH2012Notice(String toUserSanTongYiId, String toCustomsCode, String message) {
+
+        log.info("sendH2012Notice 发送给用户【{}】id为【{}】发送内容为: {}", toCustomsCode, toUserSanTongYiId, message);
+        try {
             GregorianCalendar calT = new GregorianCalendar();
             calT.setTime(new Date());
             XMLGregorianCalendar gc = DatatypeFactory.newInstance().newXMLGregorianCalendar(calT);
@@ -59,20 +62,20 @@ public class NoticeFacadeServiceImpl implements NoticeFacadeService {
                     hb2012NotifyUrl + "/toNotifyPage?detailContent=" + URLEncoder.encode(message, "UTF-8") + "&",
                     "", "", toUserSanTongYiId, toCustomsCode);
             return Boolean.TRUE;
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("发送短信失败：{}", e.getMessage());
             return Boolean.FALSE;
         }
     }
 
     @Override
-    public Boolean sendMsg(String toUserSanTongYiId,String toCustomsCode,String message) {
-        log.info("发送给用户【{}】id为【{}】发送内容为: {}", toCustomsCode,toUserSanTongYiId,message);
-        try{
+    public Boolean sendMsg(String toUserSanTongYiId, String toCustomsCode, String message) {
+        log.info("sendMsg 发送给用户【{}】id为【{}】发送内容为: {}", toCustomsCode, toUserSanTongYiId, message);
+        try {
             MsgServiceSoap msgServiceSoap = msgService.getNotifyServiceSoap();
             msgServiceSoap.sendSMS(toCustomsCode, toUserSanTongYiId, message);
             return Boolean.TRUE;
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("发送短信失败：{}", e.getMessage());
             return Boolean.FALSE;
         }

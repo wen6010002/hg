@@ -50,10 +50,8 @@ public class SendNoticeAndMsg {
         userMap.forEach((String relUid, String username) -> {
             log.info("发送了短信至" + relUid + " " + username);
             log.info("内容为:" + "线索推送成功" + "线索推送成功");
-            noticeFacadeService.sendH2012Notice(relUid, username, NoticeConstant.NOTICE_SUCCESS_SEND);
             noticeFacadeService.sendMsg(relUid, username, NoticeConstant.NOTICE_SUCCESS_SEND);
-//            msgFeignClient.sendMsgCode(username, relUid, "智慧纪检：线索推送成功");
-//            msgFeignClient.sendNotice("线索推送成功", "线索推送成功", relUid, username);
+            noticeFacadeService.sendH2012Notice(relUid, username, NoticeConstant.NOTICE_SUCCESS_SEND_2);
         });
 
         return Boolean.TRUE;
@@ -94,7 +92,7 @@ public class SendNoticeAndMsg {
             userModelCustomInfo.setModelId(model_code);
             userModelCustomInfo.setCustomsCode(customs_code);
             userModelCustomInfo.setStatus(status);
-            List<Map<String,String>> notices=RemoteCallWrapper.call(sysUserFacadeService::getUserInfo,userModelCustomInfo);
+            List<Map<String, String>> notices = RemoteCallWrapper.call(sysUserFacadeService::getUserInfo, userModelCustomInfo);
 
             /*for(Map<String,String> notice:notices){
                 log.info("发送了短信至 {} {}", notice.get("id"), notice.get("name"));
