@@ -9,6 +9,7 @@ import cn.szhg.videoanalysisweb.ocr.TextIdentify;
 import cn.szhg.videoanalysisweb.recognizer.RecognizerService;
 import cn.szhg.videoanalysisweb.recognizer.RecognizerServiceFactory;
 import cn.szhg.videoanalysisweb.service.*;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
 import cn.szhg.videoanalysisweb.yolo.out.VideoOutput;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -68,6 +69,8 @@ public class OCRCallServiceImpl implements OCRCallService {
     @Value("${video.box.time-rate}")
     private Double videoBoxTimeRate;
 
+    private final UploadService uploadService;
+
 
 
     public void analysisVideo(TreasureVideoEntity videoEntity) {
@@ -80,7 +83,7 @@ public class OCRCallServiceImpl implements OCRCallService {
         // 帧率
         double vFrameRate = Double.parseDouble(videoEntity.getFrameRate());
         // 视频路径
-        String videoPath = videoEntity.getFilePath();
+        String videoPath = uploadService.getUploadPath(videoEntity.getFilePath());
 
 
         // 2.进行时间识别和地点识别
