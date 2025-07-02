@@ -55,9 +55,8 @@ public class GrantRoleServiceImpl implements GrantRoleService {
 
             //2. 处理基础授权
             //2.1 监察室/信息数据监督科授权
-            log.info("处理基础授权");
-            log.info("处理监察室/信息数据监督科授权");
-            //TODO 先删除信息数据监督科的角色
+//            log.info("处理基础授权");
+//            log.info("处理监察室/信息数据监督科授权");
 //            sysUserRoleMapper.delete(Wrappers.<SysUserRole>lambdaQuery().in(SysUserRole::getRoleId, DeptRoleConstant.ROLE_XINXI));
 //            grantJianChaShiXinXiGrant();
 //
@@ -88,13 +87,16 @@ public class GrantRoleServiceImpl implements GrantRoleService {
 //            log.info("处理监察室/综合科授权");
 //            grantJCSDangWeiZhongHeKeGrant();
 //
-//            //3. 授予巡查填报权限角色权限
-//            log.info("处理巡查填报权限角色授权");
-//            grantXunChaTianBaoRole();
-//
-//            // 4. 授予巡查审批权限角色权限
-//            log.info("处理巡查审批权限角色授权");
-//            grantXunChaShenPiRole();
+
+            //3. 授予巡查填报权限角色权限
+            log.info("处理巡查填报权限角色授权");
+            sysUserRoleMapper.delete(Wrappers.<SysUserRole>lambdaQuery().eq(SysUserRole::getRoleId, DeptRoleConstant.ROLE_XUNCHATB));
+            grantXunChaTianBaoRole();
+
+            // 4. 授予巡查审批权限角色权限
+            log.info("处理巡查审批权限角色授权");
+            sysUserRoleMapper.delete(Wrappers.<SysUserRole>lambdaQuery().eq(SysUserRole::getRoleId, DeptRoleConstant.ROLE_XUNCHASP));
+            grantXunChaShenPiRole();
 
             // 5. 处理党廉使用角色特殊规则
             log.info("处理党廉使用角色特殊规则");
@@ -201,7 +203,8 @@ public class GrantRoleServiceImpl implements GrantRoleService {
         //派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科
         // 获取所有监察室/派驻监督科的用户ID
         List<String> userIds = userRoleManageService.getUserIdsByDeptIds(DeptRoleConstant.DEPT_JCS_PAIZHU_JINDU);
-        // userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHU_JIANDU_JIANCHA);
+        //TODO
+//         userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHU_JIANDU_JIANCHA);
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU);
 
     }
