@@ -65,9 +65,11 @@ public class GrantRoleServiceImpl implements GrantRoleService {
 //            log.info("处理监察室/案件管理科授权");
 //            grantJianChaShiAnjianGrant();
 //
-//            //2.3 监察室/派驻监督科授权 (派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)
-//            log.info("处理监察室/派驻监督科授权(派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)");
-//            grantJCSPaiZhuJianDuGrant();
+            //2.3 监察室/派驻监督科授权 (派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)
+            sysUserRoleMapper.delete(Wrappers.<SysUserRole>lambdaQuery().in(SysUserRole::getRoleId, DeptRoleConstant.ROLE_PAIZHUZHU));
+            sysAnalysisUserRoleMapper.delete(Wrappers.<SysAnalysisUserRole>lambdaQuery().in(SysUserRole::getRoleId, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU));
+            log.info("处理监察室/派驻监督科授权(派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科)");
+            grantJCSPaiZhuJianDuGrant();
 //
 ////            //2.4 监察室/办案科授权
 ////            log.info("处理监察室/办案科授权");
@@ -79,8 +81,7 @@ public class GrantRoleServiceImpl implements GrantRoleService {
 //
 //            //2.6 处理派驻组授权
             log.info("处理派驻组授权");
-            sysUserRoleMapper.delete(Wrappers.<SysUserRole>lambdaQuery().in(SysUserRole::getRoleId, DeptRoleConstant.ROLE_PAIZHUZHU));
-            sysAnalysisUserRoleMapper.delete(Wrappers.<SysAnalysisUserRole>lambdaQuery().in(SysUserRole::getRoleId, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU));
+
             grantJCSPaiZhuZHu();
 //
 //            //2.7 处理监察室/综合科授权
@@ -200,8 +201,7 @@ public class GrantRoleServiceImpl implements GrantRoleService {
         //派驻监督管理一科，派驻监督管理二科，派驻监督管理三科，纪检监察一科
         // 获取所有监察室/派驻监督科的用户ID
         List<String> userIds = userRoleManageService.getUserIdsByDeptIds(DeptRoleConstant.DEPT_JCS_PAIZHU_JINDU);
-        userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHU_JIANDU_JIANCHA);
-
+        // userRoleManageService.grantRolesToUsers(userIds, DeptRoleConstant.ROLE_PAIZHU_JIANDU_JIANCHA);
         userRoleManageService.grantAnalysisRolesToUsersByUserIds(userIds, DeptRoleConstant.ROLE_DAONAO_PAIZHUZHU);
 
     }
