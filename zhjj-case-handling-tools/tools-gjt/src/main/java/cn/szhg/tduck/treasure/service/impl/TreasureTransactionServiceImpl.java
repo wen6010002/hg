@@ -87,7 +87,10 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (request.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         }
+        System.out.println("wrapper");
         System.out.println(wrapper);
+        System.out.println("shieldWrapper");
+        System.out.println(shieldWrapper);
         return baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
     }
 
@@ -1463,6 +1466,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         System.out.println("addressWrapper:"+addressWrapper);
         // 现金数据
         List<TreasureTransactionEntity> transactions = baseMapper.listQueryCash(null, vo, null, cashWrapper, addressWrapper,globalWrapper);
+        System.out.println("transactions:"+transactions.size());
         //按照交易时间进行升序排序
         //List<TreasureTransactionEntity> sortedTransactions = transactions.stream().sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).toList();
         List<TransactionCashVO> calculate = calculate(transactions, vo.getIntervalDays());

@@ -143,7 +143,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @param remarks       备注
      * @param filterType    过滤类型
      * @param financeBuffer 现金语句字符串
-     * @param enabled       是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
+     * @param enabled       是否开启,true为等于，模糊等于；false为不等于,模糊不匹配
      * @param name          增加对规则组名（groupName）的匹配筛选
      */
     @Override
@@ -166,7 +166,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
         StringBuilder whereBuffer = new StringBuilder();
         boolean useNameFilter = !ObjectUtil.isEmpty(name);
         String[] names = useNameFilter ? name.split(";") : null;
-
+        // 遍历规则组
         for (TreasureRuleGroupEntity group : ruleGroupEntityList) {
             if (!useNameFilter || Arrays.asList(names).contains(group.getGroupName())) {
                 List<TreasureRuleFilterEntity> groupRuleList = treasureRuleFilterMapper.selectList(
@@ -174,30 +174,31 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
                                 .eq(TreasureRuleFilterEntity::getGroupId, group.getId()));
                 String logic = group.getLogic();
                 buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList, logic,filterType);
+                System.out.println("whereBuffer = " + whereBuffer);
             }
         }
-        if (enabled) {
-            financeBuffer.append(QueryConstants.AND_STR_APPEND)
+        financeBuffer.append(QueryConstants.AND_STR_APPEND)
                     .append("( ")
-                    .append(QueryConstants.OR_STR_PRE_APPEND)
                     .append(whereBuffer)
                     .append(" )");
-        } else {
-            financeBuffer.append(whereBuffer);
-        }
     }
 
 
     public void buildRuleFilterGroupId(StringBuilder whereBuffer,
                                        Boolean enabled,
                                        List<TreasureRuleFilterEntity> ruleList,
-                                       String logic,String filterType) {
+                                       String logic,
+                                       String filterType) {
 
         if (ruleList == null || ruleList.isEmpty()) return;
         logic = Optional.ofNullable(logic).map(s -> " " + s + " ").orElse(QueryConstants.AND_STR_APPEND);
         boolean isFrist = true;
-        // 与前面的条件的连接符号
-        whereBuffer.append(logic).append("( ");
+        // 添加组之间的逻辑（⚠️注意：这里只能是一种完全相同的组，因为无法区分组之间无法保证排序）
+        if (!whereBuffer.isEmpty()){
+            // 第一个组不加逻辑
+            whereBuffer.append(logic);
+        }
+        whereBuffer.append("( ");
         for (TreasureRuleFilterEntity rule : ruleList) {
             if (!isFrist) whereBuffer.append(logic);
             isFrist = false;
@@ -212,12 +213,20 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
             if (values.length == 0) continue;
 
             if (values.length == 1) {
-                whereBuffer.append(StrUtil.format("{} {} '%{}%'", field, operator, values[0].trim()));
+                String trim = values[0].trim();
+                if(operator.contains("LIKE")){
+                    trim = "%" + trim + "%";
+                }
+                whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
             } else {
                 whereBuffer.append("( ");
                 for (int i = 0; i < values.length; i++) {
                     if (i > 0) whereBuffer.append(enabled ? QueryConstants.OR_STR_APPEND : QueryConstants.AND_STR_APPEND);
-                    whereBuffer.append(StrUtil.format("{} {} '%{}%'", field, operator, values[i].trim()));
+                    String trim = values[i].trim();
+                    if(operator.contains("LIKE")){
+                        trim = "%" + trim + "%";
+                    }
+                    whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
                 }
                 whereBuffer.append(" )");
             }
@@ -241,7 +250,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
     public void buildRuleFilterGroupId2(StringBuilder whereBuffer,
                                        Boolean enabled,
                                        List<TreasureRuleFilterEntity> ruleList,
-                                       String logic){
+                                       String logic,String filterType){
         boolean isFirstCondition = true;
 
         //获取rule 的logic
