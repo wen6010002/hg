@@ -70,6 +70,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 //        return baseMapper.selectAllValidAndDistinctBlankBankAccount(caseId, anonymousName);
 //    }
 
+    private boolean isAllZeros(String str) {
+        if (StrUtil.isBlank(str)) return false;
+        return str.matches("^0+$"); // 匹配全0字符串，如 "0", "0000"
+    }
+
     /**
      * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
      *
@@ -136,7 +141,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             log.info("===>>数据补全-获取名称无效的数据数量：{}，共耗时{}秒", invalidNameList.size(), currentTime / 1000);
             for (TreasureTransactionEntity transaction : invalidNameList) {
                 boolean isUpdate = false;
-                if (StrUtil.isBlank(transaction.getCurrentCount())&&StrUtil.isBlank(transaction.getCurrentCard())){
+                if (StrUtil.isBlank(transaction.getCurrentCount()) && StrUtil.isBlank(transaction.getCurrentCard())) {
                     isUpdate = true;
                 }
                 if (accountNameMap.containsKey(transaction.getCurrentCount())) {
@@ -151,32 +156,41 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                     transactionList.add(transaction);
                 } else {
                     if (StrUtil.isBlank(transaction.getName())) {
+
+                        // 新增条件：如果 currentCount 全为 0 或 空白，则不填充
+                        String currentCount = transaction.getCurrentCount();
+                        if (isAllZeros(currentCount) || StrUtil.isBlank(currentCount)) {
+                            continue; // 不填充，也不加入 transactionList
+                        }
+
                         String key;
-                        if (StrUtil.isNotBlank(transaction.getCurrentCount())){
-                            key=transaction.getCurrentCount();
-                        }else{
-                            if (StrUtil.isNotBlank(transaction.getCurrentCard())&&accountCard.containsKey(transaction.getCurrentCard())){
-                                key=accountCard.get(transaction.getCurrentCard());
-                            }else{
-                                key=transaction.getCurrentCard();
+                        if (StrUtil.isNotBlank(currentCount)) {
+                            key = currentCount;
+                        } else {
+                            if (StrUtil.isNotBlank(transaction.getCurrentCard()) && accountCard.containsKey(transaction.getCurrentCard())) {
+                                key = accountCard.get(transaction.getCurrentCard());
+                            } else {
+                                key = transaction.getCurrentCard();
                             }
                         }
+
                         Map<String, Integer> map;
-                        if (ObjectUtil.isNull(caffeineUtils.get("card",Map.class))){
-                            map=new ConcurrentHashMap<>();
-                            map.put(key,1);
-                            transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME+map.get(key));
-                        }else {
-                            map=caffeineUtils.get("card",Map.class);
-                            if (map.containsKey(key)){
-                                transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME+map.get(key));
-                            }else {
-                                int number=map.size()+1;
-                                map.put(key,number);
-                                transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME+number);
+                        if (ObjectUtil.isNull(caffeineUtils.get("card", Map.class))) {
+                            map = new ConcurrentHashMap<>();
+                            map.put(key, 1);
+                            transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME + map.get(key));
+                        } else {
+                            map = caffeineUtils.get("card", Map.class);
+                            if (map.containsKey(key)) {
+                                transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME + map.get(key));
+                            } else {
+                                int number = map.size() + 1;
+                                map.put(key, number);
+                                transaction.setName(TreasureConstants.ANONYMOUS_USER_NAME + number);
                             }
                         }
-                        caffeineUtils.put("card",map);
+
+                        caffeineUtils.put("card", map);
                         transactionList.add(transaction);
                     }
                 }

@@ -31,6 +31,10 @@ public interface CacheConstants {
      * 是否开启全局过滤规则
      */
     String GLOBAL_CONDITIONS = "global:conditions";
+
+    /**
+     * 是否开启全局过滤规则
+     */
     String GLOBAL_CONDITIONS_FLAG = "global:conditions:flag";
 
     /**

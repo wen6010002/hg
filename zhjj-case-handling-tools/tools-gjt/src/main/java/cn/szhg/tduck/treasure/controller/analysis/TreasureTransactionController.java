@@ -17,7 +17,7 @@ import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
 
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
-import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -45,7 +45,9 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/treasure/transaction")
 public class TreasureTransactionController {
+
     private final TreasureTransactionService transactionInfoService;
+
     private final TreasureRuleFilterService treasureRuleFilterService;
 
 
@@ -208,6 +210,121 @@ public class TreasureTransactionController {
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 
+    /**
+     * 收入支出(理财)-饼图数据查询
+     */
+    @Operation(summary = "收入支出(理财)-饼图数据查询")
+    @GetMapping("/revenueExpense/finance/pie/query")
+    public Result<?> selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO vo) {
+        String shieldWrapper = "";
+        if (vo.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
+        String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
+        return Result.success(transactionInfoService.selectQueryRevenueExpenseWithFinancePieChart(vo, shieldWrapper, yesWrapper, noWrapper));
+    }
+    /**
+     * 收入支出(理财)-分页查询
+     */
+    @Operation(summary = "收入支出(理财)-分页查询")
+    @GetMapping("/page/revenueExpense/finance")
+    public Result<?> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity transactionInfo) {
+        PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
+        if (ObjectUtil.isNull(transactionInfo.getTradingTimeSlotFormat())) {
+            transactionInfo.setTradingTimeSlotFormat(TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT);
+        }
+        if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.TRADING_TIME_SLOT_YEAR)) {
+            transactionInfo.setTradingTimeSlotFormat("yyyy");
+        } else if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.TRADING_TIME_SLOT_MONTH)) {
+            transactionInfo.setTradingTimeSlotFormat("yyyy-MM");
+        } else if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT)) {
+            transactionInfo.setTradingTimeSlotFormat("yyyy-MM-dd");
+        }
+
+
+        if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_REVENUE)) {
+            transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_REVENUE);
+        }
+        if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_EXPENSE)) {
+            transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_EXPENSE);
+        }
+        String shieldWrapper = "";
+        if (transactionInfo.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        String yesWrapper = null;
+        String noWrapper = null;
+//         使用收入规则
+        if (BooleanUtil.isTrue(transactionInfo.getEnableIncome())) {
+            if (StrUtil.equals(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_LAWFUL_REVENUE)) {
+                yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
+            } else if (StrUtil.equals(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_OTHER_REVENUE)) {
+                noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
+            }
+        } else {//           使用理财规则
+            String financeType = transactionInfo.getFinanceType();
+            switch (QueryMethodEnum.getMethodByCode(financeType)) {
+//            含有理财
+                case INCLUDE:
+                    break;
+//            并有理财
+                case EQ: {
+                    if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.FINANCE_STR)) {
+                        yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, true);
+                    } else {
+                        noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, false);
+                    }
+                    break;
+                }
+//            只有理财
+                case FULL_EQ:
+                    yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, true);
+                    break;
+//            没有理财
+                case NOT_INCLUDE:
+                    noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, false);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return Result.success(transactionInfoService.pageQueryRevenueExpenseWithFinanceSummary(page, transactionInfo, shieldWrapper, yesWrapper, noWrapper));
+    }
+
+    /*----------------------------------------------------全览收支end------------------------------------------------------------------------*/
+
+
+
+
+    /**
+     * 重点消费（大额消费）-分页查询
+     */
+    @Operation(summary = "重点消费（大额消费）-分页查询")
+    @GetMapping("/page/largeScaleConsumption")
+    public Result<?> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page, TransactionLargeScaleConsumptionVO vo) {
+        return Result.success(transactionInfoService.pageQueryLargeScaleConsumptionSummary(page,vo));
+
+    }
+
+
+    /**
+     * 导出银行流水交易信息列表-重点消费（大额消费）-分页查询
+     */
+    @Operation(summary = "导出银行流水交易信息列表-重点消费（大额消费）-分页查询")
+    @PostMapping("/export/largeScaleConsumption")
+    public void exportLargeScaleConsumptionSummary(@RequestBody TransactionLargeScaleConsumptionVO vo) {
+        transactionInfoService.exportLargeScaleConsumptionSummary(vo);
+    }
+
+
+
+
+    /*----------------------------------------------------重点消费end------------------------------------------------------------------------*/
+
+
+
 
 
     /**
@@ -286,89 +403,8 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.selectQueryRevenueExpenseWithFinanceBarChart(vo, shieldWrapper, yesWrapper, noWrapper));
     }
 
-    /**
-     * 收入支出(理财)-饼图数据查询
-     */
-    @Operation(summary = "收入支出(理财)-饼图数据查询")
-    @GetMapping("/revenueExpense/finance/pie/query")
-    public Result<?> selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO vo) {
-        String shieldWrapper = "";
-        if (vo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
-        String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
-        return Result.success(transactionInfoService.selectQueryRevenueExpenseWithFinancePieChart(vo, shieldWrapper, yesWrapper, noWrapper));
-    }
-
-    /**
-     * 收入支出(理财)-分页查询
-     */
-    @Operation(summary = "收入支出(理财)-分页查询")
-    @GetMapping("/page/revenueExpense/finance")
-    public Result<?> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity transactionInfo) {
-        PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
-        if (ObjectUtil.isNull(transactionInfo.getTradingTimeSlotFormat())) {
-            transactionInfo.setTradingTimeSlotFormat(TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT);
-        }
-        if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.TRADING_TIME_SLOT_YEAR)) {
-            transactionInfo.setTradingTimeSlotFormat("yyyy");
-        } else if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.TRADING_TIME_SLOT_MONTH)) {
-            transactionInfo.setTradingTimeSlotFormat("yyyy-MM");
-        } else if (ObjectUtil.isNotNull(transactionInfo.getTradingTimeSlotFormat()) && ObjectUtil.equals(transactionInfo.getTradingTimeSlotFormat(), TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT)) {
-            transactionInfo.setTradingTimeSlotFormat("yyyy-MM-dd");
-        }
 
 
-        if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_REVENUE)) {
-            transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_REVENUE);
-        }
-        if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_EXPENSE)) {
-            transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_EXPENSE);
-        }
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        String yesWrapper = null;
-        String noWrapper = null;
-//         使用收入规则
-        if (BooleanUtil.isTrue(transactionInfo.getEnableIncome())) {
-            if (StrUtil.equals(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_LAWFUL_REVENUE)) {
-                yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
-            } else if (StrUtil.equals(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_OTHER_REVENUE)) {
-                noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
-            }
-        } else {//           使用理财规则
-            String financeType = transactionInfo.getFinanceType();
-            switch (QueryMethodEnum.getMethodByCode(financeType)) {
-//            含有理财
-                case INCLUDE:
-                    break;
-//            并有理财
-                case EQ: {
-                    if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.FINANCE_STR)) {
-                        yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, true);
-                    } else {
-                        noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, false);
-                    }
-                    break;
-                }
-//            只有理财
-                case FULL_EQ:
-                    yesWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, true);
-                    break;
-//            没有理财
-                case NOT_INCLUDE:
-                    noWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.FINANCE, false);
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        return Result.success(transactionInfoService.pageQueryRevenueExpenseWithFinanceSummary(page, transactionInfo, shieldWrapper, yesWrapper, noWrapper));
-    }
 
 
     /**
@@ -475,45 +511,6 @@ public class TreasureTransactionController {
 
 
 
-    /**
-     * 重点消费（大额消费）-分页查询
-     */
-    @Operation(summary = "重点消费（大额消费）-分页查询")
-    @GetMapping("/page/largeScaleConsumption")
-    public Result<?> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page, TransactionLargeScaleConsumptionVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        // 查询数据
-        PageUtils.setPageOrderByParams(page, vo.getParams());
-        String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);
-
-        String resourceWrapper;
-        if (ObjectUtil.equals(vo.getResourceType(), TreasureFilterTypeEnum.CASH.getCode())) {
-            resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-            if (StrUtil.isBlank(resourceWrapper)) {
-                return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
-            }
-            return Result.success(transactionInfoService.pageQueryLargeScaleConsumptionSummary(page, vo, null, largeScaleConsumptionWrapper, resourceWrapper));
-        } else {
-            resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.OTHER_TRANSFER, false);
-            Page<TransactionLargeScaleConsumptionVO> transactionLargeScaleConsumptionVOPage = transactionInfoService.pageQueryLargeScaleConsumptionSummary(page, vo, null, largeScaleConsumptionWrapper, resourceWrapper);
-            List<TransactionLargeScaleConsumptionVO> transactionLargeScaleConsumptionVOS = transactionLargeScaleConsumptionVOPage.getRecords();
-            //对List集合按照指定的规则进行过滤
-            List<String> noPeopleName = new ArrayList<>();
-            noPeopleName.add("微信");
-            noPeopleName.add("支付宝");
-            noPeopleName.add("支付");
-            noPeopleName.add("银行");
-            List<TransactionLargeScaleConsumptionVO> res = transactionLargeScaleConsumptionVOS.stream().filter(i -> i.getTradingCounterpartyName().length() < 5).filter(i -> !noPeopleName.contains(i.getTradingCounterpartyName())).collect(Collectors.toList());
-            transactionLargeScaleConsumptionVOPage.setRecords(res);
-            transactionLargeScaleConsumptionVOPage.setTotal(transactionLargeScaleConsumptionVOPage.getTotal());
-            return Result.success(transactionLargeScaleConsumptionVOPage);
-
-        }
-
-
-    }
 
     /**
      * 重点消费（大额消费）--关系图谱
@@ -647,25 +644,7 @@ public class TreasureTransactionController {
 
 
 
-    /**
-     * 导出银行流水交易信息列表-重点消费（大额消费）-分页查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-重点消费（大额消费）-分页查询")
-    @PostMapping("/export/largeScaleConsumption")
-    public void exportLargeScaleConsumptionSummary(@RequestBody TransactionLargeScaleConsumptionVO vo) {
-        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-        }
-        String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);
-        String resourceWrapper;
-        if (ObjectUtil.equals(vo.getResourceType(), TreasureFilterTypeEnum.CASH.getCode())) {
-            resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-        } else {
-            resourceWrapper = TreasureConstants.TRANSFER_OTHER + treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.OTHER_TRANSFER, false);
-        }
-        List<TransactionLargeScaleConsumptionVO> list = transactionInfoService.listQueryLargeScaleConsumptionSummary(vo, null, largeScaleConsumptionWrapper, resourceWrapper);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据-重点消费（大额消费）-资金来源为现金存入", TransactionLargeScaleConsumptionVO.class);
-    }
+
 
     /**
      * 导出银行流水交易信息列表-重点消费（大额消费）-关系图谱

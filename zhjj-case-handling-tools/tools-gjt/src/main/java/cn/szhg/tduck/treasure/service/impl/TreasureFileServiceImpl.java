@@ -856,7 +856,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
                                 .in(TreasureFileEntity::getId, ids)
                                 .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                                .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
+                                .set(TreasureFileEntity::getRemarks, "提取失败");
 
                         this.update(updateWrapper);
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败

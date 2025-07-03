@@ -246,14 +246,11 @@
                 AND treasure_transaction.important_date like concat('%', #{entity.importantDate}, '%')
             </if>
         </if>
-        <if test="customWrapper != null and customWrapper != ''">
-            AND ${customWrapper}
-        </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0 ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
-        <if test="jointWrapper != null and jointWrapper != ''">
-            AND ( 0 ${jointWrapper} )
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND ${globalWrapper}
         </if>
 
     </select>
@@ -297,7 +294,7 @@
             AND ${customWrapper}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY treasure_transaction.`name`,
         treasure_transaction.trading_counterparty_name
@@ -376,7 +373,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
     </select>
 
@@ -530,7 +527,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0 ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY
         trading_time_slot_start,
@@ -676,7 +673,10 @@
             AND ( 0  ${noWrapper} )
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND ${globalWrapper}
         </if>
         GROUP BY
         trading_time_slot,trading_flag,treasure_transaction.trading_time
@@ -718,7 +718,10 @@
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0 ${shieldWrapper} )
+            ${shieldWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND ${globalWrapper}
         </if>
         <if test="entity.name != null and entity.name !='' " >
             AND treasure_transaction.`name` IN
@@ -810,7 +813,10 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND  ${globalWrapper}
         </if>
         GROUP BY
         trading_time_slot,trading_flag,treasure_transaction.trading_time
@@ -865,7 +871,10 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND  ${globalWrapper}
         </if>
         GROUP BY
         trading_flag
@@ -876,26 +885,36 @@
             parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
             resultType="cn.szhg.tduck.treasure.vo.TransactionRevenueExpenseVO">
         SELECT
-        CASE
-        WHEN treasure_transaction.borrow_flag = '进'
-        <if test="yesWrapper != null and yesWrapper != ''">
-            ${yesWrapper}
-        </if>
-        THEN
-        '已知合法收入'
-        WHEN treasure_transaction.borrow_flag = '进'
-        <if test="noWrapper != null and noWrapper != ''">
-            ${noWrapper}
-        </if>
-        THEN
-        '其他收入'
-        ELSE '支出'
-        END AS trading_flag,
-        SUM( treasure_transaction.amount ) AS trade_sum_amount
+            CASE
+            WHEN treasure_transaction.borrow_flag = '进'
+            AND (
+            <if test="yesWrapper != null and yesWrapper != ''">
+                (${yesWrapper})
+            </if>
+            <if test="(yesWrapper == null or yesWrapper == '') and (noWrapper == null or noWrapper == '')">
+                1=1
+            </if>
+            )
+            THEN '已知合法收入'
+
+            WHEN treasure_transaction.borrow_flag = '进'
+            AND (
+            <if test="noWrapper != null and noWrapper != ''">
+                (${noWrapper})
+            </if>
+            <if test="(noWrapper == null or noWrapper == '') and (yesWrapper == null or yesWrapper == '')">
+                1=1
+            </if>
+            )
+            THEN '其他收入'
+
+            ELSE '支出'
+            END AS trading_flag
+            SUM( treasure_transaction.amount ) AS trade_sum_amount
         FROM
         treasure_transaction
         WHERE
-        treasure_transaction.del_flag = '0'
+            treasure_transaction.del_flag = '0'
         <if test="entity.caseId != null and entity.caseId != ''">
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
@@ -927,7 +946,10 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            AND ${globalWrapper}
         </if>
         GROUP BY
         trading_flag
@@ -961,7 +983,7 @@
             AND treasure_relation.relation like concat('%', #{entity.relation}, '%')
         </if>
         <if test="entity.tradingTimeSlot != null and entity.tradingTimeSlot != ''">
-            AND DATE_FORMAT1( treasure_transaction.trading_time, #{entity.tradingTimeSlotFormat} ) =
+            AND FORMATDATETIME( treasure_transaction.trading_time, #{entity.tradingTimeSlotFormat} ) =
             #{entity.tradingTimeSlot}
         </if>
         <if test="entity.amount != null and entity.amount != ''">
@@ -979,7 +1001,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-           AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             ${yesWrapper}
@@ -1059,7 +1081,7 @@
             ${noWrapper}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY
         trading_time_slot,trading_flag,treasure_transaction.trading_time
@@ -1095,7 +1117,7 @@
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="entity.name != null and entity.name !='' " >
             AND treasure_transaction.`name` IN
@@ -1188,7 +1210,7 @@
             ${yesWrapper}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY trading_time_slot,trading_flag
         ) AS all_tmp
@@ -1242,7 +1264,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY
         trading_flag
@@ -1304,7 +1326,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         GROUP BY
         trading_flag
@@ -1362,7 +1384,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             ${yesWrapper}
@@ -1412,7 +1434,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             ${yesWrapper}
@@ -1491,7 +1513,7 @@
 <!--        </if>-->
 
 <!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
-<!--            AND ( 0  ${shieldWrapper} )-->
+<!--            ${shieldWrapper}-->
 <!--        </if>-->
 <!--        <if test="cashWrapper != null and cashWrapper != ''">-->
 <!--            ${cashWrapper}-->
@@ -1547,7 +1569,7 @@
 <!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
 <!--        </if>-->
 <!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
-<!--            AND ( 0  ${shieldWrapper} )-->
+<!--            ${shieldWrapper}-->
 <!--        </if>-->
 <!--        <if test="yesWrapper != null and yesWrapper != ''">-->
 <!--            ${yesWrapper}-->
@@ -1582,7 +1604,7 @@
 <!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
 <!--        </if>-->
 <!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
-<!--            AND ( 0  ${shieldWrapper} )-->
+<!--            ${shieldWrapper}-->
 <!--        </if>-->
 <!--        <if test="yesWrapper != null and yesWrapper != ''">-->
 <!--            ${yesWrapper}-->
@@ -1724,7 +1746,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             AND ( 0  ${yesWrapper} )
@@ -1757,7 +1779,7 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             AND ( 0 ${yesWrapper} )
@@ -1857,7 +1879,7 @@
 <!--            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}-->
 <!--        </if>-->
 <!--        <if test="shieldWrapper != null and shieldWrapper != ''">-->
-<!--            AND ( 0  ${shieldWrapper} )-->
+<!--            ${shieldWrapper}-->
 <!--        </if>-->
 <!--        <if test="yesWrapper != null and yesWrapper != ''">-->
 <!--            AND ( 0 ${yesWrapper} )-->
@@ -1960,10 +1982,13 @@
             AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="yesWrapper != null and yesWrapper != ''">
             ${yesWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            and ${globalWrapper}
         </if>
         ),
         all_resource AS (
@@ -1989,10 +2014,13 @@
             AND treasure_transaction.current_count like concat('%', #{entity.currentCount}, '%')
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="noWrapper != null and noWrapper != ''">
             ${noWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            and ${globalWrapper}
         </if>
         )
         SELECT
@@ -2045,7 +2073,7 @@
             AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
         </if>
         <if test="shieldWrapper != null and shieldWrapper != ''">
-            AND ( 0  ${shieldWrapper} )
+            ${shieldWrapper}
         </if>
         <if test="noWrapper != null and noWrapper != ''">
             ${noWrapper}
@@ -2177,13 +2205,16 @@
             </if>
 
             <if test="shieldWrapper != null and shieldWrapper != ''">
-                AND ( 0  ${shieldWrapper} )
+                ${shieldWrapper}
             </if>
             <if test="cashWrapper != null and cashWrapper != ''">
                 ${cashWrapper}
             </if>
             <if test="addressWrapper != null and addressWrapper != ''">
                 ${addressWrapper}
+            </if>
+            <if test="globalWrapper != null and globalWrapper != ''">
+                and ${globalWrapper}
             </if>
     </select>
 
@@ -2275,7 +2306,7 @@
             AND ( 0 ${shieldWrapper} )
         </if>
         <if test="globalWrapper != null and globalWrapper != ''">
-            ${globalWrapper}
+            AND ${globalWrapper}
         </if>
 
     </select>

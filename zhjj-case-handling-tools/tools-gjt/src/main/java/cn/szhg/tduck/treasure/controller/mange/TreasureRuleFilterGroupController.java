@@ -9,7 +9,7 @@ import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
-import cn.szhg.tduck.treasure.service.TreasureRuleGroupService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleGroupService;
 import cn.szhg.tduck.treasure.vo.RuleFilterVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

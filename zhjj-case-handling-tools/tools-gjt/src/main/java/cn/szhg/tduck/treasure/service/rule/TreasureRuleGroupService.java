@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.service;
+package cn.szhg.tduck.treasure.service.rule;
 
 
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
@@ -36,8 +36,8 @@ public interface TreasureRuleGroupService extends IService<TreasureRuleGroupEnti
 
     /**
      * 修改关纪通-过滤规则组管理
-     * @param ruleFilterVO
-     * @return
+     * @param ruleFilterVO 过滤规则 试图对象
+     * @return 是否过滤成果
      */
 
     Boolean updateByMyself(RuleFilterVO ruleFilterVO);
