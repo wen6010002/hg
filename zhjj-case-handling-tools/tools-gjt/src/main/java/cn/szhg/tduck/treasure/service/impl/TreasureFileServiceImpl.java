@@ -548,6 +548,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         }
                     }
                 } else {
+                    System.out.println("excelHeadMap==>");
+                    System.out.println(excelHeadMap);
                     treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
                     treasureFile.setRemarks("未获取到表头,请检查该文件是否正确！");
                     caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
@@ -860,7 +862,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         for (String fileId : ids) {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
-
                         this.extractData(fileId, resultMap);
                     }, executor)
                     .thenApplyAsync(res -> {

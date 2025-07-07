@@ -74,7 +74,7 @@ public class RepeatListener {
 
     /**
      * 入库
-     * @param repeatDto
+     * @param repeatDto 重复数据
      * @return
      */
     public CompletableFuture<Void> handleEvent(RepeatDto repeatDto) {
@@ -313,8 +313,8 @@ public class RepeatListener {
      * @param infoList
      */
     private void saveData(String caseId, String fileId, List<TreasureTransactionEntity> infoList) {
-
-        TreasureFileEntity treasureFile=treasureFileService.getById(fileId);
+        System.out.println(fileId);
+        TreasureFileEntity treasureFile = treasureFileService.getById(fileId);
         if (CollUtil.isNotEmpty(infoList)) {
 
 
