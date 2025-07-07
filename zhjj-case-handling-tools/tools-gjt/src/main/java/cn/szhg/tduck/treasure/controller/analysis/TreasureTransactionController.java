@@ -98,31 +98,14 @@ public class TreasureTransactionController {
 
 
 
-
-//    /**
-//     * 导出银行流水交易信息列表-现金存取-更多-列表查询
-//     */
-//    @Operation(summary = "导出银行流水交易信息列表-现金存取-更多-列表查询")
-//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export/cashStorePay/more")
-//    public void exportCashStoreAndPayMore(@RequestBody TransactionCashVO vo) {
-//        if (ObjectUtil.isNull(vo.getIntervalDays())) {
-//            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
-//        }
-//        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
-//        String addressWrapper = null;
-//        if (StrUtil.isNotBlank(vo.getAddress())) {
-//            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
-//        }
-//        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCashStoreAndPayMore(vo, null, cashWrapper, addressWrapper);
-//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-现金存取-更多", TreasureTransactionEntity.class);
-//    }
-
     /*----------------------------------------------------现金存取end------------------------------------------------------------------------*/
+
+
+
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
 
     /**
-     * 共同交易-分页查询---byzzh
+     * 共同交易-分页查询
      */
     @Operation(summary = "共同交易-分页查询")
     @GetMapping("/page/jointTransaction")
@@ -160,53 +143,6 @@ public class TreasureTransactionController {
         transactionInfoService.exportExcel(vo);
     }
 
-
-//    /**
-//     * 导出银行流水交易信息列表-共同交易-更多-列表查询 todo
-//     */
-//    @Operation(summary = "导出银行流水交易信息列表-共同交易-更多-列表查询")
-//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export/jointTransaction/more")
-//    public void exportJointTransactionMore(@RequestBody TransactionJointVO vo) {
-////        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-////        List<TreasureTransactionEntity> list = transactionInfoService.listQueryJointTransactionMore(vo, null, jointWrapper, null);
-////        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易-更多", TreasureTransactionEntity.class);
-//        transactionInfoService.exportExcel(vo);
-//    }
-
-//    /**
-//     * 共同交易-分页查询
-//     */
-//    @Operation(summary = "共同交易-分页查询")
-//    @GetMapping("/page/jointTransaction1")
-//    public Result<?> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
-//        System.out.println(vo);
-//        PageUtils.setPageOrderByParams(page, vo.getParams());
-//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-//        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page, vo, null, jointWrapper, null));
-//    }
-
-//    /**
-//     * 共同交易-分页查询
-//     */
-//    @Operation(summary = "共同交易-分页查询")
-//    @GetMapping("/list/jointTransaction")
-//    public Result<?> listQueryJointTransactionSummary(TransactionJointVO vo) {
-//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-//        return Result.success(transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null));
-//    }
-
-//    /**
-//     * 导出银行流水交易信息列表-共同交易-列表查询
-//     */
-//    @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
-//    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export/jointTransaction")
-//    public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
-//        String jointWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.JOINT_TRANSACTION, false);
-//        List<TransactionJointVO> list = transactionInfoService.listQueryJointTransactionSummary(vo, null, jointWrapper, null);
-//        ExcelUtils.exportExcel(list, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
-//    }
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 

@@ -339,16 +339,33 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
                 //当执行了自动匹配规则时将excelHeadMap更改
                 Map<String,String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
-                if (ObjectUtil.isNotNull(caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId)) && excelHeadMap != null){
-                    for (String str : excelHeadMap.keySet()) {
-                        if (transformMap.containsKey(str)){
-                            for (String s : transformMap.keySet()) {
-                                if (StrUtil.equals(str,s)){
-                                    Integer index = excelHeadMap.get(str);
-                                    excelHeadMap.remove(str);
-                                    excelHeadMap.put(transformMap.get(str),index);
-                                }
-                            }
+//                if (ObjectUtil.isNotNull(caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId)) && excelHeadMap != null){
+//                    for (String str : excelHeadMap.keySet()) {
+//                        if (transformMap.containsKey(str)){
+//                            for (String s : transformMap.keySet()) {
+//                                if (StrUtil.equals(str,s)){
+//                                    Integer index = excelHeadMap.get(str);
+//                                    excelHeadMap.remove(str);
+//                                    excelHeadMap.put(transformMap.get(str),index);
+//                                }
+//                            }
+//                        }
+//                    }
+//                }
+
+                if (transformMap != null && !transformMap.isEmpty() && excelHeadMap != null) {
+                    List<String> keysToUpdate = new ArrayList<>();
+                    for (String key : excelHeadMap.keySet()) {
+                        if (transformMap.containsKey(key)) {
+                            keysToUpdate.add(key);
+                        }
+                    }
+
+                    for (String oldKey : keysToUpdate) {
+                        Integer index = excelHeadMap.remove(oldKey);
+                        String newKey = transformMap.get(oldKey);
+                        if (newKey != null) {
+                            excelHeadMap.put(newKey, index);
                         }
                     }
                 }
@@ -356,10 +373,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 // 获取转化规则
                 TreasureRuleTransformEntity treasureTransform = treasureRuleTransformMapper.selectById(treasureFile.getTransformId());
                 if (ObjectUtil.isNotNull(treasureTransform) && StrUtil.isNotBlank(treasureTransform.getRule())) {
-//                    ruleMap = JsonUtils.jsonToMap(treasureTransform.getRule());
                       ruleMap = treasureTransform.getRuleDict();
                     if (CollUtil.isNotEmpty(ruleMap)) {
-//                            AsyncRunProcessUtils.setProcess(processKey, TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + TreasureTransformRuleConstants.PROCESS_START) / fileLen, "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】进行数据读取");
+                        //AsyncRunProcessUtils.setProcess(processKey, TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + TreasureTransformRuleConstants.PROCESS_START) / fileLen, "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】进行数据读取");
                         // 获取一一对应的映射关系
                         reflectMap = TransactionExcelUtils.getDictReflectMap(ruleMap, excelHeadMap);
                         //  需要重新获取文件流，不然会报错
@@ -401,7 +417,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             repeatListener.setFileTime(fileId,localDateTime);
                             // 将每一个表格的银行流水数据放在一起
                             treasureTransactionDto.setInfoList(transactionEntities);
-                            //treasureTransactionDtos.add(treasureTransactionDto);
+ //                           treasureTransactionDtos.add(treasureTransactionDto);
 //                                    treasureFile = getObject(caseId, fileId, treasureFile, infoList);
 //                                    saveData(caseId, fileId, treasureFile, infoList);
 
@@ -410,7 +426,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
                             treasureFile.setRemarks("数据格式出现异常，请检查该文件是否正确！");
                             log.error("文件{}，数据提取失败，异常信息{}", treasureFile, e.getMessage());
-//                                AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + 1) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】提取失败");
+                            //AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + 1) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】提取失败");
                             baseMapper.updateById(treasureFile);
                         }
                     }
@@ -438,7 +454,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public void extractData(String fileId, Map<String, Object> resultMap)  {
 
             Map<String, Integer> excelHeadMap = new HashMap<>(32);
-            // 1.获取所有的转换规则,转换规则只有管理员角色才能加
+            // 1.获取所有的转换规则
             List<TreasureRuleTransformEntity> transformList = treasureRuleTransformService.list(Wrappers.<TreasureRuleTransformEntity>lambdaQuery()
                     .eq(TreasureRuleTransformEntity::getDelFlag, CommonConstants.FLAG_NO)
                     .orderByAsc(TreasureRuleTransformEntity::getSort)
@@ -457,7 +473,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     // 获取文件输入流
                     InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
                     try {
-                        // 获取要提前表格的表头信息
+                        // 获取要提取表格的表头信息
                         excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
                         if (ObjectUtil.isNotNull(excelHeadMap)){
                             caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap.keySet());
@@ -540,7 +556,10 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
         //开启自动匹配模式
         if (StrUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())){
-            String tryTransformId=getMatch(new ArrayList<>(excelHeadMap.keySet()));
+            String tryTransformId= null;
+            if (excelHeadMap != null) {
+                tryTransformId = getMatch(new ArrayList<>(excelHeadMap.keySet()));
+            }
             Map<String,String> matchMap=new HashMap<>();
             //最多能支持两个字段自动匹配
             int count=2;
@@ -827,9 +846,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
         String caseId = fileList.getFirst().getCaseId();
         // 1.恢复文件为正常状态 (上传时给文件数据设置了禁用状态（逻辑删除）)
-        for (TreasureFileEntity treasureFile : fileList) {
-            this.restoreFile(treasureFile.getCaseId(), treasureFile.getUrl());
-        }
+        fileList.forEach(treasureFile-> this.restoreFile(treasureFile.getCaseId(),treasureFile.getUrl()) );
         // 2.文件数据入库
         //批量获取fileList的id
         List<String> ids = fileList.stream().map(TreasureFileEntity::getId).toList();
@@ -843,6 +860,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         for (String fileId : ids) {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
+
                         this.extractData(fileId, resultMap);
                     }, executor)
                     .thenApplyAsync(res -> {

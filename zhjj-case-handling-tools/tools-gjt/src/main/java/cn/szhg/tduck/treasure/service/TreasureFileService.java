@@ -128,5 +128,11 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     Boolean changeTreasureFileEntityStatusByCaseId(String fileId);
 
 
+
+    /**
+     * 批量进行数据处理
+     *
+     * @param fileList 文件列表
+     */
     Map<String, Object> batchAdd(List<TreasureFileEntity> fileList);
 }

@@ -337,7 +337,7 @@ public class TransactionExcelUtils {
      * @throws IOException 异常
      */
     public static Map<String, Integer> getExcelHeadMap(InputStream in, TreasureFileEntity treasureFile)  throws IOException{
-        Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(16);
+        Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(64);
         //创建Excel工作薄
         Workbook work = getWorkbook(in, treasureFile.getFileName());
         if (ObjectUtil.isNull(work)) {
@@ -356,12 +356,10 @@ public class TransactionExcelUtils {
                 if (row == null){
                     continue;
                 }
-                //todo
-                //判断该行是否有特定的信息足以判断其为标头字段
-                if (countNonEmptyCells(row)>=7){
-                    rowHead=row;
-                    excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-
+                // 非空单元格大至少要有7个
+                if (countNonEmptyCells(row) >= 7){
+                    rowHead = row;
+                    excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
                     if(ObjectUtil.isNotNull(excelHeadMap)){
                         List<String> lists = excelHeadMap.keySet().stream().toList();
                         if (lists.getFirst().contains(":")){
@@ -377,38 +375,6 @@ public class TransactionExcelUtils {
         return null;
     }
 
-//    public static Map<String, Integer> getExcelHeadMap1(Workbook work,String fileName,int sheetNum) throws IOException{
-//        Map<String, Integer> excelHeadMap = new HashMap<>(16);
-//
-//        //创建Excel工作薄
-//        if (ObjectUtil.isNull(work)) {
-//            log.warn("getExcelHeadMap {}的Excel工作薄为空！", fileName);
-//            return excelHeadMap;
-//        }
-//        //遍历sheet
-//        Sheet sheet = work.getSheetAt(sheetNum);
-//        if (ObjectUtil.isNotNull(sheet)) {
-//
-//            //表头字段可能不在第一行中，怎么判断该行有几列
-//            int rowNumbers = sheet.getPhysicalNumberOfRows();
-//            //表头列
-//            Row rowHead=null;
-//
-//            //通过列数来判断是否为表头列
-//            for (int j = 0; j < rowNumbers; j++){
-//                //判断该行是否有特定的信息足以判断其为标头字段
-//                if (countNonEmptyCells(sheet.getRow(j))>=7){
-//                    rowHead=sheet.getRow(j);
-//                    break;
-//                }
-//
-//            }
-//            excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-//            if (excelHeadMap != null) return excelHeadMap;
-//        }
-//
-//        return null;
-//    }
 
 
 
