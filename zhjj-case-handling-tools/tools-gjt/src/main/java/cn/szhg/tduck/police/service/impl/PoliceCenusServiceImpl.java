@@ -182,7 +182,7 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
             if(!listener.getVaild()){
                 caffeineUtils.put(fileId+"_status",100);
                 treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-                treasureFile.setRemarks("提取失败");
+                treasureFile.setRemarks("提取失败22222");
                 treasureFileService.updateById(treasureFile);
                 throw new Exception("文件格式错误");
             }

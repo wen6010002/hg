@@ -123,11 +123,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             }
             currentTime = timer.interval();
             log.info("===>>数据补全-获取有效且不同的信息表的账号数据：{}，共耗时{}秒", validAndDistinctAccountSet.size(), currentTime / 1000);
-//            能够改的数据
+            //            能够改的数据
             List<TreasureTransactionEntity> transactionList = new ArrayList<>();
-//        获取名称无效的数据并进行数据补充
-            List<TreasureTransactionEntity> invalidNameList =infoLists.stream().filter(transaction -> StrUtil.isBlank(transaction.getName())).collect(Collectors.toList());
-            List<TreasureTransactionEntity> validNameList =infoLists.stream().filter(transaction -> !StrUtil.isBlank(transaction.getName())).collect(Collectors.toList());
+            //        获取名称无效的数据并进行数据补充
+            List<TreasureTransactionEntity> invalidNameList =infoLists.stream().filter(transaction -> StrUtil.isBlank(transaction.getName())).toList();
+            List<TreasureTransactionEntity> validNameList =infoLists.stream().filter(transaction -> !StrUtil.isBlank(transaction.getName())).toList();
 
             //遍历没有Name的list
             for (TreasureTransactionEntity item: invalidNameList) {

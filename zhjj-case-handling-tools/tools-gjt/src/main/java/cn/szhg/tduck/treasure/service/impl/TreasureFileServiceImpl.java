@@ -301,7 +301,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
          if (ObjectUtil.isNotNull(treasureTransactionDto)){
              return new RepeatDto(treasureTransactionDto.getCaseId(),treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
          }
-         return null;
+        System.out.println("xxxxxxxxxxxxxxxxx---------------------");
+         return new RepeatDto();
     }
 
 
@@ -335,7 +336,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             ) {
                 // 获取文件输入流
                 InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-                // todo 重复执行
                 //excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
                 //caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
                 excelHeadMap = (Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
@@ -427,7 +427,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         } catch (Exception e) {
                             treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
                             treasureFile.setRemarks("数据格式出现异常，请检查该文件是否正确！");
-                            log.error("文件{}，数据提取失败，异常信息{}", treasureFile, e.getMessage());
+                            System.out.printf("文件%s，数据提取失败，异常信息%s%n", treasureFile, e.getMessage());
                             //AsyncRunProcessUtils.setProcess(processKey, (TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + 1) / fileLen), "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】提取失败");
                             baseMapper.updateById(treasureFile);
                         }
@@ -440,7 +440,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         } catch (Exception e) {
             long sumCostTime = timer.interval();
             AsyncRunProcessUtils.setProcess(processKey, e.getMessage(), 1, sumCostTime);
-            log.error("数据提取异常", e);
+            // 使用 printf
+            e.printStackTrace();
+            System.out.printf("数据提取异常", e.getMessage());
         }
         return treasureTransactionDto;
     }
@@ -466,7 +468,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
             // 获取文件对象
             TreasureFileEntity treasureFile = getById(fileId);
-            System.out.println("treasureFile-----》");
                 // 只有未处理的文件数据才可以提取
                 if (
                         ObjectUtil.isNotNull(treasureFile)
@@ -478,7 +479,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     try {
                         // 获取要提取表格的表头信息
                         excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
-                        System.out.println("excelHeadMap-----》"+excelHeadMap);
+                        //System.out.println("excelHeadMap-----》"+excelHeadMap);
                         if (ObjectUtil.isNotNull(excelHeadMap)){
                             caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap);
                             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.FIFTEEN);
@@ -486,7 +487,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     } catch (Exception e) {
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS,ProgressConstants.HUNDRED);
                         treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-                        treasureFile.setRemarks("提取失败");
+                        treasureFile.setRemarks("提取失败1");
                         baseMapper.updateById(treasureFile);
                         e.printStackTrace();
                     }
@@ -875,13 +876,16 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     }, executor)
                     .thenCompose(repeatListener::handleEvent)
                     .exceptionally(ex -> {
+                        ex.printStackTrace();
+                        System.out.println(Thread.currentThread().getName());
+                        System.out.println("???????????????????????????????????????????????????");
+                        System.out.println(ex.getMessage());
                         log.error("文件处理异常，fileId: {}", fileId, ex);
                         // 修改文件状态为提取失败
                         LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
-                                .in(TreasureFileEntity::getId, ids)
+                                .in(TreasureFileEntity::getId, fileId)
                                 .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                                .set(TreasureFileEntity::getRemarks, "提取失败");
-
+                                .set(TreasureFileEntity::getRemarks, "提取失败3");
                         this.update(updateWrapper);
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
                         return null;
