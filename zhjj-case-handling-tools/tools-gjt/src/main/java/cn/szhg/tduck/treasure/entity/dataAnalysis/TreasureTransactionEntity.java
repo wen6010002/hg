@@ -57,6 +57,12 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
 
 
 
+
+
+
+
+
+
     /**
      * 重复数据标识
      */
@@ -78,6 +84,15 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @ExcelProperty(value = "卡种")
     private String cardType;
 
+
+
+    /**
+     * 名称
+     */
+    @Schema(description = "名称")
+    @ExcelProperty(value = "名称")
+    public String name;
+
     /**
      * 身份证
      */
@@ -85,19 +100,19 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @ExcelProperty(value = "身份证")
     private String idCard;
     /**
-     * 查询卡号 todo
+     * 查询卡号
      */
     @Schema(description = "查询卡号")
     @ExcelProperty(value = "查询卡号")
     private String queryCardNumber;
     /**
-     * 本方账号 todo
+     * 本方账号
      */
     @Schema(description = "本方账号")
     @ExcelProperty(value = "本方账号")
     private String currentCount;
     /**
-     * 本方卡号 todo
+     * 本方卡号
      */
     @Schema(description = "本方卡号")
     @ExcelProperty(value = "本方卡号")
@@ -120,6 +135,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Schema(description = "交易金额")
     @ExcelProperty(value = "交易金额")
     private BigDecimal amount;
+
     /**
      * 交易余额
      */
@@ -149,6 +165,15 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @TableField(exist = false)
     @ExcelProperty(value = "关系名称")
     private String relation;
+
+    /**
+     * 交易对方名称
+     */
+    @Schema(description = "交易对方名称")
+    @ExcelProperty(value = "交易对方名称")
+    public String tradingCounterpartyName;
+
+
     /**
      * 交易对方账号
      */
@@ -460,16 +485,6 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
         return this.tradingTimeSlotFormat;
     }
 
-    /**
-     * 名称
-     */
-    @Schema(description = "名称")
-    public String name;
-    /**
-     * 交易对方名称
-     */
-    @Schema(description = "交易对方名称")
-    public String tradingCounterpartyName;
 
     /**
      * 名称组合（通过排序后将名称组合用于连表查询，索引）

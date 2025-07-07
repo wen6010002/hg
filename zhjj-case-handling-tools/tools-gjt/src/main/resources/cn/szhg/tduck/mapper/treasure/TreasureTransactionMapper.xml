@@ -2193,8 +2193,8 @@
             <if test="entity.caseId != null and entity.caseId != ''">
                 AND treasure_transaction.case_id = #{entity.caseId}
             </if>
-            <if test="entity.storeName != null and entity.storeName != '' and entity.payName != null and entity.payName != ''">
-                AND (treasure_transaction.name = #{entity.storeName}  or treasure_transaction.name = #{entity.payName})
+            <if test="entity.storeName != null and entity.storeName != '' and entity.payName != null and entity.payName != '' ">
+                AND ((treasure_transaction.name = #{entity.storeName} and treasure_transaction.borrow_flag = '进')  or ( treasure_transaction.name = #{entity.payName} and treasure_transaction.borrow_flag = '出'))
             </if>
 
             <if test="entity.tradingTimeSlotStart != null ">

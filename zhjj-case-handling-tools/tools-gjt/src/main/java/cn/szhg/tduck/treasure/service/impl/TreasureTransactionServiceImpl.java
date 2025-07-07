@@ -27,6 +27,7 @@ import cn.szhg.tduck.treasure.util.QueryConditionUtils;
 import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -87,10 +88,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (request.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         }
-        System.out.println("wrapper");
-        System.out.println(wrapper);
-        System.out.println("shieldWrapper");
-        System.out.println(shieldWrapper);
         return baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
     }
 
@@ -1428,17 +1425,49 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
-        List<TransactionCashVO> calculate = getTransactionCashVOS(vo);
-        if (calculate == null) return null;
-        Page<TransactionCashVO> transactionCashVOS = PageUtils.getPage(page.getCurrent(), page.getSize(), vo.getParams());
-        // 计算分页后的数据
-        List<TransactionCashVO> paginatedList = calculate.stream()
-                .skip((transactionCashVOS.getCurrent() - 1) * transactionCashVOS.getSize())
-                .limit(transactionCashVOS.getSize())
-                .toList();
-        //将list构造成Page对象返回
-        transactionCashVOS.setRecords(paginatedList);
-        return transactionCashVOS.setTotal(calculate.size());
+        List<TransactionCashVO> dataList = getTransactionCashVOS(vo);
+
+        if (dataList == null || dataList.isEmpty()) {
+            return new Page<>(page.getCurrent(), page.getSize(), 0);
+        }
+
+        Map<String, Object> params = vo.getParams();
+
+        // 排序
+        if (params != null && params.containsKey("orderByColumn") && params.containsKey("isAsc")) {
+            String orderByColumn = (String) params.get("orderByColumn");
+            String isAsc = (String) params.get("isAsc");
+            //todo尝试改为反射
+            Comparator<TransactionCashVO> comparator = getComparator(orderByColumn);
+            if ("descending".equalsIgnoreCase(isAsc)) {
+                comparator = comparator.reversed();
+            }
+            dataList = new ArrayList<>(dataList);
+            dataList.sort(comparator);
+        }
+
+        // 分页
+        long total = dataList.size();
+        int current = (int) page.getCurrent();
+        int size = (int) page.getSize();
+
+        int fromIndex = (current - 1) * size;
+        int toIndex = Math.min(fromIndex + size, dataList.size());
+
+        List<TransactionCashVO> paginatedList = dataList.subList(fromIndex, toIndex);
+
+        return new Page<TransactionCashVO>(current, size, total).setRecords(paginatedList);
+    }
+
+    private Comparator<TransactionCashVO> getComparator(String field) {
+        return switch (field) {
+            case "storeTradeSumAmount" -> Comparator.comparing(TransactionCashVO::getStoreTradeSumAmount);
+            case "storeTradeCount" -> Comparator.comparing(TransactionCashVO::getStoreTradeCount);
+            case "payTradeSumAmount" -> Comparator.comparing(TransactionCashVO::getPayTradeSumAmount);
+            case "payTradeCount" -> Comparator.comparing(TransactionCashVO::getPayTradeCount);
+            case "tradingTimeSlotStart" -> Comparator.comparing(TransactionCashVO::getTradingTimeSlotStart);
+            default -> Comparator.comparing(TransactionCashVO::getStoreTradeSumAmount);
+        };
     }
 
     @Nullable
@@ -1462,11 +1491,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (Boolean.TRUE.equals(caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS_FLAG + vo.getCaseId()))){
             globalWrapper = (String) caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS+ vo.getCaseId());
         }
-        System.out.println("cashWrapper:"+cashWrapper);
-        System.out.println("addressWrapper:"+addressWrapper);
         // 现金数据
         List<TreasureTransactionEntity> transactions = baseMapper.listQueryCash(null, vo, null, cashWrapper, addressWrapper,globalWrapper);
-        System.out.println("transactions:"+transactions.size());
         //按照交易时间进行升序排序
         //List<TreasureTransactionEntity> sortedTransactions = transactions.stream().sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).toList();
         List<TransactionCashVO> calculate = calculate(transactions, vo.getIntervalDays());
@@ -1530,7 +1556,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                         if (CollUtil.isEmpty(locations)) return false;
                         return locations.stream().anyMatch(loc -> loc.contains(filterLocation));
                     })
-                    .toList();
+                    .collect(Collectors.toList());
         }
 
         // 存入方地点过滤（I）
@@ -1542,7 +1568,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                         if (CollUtil.isEmpty(locations)) return false;
                         return locations.stream().anyMatch(loc -> loc.contains(filterLocation));
                     })
-                    .toList();
+                    .collect(Collectors.toList());
         }
         return calculate;
     }
@@ -1560,21 +1586,19 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 .toList();
 
         List<TransactionCashVO> results = new ArrayList<>();
-
+        Set<LocalDate> processedDates = new HashSet<>(); // 防止重复处理自然天
         for (int i = 0; i < sortedEvents.size(); i++) {
             TreasureTransactionEntity event = sortedEvents.get(i);
+            //if (!isOutgoing(event)) continue;
+            LocalDate tradingDate = event.getTradingTime().toLocalDate(); // 取日期部分
+            // 判断是否在当前自然天 如果已经计算过了则不再计算
+            if (processedDates.contains(tradingDate)) continue;
 
-            if (!isOutgoing(event)) continue;
-
-            LocalDateTime windowStart = event.getTradingTime();
-            LocalDate windowStartDate = event.getTradingTime().toLocalDate(); // 取日期部分
-            LocalDateTime windowEnd = windowStartDate.plusDays(stepSize).atTime(23, 59, 59); // 自然天的结束时间
-
-
-
+            processedDates.add(tradingDate);
+            LocalDateTime windowStart = tradingDate.atStartOfDay();
+            LocalDateTime windowEnd = tradingDate.plusDays(stepSize).atTime(23, 59, 59);
 
             Map<String, CardDto> cardDtoMap = new HashMap<>();
-
             for (int j = i; j < sortedEvents.size(); j++) {
                 TreasureTransactionEntity nextEvent = sortedEvents.get(j);
                 LocalDateTime tradingTime = nextEvent.getTradingTime();
@@ -1594,6 +1618,48 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
 
         return results;
+    }
+
+
+    // 处理匹配关系并收集结果
+    private static void processAndCollectMatches(Map<String, CardDto> cardDtoMap,
+                                                 LocalDateTime windowStart,
+                                                 LocalDateTime windowEnd,
+                                                 List<TransactionCashVO> results) {
+        if (cardDtoMap.isEmpty()) return;
+
+        List<CardDto> outList = cardDtoMap.values().stream()
+                .filter(dto -> "出".equals(dto.getType()))
+                .toList();
+
+        List<CardDto> inList = cardDtoMap.values().stream()
+                .filter(dto -> "进".equals(dto.getType()))
+                .toList();
+
+        for (CardDto out : outList) {
+            for (CardDto in : inList) {
+                if (StrUtil.equals(out.getName(), in.getName())) {
+                    continue;
+                }
+
+                if (isValidMatch(out.getAmount(), in.getAmount())) {
+                    TransactionCashVO vo = new TransactionCashVO();
+                    vo.setPayName(out.getName());
+
+                    vo.setPayTradeSumAmount(out.getAmount());
+                    vo.setStoreName(in.getName());
+                    vo.setPayTradeCount(out.getNumber());
+                    vo.setStoreTradeCount(in.getNumber());
+                    vo.setStoreTradeSumAmount(in.getAmount());
+                    vo.setTradingTimeSlotStart(windowStart);
+                    vo.setTradingTimeSlotEnd(windowEnd);
+                    // 设置交易地点
+                    vo.setTransactionProxyNameE(out.getLocations().stream().distinct().toList()); // 取出方地点
+                    vo.setTransactionProxyNameI(in.getLocations().stream().distinct().toList()); // 存入方地点
+                    results.add(vo);
+                }
+            }
+        }
     }
 
     // 判断是否是出账
@@ -1622,45 +1688,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         cardDtoMap.put(key, dto);
     }
 
-    // 处理匹配关系并收集结果
-    private static void processAndCollectMatches(Map<String, CardDto> cardDtoMap,
-                                                 LocalDateTime windowStart,
-                                                 LocalDateTime windowEnd,
-                                                 List<TransactionCashVO> results) {
-        if (cardDtoMap.isEmpty()) return;
-
-        List<CardDto> outList = cardDtoMap.values().stream()
-                .filter(dto -> "出".equals(dto.getType()))
-                .toList();
-
-        List<CardDto> inList = cardDtoMap.values().stream()
-                .filter(dto -> "进".equals(dto.getType()))
-                .toList();
-
-        for (CardDto out : outList) {
-            for (CardDto in : inList) {
-                if (StrUtil.equals(out.getName(), in.getName())) {
-                    continue;
-                }
-
-                if (isValidMatch(out.getAmount(), in.getAmount())) {
-                    TransactionCashVO vo = new TransactionCashVO();
-                    vo.setPayName(out.getName());
-                    vo.setPayTradeCount(out.getNumber());
-                    vo.setPayTradeSumAmount(out.getAmount());
-                    vo.setStoreName(in.getName());
-                    vo.setStoreTradeCount(in.getNumber());
-                    vo.setStoreTradeSumAmount(in.getAmount());
-                    vo.setTradingTimeSlotStart(windowStart);
-                    vo.setTradingTimeSlotEnd(windowEnd);
-                    // 设置交易地点
-                    vo.setTransactionProxyNameE(out.getLocations().stream().distinct().toList()); // 取出方地点
-                    vo.setTransactionProxyNameI(in.getLocations().stream().distinct().toList()); // 存入方地点
-                    results.add(vo);
-                }
-            }
-        }
-    }
     /**
      * 判断两个金额是否满足匹配条件：相互之间不超过 10%
      */

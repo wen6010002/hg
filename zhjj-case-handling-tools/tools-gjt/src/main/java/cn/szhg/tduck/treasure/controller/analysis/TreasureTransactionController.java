@@ -58,7 +58,7 @@ public class TreasureTransactionController {
     @Operation(summary = "分页查询-自定义查询银行流水交易信息列表")
     @PostMapping("/page/custom")
     public Result<?> pageQueryCustom(@RequestBody QueryRequestVO request) {
-        return Result.success(transactionInfoService.pageQueryCustom( request));
+        return Result.success(transactionInfoService.pageQueryCustom(request));
     }
 
 
