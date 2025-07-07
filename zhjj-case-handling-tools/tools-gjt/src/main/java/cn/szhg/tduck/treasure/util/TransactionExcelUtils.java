@@ -81,11 +81,13 @@ public class TransactionExcelUtils {
 
     /**
      * 已知表头行读取表头
-     * @param excelHeadMap
-     * @param rowHead
-     * @return
+     * @param excelHeadMap 映射字典
+     * @param rowHead 表头行
+     * @return 映射字典
      */
     public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
+        System.out.println("------------------getStringIntegerMap-----------------------");
+        System.out.println(Thread.currentThread().getName()+"getStringIntegerMap");
         if (ObjectUtil.isNotNull(rowHead)) {
             //列数
             Cell cell;
@@ -98,6 +100,7 @@ public class TransactionExcelUtils {
                         Pattern p = Pattern.compile(regex);
                         Matcher m = p.matcher(cell.getStringCellValue());
                         String tableHeadStr = m.replaceAll("");
+                        //System.out.println(tableHeadStr);
                         excelHeadMap.put(tableHeadStr, j);
                     }
                 }
@@ -337,29 +340,42 @@ public class TransactionExcelUtils {
      * @throws IOException 异常
      */
     public static Map<String, Integer> getExcelHeadMap(InputStream in, TreasureFileEntity treasureFile)  throws IOException{
+        System.out.println("======================getExcelHeadMap==============================");
+        System.out.println(treasureFile);
+        System.out.println(Thread.currentThread().getName());
         Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(64);
+        // 每次调用都新建一个 map，避免并发干扰
+        //Map<String, Integer> excelHeadMap = new LinkedHashMap<>(); // 可保持顺序
         //创建Excel工作薄
         Workbook work = getWorkbook(in, treasureFile.getFileName());
         if (ObjectUtil.isNull(work)) {
-            log.warn("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
+            System.out.println("getExcelHeadMap {}的Excel工作薄为空！"+treasureFile.getFileName());
+            log.error("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
             return excelHeadMap;
         }
         // 读取treasureFile中指定的sheet
+        System.out.println("getExcelHeadMap {}的sheetName:"+work.getSheetName(treasureFile.getSheetNum()));
         Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
         if (ObjectUtil.isNotNull(sheet)) {
+            System.out.println(Thread.currentThread().getName()+"-1111");
             //表头字段可能不在第一行中，怎么判断该行有几列
             //表头列
             Row rowHead = null;
             Iterator<Row> rowIterator = sheet.rowIterator();
+            System.out.println(Thread.currentThread().getName()+"rowIterator.hasNext()"+rowIterator.hasNext());
             while(rowIterator.hasNext()){
+                System.out.println(Thread.currentThread().getName()+"-2222");
                 Row row = rowIterator.next();
                 if (row == null){
                     continue;
                 }
                 // 非空单元格大至少要有7个
+                System.out.println(Thread.currentThread().getName()+"row.getLastCellNum():"+row.getLastCellNum());
                 if (countNonEmptyCells(row) >= 7){
                     rowHead = row;
+                    System.out.println("rowHeadStart");
                     excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
+                    System.out.println("rowHeadEnd");
                     if(ObjectUtil.isNotNull(excelHeadMap)){
                         List<String> lists = excelHeadMap.keySet().stream().toList();
                         if (lists.getFirst().contains(":")){
@@ -370,7 +386,6 @@ public class TransactionExcelUtils {
                     break;
                 }
             }
-
         }
         return null;
     }

@@ -357,10 +357,10 @@ public class TreasureFileController {
     @SuppressWarnings("unchecked")
     public Result<?> match(@PathVariable("fileId") String fileId) {
         // 直接从本地缓存中获取当前表头信息
-        Set<String> excelHead1= (Set<String>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
-        List<String> excelHead=new ArrayList<>();
-        if (ObjectUtil.isNotNull(excelHead1)){
-            excelHead = new ArrayList<>(excelHead1);
+        Map<String, Integer>excelHead1= (Map<String, Integer>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
+        List<String> excelHead = new ArrayList<>();
+        if (ObjectUtil.isNotNull(excelHead)){
+            excelHead = new ArrayList<>(excelHead1.keySet());
         }
         //获取全部的规则模板
         return Result.success(treasureFileService.getMatch(excelHead));

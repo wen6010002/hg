@@ -290,7 +290,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      */
     @Override
     public RepeatDto asyncGovernData(String processKey, String fileId) {
-        System.out.println(Thread.currentThread().getName()+"----"+"补全数据");
          // 获取数据
         TreasureTransactionDto treasureTransactionDto = getDataList(processKey, fileId);
          // 获取文件对象
@@ -336,7 +335,10 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             ) {
                 // 获取文件输入流
                 InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-                excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
+                // todo 重复执行
+                //excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
+                //caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
+                excelHeadMap = (Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
                 //当执行了自动匹配规则时将excelHeadMap更改
                 Map<String,String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
 //                if (ObjectUtil.isNotNull(caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId)) && excelHeadMap != null){
@@ -453,7 +455,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     public void extractData(String fileId, Map<String, Object> resultMap)  {
 
-            Map<String, Integer> excelHeadMap = new HashMap<>(32);
+            Map<String, Integer> excelHeadMap = new HashMap<>(64);
             // 1.获取所有的转换规则
             List<TreasureRuleTransformEntity> transformList = treasureRuleTransformService.list(Wrappers.<TreasureRuleTransformEntity>lambdaQuery()
                     .eq(TreasureRuleTransformEntity::getDelFlag, CommonConstants.FLAG_NO)
@@ -464,6 +466,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
             // 获取文件对象
             TreasureFileEntity treasureFile = getById(fileId);
+            System.out.println("treasureFile-----》");
                 // 只有未处理的文件数据才可以提取
                 if (
                         ObjectUtil.isNotNull(treasureFile)
@@ -475,8 +478,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     try {
                         // 获取要提取表格的表头信息
                         excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
+                        System.out.println("excelHeadMap-----》"+excelHeadMap);
                         if (ObjectUtil.isNotNull(excelHeadMap)){
-                            caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap.keySet());
+                            caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap);
                             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.FIFTEEN);
                         }
                     } catch (Exception e) {
@@ -548,6 +552,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         }
                     }
                 } else {
+                    System.out.println(Thread.currentThread().getName());
                     System.out.println("excelHeadMap==>");
                     System.out.println(excelHeadMap);
                     treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
