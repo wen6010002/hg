@@ -61,6 +61,29 @@ public class TreasureTransactionController {
         return Result.success(transactionInfoService.pageQueryCustom(request));
     }
 
+    /**
+     * 导出银行流水交易信息列表-符合查询条件的全部
+     */
+    @Operation(summary = "导出银行流水交易信息列表-符合查询条件的全部")
+    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+    @PostMapping("/export/all")
+    public void exportAll(@RequestBody QueryRequestVO request) {
+        transactionInfoService.exportAll(request);
+    }
+
+    /**
+     * 导出银行流水交易信息列表-已选中
+     */
+    @Operation(summary = "导出银行流水交易信息列表-已选中")
+    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
+    @PostMapping("/export/selected/{ids}")
+    public void exportSelected(@PathVariable("ids") List<String> ids) {
+        List<TreasureTransactionEntity> list = transactionInfoService.list(
+                Wrappers.<TreasureTransactionEntity>lambdaQuery().in(CollUtil.isNotEmpty(ids), TreasureTransactionEntity::getId, ids));
+        ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
+    }
+
+
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
 
@@ -490,29 +513,6 @@ public class TreasureTransactionController {
         ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
     }
 
-/*    *//**
-     * 导出银行流水交易信息列表-符合查询条件的全部
-     *//*
-    @Operation(summary = "导出银行流水交易信息列表-符合查询条件的全部")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/all")
-    public void exportAll(@RequestBody QueryRequestVO request) {
-
-        List<TreasureTransactionEntity> list = transactionInfoService.listQueryCustom(request);
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
-    }*/
-
-    /**
-     * 导出银行流水交易信息列表-已选中
-     */
-    @Operation(summary = "导出银行流水交易信息列表-已选中")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/selected/{ids}")
-    public void exportSelected(@PathVariable("ids") List<String> ids) {
-        List<TreasureTransactionEntity> list = transactionInfoService.list(
-                Wrappers.<TreasureTransactionEntity>lambdaQuery().in(CollUtil.isNotEmpty(ids), TreasureTransactionEntity::getId, ids));
-        ExcelUtils.exportExcel(list, "银行流水交易信息数据", TreasureTransactionEntity.class);
-    }
 
     /**
      * 导出关系图谱数据-查询银行流水交易信息列表

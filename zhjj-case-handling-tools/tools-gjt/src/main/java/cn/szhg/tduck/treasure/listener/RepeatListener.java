@@ -154,6 +154,16 @@ public class RepeatListener {
             // 1. 先查出所有重复的id
             List<String> treasureTransactionEntityIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);
             //System.out.println("数据重复数量：" + treasureTransactionEntityIds.size());
+            // todo 提取
+            if (CollectionUtils.isEmpty(treasureTransactionEntityIds)){
+                LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
+                queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
+                treasureFileMapper.selectList(queryWrapper).stream().map(BaseEntity::getId).forEach(
+                        fileId -> {
+                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                        }
+                );
+            }
 
             // 2.查询复合条件的TreasureTransactionEntity
             List<TreasureTransactionEntity> treasureTransactionEntities = new ArrayList<>();
@@ -190,9 +200,7 @@ public class RepeatListener {
                     .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
                     .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
 
-            int update = treasureFileMapper.update(updateWrapper);
-            //System.out.println(ids);
-            //System.out.println("更新数量:" + update);
+            treasureFileMapper.update(updateWrapper);
             LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
             treasureFileMapper.selectList(queryWrapper).stream().map(BaseEntity::getId).forEach(

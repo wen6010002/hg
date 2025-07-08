@@ -67,7 +67,6 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
      * 重复数据标识
      */
     @Schema(description = "重复数据标识")
-    @ExcelProperty(value = "重复数据标识")
     private String codeStr;
 
 

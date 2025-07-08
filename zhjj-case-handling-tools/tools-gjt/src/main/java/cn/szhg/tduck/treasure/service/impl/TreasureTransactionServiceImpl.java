@@ -10,6 +10,7 @@ import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.echart.EchartOption;
 import cn.szhg.tduck.common.echart.EchartSeries;
 import cn.szhg.tduck.common.echart.EchartSeriesData;
+import cn.szhg.tduck.common.exception.BusinessException;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
@@ -28,6 +29,7 @@ import cn.szhg.tduck.treasure.vo.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -88,7 +90,9 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (request.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         }
-        return baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
+        List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
+        page.setRecords(treasureTransactionEntities);
+        return page;
     }
 
 //    /***
@@ -1423,6 +1427,24 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
+    @Override
+    public void exportAll(QueryRequestVO request) {
+        // 获取全局规则(自定义过滤规则)
+        String wrapper = getQueryWrapper(request);
+        // 共享全局过滤规则
+        if(StrUtil.isNotBlank(wrapper)){
+            caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
+        }
+        String shieldWrapper = "";
+        if (request.getEnableShield()) {
+            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        }
+        List<TreasureTransactionEntity> records = baseMapper.pageQueryCustom(null, wrapper, shieldWrapper, request);
+        if (CollectionUtils.isEmpty(records)) {
+            throw new BusinessException("没有可导出的数据");
+        }
+        ExcelUtils.exportExcel(records, "银行流水交易信息数据", TreasureTransactionEntity.class);
+    }
 
     /**
      * 现金存取-分页查询*

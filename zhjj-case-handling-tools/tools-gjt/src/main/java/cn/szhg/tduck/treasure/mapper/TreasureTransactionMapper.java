@@ -100,11 +100,18 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param request 参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page,
+    List<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page,
                                                     @Param("globalWrapper") String globalWrapper,
                                                     @Param("shieldWrapper") String shieldWrapper,
                                                     @Param("entity") QueryRequestVO request);
 
+//
+//    List<TreasureTransactionEntity> listQueryCash(Page<TreasureTransactionEntity> page,
+//                                                  @Param("entity") TransactionCashVO entity,
+//                                                  @Param("shieldWrapper") String shieldWrapper,
+//                                                  @Param("cashWrapper") String cashWrapper,
+//                                                  @Param("addressWrapper") String addressWrapper,
+//                                                  @Param("globalWrapper") String globalWrapper
 
     /**
      * 列表查询-查询交易关系*
@@ -167,8 +174,11 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     无理财规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, @Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                              @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page,
+                                                                              @Param("entity") TreasureTransactionEntity entity,
+                                                                              @Param("shieldWrapper") String shieldWrapper,
+                                                                              @Param("yesWrapper") String yesWrapper,
+                                                                              @Param("noWrapper") String noWrapper);
 //
 //    /**
 //     * 收支汇总(理财)-分页查询-查询收入支出(理财)数据*
@@ -241,8 +251,11 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     无现金规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, @Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                           @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page,
+                                                                           @Param("entity") TreasureTransactionEntity entity,
+                                                                           @Param("shieldWrapper") String shieldWrapper,
+                                                                           @Param("yesWrapper") String yesWrapper,
+                                                                           @Param("noWrapper") String noWrapper);
 
 //    /**
 //     * 收支汇总(现金)-分页查询-查询收入支出(现金)数据*

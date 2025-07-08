@@ -23,6 +23,11 @@ import java.util.Set;
  */
 public interface TreasureTransactionService extends IService<TreasureTransactionEntity> {
 
+    /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
+
+
+    void exportAll(QueryRequestVO request);
+
 
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
@@ -429,6 +434,8 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @return
      */
     Boolean deleteByFileId(String fileId);
+
+
 
 //
 //    /**
