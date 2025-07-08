@@ -305,7 +305,7 @@ public class TreasureFileController {
     }
 
     private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
-        duplicateDtos.forEach(dto -> {
+        duplicateDtos.parallelStream().forEach(dto -> {
             if (dto.getTransactionEntities() != null) {
                 List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
                         .filter(entity ->
