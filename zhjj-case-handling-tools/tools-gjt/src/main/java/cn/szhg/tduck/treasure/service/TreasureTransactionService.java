@@ -114,6 +114,16 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     void exportLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO vo);
 
 
+    /**
+     * 查询choiceList
+     * @param caseId 专案id
+     * @return ChoiceListVO
+     */
+
+    ChoiceListVO queryChoiceList(String caseId);
+
+
+
     /*----------------------------------------------------重点消费资金流动end------------------------------------------------------------------------*/
 
 
@@ -433,13 +443,6 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //
 
 
-    /**
-     * 查询choiceList
-     * @param caseId
-     * @return
-     */
-
-    ChoiceListVO queryChoiceList(String caseId);
 
 
 //    /**

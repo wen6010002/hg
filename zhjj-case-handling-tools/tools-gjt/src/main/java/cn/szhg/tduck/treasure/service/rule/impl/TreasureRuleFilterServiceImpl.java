@@ -174,7 +174,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
                                 .eq(TreasureRuleFilterEntity::getGroupId, group.getId()));
                 String logic = group.getLogic();
                 buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList, logic,filterType);
-                System.out.println("whereBuffer = " + whereBuffer);
+                //System.out.println("whereBuffer = " + whereBuffer);
             }
         }
         financeBuffer.append(QueryConstants.AND_STR_APPEND)

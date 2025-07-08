@@ -845,9 +845,17 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     @Override
     public ChoiceListVO queryChoiceList(String caseId) {
-        QueryWrapper<TreasureTransactionEntity> lwrap = new QueryWrapper<>();
-        lwrap.eq("CASE_ID", caseId);
-        List<TreasureTransactionEntity> list = baseMapper.selectList(lwrap);
+        LambdaQueryWrapper<TreasureTransactionEntity> lambdaQueryWrapper =
+                Wrappers.lambdaQuery(TreasureTransactionEntity.class).eq(TreasureTransactionEntity::getCaseId, caseId);
+
+        if (Boolean.TRUE.equals(caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS_FLAG + caseId))){
+            String globalShield = (String) caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS + caseId);
+            System.out.println(globalShield);
+            if (globalShield != null && !globalShield.trim().isEmpty()) {
+                lambdaQueryWrapper.apply(globalShield);
+            }
+        }
+        List<TreasureTransactionEntity> list = baseMapper.selectList(lambdaQueryWrapper);
 
         //先对名称、本方账号、本方卡号去重
         Set<String> uniqueName = new HashSet<>();
