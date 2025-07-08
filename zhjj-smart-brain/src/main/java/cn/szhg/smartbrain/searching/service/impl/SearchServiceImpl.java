@@ -1,13 +1,16 @@
 package cn.szhg.smartbrain.searching.service.impl;
 
+import cn.szhg.api.customsbusiness.domain.entity.CompanyRel;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
+import cn.szhg.api.customsbusiness.dto.company.CompanyRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
+import cn.szhg.api.customsbusiness.service.CompanyFacadeService;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
@@ -30,6 +33,9 @@ public class SearchServiceImpl implements SearchService {
 
     @Autowired
     private TravelFacadeService travelFacadeService;
+
+    @Autowired
+    private CompanyFacadeService companyFacadeService;
 
     @Override
     public Page<SearchManDetailVo> searchMan(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
@@ -54,5 +60,10 @@ public class SearchServiceImpl implements SearchService {
     @Override
     public Page<SearchLaneDetailVo> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane) {
         return TravelDetailConvertor.INSTANCE.mapCheckSearchLaneDetailToVo(travelFacadeService.getLaneList(page,lane));
+    }
+
+    @Override
+    public Page<CompanyRel> getCompanyInfos(Page<CompanyRequestDto> page, CompanyRequestDto companyRequestDto) {
+           return companyFacadeService.getCompanyInfos(page,companyRequestDto);
     }
 }
