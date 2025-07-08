@@ -286,7 +286,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      * 异步提取数据*
      *
      * @param processKey processKey
-     * @param
+     * @param fileId
      */
     @Override
     public RepeatDto asyncGovernData(String processKey, String fileId) {
@@ -411,7 +411,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             transactionEntities.forEach(treasureTransactionEntity ->{
                                         treasureTransactionEntity.setCreateTime1(localDateTime).setId(snowflakeGenerator.next().toString());
                                         treasureTransactionEntity.setCodeStr(treasureTransactionEntity.getHashHf()+"_"+treasureTransactionEntity.getHashMix());
-                                        // 填充姓名组
+                                        // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                                         treasureTransactionEntity.buildGroupName();
                                     }
                             );
@@ -474,7 +474,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         && ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
                         && StrUtil.isNotBlank(treasureFile.getFilePath())
                 ) {
-                    // 获取文件输入流
+                    // 获取文件输入流  InputStream 是单项流（只能使用一次）
                     InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
                     try {
                         // 获取要提取表格的表头信息
@@ -867,6 +867,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
         for (String fileId : ids) {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                        // todo 提取成固定方法（TreasureFileEntity）
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
                         this.extractData(fileId, resultMap);
                     }, executor)

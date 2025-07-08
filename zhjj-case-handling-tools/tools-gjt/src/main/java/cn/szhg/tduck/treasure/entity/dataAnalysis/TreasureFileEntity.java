@@ -177,4 +177,14 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
         }
         return this.url;
     }
+
+    // 充血模型
+//    @TableField(exist = false)
+//    private int process;
+//
+//    public void xxx(){
+//        this.process+=10;
+            // 更新缓存
+//    }
+
 }

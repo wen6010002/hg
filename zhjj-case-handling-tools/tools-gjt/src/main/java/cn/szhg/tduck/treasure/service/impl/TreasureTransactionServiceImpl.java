@@ -83,9 +83,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         // 获取全局规则(自定义过滤规则)
         String wrapper = getQueryWrapper(request);
         // 共享全局过滤规则
-        if(StrUtil.isNotBlank(wrapper)){
-            caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
-        }
+        caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
         String shieldWrapper = "";
         if (request.getEnableShield()) {
             shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
@@ -1467,7 +1465,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (params != null && params.containsKey("orderByColumn") && params.containsKey("isAsc")) {
             String orderByColumn = (String) params.get("orderByColumn");
             String isAsc = (String) params.get("isAsc");
-            //todo尝试改为反射
             Comparator<TransactionCashVO> comparator = getComparator(orderByColumn);
             if ("descending".equalsIgnoreCase(isAsc)) {
                 comparator = comparator.reversed();
