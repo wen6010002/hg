@@ -259,7 +259,7 @@ public class TreasureFileController {
         PageVo<DuplicateDto> pageVo = paginate(filteredDtos, size, current);
         return Result.success(pageVo);
     }
-    @SuppressWarnings("unchecked")
+
     private List<DuplicateDto> getDuplicateDtosFromCache(String caseId) {
 
 // 注入 ObjectMapper 或者 new 一个
@@ -329,7 +329,7 @@ public class TreasureFileController {
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getBalance()) &&
                                         ObjectUtil.isNotNull(entity.getBalance()) &&
-                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) == 0)
+                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) > 0)
                                         || ObjectUtil.isNull(treasureTransaction.getBalance())
                         )
                         .filter(entity ->
@@ -341,7 +341,7 @@ public class TreasureFileController {
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getTradingTime()) &&
                                         ObjectUtil.isNotNull(entity.getTradingTime()) &&
-                                        entity.getTradingTime().toLocalDate().isEqual(treasureTransaction.getTradingTime().toLocalDate()))
+                                        entity.getTradingTime().toLocalDate().isAfter(treasureTransaction.getTradingTime().toLocalDate()))
                                         || ObjectUtil.isNull(treasureTransaction.getTradingTime())
                         )
                         .toList();
