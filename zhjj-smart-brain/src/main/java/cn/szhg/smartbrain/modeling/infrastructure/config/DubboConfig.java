@@ -36,6 +36,9 @@ public class DubboConfig {
     @DubboReference(version = "1.0.0")
     private AnimalPlantFacadeService animalPlantFacadeService;
 
+    @DubboReference(version = "1.0.0")
+    private CompanyFacadeService companyFacadeService;
+
     @Bean
     @ConditionalOnMissingBean(name = "checkFacadeService")
     public CheckFacadeService checkFacadeService() {
@@ -80,4 +83,8 @@ public class DubboConfig {
     public SysUserModelCustomFacadeService sysUserModelCustomFacadeService() {
         return sysUserModelCustomFacadeService;
     }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "companyFacadeService")
+    public CompanyFacadeService companyFacadeService(){return companyFacadeService;}
 }
