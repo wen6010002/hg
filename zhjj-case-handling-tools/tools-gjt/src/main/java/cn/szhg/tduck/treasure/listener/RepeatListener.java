@@ -163,6 +163,7 @@ public class RepeatListener {
                             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                         }
                 );
+                return ;
             }
 
             // 2.查询复合条件的TreasureTransactionEntity
