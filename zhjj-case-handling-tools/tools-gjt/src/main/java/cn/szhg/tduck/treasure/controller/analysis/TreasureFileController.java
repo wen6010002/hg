@@ -306,6 +306,8 @@ public class TreasureFileController {
     }
 
     private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
+        System.out.println("treasureTransaction");
+        System.out.println(treasureTransaction);
         duplicateDtos.parallelStream().forEach(dto -> {
             if (dto.getTransactionEntities() != null) {
                 List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
@@ -313,13 +315,19 @@ public class TreasureFileController {
                                 (ObjectUtil.isNotNull(treasureTransaction.getFeedbackUnit()) &&
                                         ObjectUtil.isNotNull(entity.getFeedbackUnit()) &&
                                         entity.getFeedbackUnit().contains(treasureTransaction.getFeedbackUnit()))
-                                        || ObjectUtil.isNull(treasureTransaction.getFeedbackUnit())
+                                        || StrUtil.isBlank(treasureTransaction.getFeedbackUnit())
                         )
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getName()) &&
                                         ObjectUtil.isNotNull(entity.getName()) &&
                                         entity.getName().contains(treasureTransaction.getName()))
-                                        || ObjectUtil.isNull(treasureTransaction.getName())
+                                        || StrUtil.isBlank(treasureTransaction.getName())
+                        )
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag()) &&
+                                        ObjectUtil.isNotNull(entity.getBorrowFlag()) &&
+                                        entity.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))
+                                        || StrUtil.isBlank(treasureTransaction.getBorrowFlag())
                         )
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getAmount()) &&
@@ -333,12 +341,7 @@ public class TreasureFileController {
                                         entity.getBalance().compareTo(treasureTransaction.getBalance()) >= 0)
                                         || ObjectUtil.isNull(treasureTransaction.getBalance())
                         )
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag()) &&
-                                        ObjectUtil.isNotNull(entity.getBorrowFlag()) &&
-                                        entity.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))
-                                        || ObjectUtil.isNull(treasureTransaction.getBorrowFlag())
-                        )
+
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getTradingTime()) &&
                                         ObjectUtil.isNotNull(entity.getTradingTime()) &&
