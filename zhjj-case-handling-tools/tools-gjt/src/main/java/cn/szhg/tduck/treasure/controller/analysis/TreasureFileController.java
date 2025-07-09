@@ -334,10 +334,10 @@ public class TreasureFileController {
                                         || ObjectUtil.isNull(treasureTransaction.getBalance())
                         )
                         .filter(entity ->
-                                (StrUtil.isNotBlank(treasureTransaction.getBorrowFlag()) &&
-                                        StrUtil.isNotBlank(entity.getBorrowFlag()) &&
+                                (ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag()) &&
+                                        ObjectUtil.isNotNull(entity.getBorrowFlag()) &&
                                         entity.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))
-                                        || StrUtil.isNotBlank(treasureTransaction.getBorrowFlag())
+                                        || ObjectUtil.isNull(treasureTransaction.getBorrowFlag())
                         )
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getTradingTime()) &&
