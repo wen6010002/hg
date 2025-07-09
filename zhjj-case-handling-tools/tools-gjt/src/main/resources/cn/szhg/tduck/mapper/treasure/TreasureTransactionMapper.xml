@@ -2188,6 +2188,7 @@
             treasure_transaction
         WHERE
             treasure_transaction.del_flag = '0'
+            and treasure_transaction.trading_counterparty_name is not null
             and treasure_transaction.amount >= '1000'
             and treasure_transaction.trading_time is not null
             <if test="entity.caseId != null and entity.caseId != ''">

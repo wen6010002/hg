@@ -106,10 +106,8 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * 提取数据方法，用于处理文件数据提取逻辑
      *
      * @param fileId 文件ID，用于标识和获取文件对象
-     * @param resultMap 结果映射，用于存储处理结果（未使用）
-     * @return CompletableFuture<Void> 异步处理完成的Future对象
      */
-    void extractData(String fileId, Map<String, Object> resultMap) throws IOException;
+    void extractData(String fileId) throws IOException;
 
 
 

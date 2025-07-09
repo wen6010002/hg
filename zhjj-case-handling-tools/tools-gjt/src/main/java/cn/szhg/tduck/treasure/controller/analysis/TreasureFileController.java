@@ -247,12 +247,13 @@ public class TreasureFileController {
         }
 
         List<DuplicateDto> repeatVoList = filterByFileId(duplicateDtos, fileId);
+
         if (repeatVoList.isEmpty()) {
             treasureFileService.changeTreasureFileEntityStatus(fileId);
             return Result.failed("当前数据重复已合并完成");
         }
 
-        List<DuplicateDto> filteredDtos = filterByTreasureTransaction(duplicateDtos, treasureTransaction);
+        List<DuplicateDto> filteredDtos = filterByTreasureTransaction(repeatVoList, treasureTransaction);
         filteredDtos = removeEmptyTransactionDtos(filteredDtos);
 
         // 分页处理
