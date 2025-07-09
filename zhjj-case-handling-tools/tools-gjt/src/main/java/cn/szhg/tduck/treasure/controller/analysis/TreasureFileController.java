@@ -324,13 +324,13 @@ public class TreasureFileController {
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getAmount()) &&
                                         ObjectUtil.isNotNull(entity.getAmount()) &&
-                                        entity.getAmount().compareTo(treasureTransaction.getAmount()) > 0)
+                                        entity.getAmount().compareTo(treasureTransaction.getAmount()) >= 0)
                                         || ObjectUtil.isNull(treasureTransaction.getAmount())
                         )
                         .filter(entity ->
                                 (ObjectUtil.isNotNull(treasureTransaction.getBalance()) &&
                                         ObjectUtil.isNotNull(entity.getBalance()) &&
-                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) > 0)
+                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) >= 0)
                                         || ObjectUtil.isNull(treasureTransaction.getBalance())
                         )
                         .filter(entity ->
