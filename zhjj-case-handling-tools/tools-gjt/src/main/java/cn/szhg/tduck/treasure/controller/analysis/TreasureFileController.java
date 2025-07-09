@@ -243,14 +243,14 @@ public class TreasureFileController {
 
         List<DuplicateDto> duplicateDtos = getDuplicateDtosFromCache(caseId);
         if (duplicateDtos == null) {
-            return Result.failed("数据重复已经合并无需再操作");
+            return Result.success("数据重复已经合并无需再操作");
         }
 
         List<DuplicateDto> repeatVoList = filterByFileId(duplicateDtos, fileId);
 
         if (repeatVoList.isEmpty()) {
             treasureFileService.changeTreasureFileEntityStatus(fileId);
-            return Result.failed("当前数据重复已合并完成");
+            return Result.success("当前数据重复已合并完成");
         }
 
         List<DuplicateDto> filteredDtos = filterByTreasureTransaction(repeatVoList, treasureTransaction);
