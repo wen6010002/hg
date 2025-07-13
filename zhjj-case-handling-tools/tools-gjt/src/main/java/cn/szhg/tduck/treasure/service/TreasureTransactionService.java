@@ -2,18 +2,16 @@ package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.common.echart.EchartOption;
 import cn.szhg.tduck.common.echart.EchartSeriesData;
-import cn.szhg.tduck.common.util.Result;
-import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
+import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
+import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.apache.poi.ss.formula.functions.T;
 
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 银行流水交易信息Service接口
@@ -77,28 +75,41 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
 
 
-        /**
-     * 共同交易-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @return 分页查询结果
-     */
-    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
+//        /**
+//     * 共同交易-分页查询*
+//     *
+//     * @param page          分页对象
+//     * @param entity        查询参数
+//     * @return 分页查询结果
+//     */
+//    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
+//
+
+//
+//    /**
+//     * 共同交易-更多详情对话框-分页查询*
+//     *
+//     * @param page          分页对象
+//     * @param entity        查询参数
+//     * @return 分页查询结果
+//     */
+//    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
+//
+      List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
+
+//    List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo);
+//
 
 
+//    void exportExcel(TransactionJointVO vo);
 
     /**
-     * 共同交易-更多详情对话框-分页查询*
+     * 共同交易-获取所有的本方交易集合
      *
-     * @param page          分页对象
-     * @param entity        查询参数
+     * @param caseId          专案id
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
-
-
-    void exportExcel(TransactionJointVO vo);
+    List<CommonTraderObject> getTraderObject(String caseId);
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 

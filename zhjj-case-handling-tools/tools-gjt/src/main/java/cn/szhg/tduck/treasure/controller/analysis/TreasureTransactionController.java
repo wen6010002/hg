@@ -20,6 +20,7 @@ import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.vo.*;
+import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -127,44 +128,34 @@ public class TreasureTransactionController {
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
 
-    /**
-     * 共同交易-分页查询
-     */
-    @Operation(summary = "共同交易-分页查询")
-    @GetMapping("/page/jointTransaction")
-    public Result<?> pageQueryJointTransactionSummary1(Page<TransactionJointVO> page, TransactionJointVO vo) {
-        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page,vo));
+//    /**
+//     * 共同交易-分页查询
+//     */
+//    @Operation(summary = "共同交易-分页查询")
+//    @GetMapping("/page/jointTransaction")
+//    public Result<?> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
+//        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(page,vo));
+//    }
+//
+//    /**
+//     * 共同交易----更多信息
+//     */
+//    @Operation(summary = "共同交易----更多信息")
+//    @GetMapping("/page/jointTransaction/more")
+//    public Result<?> pageQueryJointTransactionSummaryMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
+//        return Result.success(transactionInfoService.pageQueryJointTransactionMore(page,vo));
+//    }
 
-    }
+//
+//    /**
+//     * 共同交易-关系图谱（没有账号信息）
+//     */
+//    @Operation(summary = "共同交易-关系图谱（没有账号信息）")
+//    @GetMapping("/graph/jointTransaction")
+//    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo) {
+//        return Result.success(transactionInfoService.listQueryJointTransactionGraph(vo));
+//    }
 
-    /**
-     * 共同交易----更多信息
-     */
-    @Operation(summary = "共同交易----更多信息")
-    @GetMapping("/page/jointTransaction/more")
-    public Result<?> pageQueryJointTransactionSummaryMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
-        return Result.success(transactionInfoService.pageQueryJointTransactionMore(page,vo));
-    }
-
-
-    /**
-     * 共同交易-关系图谱（没有账号信息）
-     */
-    @Operation(summary = "共同交易-关系图谱（没有账号信息）")
-    @GetMapping("/graph/jointTransaction")
-    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo) {
-        return Result.success(transactionInfoService.pageQueryJointTransactionSummary(null,vo).getRecords());
-    }
-
-    /**
-     * 导出银行流水交易信息列表-共同交易-列表查询
-     */
-    @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
-    @PostMapping("/export/jointTransaction")
-    public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
-        transactionInfoService.exportExcel(vo);
-    }
 
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
