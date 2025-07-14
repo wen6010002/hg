@@ -57,12 +57,6 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
 
 
 
-
-
-
-
-
-
     /**
      * 重复数据标识
      */

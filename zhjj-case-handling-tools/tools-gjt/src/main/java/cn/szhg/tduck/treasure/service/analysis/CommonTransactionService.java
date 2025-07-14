@@ -7,6 +7,7 @@ import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 流水数据分析-共同交易
@@ -62,5 +63,11 @@ public interface CommonTransactionService {
     List<CommonTraderObject> graphMore(String name);
 
 
-    List<String> listPeople(String caseId,String name);
+    /**
+     * 共同交易-获取图谱中的人的选项
+     *
+     * @param name  需要查询的人
+     * @return 与此人的交易关系
+     */
+    List<String> listPeople(String caseId, String name);
 }

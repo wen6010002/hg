@@ -321,20 +321,36 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
     @Override
-    public List<String> listPeople(String caseId,String name) {
-        // 1.获取所有本方名称
-        LambdaQueryWrapper<TreasureTransactionEntity> select = Wrappers.lambdaQuery(TreasureTransactionEntity.class)
+    public List<String> listPeople(String caseId, String keyword) {
+        // 1. 获取本方名称
+        LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = Wrappers.lambdaQuery(TreasureTransactionEntity.class)
                 .eq(TreasureTransactionEntity::getCaseId, caseId)
                 .eq(TreasureTransactionEntity::getDelFlag, 0)
                 .select(TreasureTransactionEntity::getName);
-        List<String> list = transactionInfoService.list(select).stream().map(TreasureTransactionEntity::getName).collect(Collectors.toList());
-        // 2.获取所有交易对手名称
+
+        List<String> allNames = transactionInfoService.list(queryWrapper).stream()
+                .map(TreasureTransactionEntity::getName)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toList());
+
+        // 2. 获取交易对手名称
         List<TransactionJointVO> records = pageQueryJointTransactionSummary(null, new TransactionJointVO()).getRecords();
-        // 3.将records的tradingCounterpartyName 添加到list中
-        records.forEach(transactionJointVO -> {
-            list.add(transactionJointVO.getTradingCounterpartyName());
-        });
-        return list;
+
+        Optional.ofNullable(records).ifPresent(list -> list.forEach(r -> {
+            String counterPartyName = r.getTradingCounterpartyName();
+            if (StrUtil.isNotBlank(counterPartyName)) {
+                allNames.add(counterPartyName);
+            }
+        }));
+
+        // 3. 去重 + 匹配关键字 + 限制数量
+        List<String> matchedNames = allNames.stream()
+                .distinct()
+                .filter(name -> name.contains(keyword))
+                .limit(20)
+                .collect(Collectors.toList());
+
+        return matchedNames;
     }
 
 

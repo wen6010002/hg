@@ -2257,6 +2257,8 @@
             resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
         select  treasure_transaction.amount,
                 treasure_transaction.current_count,
+                treasure_transaction.feedback_unit,
+                treasure_transaction.remarks,
                 treasure_transaction.current_card,
                 treasure_transaction.query_card_number,
                 treasure_transaction.name,
