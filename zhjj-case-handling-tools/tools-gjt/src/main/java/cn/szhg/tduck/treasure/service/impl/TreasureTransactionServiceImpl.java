@@ -948,7 +948,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
 
         // 1. 获取所有本方名称（name 和 tradingCounterpartyName 都是非空且非空字符串）
-        Set<String> nameSet = new HashSet<>();
 
         // 查询所有符合条件的本方名称
         List<String> names = this.listObjs(Wrappers.<TreasureTransactionEntity>lambdaQuery()
@@ -956,17 +955,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 .isNotNull(TreasureTransactionEntity::getName)
                 .ne(TreasureTransactionEntity::getName, "")
                 .select(TreasureTransactionEntity::getName));
-
-        List<String> counterpartyNames = this.listObjs(Wrappers.<TreasureTransactionEntity>lambdaQuery()
-                .eq(TreasureTransactionEntity::getCaseId, caseId)
-                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
-                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
-                .select(TreasureTransactionEntity::getTradingCounterpartyName));
-
-        nameSet.addAll(names);
-        nameSet.addAll(counterpartyNames);
+        Set<String> nameSet = new HashSet<>(names);
         nameSet.removeIf(StrUtil::isBlank); // 移除空值
-
         if (nameSet.isEmpty()) {
             return Collections.emptyList();
         }
@@ -1008,45 +998,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
-
-
-//    @Override
-//    public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo) {
-//        // 获取本方与本方的交易记录
-//        List<CommonTraderObject> traderObject = this.getTraderObject(vo.getCaseId());
-//        // 获取共同交易对手的交易记录
-//        JointPageVo<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
-//        List<CommonTraderObject> list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
-//            CommonTraderObject commonTraderObject = new CommonTraderObject();
-//            commonTraderObject.setName(transactionJointVO.getName());
-//            commonTraderObject.setName2(transactionJointVO.getName2());
-//            commonTraderObject.setTradingCounterpartyName(transactionJointVO.getTradingCounterpartyName());
-//            return commonTraderObject;
-//        }).collect(Collectors.toList());
-//        // 合并两个list
-//        list.addAll(traderObject);
-//        return list;
-//    }
-
-
-//    /**
-//     * 共同交易-更多详情对话框-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param vo        查询参数
-//     * @return 分页查询结果
-//     */
-//    @Override
-//    public Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
-//        if (vo.getParams() == null){
-//            PageUtils.setPageOrderByParams(page, vo.getParams());
-//        }
-//        String shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-//        String globalWrapper = "";
-//        List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.queryPublicGroupName(page,vo,globalWrapper,shieldWrapper,Boolean.TRUE);
-//        page.setRecords(treasureTransactionEntities);
-//        return page;
-//    }
 
     /**
      * 共同交易-更多详情对话框-分页查询*

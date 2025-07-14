@@ -154,7 +154,11 @@ public class RepeatListener {
                 queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
                 treasureFileMapper.selectList(queryWrapper).stream().map(BaseEntity::getId).forEach(
                         fileId -> {
-                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                            // 改为删除这个文件的值, 因为这个文件已经处理完成.这样可以释放内存
+                            caffeineUtils.delete(fileId + CaffeineConstants.FILE_STATUS);
+                            caffeineUtils.delete(CaffeineConstants.TABLE_HEAD + fileId );
+                            caffeineUtils.delete(CaffeineConstants.TRANSFORM+fileId);
+                            //caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                         }
                 );
                 return ;
@@ -451,5 +455,7 @@ public class RepeatListener {
 
     public void postProcessing(String caseId) {
         caffeineUtils.delete(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId);
+        // 删除时间缓存
+        caffeineUtils.delete(CaffeineConstants.TABLE_TIME + caseId);
     }
 }

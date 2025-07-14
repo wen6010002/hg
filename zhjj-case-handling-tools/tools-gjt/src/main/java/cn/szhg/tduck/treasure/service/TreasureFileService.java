@@ -133,4 +133,12 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param fileList 文件列表
      */
     Map<String, Object> batchAdd(List<TreasureFileEntity> fileList);
+
+
+    /**
+     * 查询文件处理进度
+     *
+     * @param caseId 专案id
+     */
+    Map<String, TreasureFileEntity> queryFileProgress(String caseId);
 }

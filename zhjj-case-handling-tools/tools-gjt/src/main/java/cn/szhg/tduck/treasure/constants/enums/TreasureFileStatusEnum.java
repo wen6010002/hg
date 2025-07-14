@@ -1,6 +1,7 @@
 package cn.szhg.tduck.treasure.constants.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,110 +14,88 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum TreasureFileStatusEnum {
-//    /**
-//     * 刚上传,未处理 0
-//     */
-//    FILE_UPLOADED("0", "刚上传,未处理"),
     /**
      * 提取中 1
-      */
-    FILE_EXTRACTION_ING("1", "提取中"),
+     */
+    FILE_EXTRACTION_ING(1, "提取中"),
 
     /**
      * 已提取 2
      */
-    FILE_EXTRACTION_SUCCESS("2", "已提取"),
+    FILE_EXTRACTION_SUCCESS(2, "已提取"),
+
     /**
      * 提取异常 3
      */
-    FILE_EXTRACTION_FAILED("3", "提取异常"),
+    FILE_EXTRACTION_FAILED(3, "提取异常"),
 
     /**
      * 数据重复 4
      */
-    FILE_DUPLICATE("4", "数据重复"),
+    FILE_DUPLICATE(4, "数据重复"),
 
     /**
      * 文件内容为空 6
      */
-    FILE_CONTENT_EMPTY("6", "文件内容为空");
+    FILE_CONTENT_EMPTY(6, "文件内容为空");
 
-
-
-
-
-
+    private final Integer code;
+    private final String label;
 
     /**
-     * 代码*
-     */
-    private String code;
-    /**
-     * 标签*
-     */
-    private String label;
-
-    /**
-     * 根据代码获取查询逻辑枚举
-     *
-     * @param code 代码
-     * @return 逻辑枚举
+     * 根据 code 获取枚举实例（Jackson 反序列化使用）
      */
     @JsonCreator
-    public static TreasureFileStatusEnum getFileStatusEnumByCode(String code) {
-        for (TreasureFileStatusEnum fileStatusEnum : TreasureFileStatusEnum.values()) {
-            if (fileStatusEnum.getCode().equals(code)) {
-                return fileStatusEnum;
+    public static TreasureFileStatusEnum fromCode(Integer code) {
+        for (TreasureFileStatusEnum value : values()) {
+            if (value.getCode().equals(code)) {
+                return value;
             }
         }
-        return FILE_EXTRACTION_ING;
+        return FILE_EXTRACTION_ING; // 或抛出异常
     }
 
     /**
-     * 根据代码获取查询逻辑枚举
-     *
-     * @param label 标签
-     * @return 逻辑枚举
+     * 根据 code 获取 label
      */
-    @JsonCreator
-    public static TreasureFileStatusEnum getFileStatusEnumByLabel(String label) {
-        for (TreasureFileStatusEnum fileStatusEnum : TreasureFileStatusEnum.values()) {
-            if (fileStatusEnum.getLabel().equals(label)) {
-                return fileStatusEnum;
+    public static String getLabelByCode(Integer code) {
+        for (TreasureFileStatusEnum value : values()) {
+            if (value.getCode().equals(code)) {
+                return value.getLabel();
             }
         }
-        return FILE_EXTRACTION_ING;
+        return null;
     }
 
     /**
-     * 根据代码获取标签
-     *
-     * @param code 代码
-     * @return 逻辑枚举
+     * 根据 label 获取枚举实例
      */
-    @JsonCreator
-    public static String getLabelByCode(String code) {
-        for (TreasureFileStatusEnum fileStatusEnum : TreasureFileStatusEnum.values()) {
-            if (fileStatusEnum.getCode().equals(code)) {
-                return fileStatusEnum.getCode();
+    public static TreasureFileStatusEnum fromLabel(String label) {
+        for (TreasureFileStatusEnum value : values()) {
+            if (value.getLabel().equals(label)) {
+                return value;
             }
         }
+        return FILE_EXTRACTION_ING; // 或抛出异常
+    }
+
+    /**
+     * 根据 label 获取 code
+     */
+    public static Integer getCodeByLabel(String label) {
+        for (TreasureFileStatusEnum value : values()) {
+            if (value.getLabel().equals(label)) {
+                return value.getCode();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Jackson 序列化时使用 code 输出
+     */
+    @JsonValue
+    public Integer jsonValue() {
         return code;
-    }
-
-    /**
-     * 根据代码获取标签
-     *
-     * @param label 标签
-     * @return 逻辑枚举
-     */
-    @JsonCreator
-    public static String getCodeByLabel(String label) {
-        for (TreasureFileStatusEnum fileStatusEnum : TreasureFileStatusEnum.values()) {
-            if (fileStatusEnum.getLabel().equals(label)) {
-                return fileStatusEnum.getCode();
-            }
-        }
-        return label;
     }
 }

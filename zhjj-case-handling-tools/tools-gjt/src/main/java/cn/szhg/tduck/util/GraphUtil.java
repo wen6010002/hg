@@ -4,116 +4,27 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import org.graphstream.graph.Graph;
+import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.SingleGraph;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static cn.szhg.tduck.util.PathFinder.findNeighbors;
+
 
 public class GraphUtil {
-//    public static Graph getMetroLine() {
-//        // 创建图
-//        Graph graph = new SingleGraph("Shenzhen Metro Example");
-//        graph.setStrict(false);
-//        graph.setAutoCreate(true);
-//
-//        // 添加所有线路
-//        addMetroLine(graph, Arrays.asList(
-//                "罗湖", "国贸", "老街", "大剧院", "科学馆", "华强路", "岗厦", "会展中心", "购物公园",
-//                "香蜜湖", "车公庙", "竹子林", "侨城东", "华侨城", "世界之窗", "白石洲", "高新园", "深大",
-//                "桃园", "大新", "鲤鱼门", "前海湾", "新安", "宝安中心", "宝体", "坪洲", "西乡", "固戍", "后瑞", "机场东"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "盐田路", "深外高中", "盐田港西", "海山", "沙头角", "梧桐山南", "莲塘", "仙湖路", "莲塘口岸",
-//                "新秀", "黄贝岭", "湖贝", "大剧院", "燕南", "华强北", "岗厦北", "市民中心", "福田", "莲花西",
-//                "景田", "香梅北", "香蜜", "侨香", "安托山", "深康", "侨城北", "世界之窗", "红树湾", "科苑",
-//                "后海", "登良", "海月", "湾厦", "东角头", "水湾", "海上世界", "蛇口港", "赤湾"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "双龙", "南联", "龙城广场", "吉祥", "爱联", "大运", "荷坳", "永湖", "横岗", "塘坑", "六约",
-//                "丹竹头", "大芬", "木棉湾", "布吉", "草埔", "水贝", "田贝", "翠竹", "晒布", "老街", "红岭",
-//                "通新岭", "华新", "莲花村", "少年宫", "福田", "购物公园", "石厦", "益田", "福保"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "牛湖", "观澜湖", "松元厦", "观澜", "长湖", "茜坑", "竹村", "清湖北", "清湖", "龙华",
-//                "龙胜", "上塘", "红山", "深圳北站", "白石龙", "民乐", "上梅林", "莲花北", "少年宫", "市民中心",
-//                "会展中心", "福民", "福田口岸"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "赤湾", "荔湾", "铁路公园", "妈湾", "前湾公园", "前湾", "桂湾", "前海湾", "临海", "宝华",
-//                "宝安中心", "翻身", "灵芝", "洪浪北", "兴东", "留仙洞", "西丽", "大学城", "塘朗", "长岭陂",
-//                "深圳北站", "民治", "五和", "坂田", "杨美", "上水径", "下水径", "长龙", "布吉", "百鸽笼",
-//                "布心", "太安", "怡景", "黄贝岭"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "松岗", "溪头", "松岗公园", "薯田埔", "合水口", "公明广场", "红花山", "楼村", "科学公园",
-//                "光明", "光明大街", "凤凰城", "长圳", "上屋", "官田", "阳台山东", "元芬", "上芬", "红山",
-//                "深圳北站", "梅林关", "翰岭", "银湖", "八卦岭", "体育中心", "通新岭", "科学馆"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "太安", "田贝", "洪湖", "笋岗", "红岭北", "八卦岭", "黄木岗", "华新", "华强北", "华强南",
-//                "赤尾", "福邻", "皇岗口岸", "福民", "皇岗村", "石厦", "沙尾", "上沙", "车公庙", "农林",
-//                "安托山", "深云", "桃源村", "龙井", "珠光", "茶光", "西丽", "西丽湖"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "前湾", "梦海", "怡海", "荔林", "南油西", "南油", "南山书城", "深大南", "粤海门", "高新南",
-//                "红树湾南", "深湾", "深圳湾公园", "下沙", "车公庙", "香梅", "景田", "梅景", "下梅林", "梅村",
-//                "上梅林", "孖岭", "银湖", "泥岗", "红岭北", "园岭", "红岭", "红岭南", "鹿丹村", "人民南",
-//                "向西村", "文锦"
-//        ));
-//
-//        addMetroLine(graph, Arrays.asList(
-//                "双拥街", "平湖", "禾花", "华南城", "木古", "上李朗", "凉帽山", "甘坑", "雪象", "岗头",
-//                "华为", "贝尔路", "坂田北", "五和", "光雅园", "南坑", "雅宝", "孖岭", "冬瓜岭", "莲花村",
-//                "岗厦北", "岗厦", "福民", "福田口岸"
-//        ));
-//
-//
-//
-//// 11号线（机场线）
-//        addMetroLine(graph, Arrays.asList(
-//                "碧头", "松岗", "后亭", "沙井", "马安山", "塘尾", "桥头", "福永", "机场北", "机场",
-//                "碧海湾", "宝安", "前海湾", "南山", "后海", "红树湾南", "车公庙", "福田", "岗厦北"
-//        ));
-//
-//// 12号线（南宝线）
-//        addMetroLine(graph, Arrays.asList(
-//                "左炮台东", "太子湾", "海上世界", "花果山", "四海", "南油", "南光", "南山", "桃园",
-//                "南头古城", "中山公园", "同乐南", "新安公园", "灵芝", "上川", "流塘", "宝安客运站",
-//                "宝田一路", "平峦山", "西乡桃源", "钟屋南", "黄田", "兴围", "机场东", "福围", "怀德",
-//                "福永", "桥头西", "福海西", "国展", "国展北", "海上田园南", "海上田园东"
-//        ));
-//
-//// 13号线（石岩线 / 在建）
-//        addMetroLine(graph, Arrays.asList(
-//                "深圳湾口岸", "人才公园", "后海", "科苑", "粤海门", "深大", "高新中", "高新北",
-//                "西丽高铁站", "石鼓", "留仙洞", "百旺港大", "应人石", "罗租", "石岩", "上屋"
-//        ));
-//
-//// 14号线（坪山线）
-//        addMetroLine(graph, Arrays.asList(
-//                "岗厦北", "黄木岗", "罗湖北", "布吉", "石芽岭", "六约北", "四联", "坳背", "大运",
-//                "嶂背", "南约", "宝龙", "锦龙", "坪山围", "坪山广场", "坪山中心", "坑梓", "沙田"
-//        ));
-//        addMetroLine(graph, Arrays.asList(
-//                "田心", "技术大学", "石井", "燕子湖", "沙壆", "东纵纪念馆", "坪环", "坪山围",
-//                "六和", "新和", "坪山", "宝龙同乐", "龙东", "新塘围", "双龙", "龙园", "盛平",
-//                "尚景", "回龙埔", "愉园", "黄阁坑", "龙城公园", "大运中心", "大运"
-//        ));
-//        return graph;
-//    }
-//
-//
 
-    public Graph generateGraph(List<CommonTraderObject> commonTraderObjects, Graph graph){
 
+public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
+    Graph graph = new SingleGraph("commonTrader");
+    graph.setStrict(false);
+    graph.setAutoCreate(true);
+    return generateGraph(commonTraderObjects,graph);
+
+}
+
+    public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects, Graph graph){
 
         if (CollectionUtil.isEmpty(commonTraderObjects)){
             return graph;
@@ -144,4 +55,150 @@ public class GraphUtil {
         });
     }
 
+
+//    public static List<List<String>> findNShortestPaths(Graph graph, List<String> waypoints) {
+//        if (waypoints == null || waypoints.size() < 2) {
+//            return Collections.emptyList();
+//        }
+//
+//        List<List<List<String>>> allSegments = new ArrayList<>();
+//
+//        // 对每一段求出所有最短路径
+//        for (int i = 0; i < waypoints.size() - 1; i++) {
+//            String start = waypoints.get(i);
+//            String end = waypoints.get(i + 1);
+//            List<List<String>> paths = bfsFindAllShortestPaths(graph, start, end);
+//            if (paths.isEmpty()) {
+//                System.out.println("无法找到从 " + start + " 到 " + end + " 的路径");
+//                return Collections.emptyList();
+//            }
+//            allSegments.add(paths);
+//        }
+//
+//        // 合并所有路径段
+//        List<List<String>> combinedPaths = combinePathSegments(allSegments);
+//
+//        // 去重 & 按长度排序（最短优先）
+//        //Set<String> seen = new HashSet<>();
+//
+//        return combinedPaths;
+//    }
+    public static List<String> findShortestPath(Graph graph, List<String> waypoints) {
+        if (waypoints == null || waypoints.size() < 2) {
+            return Collections.emptyList();
+        }
+
+        List<String> combinedPath = new ArrayList<>();
+
+        // 依次处理每一段的最短路径
+        for (int i = 0; i < waypoints.size() - 1; i++) {
+            String start = waypoints.get(i);
+            String end = waypoints.get(i + 1);
+
+            // 获取从 start 到 end 的所有最短路径
+            List<List<String>> paths = bfsFindAllShortestPaths(graph, start, end);
+            if (paths.isEmpty()) {
+                System.out.println("无法找到从 " + start + " 到 " + end + " 的路径");
+                return Collections.emptyList();
+            }
+
+            // 取第一条最短路径
+            List<String> segmentPath = paths.get(0);
+
+            if (combinedPath.isEmpty()) {
+                combinedPath.addAll(segmentPath);
+            } else {
+                // 去掉重复的中间节点
+                combinedPath.addAll(segmentPath.subList(1, segmentPath.size()));
+            }
+        }
+
+        return combinedPath;
+    }
+
+    /**
+     * 给定一系列路径段（如 A->B 的路径集合，B->C 的路径集合），组合出所有可能的完整路径
+     */
+    public static List<List<String>> combinePathSegments(List<List<List<String>>> segments) {
+        List<List<String>> result = new ArrayList<>();
+        combineRecursive(segments, 0, new ArrayList<>(), result);
+        return result;
+    }
+
+    private static void combineRecursive(List<List<List<String>>> segments, int index,
+                                         List<String> current, List<List<String>> result) {
+        if (index == segments.size()) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        for (List<String> segment : segments.get(index)) {
+            if (!current.isEmpty()) {
+                // 去掉中间重复的节点
+                segment = new ArrayList<>(segment.subList(1, segment.size()));
+            }
+            current.addAll(segment);
+            combineRecursive(segments, index + 1, current, result);
+            for (int i = 0; i < segment.size(); i++) current.remove(current.size() - 1);
+        }
+    }
+
+    /**
+     * 使用 BFS 找出从 start 到 end 的所有最短路径
+     */
+    public static List<List<String>> bfsFindAllShortestPaths(Graph graph, String startId, String endId) {
+        List<List<String>> result = new ArrayList<>();
+
+        if (graph == null || startId == null || endId == null) return result;
+
+        Node startNode = graph.getNode(startId);
+        Node endNode = graph.getNode(endId);
+        if (startNode == null || endNode == null) return result;
+
+        if (startId.equals(endId)) {
+            result.add(List.of(startId));
+            return result;
+        }
+
+        Queue<String> queue = new LinkedList<>();
+        Map<String, List<String>> parentMap = new HashMap<>();
+        Map<String, Integer> distanceMap = new HashMap<>();
+
+        queue.offer(startId);
+        distanceMap.put(startId, 0);
+        parentMap.put(startId, new ArrayList<>());
+
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            int currentDist = distanceMap.get(current);
+            for (String neighbor : findNeighbors(graph, current)) {
+                if (!distanceMap.containsKey(neighbor)) {
+                    distanceMap.put(neighbor, currentDist + 1);
+                    parentMap.put(neighbor, new ArrayList<>(Collections.singletonList(current)));
+                    queue.offer(neighbor);
+                } else if (distanceMap.get(neighbor) == currentDist + 1) {
+                    parentMap.get(neighbor).add(current);
+                }
+            }
+        }
+
+        // 从 end 回溯构建所有路径
+        List<String> path = new ArrayList<>();
+        dfsBuildAllPaths(endId, parentMap, path, result);
+
+        return result;
+    }
+    // DFS 构建所有路径
+    private static void dfsBuildAllPaths(String node, Map<String, List<String>> parentMap,
+                                         List<String> path, List<List<String>> result) {
+        path.addFirst(node);
+        if (parentMap.get(node).isEmpty()) {
+            result.add(new ArrayList<>(path));
+        } else {
+            for (String parent : parentMap.get(node)) {
+                dfsBuildAllPaths(parent, parentMap, path, result);
+            }
+        }
+        path.removeFirst();
+    }
 }

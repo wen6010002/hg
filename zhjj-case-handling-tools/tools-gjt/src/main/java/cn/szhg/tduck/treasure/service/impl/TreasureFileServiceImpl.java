@@ -62,7 +62,7 @@ import java.util.stream.Collectors;
  * 数据宝典文件Service业务层处理
  *
  * @author tduck
- * @date 2023-10-17 10:56:24
+ * &#064;date  2023-10-17 10:56:24
  */
 @Slf4j
 @Service
@@ -102,7 +102,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         treasureFile.setCreateBy(SecurityUtils.getUserId());
 
         // 3. 状态转换：如果 status == "5"，表示重复文件，需转换为新的状态码
-        if (StrUtil.equals(treasureFile.getStatus(), "5")) {
+        if (ObjectUtil.equals(5, treasureFile.getStatus())) {
             treasureFile.setStatus(null);
             treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
         }
@@ -127,7 +127,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         }
 
         Map<String, List<TreasureFileEntity>> grouped = records.stream()
-                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
+                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
 
         List<TreasureFileEntity> newRecords = new ArrayList<>();
 
@@ -221,17 +221,17 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     public Map<String, Long> countFile(String caseId) {
         // 已提取成功状态码
-        String extractionSuccess = TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode();
+        Integer extractionSuccess = TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode();
         // 文件重复状态码
         String duplicateFileStatus = TreasureFileStatus1Enum.FILE_DUPLICATE.getCode();
-        String duplicateStatus = TreasureFileStatusEnum.FILE_DUPLICATE.getCode();
+        Integer duplicateStatus = TreasureFileStatusEnum.FILE_DUPLICATE.getCode();
 
         // 1. 查询上传文件数量：case_id == caseId 的所有不同 fileId 数量
         LambdaQueryWrapper<TreasureFileEntity> uploadWrapper = new LambdaQueryWrapper<>();
         uploadWrapper.eq(TreasureFileEntity::getCaseId, caseId)
                 .isNotNull(TreasureFileEntity::getCaseId)
                 .ne(TreasureFileEntity::getCaseId, "")
-                .select(TreasureFileEntity::getFileId);
+                .select(TreasureFileEntity::getId);
 
         long uploadNum = this.baseMapper.selectCount(uploadWrapper);
 
@@ -242,7 +242,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         .eq(TreasureFileEntity::getFileStatus, duplicateFileStatus)
                         .or()
                         .eq(TreasureFileEntity::getStatus, duplicateStatus))
-                .select(TreasureFileEntity::getFileId);
+                .select(TreasureFileEntity::getId);
 
         long repeatNum = this.baseMapper.selectCount(repeatWrapper);
 
@@ -250,17 +250,17 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         LambdaQueryWrapper<TreasureFileEntity> extractGroupWrapper = new LambdaQueryWrapper<>();
         extractGroupWrapper.eq(TreasureFileEntity::getCaseId, caseId)
                 .ne(TreasureFileEntity::getFileStatus, duplicateFileStatus)
-                .groupBy(TreasureFileEntity::getFileId)
-                .select(TreasureFileEntity::getFileId);
+                .groupBy(TreasureFileEntity::getId)
+                .select(TreasureFileEntity::getId);
 
         List<TreasureFileEntity> groupedFiles = this.baseMapper.selectList(extractGroupWrapper);
 
         long extractNum = 0;
         for (TreasureFileEntity file : groupedFiles) {
-            String fileId = file.getFileId();
+            String fileId = file.getId();
 
             LambdaQueryWrapper<TreasureFileEntity> sheetWrapper = new LambdaQueryWrapper<>();
-            sheetWrapper.eq(TreasureFileEntity::getFileId, fileId)
+            sheetWrapper.eq(TreasureFileEntity::getId, fileId)
                     .eq(TreasureFileEntity::getCaseId, caseId);
 
             List<TreasureFileEntity> sheets = this.baseMapper.selectList(sheetWrapper);
@@ -294,8 +294,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         TreasureTransactionDto treasureTransactionDto = getDataList(processKey, fileId);
          // 获取文件对象
          TreasureFileEntity file = getById(fileId);
-         if (!StrUtil.equals(file.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
-                 &&!StrUtil.equals(file.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
+         if (!ObjectUtil.equals(file.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
+                 &&!ObjectUtil.equals(file.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
              caffeineUtils.put(fileId+CaffeineConstants.FILE_STATUS, 60);
          }
          if (ObjectUtil.isNotNull(treasureTransactionDto)){
@@ -560,7 +560,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 }
 
         //开启自动匹配模式
-        if (StrUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())){
+        if (ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())){
             String tryTransformId= null;
             if (excelHeadMap != null) {
                 tryTransformId = getMatch(new ArrayList<>(excelHeadMap.keySet()));
@@ -654,7 +654,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     /**
      * 全部保留
-     * @param fileId
+     * @param fileId 文件id
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -683,7 +683,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     /**
      * 保留第一个条
-     * @param fileId
+     * @param fileId 文件id
      */
 
     @Override
@@ -713,7 +713,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         .distinct()
                         .collect(Collectors.toList());
 
-                // 🔐 加事务控制（推荐）
                 try {
                     treasureTransactionMapper.deleteBatchIds(ids);
                 } catch (Exception e) {
@@ -737,8 +736,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     /**
      * 获取与当前表头匹配度最高的规则
-     * @param excelHead
-     * @return
+     * @param excelHead 表头
+     * @return 匹配度最高的规则id
      */
     @Override
     public String getMatch(List<String> excelHead) {
@@ -803,15 +802,14 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
             int numberOfSheets = workbook.getNumberOfSheets();
-            //利用雪花算法生成file_id
-            String fileIdAll = snowflakeGenerator.next().toString();
+            //利用雪花算法生成file_id todo 直接使用id不就可以了？？？？？
+            //String fileIdAll = snowflakeGenerator.next().toString();
             for (int i = 0; i < numberOfSheets; i++) {
                 TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
                 BeanUtil.copyProperties(treasureFile,treasureFileEntity);
                 treasureFileEntity.setSheetNum(i);
-                treasureFileEntity.setFileId(fileIdAll);
+                //treasureFileEntity.setFileId(fileIdAll);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
-                //treasureFileEntity.setDelFlag(1);
                 save(treasureFileEntity);
                 removeById(treasureFileEntity);
                 treasureFileEntities.add(treasureFileEntity);
@@ -832,7 +830,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         //将文件对应的status和remarks
         TreasureFileEntity treasureFile = getById(fileId);
         treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-        if (StrUtil.equals(treasureFile.getFileStatus(),TreasureFileStatus1Enum.NORMAl.getCode())&&StrUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())){
+        if (StrUtil.equals(treasureFile.getFileStatus(),TreasureFileStatus1Enum.NORMAl.getCode())&&ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())){
             treasureFile.setRemarks("提取成功");
         }
         return updateById(treasureFile);
@@ -902,7 +900,25 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         return new HashMap<>();
     }
 
-
+    @Override
+    public Map<String, TreasureFileEntity> queryFileProgress(String caseId) {
+        if (StrUtil.isBlank(caseId)){
+            return new HashMap<>();
+        }
+        // 1.查询当前 case 的文件列表
+        List<TreasureFileEntity> list = this.list(
+                new LambdaQueryWrapper<TreasureFileEntity>()
+                        .eq(TreasureFileEntity::getCaseId, caseId)
+                        .select(TreasureFileEntity::getId, TreasureFileEntity::getStatus, TreasureFileEntity::getFileStatus, TreasureFileEntity::getRemarks)
+        );
+        // 转化为map
+        Map<String,TreasureFileEntity> map = list.stream().collect(Collectors.toMap(TreasureFileEntity::getId,
+                i -> i.setProgress(
+                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))? ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
+                ))
+        );
+        return map;
+    }
 
 
     @SuppressWarnings("unchecked")

@@ -18,6 +18,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -35,6 +36,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
 
@@ -76,7 +78,7 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
      * 文件状态（0:未处理;1:已提取;2:提取异常;）
      */
     @Schema(description = "文件状态（0:未处理;1:已提取;2:提取异常;）")
-    private String status;
+    private Integer status;
 
     /**
      * 文件状态：跟原文件进行数据重复(0:正常;1:源文件重复)
@@ -108,11 +110,11 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
     @Schema(description = "所属专案id")
     private String caseId;
 
-    /**
-     * 文件file_id
-     */
-    @Schema(description = "文件file_id")
-    private String fileId;
+//    /**
+//     * 文件file_id
+//     */
+//    @Schema(description = "文件file_id")
+//    private String fileId;
 
     /**
      * sheetNum

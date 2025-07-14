@@ -12,9 +12,11 @@ import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
+import cn.szhg.tduck.util.GraphUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.graphstream.graph.Graph;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -250,7 +252,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     TransactionJointVO dto = new TransactionJointVO();
                     dto.setName(name1);
                     dto.setName2(name2);
-                    dto.setTradingCounterpartyName(counterparty);
+                    dto.setTradingCounterpartyName(counterparty+"(共)");
                     dto.setTradeCount((long) totalCount);
                     dto.setTradeSumAmount(totalAmount);
                     dto.setTradingTimeSlotStart(earliest);
@@ -264,10 +266,12 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
     @Override
-    public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo) {
+    public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo,List<String> names) {
         // 1.查询所有节点
+
         // 1.1 获取所有的本方交易集合
         List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId());
+
         // 1.2 获取所有的共同交易对手交易集合
         Page<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
         List<CommonTraderObject> list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
@@ -279,8 +283,22 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         }).collect(Collectors.toList());
         // 2.合并两个list
         list.addAll(traderObject);
-        // 3.放入缓存中 todo 因为共同交易对手有缓存这里是不是要优化一下
-        caffeineUtils.put("todo", list);
+        if (names != null){
+            // 3.构建图
+            Graph graph = GraphUtil.generateGraph(list);
+            // 赛选路线
+            List<String> nShortestPaths = GraphUtil.findShortestPath(graph, names);
+            // 过滤剩下的节点
+            List<CommonTraderObject> list2 =
+                    list.stream().filter(
+                            commonTraderObject ->
+                                    nShortestPaths.contains(commonTraderObject.getName())
+                                            || nShortestPaths.contains(commonTraderObject.getName2())
+                                            || nShortestPaths.contains(commonTraderObject.getTradingCounterpartyName())
+                    ).toList();
+        }
+
+
         return list;
     }
 

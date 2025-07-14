@@ -139,7 +139,7 @@ public class JiansheTemplateServiceImpl implements FileTemplateService {
                                     excelHeadMap1.put(stringStringEntry.getKey(), j++);
                                 }
                                 //存到本地缓存里面
-                                caffeineUtils.put("head" + treasureFile.getFileId(), excelHeadMap1.keySet());
+                                caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1.keySet());
                                 excelHeadDto.setExcelHeadMap(excelHeadMap);
                                 constantsList.add(constants);
                                 startCellList.add(startCell);
@@ -233,7 +233,7 @@ public class JiansheTemplateServiceImpl implements FileTemplateService {
                                     excelHeadMap1.put(stringStringEntry.getKey(), j++);
                                 }
                                 //存到本地缓存里面
-                                caffeineUtils.put("head" + treasureFile.getFileId(), excelHeadMap1.keySet());
+                                caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1.keySet());
                                 excelHeadDto.setExcelHeadMap(excelHeadMap);
                                 constantsList.add(constants);
                                 startCellList.add(startCell);

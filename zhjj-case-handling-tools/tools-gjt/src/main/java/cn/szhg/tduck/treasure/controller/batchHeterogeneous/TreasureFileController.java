@@ -1,11 +1,14 @@
-package cn.szhg.tduck.treasure.controller.analysis;
+package cn.szhg.tduck.treasure.controller.batchHeterogeneous;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.entity.BaseEntity;
-import cn.szhg.tduck.common.util.*;
+import cn.szhg.tduck.common.util.CaffeineUtils;
+import cn.szhg.tduck.common.util.PageUtils;
+import cn.szhg.tduck.common.util.Result;
+import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
@@ -16,31 +19,29 @@ import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
-import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
-import cn.szhg.tduck.treasure.vo.ExcelHeadVo;
-import cn.szhg.tduck.treasure.vo.ModelVo;
 import cn.szhg.tduck.treasure.vo.PageVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -62,9 +63,6 @@ public class TreasureFileController {
     private final TreasureTransactionService transactionInfoService;
 
     private final CaffeineUtils caffeineUtils;
-
-    private final TreasureRuleTransformService treasureRuleTransformService;
-
 
     /**
      * 查询数据宝典文件列表  (需要caseId)
@@ -119,23 +117,8 @@ public class TreasureFileController {
     @Operation(summary = "查询文件提取进度")
     @GetMapping("/progress/{caseId}")
     public Result<?> progress(@PathVariable("caseId") String caseId) {
-        List<TreasureFileEntity> list = treasureFileService.list(
-                new LambdaQueryWrapper<TreasureFileEntity>()
-                        .eq(StrUtil.isNotBlank(caseId), TreasureFileEntity::getCaseId, caseId)
-                        .select(TreasureFileEntity::getId, TreasureFileEntity::getStatus, TreasureFileEntity::getFileStatus,TreasureFileEntity::getRemarks));
-        List<String> ids = list.stream().map(BaseEntity::getId).toList();
-        List<String> fileIds = treasureFileService.list().stream().map(TreasureFileEntity::getFileId).distinct().filter(i->!ids.contains(i)).collect(Collectors.toList());
-        Map<Object,Object> map = list.stream().collect(Collectors.toMap(BaseEntity::getId,
-                i -> i.setProgress(
-                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))?
-                                ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
-                ))
-        );
-        //将fileIds加入map中,并且fileId中不能为空
-        if (ObjectUtil.isNotNull(fileIds)){
-            fileIds.forEach(i->map.put(i,new TreasureFileEntity().setProgress(ProgressConstants.HUNDRED)));
-        }
-        return Result.success(map);
+        Map<String,TreasureFileEntity> progressMap = treasureFileService.queryFileProgress(caseId);
+        return Result.success(progressMap);
     }
 
 
@@ -186,7 +169,7 @@ public class TreasureFileController {
         // 构建查询条件
         LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
-        queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getStatus()), TreasureFileEntity::getStatus, treasureFile.getStatus());
+        queryWrapper.eq( TreasureFileEntity::getStatus, treasureFile.getStatus());
         queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus());
 
         // 只查询重复文件（status 或 fileStatus 为 FILE_DUPLICATE）
@@ -201,7 +184,7 @@ public class TreasureFileController {
 
         // 聚合相同 fileId 的数据，构建父子结构
         Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
-                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
+                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
 
         List<TreasureFileEntity> newRecords = new ArrayList<>();
 
@@ -209,7 +192,7 @@ public class TreasureFileController {
             List<TreasureFileEntity> entities = entry.getValue();
             if (!entities.isEmpty()) {
                 TreasureFileEntity parent = new TreasureFileEntity();
-                BeanUtil.copyProperties(entities.get(0), parent);
+                BeanUtil.copyProperties(entities.getFirst(), parent);
                 parent.setId(entry.getKey());
 
                 List<TreasureFileEntity> children = entities.stream()
