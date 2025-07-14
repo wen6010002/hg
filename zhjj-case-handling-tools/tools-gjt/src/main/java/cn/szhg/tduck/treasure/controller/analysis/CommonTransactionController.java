@@ -68,8 +68,8 @@ public class CommonTransactionController {
      */
     @Operation(summary = "共同交易-关系图谱（没有账号信息）")
     @GetMapping("/graph/jointTransaction")
-    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo, List<String> names) {
-        return Result.success(commonTransactionService.listQueryJointTransactionGraph(vo,names));
+    public Result<?> listQueryJointTransactionGraph(TransactionJointVO vo) {
+        return Result.success(commonTransactionService.listQueryJointTransactionGraph(vo));
     }
 
     /**

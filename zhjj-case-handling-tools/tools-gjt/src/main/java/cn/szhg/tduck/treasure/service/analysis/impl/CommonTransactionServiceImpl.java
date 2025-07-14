@@ -252,7 +252,8 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     TransactionJointVO dto = new TransactionJointVO();
                     dto.setName(name1);
                     dto.setName2(name2);
-                    dto.setTradingCounterpartyName(counterparty+"(共)");
+                    //dto.setTradingCounterpartyName(counterparty+"(共)");
+                    dto.setTradingCounterpartyName(counterparty);
                     dto.setTradeCount((long) totalCount);
                     dto.setTradeSumAmount(totalAmount);
                     dto.setTradingTimeSlotStart(earliest);
@@ -266,7 +267,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
     @Override
-    public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo,List<String> names) {
+    public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo) {
         // 1.查询所有节点
 
         // 1.1 获取所有的本方交易集合
@@ -283,20 +284,20 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         }).collect(Collectors.toList());
         // 2.合并两个list
         list.addAll(traderObject);
-        if (names != null){
-            // 3.构建图
-            Graph graph = GraphUtil.generateGraph(list);
-            // 赛选路线
-            List<String> nShortestPaths = GraphUtil.findShortestPath(graph, names);
-            // 过滤剩下的节点
-            List<CommonTraderObject> list2 =
-                    list.stream().filter(
-                            commonTraderObject ->
-                                    nShortestPaths.contains(commonTraderObject.getName())
-                                            || nShortestPaths.contains(commonTraderObject.getName2())
-                                            || nShortestPaths.contains(commonTraderObject.getTradingCounterpartyName())
-                    ).toList();
-        }
+//        if (names != null){
+//            // 3.构建图
+//            Graph graph = GraphUtil.generateGraph(list);
+//            // 赛选路线
+//            List<String> nShortestPaths = GraphUtil.findShortestPath(graph, names);
+//            // 过滤剩下的节点
+//            List<CommonTraderObject> list2 =
+//                    list.stream().filter(
+//                            commonTraderObject ->
+//                                    nShortestPaths.contains(commonTraderObject.getName())
+//                                            || nShortestPaths.contains(commonTraderObject.getName2())
+//                                            || nShortestPaths.contains(commonTraderObject.getTradingCounterpartyName())
+//                    ).toList();
+//        }
 
 
         return list;
