@@ -12,11 +12,11 @@ import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
-import cn.szhg.tduck.util.GraphUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.graphstream.graph.Graph;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -284,6 +284,8 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         }).collect(Collectors.toList());
         // 2.合并两个list
         list.addAll(traderObject);
+        // 3.缓存
+        caffeineUtils.put("todo", list);
 //        if (names != null){
 //            // 3.构建图
 //            Graph graph = GraphUtil.generateGraph(list);
@@ -316,6 +318,23 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         return allList.parallelStream().filter(
                 commonTraderObject -> name.equals(commonTraderObject.getName()) || name.equals(commonTraderObject.getName2())
         ).toList();
+    }
+
+    @Override
+    public List<String> listPeople(String caseId,String name) {
+        // 1.获取所有本方名称
+        LambdaQueryWrapper<TreasureTransactionEntity> select = Wrappers.lambdaQuery(TreasureTransactionEntity.class)
+                .eq(TreasureTransactionEntity::getCaseId, caseId)
+                .eq(TreasureTransactionEntity::getDelFlag, 0)
+                .select(TreasureTransactionEntity::getName);
+        List<String> list = transactionInfoService.list(select).stream().map(TreasureTransactionEntity::getName).collect(Collectors.toList());
+        // 2.获取所有交易对手名称
+        List<TransactionJointVO> records = pageQueryJointTransactionSummary(null, new TransactionJointVO()).getRecords();
+        // 3.将records的tradingCounterpartyName 添加到list中
+        records.forEach(transactionJointVO -> {
+            list.add(transactionJointVO.getTradingCounterpartyName());
+        });
+        return list;
     }
 
 

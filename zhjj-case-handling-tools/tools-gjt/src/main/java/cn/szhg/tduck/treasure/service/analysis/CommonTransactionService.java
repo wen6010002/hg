@@ -62,5 +62,5 @@ public interface CommonTransactionService {
     List<CommonTraderObject> graphMore(String name);
 
 
-
+    List<String> listPeople(String caseId,String name);
 }
