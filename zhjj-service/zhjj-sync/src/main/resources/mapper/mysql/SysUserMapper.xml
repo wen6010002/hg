@@ -85,7 +85,7 @@
                ud.user_sort      as sort,
                u.realname        as approval_name,
                ud.user_rank_name as rank_name,
-               u.username        as customer_number,
+               u.username        as custome_number,
                d.dept_all_path   as dept_all_path,
                ud.del_flag       as del_flag
         from sys_user_dept ud
