@@ -2270,13 +2270,12 @@
                 treasure_transaction.borrow_flag,
                 treasure_transaction.group_name,
                 treasure_relation.relation as relation
-        from treasure_transaction left join treasure_relation on treasure_relation.group_name = treasure_relation.group_name
+        from treasure_transaction left join treasure_relation on treasure_transaction.group_name = treasure_relation.group_name and treasure_relation.group_name is not null
         WHERE
           treasure_transaction.del_flag = 0
           and treasure_transaction.trading_counterparty_name is not null
           and treasure_transaction.name is not null
           and treasure_transaction.group_name is not null
-          and treasure_relation.group_name is not null
         <if test="entity.caseId != null and entity.caseId != ''">
             AND treasure_transaction.case_id = #{entity.caseId}
         </if>
