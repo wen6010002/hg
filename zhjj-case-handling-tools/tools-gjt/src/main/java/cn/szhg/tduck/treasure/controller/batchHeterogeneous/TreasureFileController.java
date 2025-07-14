@@ -1,11 +1,14 @@
-package cn.szhg.tduck.treasure.controller.analysis;
+package cn.szhg.tduck.treasure.controller.batchHeterogeneous;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.entity.BaseEntity;
-import cn.szhg.tduck.common.util.*;
+import cn.szhg.tduck.common.util.CaffeineUtils;
+import cn.szhg.tduck.common.util.PageUtils;
+import cn.szhg.tduck.common.util.Result;
+import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.oplog.annotation.Log;
 import cn.szhg.tduck.framework.oplog.enums.BusinessType;
@@ -16,32 +19,29 @@ import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
-import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
-import cn.szhg.tduck.treasure.vo.ExcelHeadVo;
-import cn.szhg.tduck.treasure.vo.ModelVo;
 import cn.szhg.tduck.treasure.vo.PageVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.initialization.qual.Initialized;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -63,9 +63,6 @@ public class TreasureFileController {
     private final TreasureTransactionService transactionInfoService;
 
     private final CaffeineUtils caffeineUtils;
-
-    private final TreasureRuleTransformService treasureRuleTransformService;
-
 
     /**
      * 查询数据宝典文件列表  (需要caseId)
@@ -120,23 +117,8 @@ public class TreasureFileController {
     @Operation(summary = "查询文件提取进度")
     @GetMapping("/progress/{caseId}")
     public Result<?> progress(@PathVariable("caseId") String caseId) {
-        List<TreasureFileEntity> list = treasureFileService.list(
-                new LambdaQueryWrapper<TreasureFileEntity>()
-                        .eq(StrUtil.isNotBlank(caseId), TreasureFileEntity::getCaseId, caseId)
-                        .select(TreasureFileEntity::getId, TreasureFileEntity::getStatus, TreasureFileEntity::getFileStatus,TreasureFileEntity::getRemarks));
-        List<String> ids = list.stream().map(BaseEntity::getId).toList();
-        List<String> fileIds = treasureFileService.list().stream().map(TreasureFileEntity::getFileId).distinct().filter(i->!ids.contains(i)).collect(Collectors.toList());
-        Map<Object,Object> map = list.stream().collect(Collectors.toMap(BaseEntity::getId,
-                i -> i.setProgress(
-                        ObjectUtil.isNull(caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS))?
-                                ProgressConstants.HUNDRED: (Integer) caffeineUtils.get(i.getId()+CaffeineConstants.FILE_STATUS)
-                ))
-        );
-        //将fileIds加入map中,并且fileId中不能为空
-        if (ObjectUtil.isNotNull(fileIds)){
-            fileIds.forEach(i->map.put(i,new TreasureFileEntity().setProgress(ProgressConstants.HUNDRED)));
-        }
-        return Result.success(map);
+        Map<String,TreasureFileEntity> progressMap = treasureFileService.queryFileProgress(caseId);
+        return Result.success(progressMap);
     }
 
 
@@ -187,7 +169,7 @@ public class TreasureFileController {
         // 构建查询条件
         LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
-        queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getStatus()), TreasureFileEntity::getStatus, treasureFile.getStatus());
+        queryWrapper.eq( TreasureFileEntity::getStatus, treasureFile.getStatus());
         queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus());
 
         // 只查询重复文件（status 或 fileStatus 为 FILE_DUPLICATE）
@@ -202,7 +184,7 @@ public class TreasureFileController {
 
         // 聚合相同 fileId 的数据，构建父子结构
         Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
-                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
+                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
 
         List<TreasureFileEntity> newRecords = new ArrayList<>();
 
@@ -210,7 +192,7 @@ public class TreasureFileController {
             List<TreasureFileEntity> entities = entry.getValue();
             if (!entities.isEmpty()) {
                 TreasureFileEntity parent = new TreasureFileEntity();
-                BeanUtil.copyProperties(entities.get(0), parent);
+                BeanUtil.copyProperties(entities.getFirst(), parent);
                 parent.setId(entry.getKey());
 
                 List<TreasureFileEntity> children = entities.stream()
@@ -234,75 +216,127 @@ public class TreasureFileController {
     /**
      * 获取异表数据重复
      */
-
     @Operation(summary = "获取数据重复")
     @GetMapping("/contrast")
-    @SuppressWarnings("unchecked")
     public Result<?> duplicate(@RequestParam("fileId") String fileId,
                                @RequestParam("caseId") String caseId,
                                @RequestParam("size") Integer size,
                                @RequestParam("current") Integer current,
                                TreasureTransactionEntity treasureTransaction) {
 
-        List<DuplicateDto> duplicateDtos = (List<DuplicateDto>) caffeineUtils.get(caseId);
-        // 过滤出duplicateDtos中transactionEntities中TreasureTransactionEntity的sourceId包含fileId的transactionEntities，返回 List<DuplicateDto>
-        if(ObjectUtil.isEmpty(duplicateDtos)){
-            return Result.failed("数据重复已经合并无需再操作");
+        List<DuplicateDto> duplicateDtos = getDuplicateDtosFromCache(caseId);
+        if (duplicateDtos == null) {
+            return Result.success("数据重复已经合并无需再操作");
         }
-        List<DuplicateDto> repeatVoList = duplicateDtos.stream()
+
+        List<DuplicateDto> repeatVoList = filterByFileId(duplicateDtos, fileId);
+
+        if (repeatVoList.isEmpty()) {
+            treasureFileService.changeTreasureFileEntityStatus(fileId);
+            return Result.success("当前数据重复已合并完成");
+        }
+
+        List<DuplicateDto> filteredDtos = filterByTreasureTransaction(repeatVoList, treasureTransaction);
+        filteredDtos = removeEmptyTransactionDtos(filteredDtos);
+
+        // 分页处理
+        PageVo<DuplicateDto> pageVo = paginate(filteredDtos, size, current);
+        return Result.success(pageVo);
+    }
+
+    private List<DuplicateDto> getDuplicateDtosFromCache(String caseId) {
+
+// 注入 ObjectMapper 或者 new 一个
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        List<DuplicateDto> duplicateDtos = objectMapper.convertValue(
+                caffeineUtils.get(caseId),
+                new TypeReference<List<DuplicateDto>>() {}
+        );
+        if (ObjectUtil.isEmpty(duplicateDtos)) {
+            return null;
+        }
+        return duplicateDtos;
+    }
+    private List<DuplicateDto> filterByFileId(List<DuplicateDto> duplicateDtos, String fileId) {
+        return duplicateDtos.stream()
                 .filter(dto -> dto.getTransactionEntities() != null &&
                         dto.getTransactionEntities().stream()
-                                .anyMatch(entity -> fileId.equals(entity.getSourceId()))
-                )
+                                .anyMatch(entity -> fileId.equals(entity.getSourceId())))
+                .toList();
+    }
+    private List<DuplicateDto> removeEmptyTransactionDtos(List<DuplicateDto> duplicateDtos) {
+        return duplicateDtos.stream()
+                .filter(dto -> !CollectionUtil.isEmpty(dto.getTransactionEntities()))
+                .toList();
+    }
+    private PageVo<DuplicateDto> paginate(List<DuplicateDto> list, int size, int current) {
+        if (current <= 0) current = 1;
+
+        int total = list.size();
+        int startIndex = (current - 1) * size;
+
+        if (startIndex >= total) {
+            return new PageVo<>(total, Collections.emptyList());
+        }
+
+        List<DuplicateDto> paginatedList = list.stream()
+                .skip(startIndex)
+                .limit(size)
                 .toList();
 
-        if (repeatVoList.isEmpty()){
-            treasureFileService.changeTreasureFileEntityStatus(fileId);
-            return Result.failed("当前数据重复已合并完成");
-        }
+        return new PageVo<>(total, paginatedList);
+    }
 
-//        repeatVoList = repeatVoList.stream()
-//                .map(dto -> {
-//                    List<TreasureTransactionEntity> filteredEntities = dto.getTransactionEntities().stream()
-//                            .filter(entity -> targetId.equals(entity.getId()))
-//                            .toList();
-//
-//                    // 创建新对象或修改原对象都可以
-//                    DuplicateDto newDto = new DuplicateDto();
-//                    newDto.setHashCodeStr(dto.getHashCodeStr());
-//                    newDto.setTransactionEntities(filteredEntities);
-//                    return newDto;
-//                })
-//                .filter(dto -> !dto.getTransactionEntities().isEmpty()) // 可选：排除空列表
-//                .toList();
+    private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
+        System.out.println("treasureTransaction");
+        System.out.println(treasureTransaction);
+        duplicateDtos.parallelStream().forEach(dto -> {
+            if (dto.getTransactionEntities() != null) {
+                List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getFeedbackUnit()) &&
+                                        ObjectUtil.isNotNull(entity.getFeedbackUnit()) &&
+                                        entity.getFeedbackUnit().contains(treasureTransaction.getFeedbackUnit()))
+                                        || StrUtil.isBlank(treasureTransaction.getFeedbackUnit())
+                        )
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getName()) &&
+                                        ObjectUtil.isNotNull(entity.getName()) &&
+                                        entity.getName().contains(treasureTransaction.getName()))
+                                        || StrUtil.isBlank(treasureTransaction.getName())
+                        )
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag()) &&
+                                        ObjectUtil.isNotNull(entity.getBorrowFlag()) &&
+                                        entity.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))
+                                        || StrUtil.isBlank(treasureTransaction.getBorrowFlag())
+                        )
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getAmount()) &&
+                                        ObjectUtil.isNotNull(entity.getAmount()) &&
+                                        entity.getAmount().compareTo(treasureTransaction.getAmount()) >= 0)
+                                        || ObjectUtil.isNull(treasureTransaction.getAmount())
+                        )
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getBalance()) &&
+                                        ObjectUtil.isNotNull(entity.getBalance()) &&
+                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) >= 0)
+                                        || ObjectUtil.isNull(treasureTransaction.getBalance())
+                        )
 
+                        .filter(entity ->
+                                (ObjectUtil.isNotNull(treasureTransaction.getTradingTime()) &&
+                                        ObjectUtil.isNotNull(entity.getTradingTime()) &&
+                                        entity.getTradingTime().toLocalDate().isAfter(treasureTransaction.getTradingTime().toLocalDate()))
+                                        || ObjectUtil.isNull(treasureTransaction.getTradingTime())
+                        )
+                        .toList();
 
-//                repeatVoList = repeatVoList.stream()
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getFeedbackUnit())&&ObjectUtil.isNotNull(treasureTransaction.getFeedbackUnit())&&repeatVo.getFeedbackUnit().contains(treasureTransaction.getFeedbackUnit()))||ObjectUtil.isNull(treasureTransaction.getFeedbackUnit()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getName())&&ObjectUtil.isNotNull(treasureTransaction.getName())&&repeatVo.getName().contains(treasureTransaction.getName()))||ObjectUtil.isNull(treasureTransaction.getName()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getAmount())&&ObjectUtil.isNotNull(treasureTransaction.getAmount())&&repeatVo.getAmount().compareTo(treasureTransaction.getAmount())>0)||ObjectUtil.isNull(treasureTransaction.getAmount()))
-//                .filter(repeatVo -> (
-//                        ObjectUtil.isNotNull(repeatVo.getBalance())
-//                                &&ObjectUtil.isNotNull(treasureTransaction.getBalance())
-//                                &&repeatVo.getBalance().compareTo(treasureTransaction.getBalance()) == 0)
-//                        ||
-//                        ObjectUtil.isNull(treasureTransaction.getBalance()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getBorrowFlag())&&ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag())&&repeatVo.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))||ObjectUtil.isNull(treasureTransaction.getBorrowFlag()))
-//                .filter(repeatVo -> (ObjectUtil.isNotNull(repeatVo.getTradingTime())&&ObjectUtil.isNotNull(treasureTransaction.getTradingTime())&&repeatVo.getTradingTime().toLocalDate().isEqual(treasureTransaction.getTradingTime().toLocalDate()))||ObjectUtil.isNull(treasureTransaction.getTradingTime()))
-//                .collect(Collectors.toList());
-
-        //防止越界问题
-        if (current <= 0){
-            current = 1;
-        }
-        int total = repeatVoList.size();
-        int startIndex = (current-1)*size;
-        if (startIndex>=total){
-            return Result.success(new PageVo<>(total, Collections.emptyList()));
-        }
-        repeatVoList = repeatVoList.stream().skip(startIndex).limit(size).collect(Collectors.toList());
-        PageVo<DuplicateDto> pageVo = new PageVo<>(total, repeatVoList);
-        return Result.success(pageVo);
+                dto.setTransactionEntities(filtered);
+            }
+        });
+        return duplicateDtos;
     }
 
 
@@ -357,10 +391,10 @@ public class TreasureFileController {
     @SuppressWarnings("unchecked")
     public Result<?> match(@PathVariable("fileId") String fileId) {
         // 直接从本地缓存中获取当前表头信息
-        Set<String> excelHead1= (Set<String>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
-        List<String> excelHead=new ArrayList<>();
-        if (ObjectUtil.isNotNull(excelHead1)){
-            excelHead = new ArrayList<>(excelHead1);
+        Map<String, Integer>excelHead1= (Map<String, Integer>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
+        List<String> excelHead = new ArrayList<>();
+        if (ObjectUtil.isNotNull(excelHead)){
+            excelHead = new ArrayList<>(excelHead1.keySet());
         }
         //获取全部的规则模板
         return Result.success(treasureFileService.getMatch(excelHead));

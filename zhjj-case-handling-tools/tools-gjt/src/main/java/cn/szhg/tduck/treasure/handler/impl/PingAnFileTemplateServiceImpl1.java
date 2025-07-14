@@ -108,7 +108,7 @@ public class PingAnFileTemplateServiceImpl1 implements FileTemplateService {
                         excelHeadMap1.put(stringStringEntry.getKey(),j++);
                     }
                     //存到本地缓存里面
-                    caffeineUtils.put("head"+treasureFile.getFileId(),excelHeadMap1.keySet());
+                    caffeineUtils.put("head"+treasureFile.getId(),excelHeadMap1.keySet());
                     if (number+1==needHeader.size()||number==needHeader.size()){
                         excelHeadDto.setExcelHeadMap(excelHeadMap);
                         excelHeadDto.setConstantHeadMap(constants);

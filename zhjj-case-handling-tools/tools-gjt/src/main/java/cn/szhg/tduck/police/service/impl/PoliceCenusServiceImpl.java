@@ -91,7 +91,7 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
         if(StrUtil.isBlank(caseId)){
             return Result.failed("需要携带专案id");
         }
-        List<String> ids=fileList.stream().map(TreasureFileEntity::getFileId).toList();
+        List<String> ids=fileList.stream().map(TreasureFileEntity::getId).toList();
         if(CollectionUtil.isEmpty(ids)){
             return Result.failed("没有数据可提取");
         }
@@ -182,7 +182,7 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
             if(!listener.getVaild()){
                 caffeineUtils.put(fileId+"_status",100);
                 treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-                treasureFile.setRemarks("提取失败");
+                treasureFile.setRemarks("提取失败22222");
                 treasureFileService.updateById(treasureFile);
                 throw new Exception("文件格式错误");
             }
@@ -205,11 +205,11 @@ public class PoliceCenusServiceImpl extends ServiceImpl<PoliceCnusMapper, Police
 
             workbook= TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             int numberOdSheets=workbook.getNumberOfSheets();
-            String fieldIdAll=snowflakeGenerator.next().toString();
+            //String fieldIdAll=snowflakeGenerator.next().toString();
             for(int i=0;i<numberOdSheets;i++){
                 TreasureFileEntity treasureFileEntity=new TreasureFileEntity();
                 BeanUtil.copyProperties(treasureFile,treasureFileEntity);
-                treasureFileEntity.setFileId(fieldIdAll);
+                //treasureFileEntity.set(fieldIdAll);
                 treasureFileEntity.setSheetNum(i);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
                 treasureFileEntities.add(treasureFileEntity);

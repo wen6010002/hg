@@ -1,15 +1,14 @@
 package cn.szhg.tduck.treasure.mapper;
 
-import cn.szhg.tduck.treasure.dto.DuplicateResult;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
+import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * 银行流水交易信息Mapper接口
@@ -97,17 +96,23 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     /***
      * 分页查询-自定义分页查询数据宝典
      * @param page 分页对象
-     * @param customWrapper 分页查询参数
+     * @param globalWrapper 分页查询参数（全局规则）
      * @param shieldWrapper 屏蔽规则
      * @param request 参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page,
-                                                    @Param("customWrapper") String customWrapper,
-                                                    @Param("jointWrapper") String jointWrapper,
+    List<TreasureTransactionEntity> pageQueryCustom(Page<TreasureTransactionEntity> page,
+                                                    @Param("globalWrapper") String globalWrapper,
                                                     @Param("shieldWrapper") String shieldWrapper,
                                                     @Param("entity") QueryRequestVO request);
 
+//
+//    List<TreasureTransactionEntity> listQueryCash(Page<TreasureTransactionEntity> page,
+//                                                  @Param("entity") TransactionCashVO entity,
+//                                                  @Param("shieldWrapper") String shieldWrapper,
+//                                                  @Param("cashWrapper") String cashWrapper,
+//                                                  @Param("addressWrapper") String addressWrapper,
+//                                                  @Param("globalWrapper") String globalWrapper
 
     /**
      * 列表查询-查询交易关系*
@@ -157,53 +162,8 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      */
     List<TransactionLargeAmountVO> pageQueryMultipleLargeAmount(@Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper);
 
-    /**
-     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有理财规则
-     * @param noWrapper     无理财规则
-     * @return 查询结果
-     */
-    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummary(@Param("entity") TransactionRevenueExpenseVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-    /**
-     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有理财规则
-     * @param noWrapper     无理财规则
-     * @return 查询结果
-     */
-    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceBothSummary(@Param("entity") TransactionRevenueExpenseVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                      @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-    /**
-     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据-饼图*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有理财规则
-     * @param noWrapper     无理财规则
-     * @return 查询结果
-     */
-    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummaryPieChart(@Param("entity") TransactionRevenueExpenseVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                          @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
-
-    /**
-     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据-饼图-收入有划分*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    有理财规则
-     * @param noWrapper     无理财规则
-     * @return 查询结果
-     */
-    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome(@Param("entity") TransactionRevenueExpenseVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                                    @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
     /**
      * 收支汇总(理财)-分页查询-查询收入支出(理财)数据*
@@ -215,8 +175,11 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     无理财规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, @Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                              @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page,
+                                                                              @Param("entity") TreasureTransactionEntity entity,
+                                                                              @Param("shieldWrapper") String shieldWrapper,
+                                                                              @Param("yesWrapper") String yesWrapper,
+                                                                              @Param("noWrapper") String noWrapper);
 //
 //    /**
 //     * 收支汇总(理财)-分页查询-查询收入支出(理财)数据*
@@ -289,8 +252,11 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     无现金规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, @Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                           @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page,
+                                                                           @Param("entity") TreasureTransactionEntity entity,
+                                                                           @Param("shieldWrapper") String shieldWrapper,
+                                                                           @Param("yesWrapper") String yesWrapper,
+                                                                           @Param("noWrapper") String noWrapper);
 
 //    /**
 //     * 收支汇总(现金)-分页查询-查询收入支出(现金)数据*
@@ -354,18 +320,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 //    List<TreasureTransactionEntity> pageQueryJointTransactionMore(@Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
 //                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-    /**
-     * 重点消费-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    重点消费规则（大额消费规则）
-     * @param noWrapper     现金规则|他人转账规则
-     * @return 分页查询结果
-     */
-    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page, @Param("entity") TransactionLargeScaleConsumptionVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                   @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+
 
     /**
      * 重点消费-列表查询*
@@ -376,8 +331,12 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     现金规则|他人转账规则
      * @return 分页查询结果
      */
-    List<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(@Param("entity") TransactionLargeScaleConsumptionVO entity, @Param("shieldWrapper") String shieldWrapper,
-                                                                                   @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
+    List<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(@Param("entity") TransactionLargeScaleConsumptionVO entity,
+                                                                                   @Param("shieldWrapper") String shieldWrapper,
+                                                                                   @Param("yesWrapper") String yesWrapper,
+                                                                                   @Param("noWrapper") String noWrapper,
+                                                                                   @Param("globalWrapper") String globalWrapper
+    );
 
     /**
      * 重点消费-图谱关系图*
@@ -536,7 +495,96 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                   @Param("entity") TransactionCashVO entity,
                                                   @Param("shieldWrapper") String shieldWrapper,
                                                   @Param("cashWrapper") String cashWrapper,
-                                                  @Param("addressWrapper") String addressWrapper);
+                                                  @Param("addressWrapper") String addressWrapper,
+                                                  @Param("globalWrapper") String globalWrapper
+    );
+
+
+    /*----------------------------------------------------全览收支汇总------------------------------------------------------------------------*/
+
+    /**
+     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据-饼图*
+     *
+     * @param entity        查询参数
+     * @param shieldWrapper 屏蔽规则
+     * @param yesWrapper    有理财规则
+     * @param noWrapper     无理财规则
+     * @return 查询结果
+     */
+    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummaryPieChart(@Param("entity") TransactionRevenueExpenseVO entity,
+                                                                                          @Param("shieldWrapper") String shieldWrapper,
+                                                                                          @Param("yesWrapper") String yesWrapper,
+                                                                                          @Param("noWrapper") String noWrapper,
+                                                                                          @Param("globalWrapper") String globalWrapper);
+
+
+
+    /**
+     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据-饼图-收入有划分*
+     *
+     * @param entity        查询参数
+     * @param shieldWrapper 屏蔽规则
+     * @param yesWrapper    有理财规则
+     * @param noWrapper     无理财规则
+     * @return 查询结果
+     */
+    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome(@Param("entity") TransactionRevenueExpenseVO entity,
+                                                                                                    @Param("shieldWrapper") String shieldWrapper,
+                                                                                                    @Param("yesWrapper") String yesWrapper,
+                                                                                                    @Param("noWrapper") String noWrapper,
+                                                                                                    @Param("globalWrapper") String globalWrapper);
+
+    /**
+     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据*
+     *
+     * @param entity        查询参数
+     * @param shieldWrapper 屏蔽规则
+     * @param yesWrapper    有理财规则
+     * @param noWrapper     无理财规则
+     * @return 查询结果
+     */
+    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummary(@Param("entity") TransactionRevenueExpenseVO entity,
+                                                                                  @Param("shieldWrapper") String shieldWrapper,
+                                                                                  @Param("yesWrapper") String yesWrapper,
+                                                                                  @Param("noWrapper") String noWrapper,
+                                                                                  @Param("globalWrapper") String globalWrapper
+    );
+
+    /**
+     * 收支汇总(理财)-列表查询-查询收入支出(理财)数据*
+     *
+     * @param entity        查询参数
+     * @param shieldWrapper 屏蔽规则
+     * @param yesWrapper    有理财规则
+     * @param noWrapper     无理财规则
+     * @return 查询结果
+     */
+    List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceBothSummary(@Param("entity") TransactionRevenueExpenseVO entity,
+                                                                                      @Param("shieldWrapper") String shieldWrapper,
+                                                                                      @Param("yesWrapper") String yesWrapper,
+                                                                                      @Param("noWrapper") String noWrapper,
+                                                                                      @Param("globalWrapper") String globalWrapper
+    );
+
+
+    /*----------------------------------------------------重点消费------------------------------------------------------------------------*/
+
+    /**
+     * 重点消费-分页查询*
+     *
+     * @param page          分页对象
+     * @param entity        查询参数
+     * @param shieldWrapper 屏蔽规则
+     * @param yesWrapper    重点消费规则（大额消费规则）
+     * @param noWrapper     现金规则|他人转账规则
+     * @return 分页查询结果
+     */
+    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page,
+                                                                                   @Param("entity") TransactionLargeScaleConsumptionVO entity,
+                                                                                   @Param("shieldWrapper") String shieldWrapper,
+                                                                                   @Param("yesWrapper") String yesWrapper,
+                                                                                   @Param("noWrapper") String noWrapper,
+                                                                                   @Param("globalWrapper") String globalWrapper);
 
 
 

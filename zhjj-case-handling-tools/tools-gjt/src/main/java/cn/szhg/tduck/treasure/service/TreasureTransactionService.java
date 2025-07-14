@@ -1,17 +1,17 @@
 package cn.szhg.tduck.treasure.service;
 
 import cn.szhg.tduck.common.echart.EchartOption;
-import cn.szhg.tduck.common.util.Result;
-import cn.szhg.tduck.treasure.dto.DuplicateResult;
+import cn.szhg.tduck.common.echart.EchartSeriesData;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.*;
+import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
+import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.apache.poi.ss.formula.functions.T;
 
 
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 银行流水交易信息Service接口
@@ -20,6 +20,11 @@ import java.util.Set;
  * @date 2023-12-04 15:06:17
  */
 public interface TreasureTransactionService extends IService<TreasureTransactionEntity> {
+
+    /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
+
+
+    void exportAll(QueryRequestVO request);
 
 
 
@@ -59,39 +64,85 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     /*----------------------------------------------------现金存取end------------------------------------------------------------------------*/
 
 
+
+
+//    /**
+//     * 共同交易
+//     * @param vo
+//     * @return
+//     */
+//
+//    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
+
+
+//        /**
+//     * 共同交易-分页查询*
+//     *
+//     * @param page          分页对象
+//     * @param entity        查询参数
+//     * @return 分页查询结果
+//     */
+//    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
+//
+
+//
+//    /**
+//     * 共同交易-更多详情对话框-分页查询*
+//     *
+//     * @param page          分页对象
+//     * @param entity        查询参数
+//     * @return 分页查询结果
+//     */
+//    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
+//
+      List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
+
+//    List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo);
+//
+
+
+//    void exportExcel(TransactionJointVO vo);
+
     /**
-     * 共同交易
-     * @param vo
-     * @return
-     */
-
-    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
-
-
-        /**
-     * 共同交易-分页查询*
+     * 共同交易-获取所有的本方交易集合
      *
-     * @param page          分页对象
-     * @param entity        查询参数
+     * @param caseId          专案id
      * @return 分页查询结果
      */
-    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
-
-
-
-    /**
-     * 共同交易-更多详情对话框-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @return 分页查询结果
-     */
-    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
-
-
-    void exportExcel(TransactionJointVO vo);
+    List<CommonTraderObject> getTraderObject(String caseId);
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
+
+
+
+
+    /**
+     * 重点消费-分页查询*
+     *
+     * @param page          分页对象
+     * @param vo        查询参数
+     * @return 分页查询结果
+     */
+    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page,
+                                                                                   TransactionLargeScaleConsumptionVO vo);
+
+
+    void exportLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO vo);
+
+
+    /**
+     * 查询choiceList
+     * @param caseId 专案id
+     * @return ChoiceListVO
+     */
+
+    ChoiceListVO queryChoiceList(String caseId);
+
+
+
+    /*----------------------------------------------------重点消费资金流动end------------------------------------------------------------------------*/
+
+
 
 
     /***
@@ -163,7 +214,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
-    EchartOption selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption<BigDecimal> selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
     /**
      * 查询收支汇总(理财)-饼图数据*
@@ -174,7 +225,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
-    EchartOption selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption<EchartSeriesData<BigDecimal>>  selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
     /**
      * 分页查询-查询收入支出(理财)数据*
@@ -281,30 +332,19 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //     */
 //    List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
-    /**
-     * 重点消费-分页查询*
-     *
-     * @param page          分页对象
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    重点消费规则（大额消费规则）
-     * @param noWrapper     现金规则|他人转账规则
-     * @return 分页查询结果
-     */
-    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumptionSummary(Page<TransactionLargeScaleConsumptionVO> page, TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
-                                                                                   String yesWrapper, String noWrapper);
 
-    /**
-     * 重点消费-列表查询*
-     *
-     * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
-     * @param yesWrapper    重点消费规则（大额消费规则）
-     * @param noWrapper     现金规则|他人转账规则
-     * @return 分页查询结果
-     */
-    List<TransactionLargeScaleConsumptionVO> listQueryLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
-                                                                                   String yesWrapper, String noWrapper);
+
+//    /**
+//     * 重点消费-列表查询*
+//     *
+//     * @param entity        查询参数
+//     * @param shieldWrapper 屏蔽规则
+//     * @param yesWrapper    重点消费规则（大额消费规则）
+//     * @param noWrapper     现金规则|他人转账规则
+//     * @return 分页查询结果
+//     */
+//    List<TransactionLargeScaleConsumptionVO> listQueryLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
+//                                                                                   String yesWrapper, String noWrapper);
 
     /**
      * 重点消费-图谱关系图*
@@ -406,6 +446,8 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Boolean deleteByFileId(String fileId);
 
+
+
 //
 //    /**
 //     * 查询现金交易
@@ -419,32 +461,25 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //
 
 
-    /**
-     * 查询choiceList
-     * @param caseId
-     * @return
-     */
-
-    ChoiceListVO queryChoiceList(String caseId);
 
 
-    /**
-     * 共同交易图谱
-     * @param result
-     * @param vo
-     */
-
-    List<TransactionJointVO> getJointResultGraph(List<TransactionJointVO> result, TransactionJointVO vo);
-
-
-    /**
-     * 过滤共同交易结果
-     * @param result
-     * @param vo
-     * @return
-     */
-
-    List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
+//    /**
+//     * 共同交易图谱
+//     * @param result
+//     * @param vo
+//     */
+//
+//    List<TransactionJointVO> getJointResultGraph(List<TransactionJointVO> result, TransactionJointVO vo);
+//
+//
+//    /**
+//     * 过滤共同交易结果
+//     * @param result
+//     * @param vo
+//     * @return
+//     */
+//
+//    List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
 
 
 

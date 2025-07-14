@@ -79,148 +79,208 @@ public class TransactionExcelUtils {
 
 
 
+//    /**
+//     * 已知表头行读取表头
+//     * @param excelHeadMap 映射字典
+//     * @param rowHead 表头行
+//     * @return 映射字典
+//     */
+//    public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
+//        if (ObjectUtil.isNotNull(rowHead)) {
+//            //列数
+//            Cell cell;
+//            if (ObjectUtil.isNotNull(rowHead.getFirstCellNum())) {
+//                for (int j = rowHead.getFirstCellNum(); j< rowHead.getLastCellNum(); j++) {
+//                    cell = rowHead.getCell(j);
+//                    if (ObjectUtil.isNotNull(cell)) {
+//                        // 正则表达式,去除空白字符串、换行符、制表符
+//                        String regex = "\\s*|\t|\r|\n";
+//                        Pattern p = Pattern.compile(regex);
+//                        Matcher m = p.matcher(cell.getStringCellValue());
+//                        String tableHeadStr = m.replaceAll("");
+//                        excelHeadMap.put(tableHeadStr, j);
+//                    }
+//                }
+//            }
+//            return excelHeadMap;
+//        }
+//        return null;
+//    }
+
     /**
-     * 已知表头行读取表头
-     * @param excelHeadMap
-     * @param rowHead
-     * @return
+     * 已知表头行读取表头，返回字段名 -> 列索引 映射
+     *
+     * @param excelHeadMap 传入的 Map，允许为 null，方法内会新建
+     * @param rowHead      表头行对象
+     * @return 映射字典，key=字段名，value=列索引
      */
     public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
-        if (ObjectUtil.isNotNull(rowHead)) {
-            //列数
-            Cell cell;
-            if (ObjectUtil.isNotNull(rowHead.getFirstCellNum())) {
-                for (int j = rowHead.getFirstCellNum(); j< rowHead.getLastCellNum(); j++) {
-                    cell = rowHead.getCell(j);
-                    if (ObjectUtil.isNotNull(cell)) {
-                        // 正则表达式,去除空白字符串、换行符、制表符
-                        String regex = "\\s*|\t|\r|\n";
-                        Pattern p = Pattern.compile(regex);
-                        Matcher m = p.matcher(cell.getStringCellValue());
-                        String tableHeadStr = m.replaceAll("");
-                        excelHeadMap.put(tableHeadStr, j);
-                    }
-                }
-            }
-            return excelHeadMap;
-        }
-        return null;
-    }
-
-
-
-
-    /**
-     * 获取IO流中的数据，组装成List<List<Object>>对象
-     *
-     * @param in       文件流
-     * @param fileName 文件名称
-     * @return 获取IO流中的数据，组装成List<List<Object>>对象
-     * @throws Exception 异常
-     */
-    public static List<List<Object>> getListByExcel(InputStream in, String fileName) throws Exception {
-        // 创建Excel工作薄
-        Workbook work = getWorkbook(in, fileName);
-        if (ObjectUtil.isNull(work)) {
-            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
+        if (rowHead == null) {
             return null;
-//            throw new Exception("创建Excel工作薄为空！");
         }
-//         excel的数据list
-        List<List<Object>> list = new ArrayList<>();
-        // 页数
-        Sheet sheet;
-        //行数
-        Row row;
-        //列数
-        Cell cell;
-        //遍历Excel中所有的sheet
-        for (int i = 0; i < work.getNumberOfSheets(); i++) {
-            sheet = work.getSheetAt(i);
-            if (sheet == null) {
-                continue;
-            }
-            //遍历当前sheet中的所有行
-            for (int j = sheet.getFirstRowNum(); j <= sheet.getLastRowNum(); j++) {
-                row = sheet.getRow(j);
-                if (row == null) {
-                    continue;
-                }
-                //遍历所有的列
-                List<Object> li = new ArrayList<>();
-                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
-                    cell = row.getCell(y);
-                    li.add(getCellValueStr(cell));
-                }
-                list.add(li);
-            }
-        }
-        return list;
-    }
 
+        // 自动创建 map
+        if (excelHeadMap == null) {
+            excelHeadMap = new HashMap<>();
+        }
+
+        int firstCellNum = rowHead.getFirstCellNum();
+        int lastCellNum = rowHead.getLastCellNum();
+
+        for (int j = firstCellNum; j < lastCellNum; j++) {
+            Cell cell = rowHead.getCell(j);
+            if (cell != null) {
+                String cellValue = getCellValueAsString(cell);
+                if (StrUtil.isNotBlank(cellValue)) {
+                    String cleanValue = cellValue.replaceAll("\\s+", ""); // 去除所有空白字符
+                    excelHeadMap.put(cleanValue, j);
+                }
+            }
+        }
+
+        return excelHeadMap;
+    }
     /**
-     * 获取IO流中的数据，组装成List<List<Object>>对象,获取前20行数据
-     *
-     * @param in       文件流
-     * @param fileName 文件名称
-     * @return 获取IO流中的数据，组装成List<List<Object>>对象
-     * @throws Exception 异常
+     * 安全获取单元格字符串值
      */
-    public static List<List<Object>> getListByExcelRowOf20(InputStream in, String fileName) throws Exception {
-        // 创建Excel工作薄
-        Workbook work = getWorkbook(in, fileName);
-        if (ObjectUtil.isNull(work)) {
-            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
-            return null;
-//            throw new Exception("创建Excel工作薄为空！");
+    private static String getCellValueAsString(Cell cell) {
+        if (cell == null) {
+            return "";
         }
-//         excel的数据list
-        List<List<Object>> list = new ArrayList<>();
-        // 页数
-        Sheet sheet;
-        //行数
-        Row row;
-        //列数
-        Cell cell;
-        //遍历Excel中所有的sheet
-        for (int i = 0; i < work.getNumberOfSheets(); i++) {
-            sheet = work.getSheetAt(i);
-            if (sheet == null) {
-                continue;
-            }
-            //遍历当前sheet中的所有行
-            for (int j = sheet.getFirstRowNum(); j <= sheet.getFirstRowNum()+20; j++) {
-                row = sheet.getRow(j);
-                //遍历所有的列
-                List<Object> li = new ArrayList<>();
-                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
-                    cell = row.getCell(y);
-                    li.add(getCellValueStr(cell));
+
+        switch (cell.getCellType()) {
+            case STRING:
+                return cell.getStringCellValue();
+            case NUMERIC:
+                if (DateUtil.isCellDateFormatted(cell)) {
+                    return cell.getDateCellValue().toString();
+                } else {
+                    return String.valueOf(cell.getNumericCellValue());
                 }
-                list.add(li);
-            }
+            case BOOLEAN:
+                return String.valueOf(cell.getBooleanCellValue());
+            case FORMULA:
+                return cell.getCellFormula();
+            case BLANK:
+            default:
+                return "";
         }
-        return list;
     }
 
 
 
-    public static List<List<Object>> getExcelHeadByRules(InputStream in, String fileName) throws Exception {
-        List<List<Object>> excelLists= getListByExcelRowOf20(in, fileName);
-        //根据该行判断是否有表头关键字来判断其是否是表头行
-        List<List<Object>> resLists=new ArrayList<>();
+//
+//    /**
+//     * 获取IO流中的数据，组装成List<List<Object>>对象
+//     *
+//     * @param in       文件流
+//     * @param fileName 文件名称
+//     * @return 获取IO流中的数据，组装成List<List<Object>>对象
+//     * @throws Exception 异常
+//     */
+//    public static List<List<Object>> getListByExcel(InputStream in, String fileName) throws Exception {
+//        // 创建Excel工作薄
+//        Workbook work = getWorkbook(in, fileName);
+//        if (ObjectUtil.isNull(work)) {
+//            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
+//            return null;
+////            throw new Exception("创建Excel工作薄为空！");
+//        }
+////         excel的数据list
+//        List<List<Object>> list = new ArrayList<>();
+//        // 页数
+//        Sheet sheet;
+//        //行数
+//        Row row;
+//        //列数
+//        Cell cell;
+//        //遍历Excel中所有的sheet
+//        for (int i = 0; i < work.getNumberOfSheets(); i++) {
+//            sheet = work.getSheetAt(i);
+//            if (sheet == null) {
+//                continue;
+//            }
+//            //遍历当前sheet中的所有行
+//            for (int j = sheet.getFirstRowNum(); j <= sheet.getLastRowNum(); j++) {
+//                row = sheet.getRow(j);
+//                if (row == null) {
+//                    continue;
+//                }
+//                //遍历所有的列
+//                List<Object> li = new ArrayList<>();
+//                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
+//                    cell = row.getCell(y);
+//                    li.add(getCellValueStr(cell));
+//                }
+//                list.add(li);
+//            }
+//        }
+//        return list;
+//    }
+
+//    /**
+//     * 获取IO流中的数据，组装成List<List<Object>>对象,获取前20行数据
+//     *
+//     * @param in       文件流
+//     * @param fileName 文件名称
+//     * @return 获取IO流中的数据，组装成List<List<Object>>对象
+//     * @throws Exception 异常
+//     */
+//    public static List<List<Object>> getListByExcelRowOf20(InputStream in, String fileName) throws Exception {
+//        // 创建Excel工作薄
+//        Workbook work = getWorkbook(in, fileName);
+//        if (ObjectUtil.isNull(work)) {
+//            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
+//            return null;
+////            throw new Exception("创建Excel工作薄为空！");
+//        }
+////         excel的数据list
+//        List<List<Object>> list = new ArrayList<>();
+//        // 页数
+//        Sheet sheet;
+//        //行数
+//        Row row;
+//        //列数
+//        Cell cell;
+//        //遍历Excel中所有的sheet
+//        for (int i = 0; i < work.getNumberOfSheets(); i++) {
+//            sheet = work.getSheetAt(i);
+//            if (sheet == null) {
+//                continue;
+//            }
+//            //遍历当前sheet中的所有行
+//            for (int j = sheet.getFirstRowNum(); j <= sheet.getFirstRowNum()+20; j++) {
+//                row = sheet.getRow(j);
+//                //遍历所有的列
+//                List<Object> li = new ArrayList<>();
+//                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
+//                    cell = row.getCell(y);
+//                    li.add(getCellValueStr(cell));
+//                }
+//                list.add(li);
+//            }
+//        }
+//        return list;
+//    }
 
 
-        for (int i = 0; i <excelLists.size(); i++) {
-            if (excelLists.get(i).stream().anyMatch(item -> item.toString().contains("名称") || item.toString().contains("账号")|| item.toString().contains("交易时间"))) {
-                //将行数加上
-                excelLists.get(i).add(i);
-                resLists.add(excelLists.get(i));
-            }
-        }
-        return resLists;
-
-    }
+//
+//    public static List<List<Object>> getExcelHeadByRules(InputStream in, String fileName) throws Exception {
+//        List<List<Object>> excelLists= getListByExcelRowOf20(in, fileName);
+//        //根据该行判断是否有表头关键字来判断其是否是表头行
+//        List<List<Object>> resLists=new ArrayList<>();
+//
+//
+//        for (int i = 0; i <excelLists.size(); i++) {
+//            if (excelLists.get(i).stream().anyMatch(item -> item.toString().contains("名称") || item.toString().contains("账号")|| item.toString().contains("交易时间"))) {
+//                //将行数加上
+//                excelLists.get(i).add(i);
+//                resLists.add(excelLists.get(i));
+//            }
+//        }
+//        return resLists;
+//
+//    }
 
 
     /**
@@ -234,14 +294,11 @@ public class TransactionExcelUtils {
     public static Workbook getWorkbook(InputStream inStr, String fileName) throws IOException {
         IOUtils.setByteArrayMaxOverride(500000000);
         Workbook wb = null;
-        String fileType = fileName.substring(fileName.lastIndexOf("."));
+        String fileType = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         if (EXCEL_2003L.equals(fileType)) {
             // 2003-
             wb = new HSSFWorkbook(inStr);
         } else if (EXCEL_2007U.equals(fileType)) {
-            // 2007+
-//            wb=new XSSFWorkbook(inStr);
-//            wb = new SXSSFWorkbook(new XSSFWorkbook(inStr),1000);
             wb = StreamingReader.builder()
                     .rowCacheSize(10000)
                     .bufferSize(2048)
@@ -337,18 +394,19 @@ public class TransactionExcelUtils {
      * @throws IOException 异常
      */
     public static Map<String, Integer> getExcelHeadMap(InputStream in, TreasureFileEntity treasureFile)  throws IOException{
-        Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(16);
-        //创建Excel工作薄
+        Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(64);
+
+        // 1.创建Excel工作薄
         Workbook work = getWorkbook(in, treasureFile.getFileName());
         if (ObjectUtil.isNull(work)) {
-            log.warn("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
+            log.error("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
             return excelHeadMap;
         }
-        // 读取treasureFile中指定的sheet
+        // 2.读取treasureFile中指定的sheet
         Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
         if (ObjectUtil.isNotNull(sheet)) {
-            //表头字段可能不在第一行中，怎么判断该行有几列
-            //表头列
+            // 表头字段可能不在第一行中，怎么判断该行有几列
+            // 表头列
             Row rowHead = null;
             Iterator<Row> rowIterator = sheet.rowIterator();
             while(rowIterator.hasNext()){
@@ -356,12 +414,11 @@ public class TransactionExcelUtils {
                 if (row == null){
                     continue;
                 }
-                //todo
-                //判断该行是否有特定的信息足以判断其为标头字段
-                if (countNonEmptyCells(row)>=7){
-                    rowHead=row;
-                    excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-
+                // 非空单元格大至少要有7个
+                if (countNonEmptyCells(row) >= 7){
+                    rowHead = row;
+                    // 进行匹配
+                    excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
                     if(ObjectUtil.isNotNull(excelHeadMap)){
                         List<String> lists = excelHeadMap.keySet().stream().toList();
                         if (lists.getFirst().contains(":")){
@@ -372,43 +429,10 @@ public class TransactionExcelUtils {
                     break;
                 }
             }
-
         }
         return null;
     }
 
-//    public static Map<String, Integer> getExcelHeadMap1(Workbook work,String fileName,int sheetNum) throws IOException{
-//        Map<String, Integer> excelHeadMap = new HashMap<>(16);
-//
-//        //创建Excel工作薄
-//        if (ObjectUtil.isNull(work)) {
-//            log.warn("getExcelHeadMap {}的Excel工作薄为空！", fileName);
-//            return excelHeadMap;
-//        }
-//        //遍历sheet
-//        Sheet sheet = work.getSheetAt(sheetNum);
-//        if (ObjectUtil.isNotNull(sheet)) {
-//
-//            //表头字段可能不在第一行中，怎么判断该行有几列
-//            int rowNumbers = sheet.getPhysicalNumberOfRows();
-//            //表头列
-//            Row rowHead=null;
-//
-//            //通过列数来判断是否为表头列
-//            for (int j = 0; j < rowNumbers; j++){
-//                //判断该行是否有特定的信息足以判断其为标头字段
-//                if (countNonEmptyCells(sheet.getRow(j))>=7){
-//                    rowHead=sheet.getRow(j);
-//                    break;
-//                }
-//
-//            }
-//            excelHeadMap= getStringIntegerMap(excelHeadMap, rowHead);
-//            if (excelHeadMap != null) return excelHeadMap;
-//        }
-//
-//        return null;
-//    }
 
 
 

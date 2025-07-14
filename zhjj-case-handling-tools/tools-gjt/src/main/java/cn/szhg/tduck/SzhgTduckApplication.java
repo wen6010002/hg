@@ -19,7 +19,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import java.util.Objects;
 
 @SpringBootApplication
-@MapperScan(basePackages ={"cn.szhg.tduck.framework.accout_auth.mapper",
+@MapperScan(basePackages ={
+        "cn.szhg.tduck.framework.accout_auth.mapper",
         "cn.szhg.tduck.framework.envconfig.mapper",
         "cn.szhg.tduck.framework.webhook.mapper",
         "cn.szhg.tduck.system.mapper",

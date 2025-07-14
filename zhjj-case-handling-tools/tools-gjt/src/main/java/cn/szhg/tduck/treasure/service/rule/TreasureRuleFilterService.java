@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.service;
+package cn.szhg.tduck.treasure.service.rule;
 
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
@@ -69,15 +69,15 @@ public interface TreasureRuleFilterService extends IService<TreasureRuleFilterEn
      */
     String getFilterWrapper(String caseId,TreasureFilterTypeEnum filterTypeEnum, boolean enabled,String name);
 
-    /**
-     * 根据专案id获取 过滤规则wrapper
-     *
-     * @param caseId     专案id
-     * @param filterType 过滤类型
-     * @param enabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配。是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配,true为 等于，模糊等于；false为不等于,模糊不匹配
-     * @return 规则wrapper
-     */
-    String getFilterWrapper(String caseId, String filterType, boolean enabled);
+//    /**
+//     * 根据专案id获取 过滤规则wrapper
+//     *
+//     * @param caseId     专案id
+//     * @param filterType 过滤类型
+//     * @param enabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配。是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配,true为 等于，模糊等于；false为不等于,模糊不匹配
+//     * @return 规则wrapper
+//     */
+//    String getFilterWrapper(String caseId, String filterType, boolean enabled);
 
     /**
      * 构造过滤语句
@@ -93,7 +93,6 @@ public interface TreasureRuleFilterService extends IService<TreasureRuleFilterEn
     /**
      * 构造过滤语句
      *
-     * @param caseId       专案id
      * @param remarks      备注
      * @param filterType   过滤类型
      * @param shieldBuffer 过滤语句字符串
@@ -101,7 +100,7 @@ public interface TreasureRuleFilterService extends IService<TreasureRuleFilterEn
      * @param name  指定过滤规则中的ruleGroupNamej获取过滤规则.
      */
 
-    void buildRuleFilterQueryStatement(String caseId, String remarks, String filterType, StringBuffer shieldBuffer, Boolean enabled,String name);
+    void buildRuleFilterQueryStatement( String remarks, String filterType, StringBuffer shieldBuffer, Boolean enabled,String name);
 
     /**
      * 获取流水属性*

@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.service.impl;
+package cn.szhg.tduck.treasure.service.rule.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -12,7 +12,7 @@ import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleFilterMapper;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleGroupMapper;
-import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 关纪通-过滤规则管理Service业务层处理
@@ -116,25 +117,14 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
     @Override
     public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterTypeEnum, boolean enabled, String name) {
         StringBuffer shieldBufferParams = new StringBuffer();
-        buildRuleFilterQueryStatement(caseId, null, filterTypeEnum.getCode(), shieldBufferParams, enabled,name);
+        buildRuleFilterQueryStatement( null, filterTypeEnum.getCode(), shieldBufferParams, enabled,name);
         return shieldBufferParams.toString();
     }
 
-    /**
-     * 根据专案id获取 规则wrapper
-     *
-     * @param caseId     专案id
-     * @param filterType 过滤类型
-     * @param enabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
-     * @return 规则wrapper
-     */
-    @Override
-    public String getFilterWrapper(String caseId, String filterType, boolean enabled) {
-        return getFilterWrapper(caseId, null, filterType, enabled);
-    }
+
 
     /**
-     * 构造规则语句 todo 用了 mp 为啥那边还要用 xml ？？？？？？
+     * 构造规则语句
      *
      * @param caseId        专案id 现在不需要caseId进行查询，构建成公共库
      * @param remarks       备注
@@ -143,68 +133,111 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @param enabled       是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
      */
     @Override
-    public void buildRuleFilterQueryStatement(String caseId, String remarks, String filterType, StringBuffer financeBuffer, Boolean enabled) {
-        List<TreasureRuleGroupEntity> ruleGroupEntityList = treasureRuleGroupMapper.selectList(Wrappers.<TreasureRuleGroupEntity>lambdaQuery()
-//                .eq(ObjectUtil.isNotNull(caseId), TreasureRuleFilterEntity::getCaseId, caseId)
-                .eq(ObjectUtil.isNotNull(filterType), TreasureRuleGroupEntity::getFilterType, filterType)
-                .like(ObjectUtil.isNotNull(remarks), TreasureRuleGroupEntity::getRemarks, remarks));
-        StringBuilder whereBuffer = new StringBuilder();
-
-        if (CollUtil.isEmpty(ruleGroupEntityList)) {
-            return;
-        }
-
-        for (TreasureRuleGroupEntity treasureRuleGroupEntity : ruleGroupEntityList) {
-            //找出groupId的rule
-            List<TreasureRuleFilterEntity> groupRuleList = treasureRuleFilterMapper.selectList(Wrappers.<TreasureRuleFilterEntity>lambdaQuery().eq(TreasureRuleFilterEntity::getGroupId, treasureRuleGroupEntity.getId()));
-            String logic = treasureRuleGroupEntity.getLogic();
-            buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList,logic);
-        }
-        if (enabled) {
-            financeBuffer.append(QueryConstants.AND_STR_APPEND).append("(").append(QueryConstants.OR_STR_PRE_APPEND).append(whereBuffer).append(")");
-        } else {
-            financeBuffer.append(whereBuffer);
-        }
+    public void buildRuleFilterQueryStatement(String caseId, String remarks, String filterType,
+                                              StringBuffer financeBuffer, Boolean enabled) {
+        this.buildRuleFilterQueryStatement( remarks, filterType, financeBuffer, enabled, null);
     }
     /**
-     * 构造规则语句 todo 用了 mp 为啥那边还要用 xml ？？？？？？
+     * 构造规则语句
      *
-     * @param caseId        专案id 现在不需要caseId进行查询，构建成公共库
      * @param remarks       备注
      * @param filterType    过滤类型
      * @param financeBuffer 现金语句字符串
-     * @param enabled       是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
+     * @param enabled       是否开启,true为等于，模糊等于；false为不等于,模糊不匹配
+     * @param name          增加对规则组名（groupName）的匹配筛选
      */
     @Override
-    public void buildRuleFilterQueryStatement(String caseId, String remarks, String filterType, StringBuffer financeBuffer, Boolean enabled,String name) {
+    public void buildRuleFilterQueryStatement( String remarks, String filterType,
+                                              StringBuffer financeBuffer, Boolean enabled, String name) {
 
-        List<TreasureRuleGroupEntity> ruleGroupEntityList = treasureRuleGroupMapper.selectList(Wrappers.<TreasureRuleGroupEntity>lambdaQuery()
-//                .eq(ObjectUtil.isNotNull(caseId), TreasureRuleFilterEntity::getCaseId, caseId)
-                .eq(ObjectUtil.isNotNull(filterType), TreasureRuleGroupEntity::getFilterType, filterType)
-                .like(ObjectUtil.isNotNull(remarks), TreasureRuleGroupEntity::getRemarks, remarks));
-        StringBuilder whereBuffer = new StringBuilder();
+        if (financeBuffer == null) {
+            throw new IllegalArgumentException("financeBuffer cannot be null");
+        }
+
+        List<TreasureRuleGroupEntity> ruleGroupEntityList = treasureRuleGroupMapper.selectList(
+                Wrappers.<TreasureRuleGroupEntity>lambdaQuery()
+                        .eq(ObjectUtil.isNotNull(filterType), TreasureRuleGroupEntity::getFilterType, filterType)
+                        .like(ObjectUtil.isNotNull(remarks), TreasureRuleGroupEntity::getRemarks, remarks));
 
         if (CollUtil.isEmpty(ruleGroupEntityList)) {
             return;
         }
 
-        //获取我们需要的name的过滤规则组
-         String[] names = name.split(";");
-        for (TreasureRuleGroupEntity treasureRuleGroupEntity : ruleGroupEntityList) {
-             if (Arrays.asList(names).contains(treasureRuleGroupEntity.getGroupName())){
-                 //找出groupId的rule
-                 List<TreasureRuleFilterEntity> groupRuleList = treasureRuleFilterMapper.selectList(Wrappers.<TreasureRuleFilterEntity>lambdaQuery().eq(TreasureRuleFilterEntity::getGroupId, treasureRuleGroupEntity.getId()));
-                 String logic = treasureRuleGroupEntity.getLogic();
-                 buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList,logic);
-             }
+        StringBuilder whereBuffer = new StringBuilder();
+        boolean useNameFilter = !ObjectUtil.isEmpty(name);
+        String[] names = useNameFilter ? name.split(";") : null;
+        // 遍历规则组
+        for (TreasureRuleGroupEntity group : ruleGroupEntityList) {
+            if (!useNameFilter || Arrays.asList(names).contains(group.getGroupName())) {
+                List<TreasureRuleFilterEntity> groupRuleList = treasureRuleFilterMapper.selectList(
+                        Wrappers.<TreasureRuleFilterEntity>lambdaQuery()
+                                .eq(TreasureRuleFilterEntity::getGroupId, group.getId()));
+                String logic = group.getLogic();
+                buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList, logic,filterType);
+                //System.out.println("whereBuffer = " + whereBuffer);
+            }
         }
-        if (enabled) {
-            financeBuffer.append(QueryConstants.AND_STR_APPEND).append("(").append(QueryConstants.OR_STR_PRE_APPEND).append(whereBuffer).append(")");
-        } else {
-            financeBuffer.append(whereBuffer);
-        }
+        financeBuffer.append(QueryConstants.AND_STR_APPEND)
+                    .append("( ")
+                    .append(whereBuffer)
+                    .append(" )");
+    }
 
 
+    public void buildRuleFilterGroupId(StringBuilder whereBuffer,
+                                       Boolean enabled,
+                                       List<TreasureRuleFilterEntity> ruleList,
+                                       String logic,
+                                       String filterType) {
+
+        if (ruleList == null || ruleList.isEmpty()) return;
+        logic = Optional.ofNullable(logic).map(s -> " " + s + " ").orElse(QueryConstants.AND_STR_APPEND);
+        boolean isFrist = true;
+        // 添加组之间的逻辑（⚠️注意：这里只能是一种完全相同的组，因为无法区分组之间无法保证排序）
+        if (!whereBuffer.isEmpty()){
+            // 第一个组不加逻辑
+            whereBuffer.append(logic);
+        }
+        whereBuffer.append("( ");
+        for (TreasureRuleFilterEntity rule : ruleList) {
+            if (!isFrist) whereBuffer.append(logic);
+            isFrist = false;
+
+            String field = rule.getTableName() + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
+            String[] values = Optional.ofNullable(rule.getVal()).map(v -> v.split(",")).orElse(new String[0]);
+            String symbol = rule.getSymbol();
+
+            boolean useLike = QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ;
+            String operator = enabled ? (useLike ? "LIKE" : "=") : (useLike ? "NOT LIKE" : "<>");
+
+            if (values.length == 0) continue;
+
+            if (values.length == 1) {
+                String trim = values[0].trim();
+                if(operator.contains("LIKE")){
+                    trim = "%" + trim + "%";
+                }
+                whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
+            } else {
+                whereBuffer.append("( ");
+                for (int i = 0; i < values.length; i++) {
+                    if (i > 0) whereBuffer.append(enabled ? QueryConstants.OR_STR_APPEND : QueryConstants.AND_STR_APPEND);
+                    String trim = values[i].trim();
+                    if(operator.contains("LIKE")){
+                        trim = "%" + trim + "%";
+                    }
+                    whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
+                }
+                whereBuffer.append(" )");
+            }
+        }
+
+        if(TreasureFilterTypeEnum.SHIELD.getCode().equals(filterType)){
+            // 全局过滤规则添加账号长度过滤语句
+            whereBuffer.append("AND trading_counterparty_count IS NOT NULL\n" +
+                    "  AND LENGTH(TRIM(trading_counterparty_count)) NOT IN (9, 10)");
+        }
+        whereBuffer.append(" )");
     }
 
     /**
@@ -214,20 +247,22 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @param ruleList
      * @param logic
      */
-    public void buildRuleFilterGroupId(StringBuilder whereBuffer, Boolean enabled, List<TreasureRuleFilterEntity> ruleList,String logic){
+    public void buildRuleFilterGroupId2(StringBuilder whereBuffer,
+                                       Boolean enabled,
+                                       List<TreasureRuleFilterEntity> ruleList,
+                                       String logic,String filterType){
         boolean isFirstCondition = true;
 
         //获取rule 的logic
         if (ObjectUtil.isNotNull(logic)){
             logic=" "+logic+" ";
-        }
-        else{
-            logic=QueryConstants.AND_STR_APPEND;
+        }else{
+            logic = QueryConstants.AND_STR_APPEND;
         }
 
         for (TreasureRuleFilterEntity rule : ruleList) {
             String ruleLogic=QueryConstants.OR_STR_APPEND;
-            if(ObjectUtil.isNotNull(ruleList)&&ObjectUtil.isNotNull(ruleList.get(0).getLogic())){
+            if(ObjectUtil.isNotNull(ruleList)&&ObjectUtil.isNotNull(ruleList.getFirst().getLogic())){
                 ruleLogic=" "+rule.getLogic()+" ";
             }
             String tableName = rule.getTableName();
@@ -357,6 +392,8 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
             isFirstCondition=false;
 
         }
+
+
         whereBuffer.append(" )");
     }
 

@@ -31,11 +31,11 @@ public class ExecutorConfig {
     /**
      * 指定最大线程数,只有在缓冲队列满了之后才会申请超过核心线程数的线程
      */
-    private final Integer MAX_POOL_SIZE = 55;
+    private final Integer MAX_POOL_SIZE = 300;
     /**
      * 队列中最大的数目*
      */
-    private final Integer QUEUE_CAPACITY = 30;
+    private final Integer QUEUE_CAPACITY = 20;
     /**
      * 线程名称前缀*
      */

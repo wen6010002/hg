@@ -13,6 +13,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,8 +31,9 @@ import java.util.Map;
 @AllArgsConstructor
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)
-public class TransactionRevenueExpenseVO {
+public class TransactionRevenueExpenseVO implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

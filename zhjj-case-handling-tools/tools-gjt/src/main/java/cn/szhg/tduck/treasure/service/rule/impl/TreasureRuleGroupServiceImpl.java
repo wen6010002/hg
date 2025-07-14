@@ -1,18 +1,15 @@
-package cn.szhg.tduck.treasure.service.impl;
+package cn.szhg.tduck.treasure.service.rule.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.szhg.tduck.common.constant.CacheConstants;
-import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileGroupStatusEnum;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleGroupMapper;
-import cn.szhg.tduck.treasure.service.TreasureRuleFilterService;
-import cn.szhg.tduck.treasure.service.TreasureRuleGroupService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleGroupService;
 import cn.szhg.tduck.treasure.vo.RuleFilterVO;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,8 +41,6 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
      * @return
      */
 
-    //todo 改成编程式事务
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean saveByMyself(RuleFilterVO ruleFilterVO) {
 
@@ -98,20 +93,17 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
      */
 
 
-    //todo 改成编程式事务
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public Boolean updateByMyself(RuleFilterVO ruleFilterVO) {
 
-        //再修改过滤规则
         //删除过滤规则
         List<String> filterListIds = treasureRuleFilterService.list().stream().filter(item -> item.getGroupId().equals(ruleFilterVO.getId())).map(TreasureRuleFilterEntity::getId).collect(Collectors.toList());
         treasureRuleFilterService.deleteByIds(filterListIds);
 
         List<TreasureRuleFilterEntity> customValList = ruleFilterVO.getCustomValList();
         boolean filter = true;
-        for (int i=0;i<customValList.size();i++) {
-            TreasureRuleFilterEntity item = customValList.get(i);
+        // 重新存储过滤规则
+        for (TreasureRuleFilterEntity item : customValList) {
             item.setCaseId(ruleFilterVO.getCaseId());
             item.setGroupId(ruleFilterVO.getId());
             item.setDelFlag(0);

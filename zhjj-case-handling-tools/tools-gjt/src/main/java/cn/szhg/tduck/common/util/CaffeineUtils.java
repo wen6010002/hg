@@ -64,7 +64,7 @@ public class CaffeineUtils {
         // 根据模式匹配并删除
         List<String> keysToRemove = allEntries.keySet().stream()
                 .filter(key -> key.matches(pattern))
-                .collect(Collectors.toList());
+                .toList();
 
         keysToRemove.forEach(caffeineCache::invalidate);
     }

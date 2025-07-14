@@ -30,7 +30,7 @@ public class TreasureGlobalController {
      * 设置过滤条件全局生效
      */
     @Operation(summary = "分页查询-自定义查询银行流水交易信息列表")
-    @PostMapping("/globalConditions")
+    @GetMapping("/globalConditions")
     public Result<?> pageQueryCustom(@RequestParam("globalShield") Boolean globalShield,@RequestParam("caseId") String caseId) {
         // 设置全局规则生效
         caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS_FLAG + caseId, globalShield);

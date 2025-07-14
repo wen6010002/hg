@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.vo;
+package cn.szhg.tduck.treasure.vo.commonTrader;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.util.StrUtil;
@@ -18,6 +18,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -30,7 +31,7 @@ import java.util.*;
  * TransactionJointVO 关纪通银行流水交易信息对象-共同交易封装数据对象
  *
  * @author WuChaoRun
- * @createTime 2024/3/4 15:08:53
+ * &#064;createTime  2024/3/4 15:08:53
  */
 @Schema(description = "关纪通银行流水交易信息对象-共同交易封装数据对象")
 @Data
@@ -64,12 +65,19 @@ public class TransactionJointVO implements Serializable {
     @ExcelProperty(value = "本方2")
     private String name2;
 
-
     /**
-     * 账号名称列表
+     * 共同交易对手账号名称
      */
-    @Schema(description = "账号名称列表")
-    private List<String> nameList;
+    @Schema(description = "共同交易对手账号名称")
+    @ExcelProperty(value = "共同交易对手账号名称")
+    private String tradingCounterpartyName;
+
+
+//    /**
+//     * 账号名称列表
+//     */
+//    @Schema(description = "账号名称列表")
+//    private List<String> nameList;
     /**
      * 账号
      */
@@ -82,12 +90,7 @@ public class TransactionJointVO implements Serializable {
     @Schema(description = "账号列表")
     private List<String> currentCountList;
 
-    /**
-     * 共同交易对手账号名称
-     */
-    @Schema(description = "共同交易对手账号名称")
-    @ExcelProperty(value = "共同交易对手账号名称")
-    private String tradingCounterpartyName;
+
     /**
      * 共同交易对手账号
      */
@@ -131,6 +134,7 @@ public class TransactionJointVO implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime tradingTimeSlotStart;
 
     /**
@@ -141,6 +145,7 @@ public class TransactionJointVO implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime tradingTimeSlotEnd;
 
 
