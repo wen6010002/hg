@@ -158,53 +158,50 @@ public class TreasureFileController {
 
 
     /**
-     * 获取数据重复文件
+     * 获取数据重复文件 todo 大文件不显示
      */
     @Operation(summary = "获取数据重复文件")
     @GetMapping("/getRepeat")
     public Result<?> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
+        // 设置分页排序参数
         PageUtils.setPageOrderByParams(page, treasureFile.getParams());
         treasureFile.setCreateBy(SecurityUtils.getUserId());
 
         // 构建查询条件
         LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
-        queryWrapper.eq( TreasureFileEntity::getStatus, treasureFile.getStatus());
-        queryWrapper.eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus());
+        queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName())
+                .eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus())
+                .and(wrapper -> wrapper
+                        .eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+                        .or()
+                        .eq(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())
+                );
 
-        // 只查询重复文件（status 或 fileStatus 为 FILE_DUPLICATE）
-        queryWrapper.and(wrapper -> wrapper
-                .eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                .or()
-                .eq(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())
-        );
-
-        // 查询当前页数据（数据库分页）
+        // 数据库分页查询
         Page<TreasureFileEntity> filePage = treasureFileService.page(page, queryWrapper);
 
-        // 聚合相同 fileId 的数据，构建父子结构
+        // 按 fileId 分组（假设相同文件用 fileId 标识，而不是 id）
         Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
                 .collect(Collectors.groupingBy(TreasureFileEntity::getId));
 
-        List<TreasureFileEntity> newRecords = new ArrayList<>();
+        // 聚合为父子结构
+        List<TreasureFileEntity> newRecords = groupedMap.values().stream()
+                .filter(entities -> !entities.isEmpty())
+                .map(entities -> {
+                    TreasureFileEntity parent = new TreasureFileEntity();
+                    BeanUtil.copyProperties(entities.getFirst(), parent);
+                    parent.setId(entities.getFirst().getId()); // 可选：parent ID 设置为 fileId
 
-        for (Map.Entry<String, List<TreasureFileEntity>> entry : groupedMap.entrySet()) {
-            List<TreasureFileEntity> entities = entry.getValue();
-            if (!entities.isEmpty()) {
-                TreasureFileEntity parent = new TreasureFileEntity();
-                BeanUtil.copyProperties(entities.getFirst(), parent);
-                parent.setId(entry.getKey());
+                    List<TreasureFileEntity> children = entities.stream()
+                            .peek(e -> e.setFileName(e.getSheetName()))
+                            .toList();
 
-                List<TreasureFileEntity> children = entities.stream()
-                        .peek(e -> e.setFileName(e.getSheetName()))
-                        .toList();
+                    parent.setChildren(children);
+                    return parent;
+                })
+                .toList();
 
-                parent.setChildren(children);
-                newRecords.add(parent);
-            }
-        }
-
-        // 返回分页结果
+        // 返回结果
         PageVo<TreasureFileEntity> pageVo = new PageVo<>((int) filePage.getTotal(), newRecords);
         return Result.success(pageVo);
     }

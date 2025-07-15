@@ -1016,21 +1016,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
 
 
-//    @Override
-//    @SuppressWarnings("unchecked")
-//    public void exportExcel(TransactionJointVO vo) {
-//        List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId());
-//        if(ObjectUtil.isEmpty(jointTransactionVoList)){
-//            jointTransactionVoList = getTransactionJointVOS(vo);
-//            if (ObjectUtil.isEmpty(jointTransactionVoList)){
-//                return ;
-//            }
-//            // 5.将结果存储到缓存中
-//            caffeineUtils.put(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId(), jointTransactionVoList);
-//        }
-//        ExcelUtils.exportExcel(jointTransactionVoList, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
-//    }
-
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
 

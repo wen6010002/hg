@@ -52,7 +52,7 @@ public interface CommonTransactionService {
      * @param vo        查询参数
      * @return 交易关系
      */
-    List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo);
+    List<String> listQueryJointTransactionGraph(TransactionJointVO vo);
 
     /**
      * 共同交易-查询图谱个人拓展

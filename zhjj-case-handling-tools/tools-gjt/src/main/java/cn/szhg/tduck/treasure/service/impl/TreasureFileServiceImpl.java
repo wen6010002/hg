@@ -301,7 +301,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
          if (ObjectUtil.isNotNull(treasureTransactionDto)){
              return new RepeatDto(treasureTransactionDto.getCaseId(),treasureTransactionDto.getFileId(),treasureTransactionDto.getInfoList());
          }
-        System.out.println("xxxxxxxxxxxxxxxxx---------------------");
          return new RepeatDto();
     }
 

@@ -59,18 +59,20 @@ public class TransactionJointVO implements Serializable {
     private String name;
 
     /**
-     * 本方2
-     */
-    @Schema(description = "本方2")
-    @ExcelProperty(value = "本方2")
-    private String name2;
-
-    /**
      * 共同交易对手账号名称
      */
     @Schema(description = "共同交易对手账号名称")
     @ExcelProperty(value = "共同交易对手账号名称")
     private String tradingCounterpartyName;
+
+
+
+    /**
+     * 本方2
+     */
+    @Schema(description = "本方2")
+    @ExcelProperty(value = "本方2")
+    private String name2;
 
 
 //    /**
@@ -82,7 +84,6 @@ public class TransactionJointVO implements Serializable {
      * 账号
      */
     @Schema(description = "账号")
-    @ExcelProperty(value = "账号")
     private String currentCount;
     /**
      * 账号
@@ -116,7 +117,6 @@ public class TransactionJointVO implements Serializable {
      * 借贷标志
      */
     @Schema(description = "借贷标志")
-    @ExcelProperty(value = "借贷标志")
     private String borrowFlag;
 
     /**

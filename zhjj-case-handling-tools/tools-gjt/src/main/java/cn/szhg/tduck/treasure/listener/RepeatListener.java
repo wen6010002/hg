@@ -152,14 +152,11 @@ public class RepeatListener {
             //System.out.println("数据重复数量：" + treasureTransactionEntityIds.size());
             if (CollectionUtils.isEmpty(treasureTransactionEntityIds)){
                 LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
-                queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);
+                queryWrapper.eq(TreasureFileEntity::getCaseId,caseId).select(TreasureFileEntity::getId);
                 treasureFileMapper.selectList(queryWrapper).stream().map(BaseEntity::getId).forEach(
                         fileId -> {
                             // 改为删除这个文件的值, 因为这个文件已经处理完成.这样可以释放内存
-                            caffeineUtils.delete(fileId + CaffeineConstants.FILE_STATUS);
-                            caffeineUtils.delete(CaffeineConstants.TABLE_HEAD + fileId );
-                            caffeineUtils.delete(CaffeineConstants.TRANSFORM+fileId);
-                            //caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                         }
                 );
                 return ;
@@ -458,5 +455,17 @@ public class RepeatListener {
         caffeineUtils.delete(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId);
         // 删除时间缓存
         caffeineUtils.delete(CaffeineConstants.TABLE_TIME + caseId);
+        // 删除文件进度缓存
+        LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>()
+                .eq(TreasureFileEntity::getCaseId, caseId)
+                .select(TreasureFileEntity::getId);
+        List<TreasureFileEntity> fileEntities = treasureFileMapper.selectList(select);
+        fileEntities.forEach(fileEntity -> {
+            String id = fileEntity.getId();
+            caffeineUtils.delete(id + CaffeineConstants.FILE_STATUS);
+            caffeineUtils.delete(CaffeineConstants.TABLE_HEAD + id );
+            caffeineUtils.delete(CaffeineConstants.TRANSFORM+ id);
+        });
+
     }
 }

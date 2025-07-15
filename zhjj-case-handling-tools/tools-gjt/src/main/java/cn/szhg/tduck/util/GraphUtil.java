@@ -43,7 +43,7 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
      * 添加地铁线路到图中
      */
     private static void addLine(List<CommonTraderObject> commonTraderObjects, Graph graph) {
-        commonTraderObjects.parallelStream().forEach(commonTraderObject -> {
+        commonTraderObjects.forEach(commonTraderObject -> {
             if (StrUtil.isNotBlank(commonTraderObject.getTradingCounterpartyName())){
                 // 当共同交易对手不为空时需要添加两条边
                 graph.addEdge(commonTraderObject.getName() +commonTraderObject.getTradingCounterpartyName(),commonTraderObject.getName(),commonTraderObject.getTradingCounterpartyName());
