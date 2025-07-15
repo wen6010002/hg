@@ -150,7 +150,6 @@ public class RepeatListener {
             // 1. 先查出所有重复的id
             List<String> treasureTransactionEntityIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);
             //System.out.println("数据重复数量：" + treasureTransactionEntityIds.size());
-            // todo 提取
             if (CollectionUtils.isEmpty(treasureTransactionEntityIds)){
                 LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
                 queryWrapper.eq(TreasureFileEntity::getCaseId,caseId);

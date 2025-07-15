@@ -96,10 +96,15 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
             String end = waypoints.get(i + 1);
 
             // 获取从 start 到 end 的所有最短路径
-            List<List<String>> paths = bfsFindAllShortestPaths(graph, start, end);
+            List<List<String>> paths = null;
+            try {
+                paths = bfsFindAllShortestPaths(graph, start, end);
+            } catch (Exception e) {
+                throw new RuntimeException("两个点之间没有交易");
+            }
+
             if (paths.isEmpty()) {
-                System.out.println("无法找到从 " + start + " 到 " + end + " 的路径");
-                return Collections.emptyList();
+                throw new RuntimeException("无法找到从 " + start + " 到 " + end + " 的路径");
             }
 
             // 取第一条最短路径
