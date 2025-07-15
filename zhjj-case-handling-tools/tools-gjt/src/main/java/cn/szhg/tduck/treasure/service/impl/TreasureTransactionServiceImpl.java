@@ -1013,6 +1013,19 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return baseMapper.queryPublicGroupName(page,vo,globalWrapper,shieldWrapper,Boolean.TRUE);
     }
 
+    @Override
+    public List<String> queryAllBenNames(String caseId) {
+        LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = Wrappers.lambdaQuery(TreasureTransactionEntity.class)
+                .eq(TreasureTransactionEntity::getCaseId, caseId)
+                .eq(TreasureTransactionEntity::getDelFlag, 0)
+                .select(TreasureTransactionEntity::getName);
+
+        return  list(queryWrapper).stream()
+                .map(TreasureTransactionEntity::getName)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toList());
+    }
+
 
 
 

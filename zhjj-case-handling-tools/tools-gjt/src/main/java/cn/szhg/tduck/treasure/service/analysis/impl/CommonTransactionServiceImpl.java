@@ -13,13 +13,10 @@ import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import cn.szhg.tduck.util.GraphUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.graphstream.graph.Graph;
-import org.graphstream.graph.Node;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -280,7 +277,15 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         Graph graph = GraphUtil.generateGraph(list);
         // 赛选路线
         List<String> nShortestPaths = GraphUtil.findShortestPath(graph, vo.getNames());
-        return nShortestPaths;
+        List<String> allNames = transactionInfoService.queryAllBenNames(vo.getCaseId());
+
+        return  nShortestPaths.stream().map(item -> {
+            if (allNames.contains(item)) {
+                return item + "（本）";
+            } else {
+                return item + "（共）";
+            }
+        }).toList();
     }
     private List<CommonTraderObject> getCommonTraderObjects(TransactionJointVO vo) {
         // 1.查询所有节点
@@ -320,15 +325,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     @Override
     public List<String> listPeople(String caseId, String keyword) {
         // 1. 获取本方名称
-        LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = Wrappers.lambdaQuery(TreasureTransactionEntity.class)
-                .eq(TreasureTransactionEntity::getCaseId, caseId)
-                .eq(TreasureTransactionEntity::getDelFlag, 0)
-                .select(TreasureTransactionEntity::getName);
-
-        List<String> allNames = transactionInfoService.list(queryWrapper).stream()
-                .map(TreasureTransactionEntity::getName)
-                .filter(StrUtil::isNotBlank)
-                .collect(Collectors.toList());
+        List<String> allNames = transactionInfoService.queryAllBenNames(caseId);
 
         // 2. 获取交易对手名称
         List<TransactionJointVO> records = pageQueryJointTransactionSummary(null, new TransactionJointVO()).getRecords();

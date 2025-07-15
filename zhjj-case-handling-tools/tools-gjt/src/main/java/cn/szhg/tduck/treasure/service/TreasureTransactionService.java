@@ -9,7 +9,6 @@ import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 
-
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -96,6 +95,8 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
 //
       List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
+
+      List<String> queryAllBenNames(String caseId);
 
 //    List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo);
 //
