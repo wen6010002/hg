@@ -57,10 +57,10 @@ public interface CommonTransactionService {
     /**
      * 共同交易-查询图谱个人拓展
      *
-     * @param name  需要查询的人
+     * @param vo  需要查询的人和caseId
      * @return 与此人的交易关系
      */
-    List<CommonTraderObject> graphMore(String name);
+    List<CommonTraderObject> graphMore(TransactionJointVO vo);
 
 
     /**

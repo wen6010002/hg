@@ -12,11 +12,14 @@ import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
+import cn.szhg.tduck.util.GraphUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.graphstream.graph.Graph;
+import org.graphstream.graph.Node;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -226,7 +229,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     String name1 = groupMap.get(groupA).getFirst().getName();
                     String name2 = groupMap.get(groupB).getFirst().getName();
 
-                    // 合并交易记录，统计金额、次数、时间等 todo 等待校验
+                    // 合并交易记录，统计金额、次数、时间等
                     List<TreasureTransactionEntity> filteredA = groupMap.get(groupA).stream()
                             .filter(t -> counterparty.equals(t.getTradingCounterpartyName()))
                             .toList();
@@ -268,14 +271,32 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
     @Override
     public List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo) {
-        // 1.查询所有节点
+        if (Objects.isNull(vo ) || Objects.isNull(vo.getNames()) || vo.getNames().size() <2){
+            return null;
+        }
+        List<CommonTraderObject> list = getCommonTraderObjects(vo);
+        // 3.构建图
+        Graph graph = GraphUtil.generateGraph(list);
+        // 赛选路线
+        List<String> nShortestPaths = GraphUtil.findShortestPath(graph, vo.getNames());
+        // 过滤剩下的节点
+        list =
+                list.stream().filter(
+                        commonTraderObject ->
+                                nShortestPaths.contains(commonTraderObject.getName())
+                                        || nShortestPaths.contains(commonTraderObject.getName2())
+                                        || nShortestPaths.contains(commonTraderObject.getTradingCounterpartyName())
+                ).toList();
 
+        return list;
+    }
+    private List<CommonTraderObject> getCommonTraderObjects(TransactionJointVO vo) {
+        // 1.查询所有节点
         // 1.1 获取所有的本方交易集合
         List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId());
-
         // 1.2 获取所有的共同交易对手交易集合
         Page<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
-        List<CommonTraderObject> list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
+        List<CommonTraderObject>  list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
             CommonTraderObject commonTraderObject = new CommonTraderObject();
             commonTraderObject.setName(transactionJointVO.getName());
             commonTraderObject.setName2(transactionJointVO.getName2());
@@ -284,41 +305,25 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         }).collect(Collectors.toList());
         // 2.合并两个list
         list.addAll(traderObject);
-        // 3.缓存
-        caffeineUtils.put("todo", list);
-//        if (names != null){
-//            // 3.构建图
-//            Graph graph = GraphUtil.generateGraph(list);
-//            // 赛选路线
-//            List<String> nShortestPaths = GraphUtil.findShortestPath(graph, names);
-//            // 过滤剩下的节点
-//            List<CommonTraderObject> list2 =
-//                    list.stream().filter(
-//                            commonTraderObject ->
-//                                    nShortestPaths.contains(commonTraderObject.getName())
-//                                            || nShortestPaths.contains(commonTraderObject.getName2())
-//                                            || nShortestPaths.contains(commonTraderObject.getTradingCounterpartyName())
-//                    ).toList();
-//        }
-
-
         return list;
     }
 
+
     @Override
-    @SuppressWarnings("unchecked")
-    public List<CommonTraderObject> graphMore(String name) {
-        if (StrUtil.isBlank( name)){
-            return null;
+    public List<CommonTraderObject> graphMore(TransactionJointVO vo) {
+        if (ObjectUtil.isNull(vo)||StrUtil.isBlank(vo.getName())) {
+            return Collections.emptyList(); // 建议返回空列表而不是 null
         }
         //1.获取缓存中的数据
-        List<CommonTraderObject> allList = caffeineUtils.get("todo", List.class);
+        List<CommonTraderObject> allList = getCommonTraderObjects(vo);
         //2.赛选数据name或name2为传进来的name（找一层相关的节点，直到找到一个本方为止）
-
         return allList.parallelStream().filter(
-                commonTraderObject -> name.equals(commonTraderObject.getName()) || name.equals(commonTraderObject.getName2())
+                commonTraderObject -> vo.getName().equals(commonTraderObject.getName()) || vo.getName().equals(commonTraderObject.getName2())
         ).toList();
     }
+
+
+
 
     @Override
     public List<String> listPeople(String caseId, String keyword) {

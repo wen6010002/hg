@@ -87,8 +87,8 @@ public class CommonTransactionController {
      */
     @Operation(summary = "图谱-点击拓展")
     @GetMapping("/graph/more")
-    public Result<?> graphMore(String name) {
-        return Result.success(commonTransactionService.graphMore(name));
+    public Result<?> graphMore(TransactionJointVO vo) {
+        return Result.success(commonTransactionService.graphMore(vo));
     }
 
 

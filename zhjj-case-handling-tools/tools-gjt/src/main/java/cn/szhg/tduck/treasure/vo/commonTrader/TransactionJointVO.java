@@ -190,6 +190,9 @@ public class TransactionJointVO implements Serializable {
     private String orderByColumn;
 
 
+    private List<String> names;
+
+
 
     @JsonIgnore
     public Map<String, Object> getParams() {

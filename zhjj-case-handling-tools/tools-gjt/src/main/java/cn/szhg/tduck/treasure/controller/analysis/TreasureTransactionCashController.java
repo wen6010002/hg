@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.controller.cash;
+package cn.szhg.tduck.treasure.controller.analysis;
 
 
 import io.swagger.v3.oas.annotations.tags.Tag;
