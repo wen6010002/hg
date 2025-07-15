@@ -100,11 +100,12 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
             try {
                 paths = bfsFindAllShortestPaths(graph, start, end);
             } catch (Exception e) {
-                throw new RuntimeException("两个点之间没有交易");
+                System.out.println("两个点之间没有交易");
             }
 
-            if (paths.isEmpty()) {
-                throw new RuntimeException("无法找到从 " + start + " 到 " + end + " 的路径");
+            if (paths != null && paths.isEmpty()) {
+                System.out.println("无法找到从 " + start + " 到 " + end + " 的路径");
+                return Collections.emptyList();
             }
 
             // 取第一条最短路径
