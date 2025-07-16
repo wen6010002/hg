@@ -194,14 +194,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
-            checkCustomInformationVo.setEntryCount(uniqueList.size());
-            checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
-            checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
-            checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
-            checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
-            checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
-            checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
 
             return checkCustomInformationVo;
         }else {

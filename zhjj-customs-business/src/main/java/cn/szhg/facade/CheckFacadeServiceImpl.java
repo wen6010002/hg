@@ -10,6 +10,7 @@ import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
+import cn.szhg.constants.EntityTypeConstants;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
@@ -41,7 +42,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto);
         }
         else{
@@ -56,7 +57,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto);
         }
         else{
@@ -82,7 +83,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectCheckFocusDetail5316(checkDetailRequestDto);
         }
         else{

@@ -108,7 +108,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     @Override
     public List<VirtualLocalVo> queryCheckFocusVirtual(CheckDetailRequestDto checkDetailRequestDto) {
-        if (checkDetailRequestDto.getEntityName().equals(ParamsType.TAI_YI.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.MENG_DE.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.CAI_YV.getCode())) {
+        if (CustomsConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityType())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
             VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto);
@@ -275,14 +275,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
-            checkCustomInformationVo.setEntryCount(uniqueList.size());
-            checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
-            checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
-            checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
-            checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
-            checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
-            checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
 
             return checkCustomInformationVo;
         }else {

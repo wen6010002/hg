@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -26,7 +27,6 @@ import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -120,7 +120,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
     @Override
     public List<VirtualLocalVo> queryModifyDistributionFocusVirtual(CheckDetailRequestDto checkDetailRequestDto) {
-        if (checkDetailRequestDto.getEntityName().equals(ParamsType.TAI_YI.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.MENG_DE.getCode()) || checkDetailRequestDto.getEntityName().equals(ParamsType.CAI_YV.getCode())) {
+        if (CustomsConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityType())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
             VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto);
@@ -206,20 +206,13 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     public CheckCustomInformationVo queryModifyDistributionFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()) {
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /**按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo();
-            checkCustomInformationVo.setEntryCount(uniqueList.size());
-            checkCustomInformationVo.setStrDriverNames(statisticsResult.get("driverName"));
-            checkCustomInformationVo.setStrLicenseNos(statisticsResult.get("veLicense"));
-            checkCustomInformationVo.setStrTradeNames(statisticsResult.get("tradeName"));
-            checkCustomInformationVo.setStrAgentNames(statisticsResult.get("agentName"));
-            checkCustomInformationVo.setStrOwnerNames(statisticsResult.get("ownerName"));
-            checkCustomInformationVo.setStrGoodsNames(statisticsResult.get("goodsNames"));
+            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
 
             return checkCustomInformationVo;
         } else {

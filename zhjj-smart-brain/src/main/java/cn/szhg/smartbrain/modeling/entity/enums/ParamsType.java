@@ -7,11 +7,6 @@ public enum ParamsType {
     CHECK_PERSON("查验人员", "人员类型"),
     ROAD_TRANSPORT("公路运输", "运输方式"),
     WATER_TRANSPORT("水路运输", "运输方式"),
-
-    TAI_YI("太一", "单位类型"),
-    MENG_DE("孟德", "单位类型"),
-    CAI_YV("才裕", "单位类型"),
-
     DISCOVERY_ANOMALIES("发现异常", "查验结果"),
     ;
 
