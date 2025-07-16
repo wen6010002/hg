@@ -1,8 +1,6 @@
 package cn.szhg.tduck.treasure.controller.analysis;
 
 import cn.szhg.tduck.common.util.Result;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.enums.commonTransaction.NameType;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
@@ -70,7 +68,6 @@ public class CommonTransactionController {
      * 共同交易-导出银行流水交易信息列表 transactionInfoService.exportExcel(vo);
      */
     @Operation(summary = "导出银行流水交易信息列表-共同交易-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/jointTransaction")
     public void exportJointTransaction(@RequestBody TransactionJointVO vo) {
         commonTransactionService.exportExcel(vo);

@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureRuleQueryEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleQueryService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -68,7 +66,6 @@ public class TreasureRuleQueryController {
      * 新增数据宝典-查询条件
      */
     @Operation(summary = "新增")
-    @Log(title = "数据宝典-查询条件管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<?> add(@RequestBody TreasureRuleQueryEntity treasureRuleQuery) {
         boolean result = treasureRuleQueryService.save(treasureRuleQuery);
@@ -82,7 +79,6 @@ public class TreasureRuleQueryController {
      * 修改数据宝典-查询条件
      */
     @Operation(summary = "修改")
-    @Log(title = "数据宝典-查询条件管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<?> update(@RequestBody TreasureRuleQueryEntity treasureRuleQuery) {
         boolean result = treasureRuleQueryService.updateById(treasureRuleQuery);
@@ -98,7 +94,6 @@ public class TreasureRuleQueryController {
      * @param ids 主键串
      */
     @Operation(summary = "删除")
-    @Log(title = "数据宝典-查询条件管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureRuleQueryService.remove(Wrappers.<TreasureRuleQueryEntity>lambdaQuery()

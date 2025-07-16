@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureCaseEntity;
 import cn.szhg.tduck.treasure.service.TreasureCaseService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -61,7 +59,6 @@ public class TreasureCaseController {
      * 新增数据宝典-专案
      */
     @Operation(summary = "新增数据宝典-专案")
-    @Log(title = "数据宝典-专案管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureCaseEntity treasureCase) {
         return Result.success(treasureCaseService.save(treasureCase));
@@ -71,7 +68,6 @@ public class TreasureCaseController {
      * 修改数据宝典-专案
      */
     @Operation(summary = "修改数据宝典-专案")
-    @Log(title = "数据宝典-专案管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureCaseEntity treasureCase) {
         return Result.success(treasureCaseService.updateById(treasureCase));
@@ -83,7 +79,6 @@ public class TreasureCaseController {
      * @param ids 主键串
      */
     @Operation(summary = "删除数据宝典-专案")
-    @Log(title = "数据宝典-专案管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureCaseService.removeByIds(ids));

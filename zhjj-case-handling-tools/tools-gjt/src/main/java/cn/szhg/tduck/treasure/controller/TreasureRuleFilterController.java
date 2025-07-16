@@ -5,8 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -82,7 +80,6 @@ public class TreasureRuleFilterController {
      * 修改关纪通-过滤规则管理
      */
     @Operation(summary = "修改关纪通-过滤规则管理")
-    @Log(title = "关纪通-过滤规则管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureRuleFilterEntity treasureRuleFilter) {
         return Result.success(treasureRuleFilterService.updateById(treasureRuleFilter));

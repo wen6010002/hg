@@ -1010,7 +1010,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     public List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
         String shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         String globalWrapper = "";
-        return baseMapper.queryPublicGroupName(page,vo,globalWrapper,shieldWrapper,Boolean.TRUE);
+        return baseMapper.queryPublicGroupName(page,vo,globalWrapper,shieldWrapper);
     }
 
     @Override

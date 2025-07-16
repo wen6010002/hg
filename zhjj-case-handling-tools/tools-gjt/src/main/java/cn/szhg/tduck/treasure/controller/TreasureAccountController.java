@@ -7,8 +7,6 @@ import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.framework.excel.util.RunExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
@@ -56,7 +54,6 @@ public class TreasureAccountController {
      * 导出关纪通-银行账号管理列表
      */
     @Operation(summary = "导出关纪通-银行账号管理列表")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(TreasureAccountEntity treasureAccount) {
         List<TreasureAccountEntity> list = treasureAccountService.list(QueryWrapperUtils.toSimpleQuery(treasureAccount));
@@ -78,7 +75,6 @@ public class TreasureAccountController {
      * 新增关纪通-银行账号管理
      */
     @Operation(summary = "新增关纪通-银行账号管理")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureAccountEntity treasureAccount) {
 
@@ -89,7 +85,6 @@ public class TreasureAccountController {
      * 修改关纪通-银行账号管理
      */
     @Operation(summary = "修改关纪通-银行账号管理")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureAccountEntity treasureAccount) {
         return Result.success(treasureAccountService.updateByMyself(treasureAccount));
@@ -101,7 +96,6 @@ public class TreasureAccountController {
      * @param ids 主键串
      */
     @Operation(summary = "删除关纪通-银行账号管理")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.DELETE)
     @PostMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureAccountService.removeByIds(ids));
@@ -111,7 +105,6 @@ public class TreasureAccountController {
      * 导自动补全所有信息表的数据的名称和交易对手名称
      */
     @Operation(summary = "自动补全所有信息表的数据的名称和交易对手名称")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.OTHER)
     @GetMapping("/complete/{id}")
     public Result<Boolean> completeDataName(@PathVariable("id") String id) {
         String allCase = "all";
@@ -135,7 +128,6 @@ public class TreasureAccountController {
      * 导入账号列表
      */
     @Operation(summary = "导入账号列表")
-    @Log(title = "关纪通-银行账号管理", businessType = BusinessType.IMPORT)
     @PostMapping("/importData")
     public Result<?> upload(MultipartFile file) throws Exception {
         log.info("importData====>>>");

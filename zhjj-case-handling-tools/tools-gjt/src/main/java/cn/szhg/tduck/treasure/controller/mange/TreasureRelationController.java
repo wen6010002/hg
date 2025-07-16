@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import cn.szhg.tduck.treasure.service.mange.TreasureRelationService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -48,7 +46,6 @@ public class TreasureRelationController {
      * 导出人员关系列表
      */
     @Operation(summary = "导出")
-    @Log(title = "数据宝典-人员关系", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(TreasureRelationEntity treasureRelation) {
         List<TreasureRelationEntity> list = treasureRelationService.list(QueryWrapperUtils.toSimpleQuery(treasureRelation));
@@ -70,7 +67,6 @@ public class TreasureRelationController {
      * 新增人员关系
      */
     @Operation(summary = "新增")
-    @Log(title = "数据宝典-人员关系", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureRelationEntity treasureRelation) {
         return Result.success(treasureRelationService.saveTreasureRelationEntity(treasureRelation));
@@ -80,7 +76,6 @@ public class TreasureRelationController {
      * 修改人员关系
      */
     @Operation(summary = "修改")
-    @Log(title = "数据宝典-人员关系", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureRelationEntity treasureRelation) {
         return Result.success(treasureRelationService.updateById(treasureRelation));
@@ -92,7 +87,6 @@ public class TreasureRelationController {
      * @param ids 主键串
      */
     @Operation(summary = "删除")
-    @Log(title = "数据宝典-人员关系", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureRelationService.removeByIds(ids));

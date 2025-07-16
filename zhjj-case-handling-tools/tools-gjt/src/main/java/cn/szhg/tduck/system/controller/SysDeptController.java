@@ -8,8 +8,6 @@ import cn.szhg.tduck.common.constant.CommonConstants;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.constant.enums.SystemStatusEnum;
 import cn.szhg.tduck.system.entity.SysDeptEntity;
@@ -112,7 +110,6 @@ public class SysDeptController {
      */
     @Operation(summary = "新增部门")
     @PreAuthorize("@ss.hasPermi('system:dept:add')")
-    @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysDeptEntity dept) {
         if (UserConstants.NOT_UNIQUE.equals(deptService.checkDeptNameUnique(dept))) {
@@ -127,7 +124,6 @@ public class SysDeptController {
      */
     @Operation(summary = "修改部门")
     @PreAuthorize("@ss.hasPermi('system:dept:edit')")
-    @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysDeptEntity dept) {
         if (UserConstants.NOT_UNIQUE.equals(deptService.checkDeptNameUnique(dept))) {
@@ -147,7 +143,6 @@ public class SysDeptController {
      */
     @Operation(summary = "删除部门")
     @PreAuthorize("@ss.hasPermi('system:dept:remove')")
-    @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
     public Result<?> delete(@PathVariable String deptId) {
         if (deptService.hasChildByDeptId(deptId)) {

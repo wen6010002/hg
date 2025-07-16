@@ -4,8 +4,6 @@ import cn.hutool.core.util.StrUtil;
 
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.entity.SysMenuEntity;
 import cn.szhg.tduck.system.service.SysMenuService;
@@ -97,7 +95,6 @@ public class SysMenuController {
      */
     @Operation(summary = "新增菜单")
     @PreAuthorize("@ss.hasPermi('system:menu:add')")
-    @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysMenuEntity menu) {
         if (UserConstants.NOT_UNIQUE.equals(menuService.checkMenuNameUnique(menu))) {
@@ -120,7 +117,6 @@ public class SysMenuController {
      */
     @Operation(summary = "修改菜单")
     @PreAuthorize("@ss.hasPermi('system:menu:edit')")
-    @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysMenuEntity menu) {
         if (UserConstants.NOT_UNIQUE.equals(menuService.checkMenuNameUnique(menu))) {
@@ -145,7 +141,6 @@ public class SysMenuController {
      */
     @Operation(summary = "删除菜单")
     @PreAuthorize("@ss.hasPermi('system:menu:remove')")
-    @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
     public Result<?> delete(@PathVariable("menuId") String menuId) {
         if (menuService.hasChildByMenuId(menuId)) {

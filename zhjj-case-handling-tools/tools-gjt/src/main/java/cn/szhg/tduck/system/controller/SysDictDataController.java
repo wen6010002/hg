@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.entity.SysDictDataEntity;
 import cn.szhg.tduck.system.service.SysDictDataService;
 import cn.szhg.tduck.system.service.SysDictTypeService;
@@ -53,7 +51,6 @@ public class SysDictDataController {
      * @param dictData 字典数据
      */
     @Operation(summary = "导出字典数据列表")
-    @Log(title = "字典数据", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:dict:export')")
     @GetMapping("/export")
     public void export(SysDictDataEntity dictData) {
@@ -90,7 +87,6 @@ public class SysDictDataController {
      */
     @Operation(summary = "新增字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
-    @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysDictDataEntity dict) {
         dict.setCreateBy(SecurityUtils.getUsername());
@@ -102,7 +98,6 @@ public class SysDictDataController {
      */
     @Operation(summary = "修改保存字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
-    @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysDictDataEntity dict) {
         dict.setUpdateBy(SecurityUtils.getUsername());
@@ -114,7 +109,6 @@ public class SysDictDataController {
      */
     @Operation(summary = "删除字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
-    @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
     public Result<?> delete(@PathVariable List<String> dictIds) {
         dictDataService.deleteDictDataByIds(dictIds);

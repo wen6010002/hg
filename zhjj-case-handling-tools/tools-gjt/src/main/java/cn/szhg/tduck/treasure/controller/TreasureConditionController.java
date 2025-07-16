@@ -4,8 +4,6 @@ package cn.szhg.tduck.treasure.controller;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureConditionEntity;
 import cn.szhg.tduck.treasure.service.TreasureConditionService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -84,7 +82,6 @@ public class TreasureConditionController {
      * 新增关纪通-条件管理
      */
     @Operation(summary = "新增关纪通-条件管理")
-    @Log(title = "关纪通-条件管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureConditionEntity treasureCondition) {
         // 利用数据库的唯一索引解决重复
@@ -94,7 +91,6 @@ public class TreasureConditionController {
      * 修改关纪通-条件分组管理
      */
     @Operation(summary = "修改关纪通-条件管理")
-    @Log(title = "关纪通-条件管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureConditionEntity treasureCondition) {
         return Result.success(treasureConditionService.updateById(treasureCondition));
@@ -106,7 +102,6 @@ public class TreasureConditionController {
      * @param ids 主键串
      */
     @Operation(summary = "删除关纪通-条件管理")
-    @Log(title = "关纪通-条件管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<?> delete(@PathVariable("ids") List<String> ids) {
         treasureConditionService.deleteByIds(ids);

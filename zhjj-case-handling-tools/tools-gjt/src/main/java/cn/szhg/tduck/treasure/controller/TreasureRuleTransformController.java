@@ -6,8 +6,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -70,7 +68,7 @@ public class TreasureRuleTransformController {
      * 新增转换规则
      */
     @Operation(summary = "新增")
-    @Log(title = "数据宝典-转换规则管理", businessType = BusinessType.INSERT)
+
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureRuleTransformEntity treasureTransform) {
         return Result.success(treasureRuleTransformService.save(treasureTransform));
@@ -80,7 +78,6 @@ public class TreasureRuleTransformController {
      * 修改转换规则
      */
     @Operation(summary = "修改")
-    @Log(title = "数据宝典-转换规则管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureRuleTransformEntity treasureTransform) {
         return Result.success(treasureRuleTransformService.updateById(treasureTransform));
@@ -92,7 +89,6 @@ public class TreasureRuleTransformController {
      * @param ids 主键串
      */
     @Operation(summary = "删除")
-    @Log(title = "数据宝典-转换规则管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureRuleTransformService.removeByIds(ids));

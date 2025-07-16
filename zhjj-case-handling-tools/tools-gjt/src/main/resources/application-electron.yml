@@ -56,3 +56,13 @@ license:
   #  有效天数
   validDays: 90
 
+
+
+ # application.yml 示例
+async:
+  pool:
+    core-pool-size: 20
+    max-pool-size: 300
+    queue-capacity: 30
+    thread-name-prefix: data-treasure-sys-async-
+

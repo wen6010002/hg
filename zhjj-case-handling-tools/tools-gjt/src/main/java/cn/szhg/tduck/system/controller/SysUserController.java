@@ -8,8 +8,6 @@ import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.framework.excel.core.ExcelResult;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.entity.SysRoleEntity;
 import cn.szhg.tduck.system.entity.SysUserEntity;
@@ -72,7 +70,6 @@ public class SysUserController {
      * 导出用户列表
      */
     @Operation(summary = "导出用户列表")
-    @Log(title = "用户管理", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:user:export')")
     @GetMapping("/export")
     public void export(SysUserEntity user) {
@@ -125,7 +122,6 @@ public class SysUserController {
      */
     @Operation(summary = "新增用户")
     @PreAuthorize("@ss.hasPermi('system:user:add')")
-    @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysUserEntity user) {
         if (UserConstants.NOT_UNIQUE.equals(userService.checkUsernameUnique(user.getUsername()))) {
@@ -147,7 +143,6 @@ public class SysUserController {
      */
     @Operation(summary = "修改用户")
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
-    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysUserEntity user) {
         userService.checkUserAllowed(user);
@@ -168,7 +163,6 @@ public class SysUserController {
      */
     @Operation(summary = "删除用户")
     @PreAuthorize("@ss.hasPermi('system:user:remove')")
-    @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public Result<?> delete(@PathVariable List<String> userIds) {
         return Result.success(userService.deleteUserByIds(userIds));
@@ -179,7 +173,6 @@ public class SysUserController {
      */
     @Operation(summary = "重置密码")
     @PreAuthorize("@ss.hasPermi('system:user:resetPwd')")
-    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public Result<?> resetPwd(@RequestBody SysUserEntity user) {
         userService.checkUserAllowed(user);
@@ -195,7 +188,6 @@ public class SysUserController {
      */
     @Operation(summary = "状态修改")
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
-    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public Result<?> changeStatus(@RequestBody SysUserEntity user) {
         userService.checkUserAllowed(user);
@@ -224,7 +216,6 @@ public class SysUserController {
      */
     @Operation(summary = "用户授权角色")
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
-    @Log(title = "用户管理", businessType = BusinessType.GRANT)
     @PutMapping("/authRole")
     public Result<?> insertAuthRole(String userId, @RequestParam("roleIds") List<String> roleIds) {
         userService.checkUserDataScope(userId);

@@ -4,16 +4,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.entity.BaseEntity;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
-import cn.szhg.tduck.treasure.constants.ProgressConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
@@ -21,7 +17,6 @@ import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
-import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.vo.PageVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -91,7 +86,6 @@ public class TreasureFileController {
      * @param ids 主键串
      */
     @Operation(summary = "删除数据宝典文件")
-    @Log(title = "数据宝典-文件管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete")
     public Result<Boolean> delete( @RequestParam("ids") List<String> ids,@RequestParam("caseId") String caseId) {
         return Result.success(treasureFileService.deleteFileByFileIds(ids,caseId));
@@ -129,7 +123,6 @@ public class TreasureFileController {
      * @return url
      */
     @Operation(summary = "上传文件")
-    @Log(title = "数据宝典-文件管理", businessType = BusinessType.OTHER)
     @PostMapping("/upload")
     public Result<?> commonUpload(@RequestParam("file") MultipartFile file) throws IOException {
         if (!file.isEmpty()) {
@@ -435,7 +428,6 @@ public class TreasureFileController {
      * 新增数据宝典文件
      */
     @Operation(summary = "新增数据宝典文件")
-    @Log(title = "数据宝典-文件管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureFileEntity treasureFile) {
         treasureFile.setFileName(treasureFile.getName()).setFilePath(treasureFile.getUrl()).setUploadTime(LocalDateTime.now())
@@ -448,7 +440,6 @@ public class TreasureFileController {
      * 修改数据宝典文件
      */
     @Operation(summary = "修改数据宝典文件")
-    @Log(title = "数据宝典-文件管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
 
     public Result<Boolean> update(@RequestBody TreasureFileEntity treasureFile) {

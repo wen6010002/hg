@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.entity.SysDictTypeEntity;
 import cn.szhg.tduck.system.service.SysDictTypeService;
@@ -50,7 +48,6 @@ public class SysDictTypeController {
      * @param dictType 字典类型
      */
     @Operation(summary = "导出字典类型列表")
-    @Log(title = "字典类型", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:dict:export')")
     @GetMapping("/export")
     public void export(SysDictTypeEntity dictType) {
@@ -74,7 +71,6 @@ public class SysDictTypeController {
      */
     @Operation(summary = "新增字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
-    @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysDictTypeEntity dict) {
         if (UserConstants.NOT_UNIQUE.equals(dictTypeService.checkDictTypeUnique(dict))) {
@@ -89,7 +85,6 @@ public class SysDictTypeController {
      */
     @Operation(summary = "修改字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
-    @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysDictTypeEntity dict) {
         if (UserConstants.NOT_UNIQUE.equals(dictTypeService.checkDictTypeUnique(dict))) {
@@ -104,7 +99,6 @@ public class SysDictTypeController {
      */
     @Operation(summary = "删除字典类型")
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
-    @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
     public Result<?> delete(@PathVariable List<String> dictIds) {
         dictTypeService.removeByIds(dictIds);
@@ -116,7 +110,6 @@ public class SysDictTypeController {
      */
     @Operation(summary = "刷新字典缓存")
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
-    @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
     public Result<?> refreshCache() {
         dictTypeService.resetDictCache();

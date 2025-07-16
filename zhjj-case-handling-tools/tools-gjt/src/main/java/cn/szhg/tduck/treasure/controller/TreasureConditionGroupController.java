@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureConditionEntity;
 import cn.szhg.tduck.treasure.entity.TreasureConditionGroupEntity;
 import cn.szhg.tduck.treasure.service.TreasureConditionGroupService;
@@ -88,7 +86,6 @@ public class TreasureConditionGroupController {
      * 新增关纪通-条件分组管理
      */
     @Operation(summary = "新增关纪通-条件分组管理")
-    @Log(title = "关纪通-条件分组管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureConditionGroupEntity treasureConditionGroup) {
         // 利用数据库的唯一索引解决重复
@@ -99,7 +96,6 @@ public class TreasureConditionGroupController {
      * 修改关纪通-条件分组管理
      */
     @Operation(summary = "修改关纪通-条件分组管理")
-    @Log(title = "关纪通-条件分组管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureConditionGroupEntity treasureConditionGroup) {
         return Result.success(treasureConditionGroupService.updateById(treasureConditionGroup));
@@ -113,7 +109,6 @@ public class TreasureConditionGroupController {
      * @param ids 主键串
      */
     @Operation(summary = "删除关纪通-条件分组管理")
-    @Log(title = "关纪通-条件分组管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<?> delete(@PathVariable("ids") List<String> ids) {
         treasureConditionGroupService.removeByMyself(ids);
@@ -147,7 +142,6 @@ public class TreasureConditionGroupController {
      * 导出关纪通-条件分组管理列表
      */
     @Operation(summary = "导出关纪通-条件分组管理列表")
-    @Log(title = "关纪通-条件分组管理", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(TreasureConditionGroupEntity treasureConditionGroupEntity) {
         List<TreasureConditionGroupEntity> list = treasureConditionGroupService.list(QueryWrapperUtils.toSimpleQuery(treasureConditionGroupEntity));

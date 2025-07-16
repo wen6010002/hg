@@ -36,7 +36,7 @@ public interface CommonTransactionService {
      * @param vo        查询参数
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity>  pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
+    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
 
 
     /**

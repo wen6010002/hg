@@ -4,8 +4,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.system.constant.UserConstants;
 import cn.szhg.tduck.system.entity.SysConfigEntity;
 import cn.szhg.tduck.system.service.ConfigCacheService;
@@ -51,7 +49,6 @@ public class SysConfigController {
      */
     @Operation(summary = "导出参数")
     @PreAuthorize("@ss.hasPermi('system:config:export')")
-    @Log(title = "参数管理导出参数", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(SysConfigEntity config) {
         List<SysConfigEntity> list = sysconfigService.list(QueryWrapperUtils.toSimpleQuery(config));
@@ -94,7 +91,6 @@ public class SysConfigController {
      */
     @Operation(summary = "新增参数配置")
     @PreAuthorize("@ss.hasPermi('system:config:add')")
-    @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
     public Result<?> save(@Validated @RequestBody SysConfigEntity config) {
         if (UserConstants.NOT_UNIQUE.equals(sysconfigService.checkConfigKeyUnique(config))) {
@@ -109,7 +105,6 @@ public class SysConfigController {
      */
     @Operation(summary = "修改参数配置")
     @PreAuthorize("@ss.hasPermi('system:config:edit')")
-    @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public Result<?> update(@Validated @RequestBody SysConfigEntity config) {
         if (UserConstants.NOT_UNIQUE.equals(sysconfigService.checkConfigKeyUnique(config))) {
@@ -124,7 +119,6 @@ public class SysConfigController {
      */
     @Operation(summary = "删除参数配置")
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
-    @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
     public Result<?> delete(@PathVariable List<String> configIds) {
         sysconfigService.deleteConfigByIds(configIds);
@@ -136,7 +130,6 @@ public class SysConfigController {
      */
     @Operation(summary = "刷新参数缓存")
     @PreAuthorize("@ss.hasPermi('system:config:remove')")
-    @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
     public Result<?> refreshCache() {
         sysconfigService.resetConfigCache();

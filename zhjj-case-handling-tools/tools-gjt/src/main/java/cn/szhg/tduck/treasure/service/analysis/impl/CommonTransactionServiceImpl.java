@@ -71,18 +71,19 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         // 2. 开始按条件过滤
         List<TransactionJointVO> filteredList = jointTransactionVoList;
 
-        if (StrUtil.isNotBlank(vo.getName())) {
-            String targetName = vo.getName();
+        if (CollectionUtil.isNotEmpty(vo.getNames())) {
+            List<String> targetNames = vo.getNames();
+            System.out.println("targetNames"+targetNames);
             filteredList = filteredList.stream()
-                    .filter(item -> StrUtil.equals(item.getName(), targetName)
-                            || StrUtil.equals(item.getName2(), targetName))
+                    .filter(item -> targetNames.contains(item.getName())
+                            || targetNames.contains(item.getName2()))
                     .toList();
         }
 
-        if (StrUtil.isNotBlank(vo.getTradingCounterpartyName())) {
-            String counterparty = vo.getTradingCounterpartyName();
+        if (CollectionUtil.isNotEmpty(vo.getTradingCounterpartyNames())) {
+            List<String> counterparties = vo.getTradingCounterpartyNames();
             filteredList = filteredList.stream()
-                    .filter(item -> StrUtil.equals(item.getTradingCounterpartyName(), counterparty))
+                    .filter(item -> counterparties.contains(item.getTradingCounterpartyName()))
                     .toList();
         }
 
@@ -169,15 +170,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     @Override
     @SuppressWarnings("unchecked")
     public void exportExcel(TransactionJointVO vo) {
-        List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId());
-        if(ObjectUtil.isEmpty(jointTransactionVoList)){
-            jointTransactionVoList = getTransactionJointVOS(vo);
-            if (ObjectUtil.isEmpty(jointTransactionVoList)){
-                return ;
-            }
-            // 5.将结果存储到缓存中
-            caffeineUtils.put(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId(), jointTransactionVoList);
-        }
+        List<TransactionJointVO> jointTransactionVoList = pageQueryJointTransactionSummary(null,vo).getRecords();
         ExcelUtils.exportExcel(jointTransactionVoList, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
     }
     public List<TransactionJointVO> getTransactionJointVOS(TransactionJointVO vo) {

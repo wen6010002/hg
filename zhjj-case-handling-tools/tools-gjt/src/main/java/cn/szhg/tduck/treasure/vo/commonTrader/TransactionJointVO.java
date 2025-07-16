@@ -96,7 +96,6 @@ public class TransactionJointVO implements Serializable {
      * 共同交易对手账号
      */
     @Schema(description = "共同交易对手账号")
-    @ExcelProperty(value = "共同交易对手账号")
     private String tradingCounterpartyCount;
 
     /**
@@ -191,6 +190,8 @@ public class TransactionJointVO implements Serializable {
 
 
     private List<String> names;
+
+    private List<String> tradingCounterpartyNames;
 
 
 

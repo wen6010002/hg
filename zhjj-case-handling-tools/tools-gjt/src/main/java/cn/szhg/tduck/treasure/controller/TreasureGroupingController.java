@@ -6,8 +6,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.TreasureGroupingEntity;
 import cn.szhg.tduck.treasure.service.TreasureGroupingService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -61,7 +59,6 @@ public class TreasureGroupingController {
      * 新增数据宝典-分组
      */
     @Operation(summary = "新增数据宝典-分组")
-    @Log(title = "数据宝典-分组管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody TreasureGroupingEntity treasureGrouping) {
         return Result.success(treasureGroupingService.save(treasureGrouping));
@@ -71,7 +68,6 @@ public class TreasureGroupingController {
      * 修改数据宝典-分组
      */
     @Operation(summary = "修改数据宝典-分组")
-    @Log(title = "数据宝典-分组管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureGroupingEntity treasureGrouping) {
         return Result.success(treasureGroupingService.updateById(treasureGrouping));
@@ -83,7 +79,6 @@ public class TreasureGroupingController {
      * @param ids 主键串
      */
     @Operation(summary = "删除数据宝典-分组")
-    @Log(title = "数据宝典-分组管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureGroupingService.removeByIds(ids));

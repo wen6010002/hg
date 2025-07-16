@@ -5,8 +5,6 @@ import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.service.rule.TreasureRuleGroupService;
@@ -56,7 +54,6 @@ public class TreasureRuleFilterGroupController {
      * 导出关纪通-过滤规则组管理列表
      */
     @Operation(summary = "导出关纪通-过滤规则组管理列表")
-    @Log(title = "关纪通-过滤规则管理", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(TreasureRuleGroupEntity treasureRuleGroupEntity) {
         List<TreasureRuleGroupEntity> list = treasureRuleGroupService.list(QueryWrapperUtils.toSimpleQuery(treasureRuleGroupEntity));
@@ -80,7 +77,6 @@ public class TreasureRuleFilterGroupController {
      * 新增关纪通-过滤规则组管理
      */
     @Operation(summary = "新增关纪通-过滤规则组管理")
-    @Log(title = "关纪通-过滤规则组管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public Result<Boolean> add(@Validated(AddGroup.class) @RequestBody RuleFilterVO ruleFilterVO) {
         // 利用数据库的唯一索引解决重复
@@ -91,7 +87,6 @@ public class TreasureRuleFilterGroupController {
      * 修改关纪通-过滤规则组管理
      */
     @Operation(summary = "修改关纪通-过滤规则组管理")
-    @Log(title = "关纪通-过滤规则组管理", businessType = BusinessType.UPDATE)
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody RuleFilterVO ruleFilterVO) {
         return Result.success(treasureRuleGroupService.updateByMyself(ruleFilterVO));
@@ -105,7 +100,6 @@ public class TreasureRuleFilterGroupController {
      * @param ids 主键串
      */
     @Operation(summary = "删除关纪通-过滤规则管理")
-    @Log(title = "关纪通-过滤规则管理", businessType = BusinessType.DELETE)
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
         return Result.success(treasureRuleGroupService.removeByMyself(ids));

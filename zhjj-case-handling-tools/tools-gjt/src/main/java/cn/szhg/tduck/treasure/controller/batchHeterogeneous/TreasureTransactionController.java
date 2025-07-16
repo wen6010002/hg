@@ -10,8 +10,6 @@ import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.common.validator.group.AddGroup;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
-import cn.szhg.tduck.framework.oplog.annotation.Log;
-import cn.szhg.tduck.framework.oplog.enums.BusinessType;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
@@ -66,7 +64,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-符合查询条件的全部
      */
     @Operation(summary = "导出银行流水交易信息列表-符合查询条件的全部")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/all")
     public void exportAll(@RequestBody QueryRequestVO request) {
         transactionInfoService.exportAll(request);
@@ -76,7 +73,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-已选中
      */
     @Operation(summary = "导出银行流水交易信息列表-已选中")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/selected/{ids}")
     public void exportSelected(@PathVariable("ids") List<String> ids) {
         List<TreasureTransactionEntity> list = transactionInfoService.list(
@@ -113,7 +109,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-现金存取-列表查询
      */
     @Operation(summary = "导出银行流水交易信息列表-现金存取-列表查询")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/cashStorePay")
     public void exportCashStoreAndPaySummary(@RequestBody TransactionCashVO vo) {
         transactionInfoService.export(vo);
@@ -497,7 +492,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表
      */
     @Operation(summary = "导出银行流水交易信息列表")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @GetMapping("/export")
     public void export(TreasureTransactionEntity transactionInfo) {
         List<TreasureTransactionEntity> list = transactionInfoService.list(QueryWrapperUtils.toSimpleQuery(transactionInfo));
@@ -509,7 +503,6 @@ public class TreasureTransactionController {
      * 导出关系图谱数据-查询银行流水交易信息列表
      */
     @Operation(summary = "导出关系图谱数据-查询银行流水交易信息列表")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/relation")
     public void exportGraphRelation(@RequestBody QueryRequestVO request) {
         List<TransactionRelationGraphVO> list = transactionInfoService.selectGraphRelation(request);
@@ -520,7 +513,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-单笔大金额
      */
     @Operation(summary = "导出银行流水交易信息列表-单笔大金额")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/largeAmount/single")
     public void exportAllSingleLargeAmount(@RequestBody TreasureTransactionEntity transactionInfo) {
         String shieldWrapper = "";
@@ -535,7 +527,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-时段大金额
      */
     @Operation(summary = "导出银行流水交易信息列表-时段大金额")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/largeAmount/multiple")
     public void exportAllMultipleLargeAmount(@RequestBody TreasureTransactionEntity transactionInfo) {
         if (ObjectUtil.isNull(transactionInfo.getIntervalDays())) {
@@ -553,7 +544,6 @@ public class TreasureTransactionController {
      * 导出银行流水交易信息列表-时段大金额-更多详情
      */
     @Operation(summary = "导出银行流水交易信息列表-时段大金额-更多详情")
-    @Log(title = "数据宝典-流水交易", businessType = BusinessType.EXPORT)
     @PostMapping("/export/largeAmount/more")
     public void exportAllMoreMultipleLargeAmount(@RequestBody TreasureTransactionEntity transactionInfo) {
         String shieldWrapper = "";
