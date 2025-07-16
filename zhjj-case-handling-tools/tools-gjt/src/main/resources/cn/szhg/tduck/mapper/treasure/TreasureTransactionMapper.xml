@@ -2294,24 +2294,46 @@
         <if test="entity.currentCount != null and entity.currentCount !='' ">
             AND treasure_transaction.current_count = #{entity.currentCount}
         </if>
-        <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-            AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
-        </if>
-        <if test="(entity.name != null and entity.name != '') or (entity.name2 != null and entity.name2 != '') ">
-            <trim prefix="AND" prefixOverrides="AND |OR ">
+        <choose>
+            <when test="(entity.name != null and entity.name != '') and (entity.name2 != null and entity.name2 != '') and (entity.tradingCounterpartyName == null or entity.tradingCounterpartyName == '')">
+                AND (
                 (
-                <if test="entity.name != null and entity.name != ''">
-                    treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%')
-                    <if test="entity.name2 != null and entity.name2 != ''">
-                        OR
-                    </if>
-                </if>
-                <if test="entity.name2 != null and entity.name2 != ''">
-                    treasure_transaction.`name2` LIKE CONCAT('%', #{entity.name2}, '%')
-                </if>
+                treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%') AND
+                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name2}, '%')
                 )
-            </trim>
-        </if>
+                OR
+                (
+                treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%') AND
+                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name}, '%')
+                )
+                )
+            </when>
+            <otherwise>
+                <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
+                    AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
+                </if>
+                <if test="(entity.name != null and entity.name != '') or (entity.name2 != null and entity.name2 != '')">
+                    <trim prefix="AND" prefixOverrides="AND |OR ">
+                        (
+                        <if test="entity.name != null and entity.name != ''">
+                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%')
+                            <if test="entity.name2 != null and entity.name2 != ''">
+                                OR
+                            </if>
+                        </if>
+                        <if test="entity.name2 != null and entity.name2 != ''">
+                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%')
+                        </if>
+                        )
+                    </trim>
+                </if>
+            </otherwise>
+
+        </choose>
+
+
+
+
 
 
         <if test="shieldWrapper != null and shieldWrapper != ''">
