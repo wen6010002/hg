@@ -3,7 +3,6 @@ package cn.szhg.tduck.config;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
-import cn.szhg.tduck.handle.LicenseInterceptor;
 import cn.szhg.tduck.storage.cloud.OssStorageConfig;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.storage.enums.OssTypeEnum;
@@ -47,8 +46,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
             "/**/*.css",
             "/**/*.woff",
             "/**/*.ttf");
-
-    private final LicenseInterceptor licenseInterceptor;
+//
+//    private final LicenseInterceptor licenseInterceptor;
 
     /**
      * 配置本地文件上传的虚拟路径和静态化的文件生成路径

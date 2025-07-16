@@ -1,6 +1,7 @@
 package cn.szhg.tduck.treasure.service.analysis;
 
 
+import cn.szhg.tduck.treasure.constants.enums.commonTransaction.NameType;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
@@ -69,5 +70,5 @@ public interface CommonTransactionService {
      * @param name  需要查询的人
      * @return 与此人的交易关系
      */
-    List<String> listPeople(String caseId, String name);
+    List<String> listPeople(String caseId, String name,NameType type);
 }

@@ -7,6 +7,7 @@ import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
+import cn.szhg.tduck.treasure.constants.enums.commonTransaction.NameType;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
@@ -323,21 +324,31 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
 
     @Override
-    public List<String> listPeople(String caseId, String keyword) {
-        // 1. 获取本方名称
-        List<String> allNames = transactionInfoService.queryAllBenNames(caseId);
+    public List<String> listPeople(String caseId, String keyword, NameType type) {
+        List<String> allNames = new ArrayList<>();
 
-        // 2. 获取交易对手名称
-        List<TransactionJointVO> records = pageQueryJointTransactionSummary(null, new TransactionJointVO()).getRecords();
-        List<String> list1 = records.parallelStream().map(TransactionJointVO::getTradingCounterpartyName).toList();
-        allNames.addAll(list1);
-        // 3. 去重 + 匹配关键字 + 限制数量
-        return  allNames.stream()
+        // 根据类型选择查询内容
+        if (type == NameType.MYSELF || type == NameType.ALL) {
+            // 查询本方名称
+            List<String> myNames = transactionInfoService.queryAllBenNames(caseId);
+            allNames.addAll(myNames);
+        }
+
+        if (type == NameType.OPPONENT || type == NameType.ALL) {
+            // 查询交易对手名称
+            List<TransactionJointVO> records = pageQueryJointTransactionSummary(null, new TransactionJointVO()).getRecords();
+            List<String> opponentNames = records.parallelStream()
+                    .map(TransactionJointVO::getTradingCounterpartyName)
+                    .toList();
+            allNames.addAll(opponentNames);
+        }
+
+        // 去重 + 匹配关键字 + 限制数量
+        return allNames.stream()
                 .distinct()
                 .filter(name -> name.contains(keyword))
                 .limit(20)
                 .collect(Collectors.toList());
     }
-
 
 }
