@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -7,16 +8,15 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.FinalClearanceMapper;
 import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -26,26 +26,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class FinalClearanceServiceImpl implements FinalClearanceService {
 
-    @Autowired
-    private FinalClearanceMapper finalClearanceMapper;
-
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final FinalClearanceMapper finalClearanceMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
-    public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto FinalClearanceRequestDto) {
-        if (FinalClearanceRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
-        } else if (FinalClearanceRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
+    public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto finalClearanceRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(finalClearanceRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return finalClearanceMapper.queryFinalClearanceOther(page,finalClearanceRequestDto,activeList);
         }else {
-            return finalClearanceMapper.queryFinalClearance(page, FinalClearanceRequestDto);
+            return finalClearanceMapper.queryFinalClearance(page, finalClearanceRequestDto);
         }
     }
 
@@ -53,7 +47,10 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
     public DataTopVo getFinalClearanceTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(finalClearanceMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(finalClearanceMapper.selectCount(
+                    new LambdaQueryWrapper<FinalClearanceEntity>()
+                            .eq(FinalClearanceEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(finalClearanceMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(finalClearanceMapper.selectPersonNum());

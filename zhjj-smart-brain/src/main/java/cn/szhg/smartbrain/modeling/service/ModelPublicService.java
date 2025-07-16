@@ -46,4 +46,6 @@ public interface ModelPublicService {
     Page<CheckDetailResponseVo> getDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> getChangPending(CheckSplashedRequestDto checkDetailRequestDto);
+
+    List<String> getActiveListByCode(Integer activeCode);
 }

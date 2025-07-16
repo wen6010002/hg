@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -9,22 +10,22 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -34,22 +35,17 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
-    @Autowired
-    private GoodsFollowDeptMapper goodsFollowDeptMapper;
+    private final GoodsFollowDeptMapper goodsFollowDeptMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
     @Override
     public Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, GoodsFollowDeptRequestDto goodsFollowDeptRequestDto) {
-        if (goodsFollowDeptRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
-        } else if (goodsFollowDeptRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
+        List<String> activeList = modelPublicService.getActiveListByCode(goodsFollowDeptRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
             return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
         }else {
             return goodsFollowDeptMapper.queryGoodsFollowDept(page, goodsFollowDeptRequestDto);
@@ -60,7 +56,10 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     public DataTopVo getGoodsFollowDeptTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(goodsFollowDeptMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(goodsFollowDeptMapper.selectCount(
+                    new LambdaQueryWrapper<GoodsFollowDeptEntity>()
+                            .eq(GoodsFollowDeptEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(goodsFollowDeptMapper.selectCustomsNum());
             dataTopVoNew.setDeptNum(goodsFollowDeptMapper.selectDeptNum());
 

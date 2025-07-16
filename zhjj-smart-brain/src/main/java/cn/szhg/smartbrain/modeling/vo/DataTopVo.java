@@ -11,7 +11,7 @@ import lombok.Data;
 public class DataTopVo {
     /** 处理数*/
     @TableField(value = "handle_num")
-    private Integer handleNum;
+    private Long handleNum;
 
 
     /** 关区数 */

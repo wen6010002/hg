@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
@@ -7,16 +8,15 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.PrescriptionInspectionEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PrescriptionInspectionMapper;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,26 +25,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class PrescriptionInspectionServiceImpl implements PrescriptionInspectionService {
 
-    @Autowired
-    private PrescriptionInspectionMapper prescriptionInspectionMapper;
-
-    @Autowired
-    private AnimalPlantFacadeService animalPlantFacadeService;
+    private final PrescriptionInspectionMapper prescriptionInspectionMapper;
+    private final AnimalPlantFacadeService animalPlantFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
-    public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto) {
-        if (PrescriptionInspectionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,PrescriptionInspectionRequestDto,activeList);
-        } else if (PrescriptionInspectionRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,PrescriptionInspectionRequestDto,activeList);
+    public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto prescriptionInspectionRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(prescriptionInspectionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,prescriptionInspectionRequestDto,activeList);
         }else {
-            return prescriptionInspectionMapper.queryPrescriptionInspection(page, PrescriptionInspectionRequestDto);
+            return prescriptionInspectionMapper.queryPrescriptionInspection(page, prescriptionInspectionRequestDto);
         }
     }
 
@@ -52,7 +46,10 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
     public DataTopVo getPrescriptionInspectionTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(prescriptionInspectionMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(prescriptionInspectionMapper.selectCount(
+                    new LambdaQueryWrapper<PrescriptionInspectionEntity>()
+                            .eq(PrescriptionInspectionEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(prescriptionInspectionMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(prescriptionInspectionMapper.selectPersonNum());

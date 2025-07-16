@@ -1,20 +1,21 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.inspect.DisclosureWorkRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.inspect.DisclosureWorkEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DisclosureWorkMapper;
 import cn.szhg.smartbrain.modeling.service.DisclosureWorkService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,23 +24,19 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class DisclosureWorkServiceImpl implements DisclosureWorkService {
 
-    @Autowired
-    private DisclosureWorkMapper disclosureWorkMapper;
+    private final DisclosureWorkMapper disclosureWorkMapper;
+    private final ModelPublicService modelPublicService;
 
     @Override
-    public Page<DisclosureWorkVo> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, DisclosureWorkRequestDto DisclosureWorkRequestDto) {
-        if (DisclosureWorkRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return disclosureWorkMapper.queryDisclosureWorkOther(page,DisclosureWorkRequestDto,activeList);
-        } else if (DisclosureWorkRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return disclosureWorkMapper.queryDisclosureWorkOther(page,DisclosureWorkRequestDto,activeList);
+    public Page<DisclosureWorkVo> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, DisclosureWorkRequestDto disclosureWorkRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(disclosureWorkRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return disclosureWorkMapper.queryDisclosureWorkOther(page,disclosureWorkRequestDto,activeList);
         }else {
-            return disclosureWorkMapper.queryDisclosureWork(page, DisclosureWorkRequestDto);
+            return disclosureWorkMapper.queryDisclosureWork(page, disclosureWorkRequestDto);
         }
     }
 
@@ -47,7 +44,10 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
     public DataTopVo getDisclosureWorkTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(disclosureWorkMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(disclosureWorkMapper.selectCount(
+                    new LambdaQueryWrapper<DisclosureWorkEntity>()
+                            .eq(DisclosureWorkEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(disclosureWorkMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(disclosureWorkMapper.selectPersonNum());

@@ -1,19 +1,19 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.PassValidityRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.integrated.PassValidityEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PassValidityMapper;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.PassValidityService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.PassValidityVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,25 +23,20 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class PassValidityServiceImpl implements PassValidityService {
 
-    @Autowired
-    private PassValidityMapper passValidityMapper;
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final PassValidityMapper passValidityMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
-    public Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto PassValidityRequestDto) {
-        if (PassValidityRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return passValidityMapper.selectPassValidityOther(page,PassValidityRequestDto,activeList);
-        } else if (PassValidityRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return passValidityMapper.selectPassValidityOther(page,PassValidityRequestDto,activeList);
+    public Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto passValidityRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(passValidityRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return passValidityMapper.selectPassValidityOther(page,passValidityRequestDto,activeList);
         }else {
-            return passValidityMapper.selectPassValidity(page,PassValidityRequestDto);
+            return passValidityMapper.selectPassValidity(page,passValidityRequestDto);
         }
     }
 
@@ -49,7 +44,10 @@ public class PassValidityServiceImpl implements PassValidityService {
     public DataTopVo getPassValidityTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(passValidityMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(passValidityMapper.selectCount(
+                    new LambdaQueryWrapper<PassValidityEntity>()
+                            .eq(PassValidityEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(passValidityMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 

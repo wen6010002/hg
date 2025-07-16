@@ -1,18 +1,18 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffPriceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffPriceEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffPriceMapper;
 import cn.szhg.smartbrain.modeling.service.GoodDiffPriceService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -22,23 +22,20 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
 
-    @Autowired
-    private GoodDiffPriceMapper goodDiffPriceMapper;
+    private final GoodDiffPriceMapper goodDiffPriceMapper;
+    private final ModelPublicService modelPublicService;
+
 
     @Override
-    public Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, GoodDiffPriceRequestDto GoodDiffPriceRequestDto) {
-        if (GoodDiffPriceRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return goodDiffPriceMapper.queryGoodDiffPriceOther(page,GoodDiffPriceRequestDto,activeList);
-        } else if (GoodDiffPriceRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return goodDiffPriceMapper.queryGoodDiffPriceOther(page,GoodDiffPriceRequestDto,activeList);
+    public Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, GoodDiffPriceRequestDto goodDiffPriceRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(goodDiffPriceRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return goodDiffPriceMapper.queryGoodDiffPriceOther(page,goodDiffPriceRequestDto,activeList);
         }else {
-            return goodDiffPriceMapper.queryGoodDiffPrice(page, GoodDiffPriceRequestDto);
+            return goodDiffPriceMapper.queryGoodDiffPrice(page, goodDiffPriceRequestDto);
         }
     }
 
@@ -46,7 +43,10 @@ public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
     public DataTopVo getGoodDiffPriceTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(goodDiffPriceMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(goodDiffPriceMapper.selectCount(
+                    new LambdaQueryWrapper<GoodDiffPriceEntity>()
+                            .eq(GoodDiffPriceEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(goodDiffPriceMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(goodDiffPriceMapper.selectPersonNum());

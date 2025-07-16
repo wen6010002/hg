@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface GoodDiffCodeMapper extends BaseMapper<GoodDiffCodeEntity> {
 
-    Page<GoodDiffCodeVo> queryGoodDiffCodeOther(Page<GoodDiffCodeRequestDto> page, @Param("dto") GoodDiffCodeRequestDto GoodDiffCodeRequestDto, @Param("activeList") List<String> activeList);
+    Page<GoodDiffCodeVo> queryGoodDiffCodeOther(Page<GoodDiffCodeRequestDto> page, @Param("dto") GoodDiffCodeRequestDto goodDiffCodeRequestDto, @Param("activeList") List<String> activeList);
 
-    Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, @Param("dto") GoodDiffCodeRequestDto GoodDiffCodeRequestDto);
+    Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, @Param("dto") GoodDiffCodeRequestDto goodDiffCodeRequestDto);
 
     Integer selectHandleNum();
 

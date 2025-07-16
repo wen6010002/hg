@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -9,24 +10,22 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.image.ImageFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.UserMapUtil;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -40,26 +39,21 @@ import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ImageFocusServiceImpl implements ImageFocusService {
 
-    @Autowired
-    private ImageFocusMapper imageFocusMapper;
+    private final ImageFocusMapper imageFocusMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
 
     @Override
-    public Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto ImageFocusRequestDto) {
-        if (ImageFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return imageFocusMapper.selectImageFocusOther(page,ImageFocusRequestDto,activeList);
-        } else if (ImageFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return imageFocusMapper.selectImageFocusOther(page,ImageFocusRequestDto,activeList);
+    public Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto imageFocusRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(imageFocusRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return imageFocusMapper.selectImageFocusOther(page,imageFocusRequestDto,activeList);
         }else {
-            return imageFocusMapper.selectImageFocus(page,ImageFocusRequestDto);
+            return imageFocusMapper.selectImageFocus(page,imageFocusRequestDto);
         }
     }
 
@@ -67,7 +61,10 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     public DataTopVo getImageFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(imageFocusMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(imageFocusMapper.selectCount(
+                    new LambdaQueryWrapper<ImageFocusEntity>()
+                            .eq(ImageFocusEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(imageFocusMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 

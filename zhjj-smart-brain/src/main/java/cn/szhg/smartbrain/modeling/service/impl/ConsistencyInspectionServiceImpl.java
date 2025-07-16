@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -9,8 +10,6 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConsistencyInspectionEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
@@ -18,15 +17,16 @@ import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConsistencyInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.ConsistencyInspectionService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -37,31 +37,25 @@ import java.util.Map;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndCount;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
-import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetCheckPerson;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionService {
 
-    @Autowired
-    private ConsistencyInspectionMapper consistencyInspectionMapper;
+    private final ConsistencyInspectionMapper consistencyInspectionMapper;
+    private final AnimalPlantFacadeService animalPlantFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private AnimalPlantFacadeService animalPlantFacadeService;
 
     @Override
-    public Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto) {
-        if (ConsistencyInspectionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return consistencyInspectionMapper.queryConsistencyInspectionOther(page,ConsistencyInspectionRequestDto,activeList);
-        } else if (ConsistencyInspectionRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return consistencyInspectionMapper.queryConsistencyInspectionOther(page,ConsistencyInspectionRequestDto,activeList);
+    public Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, ConsistencyInspectionRequestDto consistencyInspectionRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(consistencyInspectionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return consistencyInspectionMapper.queryConsistencyInspectionOther(page,consistencyInspectionRequestDto,activeList);
         }else {
-            return consistencyInspectionMapper.queryConsistencyInspection(page, ConsistencyInspectionRequestDto);
+            return consistencyInspectionMapper.queryConsistencyInspection(page, consistencyInspectionRequestDto);
         }
     }
 
@@ -69,7 +63,10 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     public DataTopVo getConsistencyInspectionTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(consistencyInspectionMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(consistencyInspectionMapper.selectCount(
+                    new LambdaQueryWrapper<ConsistencyInspectionEntity>()
+                            .eq(ConsistencyInspectionEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(consistencyInspectionMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(consistencyInspectionMapper.selectPersonNum());

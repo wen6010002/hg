@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -7,17 +8,16 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ControlDeleteOrderEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ControlDeleteOrderMapper;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderDetailVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,23 +27,17 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService {
 
-    @Autowired
-    private ControlDeleteOrderMapper controlDeleteOrderMapper;
-
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final ControlDeleteOrderMapper controlDeleteOrderMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
     public Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, ControlDeleteOrderRequestDto controlDeleteOrderRequestDto) {
-        if (controlDeleteOrderRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return controlDeleteOrderMapper.queryControlDeleteOrderOther(page,controlDeleteOrderRequestDto,activeList);
-        } else if (controlDeleteOrderRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
+        List<String> activeList = modelPublicService.getActiveListByCode(controlDeleteOrderRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
             return controlDeleteOrderMapper.queryControlDeleteOrderOther(page,controlDeleteOrderRequestDto,activeList);
         }else {
             return controlDeleteOrderMapper.queryControlDeleteOrder(page, controlDeleteOrderRequestDto);
@@ -54,7 +48,10 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
     public DataTopVo getControlDeleteOrderTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(controlDeleteOrderMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(controlDeleteOrderMapper.selectCount(
+                    new LambdaQueryWrapper<ControlDeleteOrderEntity>()
+                            .eq(ControlDeleteOrderEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(controlDeleteOrderMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(controlDeleteOrderMapper.selectPersonNum());

@@ -1,19 +1,21 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffCodeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffCodeEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffCodeMapper;
 import cn.szhg.smartbrain.modeling.service.GoodDiffCodeService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffCodeVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -22,23 +24,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class GoodDiffCodeServiceImpl implements GoodDiffCodeService {
 
-    @Autowired
-    private GoodDiffCodeMapper goodDiffCodeMapper;
+    private final GoodDiffCodeMapper goodDiffCodeMapper;
+    private final ModelPublicService modelPublicService;
+
 
     @Override
-    public Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, GoodDiffCodeRequestDto GoodDiffCodeRequestDto) {
-        if (GoodDiffCodeRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return goodDiffCodeMapper.queryGoodDiffCodeOther(page,GoodDiffCodeRequestDto,activeList);
-        } else if (GoodDiffCodeRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return goodDiffCodeMapper.queryGoodDiffCodeOther(page,GoodDiffCodeRequestDto,activeList);
+    public Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, GoodDiffCodeRequestDto goodDiffCodeRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(goodDiffCodeRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return goodDiffCodeMapper.queryGoodDiffCodeOther(page,goodDiffCodeRequestDto,activeList);
         }else {
-            return goodDiffCodeMapper.queryGoodDiffCode(page, GoodDiffCodeRequestDto);
+            return goodDiffCodeMapper.queryGoodDiffCode(page, goodDiffCodeRequestDto);
         }
     }
 
@@ -46,7 +45,10 @@ public class GoodDiffCodeServiceImpl implements GoodDiffCodeService {
     public DataTopVo getGoodDiffCodeTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(goodDiffCodeMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(goodDiffCodeMapper.selectCount(
+                    new LambdaQueryWrapper<GoodDiffCodeEntity>()
+                            .eq(GoodDiffCodeEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(goodDiffCodeMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(goodDiffCodeMapper.selectPersonNum());

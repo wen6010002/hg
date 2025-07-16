@@ -12,7 +12,6 @@ import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
@@ -20,6 +19,7 @@ import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributionFocusMapper;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo;
@@ -27,16 +27,15 @@ import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndApprovalCount;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
@@ -45,28 +44,18 @@ import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.proce
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFocusService {
 
-    @Autowired
-    private ModifyDistributionFocusMapper modifyDistributionFocusMapper;
-
-    @Autowired
-    private CheckFocusMapper checkFocusMapper;
-
-    @Autowired
-    private CheckFacadeService checkFacadeService;
-
-
+    private final ModifyDistributionFocusMapper modifyDistributionFocusMapper;
+    private final CheckFocusMapper checkFocusMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
     public Page<ModifyDistributionFocusVo> queryModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto) {
-        if (modifyDistributionFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return modifyDistributionFocusMapper.selectModifyDistributionFocusOther(page,modifyDistributionFocusRequestDto,activeList);
-        } else if (modifyDistributionFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
+        List<String> activeList = modelPublicService.getActiveListByCode(modifyDistributionFocusRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
             return modifyDistributionFocusMapper.selectModifyDistributionFocusOther(page,modifyDistributionFocusRequestDto,activeList);
         }else {
             return modifyDistributionFocusMapper.selectModifyDistributionFocus(page,modifyDistributionFocusRequestDto);
@@ -77,7 +66,10 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     public DataTopVo getModifyDistributionFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(modifyDistributionFocusMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(modifyDistributionFocusMapper.selectCount(
+                    new LambdaQueryWrapper<ModifyDistributionFocusEntity>()
+                            .eq(ModifyDistributionFocusEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(modifyDistributionFocusMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 

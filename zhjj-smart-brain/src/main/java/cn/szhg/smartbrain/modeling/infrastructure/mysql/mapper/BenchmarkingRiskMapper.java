@@ -13,11 +13,9 @@ import java.util.List;
 @Mapper
 public interface BenchmarkingRiskMapper extends BaseMapper<BenchmarkingRiskEntity> {
 
-    Page<BenchmarkingRiskVo> queryBenchmarkingRiskOther(Page<BenchmarkingRiskRequestDto> page, @Param("dto") BenchmarkingRiskRequestDto BenchmarkingRiskRequestDto, @Param("activeList") List<String> activeList);
+    Page<BenchmarkingRiskVo> queryBenchmarkingRiskOther(Page<BenchmarkingRiskRequestDto> page, @Param("dto") BenchmarkingRiskRequestDto benchmarkingRiskRequestDto, @Param("activeList") List<String> activeList);
 
-    Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Param("dto") BenchmarkingRiskRequestDto BenchmarkingRiskRequestDto);
-
-    Integer selectHandleNum();
+    Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Param("dto") BenchmarkingRiskRequestDto benchmarkingRiskRequestDto);
 
     Integer selectCustomsNum();
 

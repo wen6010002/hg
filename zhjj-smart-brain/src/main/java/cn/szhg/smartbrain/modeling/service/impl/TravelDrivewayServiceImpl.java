@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
@@ -8,20 +9,20 @@ import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelDrivewayEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -32,26 +33,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
-    @Autowired
-    private TravelDrivewayMapper travelDrivewayMapper;
+    private final TravelDrivewayMapper travelDrivewayMapper;
+    private final TravelFacadeService travelFacadeService;
+    private final ModelPublicService modelPublicService;
 
-
-    @Autowired
-    private TravelFacadeService travelFacadeService;
     @Override
-    public Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, TravelDrivewayRequestDto TravelDrivewayRequestDto) {
-        if (TravelDrivewayRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return travelDrivewayMapper.queryTravelDrivewayOther(page,TravelDrivewayRequestDto,activeList);
-        } else if (TravelDrivewayRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return travelDrivewayMapper.queryTravelDrivewayOther(page,TravelDrivewayRequestDto,activeList);
+    public Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, TravelDrivewayRequestDto travelDrivewayRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(travelDrivewayRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return travelDrivewayMapper.queryTravelDrivewayOther(page,travelDrivewayRequestDto,activeList);
         }else {
-            return travelDrivewayMapper.queryTravelDriveway(page, TravelDrivewayRequestDto);
+            return travelDrivewayMapper.queryTravelDriveway(page, travelDrivewayRequestDto);
         }
     }
 
@@ -59,7 +54,10 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
     public DataTopVo getTravelDrivewayTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(travelDrivewayMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(travelDrivewayMapper.selectCount(
+                    new LambdaQueryWrapper<TravelDrivewayEntity>()
+                            .eq(TravelDrivewayEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(travelDrivewayMapper.selectCarsNum());
             dataTopVoNew.setPersonNum(travelDrivewayMapper.selectPersonNum());
 

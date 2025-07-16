@@ -1,30 +1,30 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.DrivewayFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -35,31 +35,25 @@ import java.util.Map;
 
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.*;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.dropDuplicatesTravelForRecord;
-import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetOnlyKey;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
-    @Autowired
-    private DrivewayFocusMapper drivewayFocusMapper;
+    private final DrivewayFocusMapper drivewayFocusMapper;
+    private final TravelFacadeService travelFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private TravelFacadeService travelFacadeService;
 
     @Override
-    public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto DrivewayFocusRequestDto) {
-        if (DrivewayFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return drivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
-        } else if (DrivewayFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return drivewayFocusMapper.selectDrivewayFocusOther(page,DrivewayFocusRequestDto,activeList);
+    public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto drivewayFocusRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(drivewayFocusRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return drivewayFocusMapper.selectDrivewayFocusOther(page,drivewayFocusRequestDto,activeList);
         }else {
-            return drivewayFocusMapper.selectDrivewayFocus(page,DrivewayFocusRequestDto);
+            return drivewayFocusMapper.selectDrivewayFocus(page,drivewayFocusRequestDto);
         }
     }
 
@@ -67,7 +61,10 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public DataTopVo getDrivewayFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(drivewayFocusMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(drivewayFocusMapper.selectCount(
+                    new LambdaQueryWrapper<DrivewayFocusEntity>()
+                            .eq(DrivewayFocusEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(drivewayFocusMapper.selectCarsNum());
             dataTopVoNew.setPersonNum(drivewayFocusMapper.selectPersonNum());
 

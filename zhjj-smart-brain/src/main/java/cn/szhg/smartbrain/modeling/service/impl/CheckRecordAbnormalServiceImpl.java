@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -7,16 +8,15 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckRecordAbnormalMapper;
 import cn.szhg.smartbrain.modeling.service.CheckRecordAbnormalService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckRecordAbnormalVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -26,26 +26,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalService {
 
-    @Autowired
-    private CheckRecordAbnormalMapper CheckRecordAbnormalMapper;
-
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final CheckRecordAbnormalMapper CheckRecordAbnormalMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
     @Override
-    public Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, CheckRecordAbnormalRequestDto CheckRecordAbnormalRequestDto) {
-        if (CheckRecordAbnormalRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,CheckRecordAbnormalRequestDto,activeList);
-        } else if (CheckRecordAbnormalRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,CheckRecordAbnormalRequestDto,activeList);
+    public Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(checkRecordAbnormalRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,checkRecordAbnormalRequestDto,activeList);
         }else {
-            return CheckRecordAbnormalMapper.queryCheckRecordAbnormal(page, CheckRecordAbnormalRequestDto);
+            return CheckRecordAbnormalMapper.queryCheckRecordAbnormal(page, checkRecordAbnormalRequestDto);
         }
     }
 
@@ -53,7 +47,10 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
     public DataTopVo getCheckRecordAbnormalTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(CheckRecordAbnormalMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(CheckRecordAbnormalMapper.selectCount(
+                    new LambdaQueryWrapper<CheckRecordAbnormalEntity>()
+                            .eq(CheckRecordAbnormalEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(CheckRecordAbnormalMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum(CheckRecordAbnormalMapper.selectPersonNum());
 

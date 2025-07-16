@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -12,7 +13,6 @@ import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
@@ -20,12 +20,14 @@ import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.*;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -38,23 +40,19 @@ import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CheckFocusServiceImpl implements CheckFocusService {
 
-    @Autowired
-    private CheckFocusMapper checkFocusMapper;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final CheckFocusMapper checkFocusMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
+
 
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
-        if (checkFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList);
-        } else if (checkFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
+        List<String> activeList = modelPublicService.getActiveListByCode(checkFocusRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
             return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList);
         } else {
             return checkFocusMapper.selectCheckFocus(page, checkFocusRequestDto);
@@ -65,7 +63,10 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     public DataTopVo getCheckFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(checkFocusMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(checkFocusMapper.selectCount(
+                    new LambdaQueryWrapper<CheckFocusEntity>()
+                            .eq(CheckFocusEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(checkFocusMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum(checkFacadeService.selectPersonName());
 

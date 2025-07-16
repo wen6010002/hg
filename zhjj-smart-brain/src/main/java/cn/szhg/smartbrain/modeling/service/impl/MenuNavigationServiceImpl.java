@@ -16,9 +16,9 @@ import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
 import cn.szhg.smartbrain.modeling.vo.MenuVO;
 import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -30,24 +30,14 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MenuNavigationServiceImpl implements MenuNavigationService {
 
-//    @Autowired
-//    private UserEntity userEntity;
 
-    @Autowired
-    private MenuNavigationMapper menuNavigationMapper;
-
-    @Autowired
-    private ModelInfoMapper modelInfoMapper;
-
-
-    @Autowired
-    private SysMenuFacadeService sysMenuFacadeService;
-
-
-    @Autowired
-    private SysUserModelCustomFacadeService sysUserModelCustomFacadeService;
+    private final MenuNavigationMapper menuNavigationMapper;
+    private final ModelInfoMapper modelInfoMapper;
+    private final SysMenuFacadeService sysMenuFacadeService;
+    private final SysUserModelCustomFacadeService sysUserModelCustomFacadeService;
 
     @Override
     public List<MenuVO> getSysMenus() {

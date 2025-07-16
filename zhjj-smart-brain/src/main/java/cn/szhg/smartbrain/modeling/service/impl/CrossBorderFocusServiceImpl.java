@@ -1,61 +1,51 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
-import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
 import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
-import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameCross;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
 
-    @Autowired
-    private CrossBorderFocusMapper crossBorderFocusMapper;
-    @Autowired
-    private CheckFacadeService checkFacadeService;
-    @Autowired
-    private CrossFacadeService crossFacadeService;
+    private final CrossBorderFocusMapper crossBorderFocusMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final CrossFacadeService crossFacadeService;
+    private final ModelPublicService modelPublicService;
+
 
     @Override
-    public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto CrossBorderFocusRequestDto) {
-        if (CrossBorderFocusRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return crossBorderFocusMapper.selectCrossBorderFocusOther(page,CrossBorderFocusRequestDto,activeList);
-        } else if (CrossBorderFocusRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return crossBorderFocusMapper.selectCrossBorderFocusOther(page,CrossBorderFocusRequestDto,activeList);
+    public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto crossBorderFocusRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(crossBorderFocusRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return crossBorderFocusMapper.selectCrossBorderFocusOther(page,crossBorderFocusRequestDto,activeList);
         }else {
-            return crossBorderFocusMapper.selectCrossBorderFocus(page,CrossBorderFocusRequestDto);
+            return crossBorderFocusMapper.selectCrossBorderFocus(page,crossBorderFocusRequestDto);
         }
     }
 
@@ -63,7 +53,10 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     public DataTopVo getCrossBorderFocusTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(crossBorderFocusMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(crossBorderFocusMapper.selectCount(
+                    new LambdaQueryWrapper<CrossBorderFocusEntity>()
+                            .eq(CrossBorderFocusEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(crossBorderFocusMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 

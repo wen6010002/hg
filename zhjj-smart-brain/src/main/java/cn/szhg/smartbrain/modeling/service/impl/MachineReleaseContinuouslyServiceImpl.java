@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -8,59 +9,49 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.image.MachineReleaseContinuouslyEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineReleaseContinuouslyMapper;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameImage;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetCheckPerson;
-import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetChief;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseContinuouslyService {
 
-    @Autowired
-    private MachineReleaseContinuouslyMapper machineReleaseContinuouslyMapper;
+    private final MachineReleaseContinuouslyMapper machineReleaseContinuouslyMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
 
     @Override
-    public Page<MachineReleaseContinuouslyVo> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto) {
-        if (MachineReleaseContinuouslyRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,MachineReleaseContinuouslyRequestDto,activeList);
-        } else if (MachineReleaseContinuouslyRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,MachineReleaseContinuouslyRequestDto,activeList);
+    public Page<MachineReleaseContinuouslyVo> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, MachineReleaseContinuouslyRequestDto machineReleaseContinuouslyRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(machineReleaseContinuouslyRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,machineReleaseContinuouslyRequestDto,activeList);
         }else {
-            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuously(page,MachineReleaseContinuouslyRequestDto);
+            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuously(page,machineReleaseContinuouslyRequestDto);
         }
     }
 
@@ -68,7 +59,10 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     public DataTopVo getMachineReleaseContinuouslyTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(machineReleaseContinuouslyMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(machineReleaseContinuouslyMapper.selectCount(
+                    new LambdaQueryWrapper<MachineReleaseContinuouslyEntity>()
+                            .eq(MachineReleaseContinuouslyEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(machineReleaseContinuouslyMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
@@ -119,7 +113,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
         }
         Map<String, MachineReleaseStatisticsVo> resultMap = checkDetailResponseVo.stream()
                 .collect(Collectors.groupingBy(
-                        vo -> vo.getMacChief(),
+                        CheckDetailResponseVo::getMacChief,
                         Collectors.collectingAndThen(
                                 Collectors.toList(),
                                 grouped -> {

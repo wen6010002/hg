@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
@@ -9,17 +10,16 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossPrescriptionEntity;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossPrescriptionMapper;
 import cn.szhg.smartbrain.modeling.service.CrossPrescriptionService;
+import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,29 +28,22 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
-    @Autowired
-    private CrossPrescriptionMapper crossPrescriptionMapper;
+    private final CrossPrescriptionMapper crossPrescriptionMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final CrossFacadeService crossFacadeService;
+    private final ModelPublicService modelPublicService;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
-
-    @Autowired
-    private CrossFacadeService crossFacadeService;
 
     @Override
-    public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto CrossPrescriptionRequestDto) {
-        if (CrossPrescriptionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return crossPrescriptionMapper.selectCrossPrescriptionOther(page,CrossPrescriptionRequestDto,activeList);
-        } else if (CrossPrescriptionRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return crossPrescriptionMapper.selectCrossPrescriptionOther(page,CrossPrescriptionRequestDto,activeList);
+    public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto crossPrescriptionRequestDto) {
+        List<String> activeList = modelPublicService.getActiveListByCode(crossPrescriptionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return crossPrescriptionMapper.selectCrossPrescriptionOther(page,crossPrescriptionRequestDto,activeList);
         }else {
-            return crossPrescriptionMapper.selectCrossPrescription(page,CrossPrescriptionRequestDto);
+            return crossPrescriptionMapper.selectCrossPrescription(page,crossPrescriptionRequestDto);
         }
     }
 
@@ -58,7 +51,10 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     public DataTopVo getCrossPrescriptionTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(crossPrescriptionMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(crossPrescriptionMapper.selectCount(
+                    new LambdaQueryWrapper<CrossPrescriptionEntity>()
+                            .eq(CrossPrescriptionEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(crossPrescriptionMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
