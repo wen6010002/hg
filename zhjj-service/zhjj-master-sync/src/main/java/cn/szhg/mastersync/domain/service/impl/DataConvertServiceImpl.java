@@ -36,8 +36,7 @@ import java.util.stream.Stream;
 @Slf4j
 public class DataConvertServiceImpl implements DataConvertService {
 
-    @Autowired
-    private ZkbhProperties zkbhProperties;
+
 
 
     @Autowired
