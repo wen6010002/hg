@@ -15,7 +15,6 @@
     <description>zhjj-schedule</description>
     <modules>
         <module>zhjj-grant-job</module>
-        <module>zhjj-grant-role-job</module>
         <module>zhjj-ddt-notice</module>
         <module>zhjj-grant-role-schedule-old</module>
     </modules>
