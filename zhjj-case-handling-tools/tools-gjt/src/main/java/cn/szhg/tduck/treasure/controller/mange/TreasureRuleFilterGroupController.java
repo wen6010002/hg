@@ -88,7 +88,7 @@ public class TreasureRuleFilterGroupController {
     }
 
     /**
-     * 修改关纪通-过滤规则组管理 todo 改成文字匹配而不是sql屏蔽
+     * 修改关纪通-过滤规则组管理
      */
     @Operation(summary = "修改关纪通-过滤规则组管理")
     @Log(title = "关纪通-过滤规则组管理", businessType = BusinessType.UPDATE)
@@ -113,8 +113,8 @@ public class TreasureRuleFilterGroupController {
 
     /**
      * 根据groupId获取filter
-     * @param groupId
-     * @return
+     * @param groupId groupId
+     * @return  filter
      */
     @Operation(summary = "根据groupid获取filter")
     @GetMapping("/getFilter/{groupId}")

@@ -1,6 +1,8 @@
 package cn.szhg.tduck.treasure.service.rule.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.szhg.tduck.common.constant.CacheConstants;
+import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileGroupStatusEnum;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
@@ -23,7 +25,7 @@ import java.util.stream.Collectors;
  * 关纪通-过滤规则组(TreasureRuleGroup)表服务实现类
  *
  * @author tduck
- * @date 2024-03-29 14:25:52
+ * &#064;date  2024-03-29 14:25:52
  */
 @Slf4j
 @Service
@@ -34,11 +36,13 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
 
     private final TreasureRuleFilterService treasureRuleFilterService;
 
+    private final CaffeineUtils caffeineUtils;
+
 
     /**
      * 新增过滤规则组和过滤规则
-     * @param ruleFilterVO
-     * @return
+     * @param ruleFilterVO 规则
+     * @return 是否新增完成
      */
 
     @Override
@@ -68,8 +72,8 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
 
     /**
      * 删除过滤规则组和过滤规则
-     * @param ids
-     * @return
+     * @param ids ？
+     * @return 是否删除完成
      */
     //todo 改成编程式事务
     @Transactional(rollbackFor = Exception.class)
@@ -88,8 +92,8 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
 
     /**
      * 修改过滤规则组和过滤规则
-     * @param ruleFilterVO
-     * @return
+     * @param ruleFilterVO 规则
+     * @return 是否修改完成
      */
 
 
@@ -119,14 +123,17 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
             treasureRuleGroupEntity.setGroupStatus(TreasureFileGroupStatusEnum.UN_MERGED.getCode());
         }
         boolean filter_group = saveOrUpdate(treasureRuleGroupEntity);
+        // 删除共同交易缓存
+        String cacheKey = CacheConstants.JOINT_TRANSACTION_CACHE_KEY + ruleFilterVO.getCaseId();
+        caffeineUtils.delete(cacheKey);
         return filter_group && filter;
     }
 
 
     /**
      * 获取过滤规则组和过滤规则
-     * @param id
-     * @return
+     * @param id  id
+     * @return ？
      */
 
 
@@ -144,13 +151,12 @@ public class TreasureRuleGroupServiceImpl extends ServiceImpl<TreasureRuleGroupM
 
     /**
      * 获取过滤规则
-     * @param groupId
-     * @return
+     * @param groupId groupId
+     * @return 过滤规则
      */
     @Override
     public List<TreasureRuleFilterEntity> getFilter(String groupId) {
-        List<TreasureRuleFilterEntity> filterList = treasureRuleFilterService.list().stream().filter(item -> item.getGroupId().equals(groupId)).collect(Collectors.toList());
-        return filterList;
+        return  treasureRuleFilterService.list().stream().filter(item -> item.getGroupId().equals(groupId)).collect(Collectors.toList());
     }
 
 }

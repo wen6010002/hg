@@ -1,4 +1,8 @@
 spring:
+  mvc:
+    static-path-pattern: /**
+  resources:
+    static-locations: classpath:/dist/
   application:
     name: tduck-base-back
   profiles:
@@ -30,12 +34,13 @@ server:
   servlet:
     context-path: /tduck-api
 
+
 ## 日志级别
-logging:
-  level:
-    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: error
-    org.springframework.web.socket: error
-    cn.szhg.tduck: error
+# logging:
+#   level:
+#     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: error
+#     org.springframework.web.socket: error
+#     cn.szhg.tduck: info
 
 
 ### token配置
@@ -86,13 +91,13 @@ knife4j:
     language: zh_cn
     swagger-model-name: 实体类列表
 
-
-license:
-  locaion: D:\\\\license\\\\licenst.txt
+#
+# license:
+#   locaion: D:\\\\license\\\\licenst.txt
 # mybatis-plus:
 #  configuration:
 #    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-
-# logging:
-#   level:
-#     cn.szhg.tduck.treasure.mapper: debug
+#
+logging:
+  level:
+    cn.szhg.tduck.treasure.mapper: info
