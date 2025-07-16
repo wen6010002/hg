@@ -13,12 +13,35 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface LaboratoryDetectionService {
-
+    /**
+     *
+     * @param page
+     * @param LaboratoryDetectionRequestDto
+     * @return
+     */
     Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getLaboratoryDetectionTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createLabDeteEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     CheckDetailResponseVo queryLaboratoryDetectionDetail(CheckDetailRequestDto checkDetailRequestDto);
 }

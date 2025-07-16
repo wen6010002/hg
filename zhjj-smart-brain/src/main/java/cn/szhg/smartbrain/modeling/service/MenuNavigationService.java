@@ -7,8 +7,15 @@ import cn.szhg.smartbrain.modeling.vo.MenuVO;
 import java.util.List;
 
 public interface MenuNavigationService {
-
+    /**
+     *
+     * @return
+     */
     List<MenuVO> getSysMenus();
 
+    /**
+     *
+     * @return
+     */
     List<CustomsCodeVo> getCustoms();
 }

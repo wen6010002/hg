@@ -16,19 +16,56 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ImageFocusService {
-
+    /**
+     *
+     * @param page
+     * @param ImageFocusRequestDto
+     * @return
+     */
     Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto ImageFocusRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getImageFocusTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createImageEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     List<CheckDetailResponseVo> queryImageFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     List<CheckStatisticsVo> queryImageFocusStatistics(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     CheckSplashedVo queryImageFocusSplashed(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     *
+     * @return
+     */
     List<UserInfoEntity> selectUserInfo();
 
 }

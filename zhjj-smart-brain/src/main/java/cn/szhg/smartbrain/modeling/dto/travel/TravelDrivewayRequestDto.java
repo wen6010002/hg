@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.travel;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 小车道跟科模型入参
+ */
 @Data
 public class TravelDrivewayRequestDto extends ModelHomeDto {
 

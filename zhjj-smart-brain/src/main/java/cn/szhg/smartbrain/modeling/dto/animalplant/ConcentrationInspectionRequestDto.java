@@ -4,6 +4,7 @@ package cn.szhg.smartbrain.modeling.dto.animalplant;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+
 @Data
 public class ConcentrationInspectionRequestDto extends ModelHomeDto {
 

@@ -13,12 +13,35 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PrescriptionInspectionService {
-
+    /**
+     *
+     * @param page
+     * @param PrescriptionInspectionRequestDto
+     * @return
+     */
     Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getPrescriptionInspectionTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param animalPlantDetailRequestDto
+     * @return
+     */
     List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }

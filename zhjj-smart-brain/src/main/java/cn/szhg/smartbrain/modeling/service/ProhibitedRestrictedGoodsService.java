@@ -13,12 +13,35 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ProhibitedRestrictedGoodsService {
-
+    /**
+     *
+     * @param page
+     * @param ProhibitedRestrictedGoodsRequestDto
+     * @return
+     */
     Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getProhibitedRestrictedGoodsTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createProhibGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     CheckDetailResponseVo queryProhibitedRestrictedGoodsDetail(CheckDetailRequestDto checkDetailRequestDto);
 }

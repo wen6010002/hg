@@ -10,10 +10,28 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDateTime;
 
 public interface PassValidityService {
-
+    /**
+     *
+     * @param page
+     * @param PassValidityRequestDto
+     * @return
+     */
     Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto PassValidityRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getPassValidityTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createPaAnaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 }

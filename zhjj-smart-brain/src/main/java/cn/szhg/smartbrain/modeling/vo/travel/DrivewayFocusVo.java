@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**'
+ * 车道集中查验模型回参
+ */
 @Data
 public class DrivewayFocusVo extends ModelHomeVo {
 

@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+/**
+ * 车道集中模型细节回参
+ */
 @Data
 public class DrivewayFocusDetailVo {
 

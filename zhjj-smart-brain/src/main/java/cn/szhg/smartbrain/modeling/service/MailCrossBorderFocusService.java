@@ -16,16 +16,49 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MailCrossBorderFocusService {
-
+    /**
+     *
+     * @param page
+     * @param MailCrossBorderFocusRequestDto
+     * @return
+     */
     Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getMailCrossBorderFocusTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createMailEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     List<MailDetailResponseVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     List<MailFocusStatisticsVo> queryMailFocusStatistics(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     *
+     * @param checkDetailRequestDto
+     * @return
+     */
     MailCheckSplashedVo queryMailFocusSplashed(CheckDetailRequestDto checkDetailRequestDto);
 }

@@ -37,6 +37,7 @@ import java.util.Map;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndCount;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
+import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetCheckPerson;
 
 
 @Service

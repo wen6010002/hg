@@ -12,12 +12,35 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MachineRevertService {
-
+    /**
+     *
+     * @param page
+     * @param MachineRevertRequestDto
+     * @return
+     */
     Page<MachineRevertVo> queryMachineRevert(Page<MachineRevertRequestDto> page, MachineRevertRequestDto MachineRevertRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getMachineRevertTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createMaupEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
+    /**
+     *
+     * @param id
+     * @return
+     */
     List<MachineRevertDetailVo> queryMachineRevertDetail(String id);
 }

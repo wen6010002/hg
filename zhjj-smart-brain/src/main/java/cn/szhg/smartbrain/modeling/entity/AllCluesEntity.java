@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 电商模型实体
+ */
 @Data
 @TableName("all_clue")
 public class AllCluesEntity  extends BaseEntity {

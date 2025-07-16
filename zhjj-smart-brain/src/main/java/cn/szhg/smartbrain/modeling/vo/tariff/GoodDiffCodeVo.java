@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.vo.tariff;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 同名异归类模型出参
+ */
 @Data
 public class GoodDiffCodeVo {
 

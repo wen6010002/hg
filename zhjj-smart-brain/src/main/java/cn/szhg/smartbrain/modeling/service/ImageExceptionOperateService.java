@@ -10,10 +10,28 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDateTime;
 
 public interface ImageExceptionOperateService {
-
+    /**
+     *
+     * @param page
+     * @param ImageExceptionOperateRequestDto
+     * @return
+     */
     Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getImageExceptionOperateTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createImageExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 }

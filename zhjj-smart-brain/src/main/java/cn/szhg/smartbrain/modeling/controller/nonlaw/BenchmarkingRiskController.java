@@ -28,8 +28,8 @@ public class BenchmarkingRiskController {
      * @return
      */
     @PostMapping ("/queryBenchmarkingRisk")
-    public ResponseEntity<Page<BenchmarkingRiskVo>> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Validated @RequestBody BenchmarkingRiskRequestDto BenchmarkingRiskRequestDto) {
-        return ResponseEntity.ok(benchmarkingRiskService.queryBenchmarkingRisk(page,BenchmarkingRiskRequestDto));
+    public ResponseEntity<Page<BenchmarkingRiskVo>> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Validated @RequestBody BenchmarkingRiskRequestDto benchmarkingRiskRequestDto) {
+        return ResponseEntity.ok(benchmarkingRiskService.queryBenchmarkingRisk(page,benchmarkingRiskRequestDto));
     }
 
 

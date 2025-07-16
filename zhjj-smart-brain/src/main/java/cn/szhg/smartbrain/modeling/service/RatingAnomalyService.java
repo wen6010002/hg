@@ -10,10 +10,28 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDateTime;
 
 public interface RatingAnomalyService {
-
+    /**
+     *
+     * @param page
+     * @param RatingAnomalyRequestDto
+     * @return
+     */
     Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, RatingAnomalyRequestDto RatingAnomalyRequestDto);
 
+    /**
+     *
+     * @return
+     */
     DataTopVo getRatingAnomalyTop();
 
+    /**
+     *
+     * @param modelCode
+     * @param problemId
+     * @param operateReason
+     * @param handleTime
+     * @param handlePerson
+     * @return
+     */
     AllCluesEntity createRatingEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 }

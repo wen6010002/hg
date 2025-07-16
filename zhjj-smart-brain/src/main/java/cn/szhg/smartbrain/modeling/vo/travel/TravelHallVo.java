@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 旅检大厅模型出参
+ */
 @Data
 public class TravelHallVo extends ModelHomeVo {
 

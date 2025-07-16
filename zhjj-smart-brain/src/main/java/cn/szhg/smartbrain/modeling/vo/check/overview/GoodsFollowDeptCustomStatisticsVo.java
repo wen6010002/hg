@@ -3,7 +3,9 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
-
+/**
+ * 连续跟科模型
+ */
 @Data
 public class GoodsFollowDeptCustomStatisticsVo{
 

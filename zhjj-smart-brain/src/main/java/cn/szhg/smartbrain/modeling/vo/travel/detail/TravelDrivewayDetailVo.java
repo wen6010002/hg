@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 小车道跟科模型详细回参
+ */
 @Data
 public class TravelDrivewayDetailVo {
 
