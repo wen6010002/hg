@@ -117,35 +117,35 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Boolean.TRUE;
     }
 
-    /*获取模型版本更新信息*/
+    /**获取模型版本更新信息*/
     @Override
     public List<ModelVersionEntity> getModelVersion(String modelCode) {
         return modelPublicMapper.getModelVersion(modelCode);
     }
 
 
-    /*获取模型原理信息及逻辑图地址*/
+    /**获取模型原理信息及逻辑图地址*/
     @Override
     public List<ModelProcessVo> getModelProcess(String modelCode) {
         return modelPublicMapper.getModelProcess(modelCode);
     }
 
 
-    /*获取模型参考指引信息*/
+    /**获取模型参考指引信息*/
     @Override
     public List<ModelReferenceVo> getModelReference(String modelCode) {
         return modelPublicMapper.getModelReference(modelCode);
     }
 
 
-    /*
+    /**
      * 线索撤回
      * 判断线索处理最新的操作人和当前人是否相同（system除外）
      */
     @Override
     public Boolean withdrawClue(OperateRecordRequestDto operateRecordRequestDto) {
         String operator = modelPublicMapper.selectRecentOperator(operateRecordRequestDto);
-        /** 获取当前登录用户信息*/
+        /* 获取当前登录用户信息*/
         String userId = (String) StpUtil.getLoginId();
         UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
         String currentUser = user.getUsername()+ " " +user.getRealname();
@@ -175,7 +175,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Boolean.FALSE;
     }
 
-    /*根据状态码返回不同的状态*/
+    /**根据状态码返回不同的状态*/
     public List<String> getActiveListByCode(Integer activeCode) {
         if (HandelStatus.COMPLETELY_UNPROCESSED.getCode().equals(activeCode)) {
             // 当 active 为 -1 时，设置为 0, 4, 5, 6
@@ -187,33 +187,24 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Collections.emptyList();
     }
 
-    /*
+    /**
      * 查验流程日志
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailWorkFlowVo> queryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailWorkflow(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 申报商品信息
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailGoodsVo> queryGoodsDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailGoods(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 实验室报告信息
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
@@ -226,71 +217,55 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return checkFacadeService.selectDetailEntryWorkflow(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 报关单表头
-     * @param checkRequestDto
-     * @return
      */
     @Override
     public List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
         return checkFacadeService.selectDeclarationHead(checkRequestDto);
     }
 
-    /*
+    /**
      * 报关单表体
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationBody(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 报关单流程
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckSplashedFlowVo> getWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return  checkFacadeService.selectWorkFlow(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 布控基本情况表
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationInstr(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 查验记录单表头
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 改派单记录
-     * @param checkDetailRequestDto
-     * @return
      */
     @Override
     public List<CheckDetailResponseVo> getChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectChangPending(checkDetailRequestDto);
     }
 
-    /*
+    /**
      * 获取不同模型的具体实体，添加到总记录表中
      */
     private AllCluesEntity createModelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {

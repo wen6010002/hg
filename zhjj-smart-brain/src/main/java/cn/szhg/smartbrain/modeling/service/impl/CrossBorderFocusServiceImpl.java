@@ -102,16 +102,16 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
         List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
         if (!crossFocusDetailResponseVos.isEmpty()){
-            /**按照报关号进行去重*/
+            /*按照报关号进行去重*/
             List<CrossFocusDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForBill(crossFocusDetailResponseVos);
             List<CrossFocusDetailResponseVo> crossFocusDetailResponseVoList = splitAndAddOnlyNameCross(uniqueEntryList);
 
-            /**按照查验时间进行分配*/
+            /*按照查验时间进行分配*/
             for (CrossFocusDetailResponseVo vo : crossFocusDetailResponseVoList) {
                 vo.setScatterTime(vo.getCheckDate());
                 vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDeptName()+"-"+vo.getOnlyPerson());
             }
-            /**封装返回结果*/
+            /*封装返回结果*/
             CrossCheckSplashedVo crossCheckSplashedVo = new CrossCheckSplashedVo();
             crossCheckSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeCross(crossFocusDetailResponseVoList));
             crossCheckSplashedVo.setStartTime(crossDetailRequestDto.getStartTime());

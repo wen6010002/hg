@@ -110,24 +110,24 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-            /** 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
+            /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
             Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
                     .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
                             Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
-                                    entryIdSet -> entryIdSet.size())));
+                                    Set::size)));
 
-            /**按照 iEPort 分组，统计 entryId 的总数*/
+            /*按照 iEPort 分组，统计 entryId 的总数*/
             Map<String, Integer> iEPortAllCountMap = checkDetailResponseVoList.stream()
                     .collect(Collectors.groupingBy(CheckDetailResponseVo::getIEPort,
                             Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
-                                    entryIdSet -> entryIdSet.size())));
+                                    Set::size)));
 
             List<GoodsFollowDeptCustomStatisticsVo> result = new ArrayList<>();
 
 
             Set<String> processedDeptNames = new HashSet<>();
 
-            /**遍历列表，设置clearanceCount和clearanceAllCount，并计算account*/
+            /*遍历列表，设置clearanceCount和clearanceAllCount，并计算account*/
             for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                 String iEPortDutyDeptKey = vo.getIEPort() + "_" + vo.getDutyDept();
                 Integer clearanceCount = iEPortDutyDeptCountMap.getOrDefault(iEPortDutyDeptKey, 0);
@@ -159,16 +159,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-            /**按照报关单号进行去重*/
+            /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
-            /**按照车辆入场时间进行分配*/
+            /*按照车辆入场时间进行分配*/
             for (CheckDetailResponseVo vo : uniqueList) {
                 vo.setScatterTime(vo.getApproachDate());
                 vo.setScatterYaxis(vo.getIEPort()+"-"+vo.getDutyDept());
             }
 
-            /**封装返回结果*/
+            /*封装返回结果*/
             CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
             checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
             checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
@@ -188,14 +188,13 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-            /**按照报关单号进行去重*/
+            /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
 
-            return checkCustomInformationVo;
+            return new CheckCustomInformationVo(statisticsResult, uniqueList.size());
         }else {
             log.info("查询数据为空！");
             return new CheckCustomInformationVo();

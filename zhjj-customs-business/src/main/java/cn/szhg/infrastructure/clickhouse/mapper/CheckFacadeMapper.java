@@ -1,8 +1,5 @@
 package cn.szhg.infrastructure.clickhouse.mapper;
 
-
-
-
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -10,9 +7,6 @@ import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-
-import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
-import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;

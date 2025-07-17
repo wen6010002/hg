@@ -107,13 +107,13 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
             List<MailDetailResponseLocalVo> mailDetailResponseLocalVo = CheckDetailConvertor.INSTANCE.mapMailCheckDetailToVo(mailDetailResponseVos);
             List<MailDetailResponseLocalVo> mailDetailResponseLocalVoList = splitAndAddOnlyNameMail(mailDetailResponseLocalVo);
 
-            /**按照查验时间进行分配*/
+            /* 按照查验时间进行分配*/
             for (MailDetailResponseLocalVo vo : mailDetailResponseLocalVoList) {
                 vo.setScatterTime(vo.getCheckDate());
                 vo.setScatterYaxis(vo.getDeclPort()+"-"+vo.getDeptName()+"-"+vo.getOnlyPerson());
             }
 
-            /**封装返回结果*/
+            /* 封装返回结果*/
             MailCheckSplashedVo mailCheckSplashedVo = new MailCheckSplashedVo();
             mailCheckSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeMail(mailDetailResponseLocalVoList));
             mailCheckSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());

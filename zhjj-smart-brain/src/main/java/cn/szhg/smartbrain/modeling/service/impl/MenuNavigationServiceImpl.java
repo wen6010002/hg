@@ -43,7 +43,7 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     public List<MenuVO> getSysMenus() {
 
 
-        /** 获取当前用户id*/
+        /* 获取当前用户id*/
         String userId = (String) StpUtil.getLoginId();
 
         // 获取当前用户的菜单信息

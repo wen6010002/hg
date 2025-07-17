@@ -127,13 +127,13 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         if (!passengerVehicles.isEmpty()){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
-            /**按照进出境入场时间进行分配*/
+            /*按照进出境入场时间进行分配*/
             for (TravelResponseDetailVo vo : travelResponseDetailVos) {
                 vo.setScatterTime(vo.getIETime());
                 vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDutyDept());
             }
 
-            /**封装返回结果*/
+            /*封装返回结果*/
             TravelSplashedVo travelSplashedVo = new TravelSplashedVo();
             travelSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeTravel(travelResponseDetailVos));
             travelSplashedVo.setStartTime(travelDetailRequestDto.getStartTime());
@@ -177,17 +177,17 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Override
     public List<CheckStatisticsVo> queryTravelStatistics(TravelDetailRequestDto travelDetailRequestDto) {
-        /** 筛选当前车辆*/
+        /* 筛选当前车辆*/
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
         List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
         if (!travelResponseDetailVos.isEmpty()){
-            /** 筛选全部企业*/
+            /* 筛选全部企业*/
             travelDetailRequestDto.setLicense("");
             List<PassengerVehicle> passengerVehicleAll = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
             List<TravelResponseDetailVo> travelResponseDetailVoAll = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicleAll);
 
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (travelDetailRequestDto.getPersonType().contains(ParamsType.EXAMINE.getCode())) {
                 List<TravelResponseDetailVo> passengerVehicleList = new ArrayList<>(travelResponseDetailVos);
                 List<TravelResponseDetailVo> passengerVehicleAllList = new ArrayList<>(travelResponseDetailVoAll);
@@ -195,19 +195,19 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
                 List<TravelResponseDetailVo> DropDuplicatesVehicleList = dropDuplicatesTravelForRecord(passengerVehicleList);
                 List<TravelResponseDetailVo> DropDuplicatesVehicleAllList = dropDuplicatesTravelForRecord(passengerVehicleAllList);
 
-                /** 统一分组单位*/
+                /* 统一分组单位*/
                 for (TravelResponseDetailVo vo : DropDuplicatesVehicleList) {
                     vo.setOnlyPerson(vo.getChief());
                 }
                 for (TravelResponseDetailVo vo : DropDuplicatesVehicleAllList) {
                     vo.setOnlyPerson(vo.getChief());
                 }
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCountTravel(DropDuplicatesVehicleList);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCountTravel(DropDuplicatesVehicleAllList);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);
@@ -222,7 +222,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
                 return result;
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<TravelResponseDetailVo> travelDetailResponseDuplicates = splitAndAddOnlyNameTravel(travelResponseDetailVos);
                 List<TravelResponseDetailVo> travelDetailAllResponseDuplicates = splitAndAddOnlyNameTravel(travelResponseDetailVoAll);
@@ -230,12 +230,12 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
                 List<TravelResponseDetailVo> DropDuplicatesVehicleList = dropDuplicatesTravelForRecord(travelDetailResponseDuplicates);
                 List<TravelResponseDetailVo> DropDuplicatesVehicleAllList = dropDuplicatesTravelForRecord(travelDetailAllResponseDuplicates);
 
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCountTravel(DropDuplicatesVehicleList);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCountTravel(DropDuplicatesVehicleAllList);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);

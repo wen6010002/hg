@@ -108,31 +108,31 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     @Override
     public List<CheckStatisticsVo> queryImageFocusStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        /** 筛选当前企业*/
+        /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
         if (!checkDetailResponseVoList.isEmpty()){
-            /** 筛选全部企业*/
+            /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-                /** 统一分组单位*/
+                /* 统一分组单位*/
                 for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
                     vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                 }
                 for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
                     vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                 }
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);
@@ -147,18 +147,18 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
                 return result;
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyNameImage(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyNameImage(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
 
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCountImage(checkDetailResponseDuplicates);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCountImage(checkDetailAllResponseDuplicates);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);
@@ -186,17 +186,17 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
-                /**按照查验时间进行分配*/
+                /* 按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /* 封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
@@ -205,20 +205,20 @@ public class ImageFocusServiceImpl implements ImageFocusService {
                 return checkSplashedVo;
 
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyNameImage(checkDetailResponseVoList);
 
 
                 processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
 
-                /**按照查验时间进行分配*/
+                /* 按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /* 封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());

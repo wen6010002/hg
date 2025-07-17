@@ -28,16 +28,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndCount;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
-import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetCheckPerson;
 
 
 @Service
@@ -111,31 +108,31 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     @Override
     public List<CheckStatisticsVo> queryConsistencyStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        /** 筛选当前企业*/
+        /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
         if (!checkDetailResponseVoList.isEmpty()){
-            /** 筛选全部企业*/
+            /* 筛选全部企业*/
             animalPlantDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (animalPlantDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-                /** 统一分组单位*/
+                /* 统一分组单位*/
                 for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
                     vo.setOnlyPerson(vo.getChief());
                 }
                 for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
                     vo.setOnlyPerson(vo.getChief());
                 }
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);
@@ -150,18 +147,18 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
                 return result;
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
                 List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyName(checkDetailAllResponseVoList);
                 processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
 
-                /** 统计当前企业的数据*/
+                /* 统计当前企业的数据*/
                 Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /** 统计全部企业的数据*/
+                /* 统计全部企业的数据*/
                 Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
 
-                /** 将统计结果合并到一个列表中*/
+                /* 将统计结果合并到一个列表中*/
                 List<CheckStatisticsVo> result = new ArrayList<>();
                 for (String key : statisticsMap.keySet()) {
                     CheckStatisticsVo vo = statisticsMap.get(key);
@@ -191,26 +188,26 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
             List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (animalPlantDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
                 processDuplicatesAndSetChiefAni(animalPlantDetailRequestDto, checkDetailResponseVoList);
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setOnlyPerson(vo.getChief());
                     vo.setScatterTime(vo.getManChkStartTime());
                     vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
                 }
 
-                /**按照报关号进行去重*/
+                /*按照报关号进行去重*/
                 List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : uniqueEntryList) {
                     vo.setOnlyPerson(vo.getChief());
                     vo.setScatterTime(vo.getManChkStartTime());
                     vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /*封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
@@ -220,7 +217,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
                 return checkSplashedVo;
 
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
 
@@ -228,21 +225,21 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
                 processDuplicatesAndSetCheckPersonAni(animalPlantDetailRequestDto, checkDetailResponseDuplicates);
 
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setScatterTime(vo.getManChkStartTime());
                     vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
                 }
 
-                /**按照报关号进行去重*/
+                /*按照报关号进行去重*/
                 List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(checkDetailResponseCheckPersonEntry);
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : uniqueEntryList) {
                     vo.setScatterTime(vo.getManChkStartTime());
                     vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /*封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
@@ -263,7 +260,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-            /**按照报关单号进行去重*/
+            /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);

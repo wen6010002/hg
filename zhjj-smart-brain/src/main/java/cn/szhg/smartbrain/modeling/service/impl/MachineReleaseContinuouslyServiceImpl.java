@@ -117,7 +117,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
                         Collectors.collectingAndThen(
                                 Collectors.toList(),
                                 grouped -> {
-                                    // 统计getMacChief数量
+                                    /* 统计getMacChief数量 */
                                     Integer checkCount = Math.toIntExact(grouped.stream()
                                             .map(CheckDetailResponseVo::getMacChief)
                                             .count());
@@ -125,10 +125,10 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
                                             .mapToInt(CheckDetailResponseVo::getMacProcIdea)
                                             .sum();
 
-                                    // 计算比例
+                                    /* 计算比例 */
                                     double ratio = (double) (checkCount - convertCount)/checkCount;
 
-                                    // 构建结果对象
+                                    /*  构建结果对象*/
                                     MachineReleaseStatisticsVo vo = new MachineReleaseStatisticsVo();
                                     vo.setChief(grouped.get(0).getMacChief());
                                     vo.setCheckCount(checkCount);
@@ -154,17 +154,16 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
         if (!headManifestExams.isEmpty()) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
 
-            /** 当人员类型是审批科长*/
+            /* 当人员类型是审批科长*/
             if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-//                processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setOnlyPerson(UserMapUtil.getMappingValue(vo.getMacChief()));
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /*封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
@@ -173,19 +172,19 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
                 return checkSplashedVo;
 
             }
-            /** 当人员类型是查验人员*/
+            /* 当人员类型是查验人员*/
             else {
                 List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyNameImage(checkDetailResponseVoList);
 
                 processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
 
-                /**按照查验时间进行分配*/
+                /*按照查验时间进行分配*/
                 for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
                     vo.setScatterTime(vo.getMacCheckDate());
                     vo.setScatterYaxis(vo.getOnlyPerson());
                 }
 
-                /**封装返回结果*/
+                /*封装返回结果*/
                 CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
                 checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
                 checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
@@ -207,12 +206,12 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
         List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
         if (!headManifestExams.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
-            /**按照报关单号进行去重*/
+            /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
-            return checkCustomInformationVo;
+
+            return new CheckCustomInformationVo(statisticsResult, uniqueList.size());
         }else {
             log.info("查询数据为空！");
             return new CheckCustomInformationVo();

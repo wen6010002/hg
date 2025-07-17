@@ -116,13 +116,13 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         if (!passengerVehicles.isEmpty()){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
-            /**按照进出境入场时间进行分配*/
+            /* 按照进出境入场时间进行分配*/
             for (TravelResponseDetailVo vo : travelResponseDetailVos) {
                 vo.setScatterTime(vo.getIETime());
                 vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDutyDept());
             }
 
-            /**封装返回结果*/
+            /* 封装返回结果*/
             TravelSplashedVo travelSplashedVo = new TravelSplashedVo();
             travelSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeTravel(travelResponseDetailVos));
             travelSplashedVo.setStartTime(travelDetailRequestDto.getStartTime());
@@ -143,7 +143,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
             travelResponseDetailVos.get(0).setTimeDiff("0");
             travelResponseDetailVos.get(0).setType(travelResponseDetailVos.get(0).getFlag().equals("E") ? "外" : "内");
 
-            // 计算停留时长及赋值境内境外
+            /* 计算停留时长及赋值境内境外 */
             for (int i = 1; i < travelResponseDetailVos.size(); i++) {
                 TravelPassOutVo current = travelResponseDetailVos.get(i);
                 TravelPassOutVo previous = travelResponseDetailVos.get(i - 1);

@@ -108,26 +108,26 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-            /**按照查验任务号进行去重*/
+            /*按照查验任务号进行去重*/
             List<CheckDetailResponseVo> uniqueRecordList = DropDuplicatesUtils.dropDuplicatesForRecord(checkDetailResponseVoList);
 
-            /**按照任务单创建时间进行分配*/
+            /*按照任务单创建时间进行分配*/
             for (CheckDetailResponseVo vo : uniqueRecordList) {
                 vo.setScatterTime(vo.getCfCreateTime());
                 vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
             }
 
 
-            /**按照报关号进行去重*/
+            /*按照报关号进行去重*/
             List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
-            /**按照查验时间进行分配*/
+            /*按照查验时间进行分配*/
             for (CheckDetailResponseVo vo : uniqueEntryList) {
                 vo.setScatterTime(vo.getCfCreateTime());
                 vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getInspectionDeptName());
             }
 
-            /**封装返回结果*/
+            /*封装返回结果*/
             CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
             checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
             checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueRecordList));
@@ -148,14 +148,12 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
         if (!checkDetailResponseVoLists.isEmpty()){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-            /**按照报关单号进行去重*/
+            /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
-
             Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
-            CheckCustomInformationVo checkCustomInformationVo = new CheckCustomInformationVo(statisticsResult, uniqueList.size());
 
-            return checkCustomInformationVo;
+            return new CheckCustomInformationVo(statisticsResult, uniqueList.size());
         }else {
             log.info("查询数据为空！");
             return new CheckCustomInformationVo();
