@@ -3,7 +3,7 @@ package cn.szhg.tduck.treasure.manage;
 
 import cn.hutool.extra.spring.SpringUtil;
 import cn.szhg.tduck.treasure.annotation.Order;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;

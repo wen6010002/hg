@@ -447,6 +447,12 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Boolean deleteByFileId(String fileId);
 
+    /**
+     * 删除过滤规则数据
+     * @param caseId 专案id
+     * @return 是否成功
+     */
+    Boolean deleteShieldData(String caseId);
 
 
 //

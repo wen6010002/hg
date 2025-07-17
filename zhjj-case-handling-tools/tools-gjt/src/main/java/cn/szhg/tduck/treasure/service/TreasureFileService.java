@@ -141,4 +141,12 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param caseId 专案id
      */
     Map<String, TreasureFileEntity> queryFileProgress(String caseId);
+
+
+    /**
+     * 清除专案下所有数据
+     *
+     * @param caseId 专案id
+     */
+    Boolean clearByCaseId(String caseId);
 }

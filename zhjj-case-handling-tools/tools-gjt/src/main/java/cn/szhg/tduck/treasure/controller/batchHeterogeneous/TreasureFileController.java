@@ -55,7 +55,6 @@ public class TreasureFileController {
 
     private final TreasureFileService treasureFileService;
 
-    private final TreasureTransactionService transactionInfoService;
 
     private final CaffeineUtils caffeineUtils;
 
@@ -98,9 +97,7 @@ public class TreasureFileController {
     @Operation(summary = "【物理重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
     @GetMapping("/clear/delete/{caseId}")
     public Result<?> clearDelete(@PathVariable("caseId") String caseId) {
-        LambdaQueryWrapper<TreasureFileEntity>  wrappers = new LambdaQueryWrapper<TreasureFileEntity>().eq(TreasureFileEntity::getCaseId,caseId);
-        treasureFileService.remove(wrappers);
-        return Result.success(transactionInfoService.deleteTransactionByCaseId(caseId));
+        return Result.success(treasureFileService.clearByCaseId(caseId));
     }
 
 

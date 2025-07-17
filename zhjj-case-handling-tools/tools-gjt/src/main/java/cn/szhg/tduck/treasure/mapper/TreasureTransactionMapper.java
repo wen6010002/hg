@@ -87,6 +87,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 //                                                                 @Param("noWrapper") String noWrapper);
 //
 
+    Boolean deleteByCaseId(String caseId,String shieldWrapper);
 
     /*----------------------------------------------------现金存取------------------------------------------------------------------------*/
 
@@ -419,7 +420,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     /**
      * 根据文件id物理删除数据
      * @param fileId 文件id
-     * @return
+     * @return 数量
      */
     int deleteByFileId(@Param("fileId") String fileId);
 

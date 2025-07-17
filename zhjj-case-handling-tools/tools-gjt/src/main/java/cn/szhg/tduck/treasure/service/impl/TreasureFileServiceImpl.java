@@ -801,13 +801,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
             int numberOfSheets = workbook.getNumberOfSheets();
-            //利用雪花算法生成file_id todo 直接使用id不就可以了？？？？？
-            //String fileIdAll = snowflakeGenerator.next().toString();
+            //利用雪花算法生成file_id
             for (int i = 0; i < numberOfSheets; i++) {
                 TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
                 BeanUtil.copyProperties(treasureFile,treasureFileEntity);
                 treasureFileEntity.setSheetNum(i);
-                //treasureFileEntity.setFileId(fileIdAll);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
                 save(treasureFileEntity);
                 removeById(treasureFileEntity);
@@ -919,18 +917,31 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         return map;
     }
 
+    @Override
+    public Boolean clearByCaseId(String caseId) {
+        LambdaQueryWrapper<TreasureFileEntity>  wrappers = new LambdaQueryWrapper<TreasureFileEntity>().eq(TreasureFileEntity::getCaseId,caseId);
 
-    @SuppressWarnings("unchecked")
-    private String buildRemarkMessage(String fileId) {
-        StringBuilder remark = new StringBuilder("提取成功");
-        Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
-        if (transformMap != null && !transformMap.isEmpty()) {
-            for (Map.Entry<String, String> entry : transformMap.entrySet()) {
-                remark.append(";表中的").append(entry.getKey()).append("改成").append(entry.getValue());
-            }
-        }
-
-        return remark.toString();
+        // 查询所有的 文件路径
+        List<String> filePaths = this.list(wrappers).stream().map(TreasureFileEntity::getUrl).toList();
+        filePaths.forEach(filePath -> {
+            OssStorageFactory.getStorageService().delete(filePath);
+        });
+        remove(wrappers);
+        return transactionInfoService.deleteTransactionByCaseId(caseId);
     }
+
+
+//    @SuppressWarnings("unchecked")
+//    private String buildRemarkMessage(String fileId) {
+//        StringBuilder remark = new StringBuilder("提取成功");
+//        Map<String, String> transformMap = caffeineUtils.get(CaffeineConstants.TRANSFORM + fileId, Map.class);
+//        if (transformMap != null && !transformMap.isEmpty()) {
+//            for (Map.Entry<String, String> entry : transformMap.entrySet()) {
+//                remark.append(";表中的").append(entry.getKey()).append("改成").append(entry.getValue());
+//            }
+//        }
+//
+//        return remark.toString();
+//    }
 
 }

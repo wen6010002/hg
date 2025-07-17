@@ -2251,6 +2251,16 @@
         where treasure_transaction.source_id = #{fileId}
     </delete>
 
+    <delete id="deleteByCaseId">
+        delete
+        from treasure_transaction
+        where
+            treasure_transaction.case_id = #{caseId}
+        <if test="shieldWrapper != null and shieldWrapper != ''">
+            ${shieldWrapper}
+        </if>
+    </delete>
+
     <!--****************************************共同交易**************************************** -->
 
     <select id="queryPublicGroupName"
@@ -2330,12 +2340,6 @@
             </otherwise>
 
         </choose>
-
-
-
-
-
-
         <if test="shieldWrapper != null and shieldWrapper != ''">
             ${shieldWrapper}
         </if>

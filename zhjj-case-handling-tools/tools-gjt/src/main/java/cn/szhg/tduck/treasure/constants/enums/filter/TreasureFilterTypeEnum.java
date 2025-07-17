@@ -1,4 +1,4 @@
-package cn.szhg.tduck.treasure.constants.enums;
+package cn.szhg.tduck.treasure.constants.enums.filter;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AllArgsConstructor;
@@ -8,7 +8,7 @@ import lombok.Getter;
  * TreasureFilterTypeEnum 过滤类型枚举
  *
  * @author WuChaoRun
- * @createTime 2024/2/28 09:55:06
+ * &#064;createTime  2024/2/28 09:55:06
  */
 @Getter
 @AllArgsConstructor
@@ -53,11 +53,11 @@ public enum TreasureFilterTypeEnum {
     /**
      * 代码*
      */
-    private String code;
+    private final String code;
     /**
      * 标签*
      */
-    private String label;
+    private final String label;
 
     /**
      * 根据代码获取查询逻辑枚举

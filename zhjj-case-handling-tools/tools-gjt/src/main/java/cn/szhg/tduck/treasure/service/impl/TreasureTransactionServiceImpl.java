@@ -1,7 +1,6 @@
 package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.BooleanUtil;
@@ -17,7 +16,8 @@ import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.constants.rule.QueryConstants;
 import cn.szhg.tduck.treasure.dto.CardDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
@@ -31,16 +31,13 @@ import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.core.toolkit.sql.SqlScriptUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -49,7 +46,6 @@ import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -643,6 +639,13 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return SqlHelper.retBool(baseMapper.deleteByFileId(fileId));
     }
 
+    @Override
+    public Boolean deleteShieldData(String caseId) {
+        String shieldWrapper = treasureRuleFilterService.getFilterWrapper(caseId, TreasureFilterTypeEnum.SHIELD, false);
+        // 取出shieldWrapper 的第一个and 然后替换为 not and
+        shieldWrapper = shieldWrapper.replaceFirst(QueryConstants.AND_STR_APPEND, QueryConstants.NOT_AND_STR_APPEND);
+        return baseMapper.deleteByCaseId(caseId,shieldWrapper);
+    }
 
 
     @Override

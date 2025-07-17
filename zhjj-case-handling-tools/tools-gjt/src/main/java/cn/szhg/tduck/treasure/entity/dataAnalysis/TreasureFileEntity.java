@@ -87,7 +87,6 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
     private String fileStatus;
 
 
-    //todo 需不需要创建一个集合来存取不匹配的字段
 
     /**
      * 转换状态（0:未转换;1:转换成功;2:转换异常）
@@ -144,7 +143,6 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
 
     /**
      * sheet集合
-     * @return
      */
     @Schema(description = "多个sheet")
     @TableField(exist = false)

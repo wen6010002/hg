@@ -2,28 +2,25 @@ package cn.szhg.tduck.treasure.service.rule.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.treasure.constants.QueryConstants;
+import cn.szhg.tduck.strategy.FilterRuleStrategy;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
-import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
-import cn.szhg.tduck.treasure.constants.enums.TreasureFilterTypeEnum;
-import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
+import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
+import cn.szhg.tduck.treasure.constants.rule.QueryConstants;
 import cn.szhg.tduck.treasure.entity.TreasureRuleGroupEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleFilterMapper;
 import cn.szhg.tduck.treasure.mapper.TreasureRuleGroupMapper;
 import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * 关纪通-过滤规则管理Service业务层处理
@@ -82,13 +79,13 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @param caseId     专案id
      * @param remarks    备注
      * @param filterType 过滤类型
-     * @param enabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
+     * @param equalsEnabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
      * @return 规则wrapper
      */
     @Override
-    public String getFilterWrapper(String caseId, String remarks, String filterType, boolean enabled) {
+    public String getFilterWrapper(String caseId, String remarks, String filterType, boolean equalsEnabled) {
         StringBuffer shieldBufferParams = new StringBuffer();
-        buildRuleFilterQueryStatement(caseId, remarks, filterType, shieldBufferParams, enabled);
+        buildRuleFilterQueryStatement(caseId, remarks, filterType, shieldBufferParams, equalsEnabled);
         return shieldBufferParams.toString();
     }
 
@@ -97,27 +94,27 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      *
      * @param caseId     专案id
      * @param filterType 过滤类型
-     * @param enabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
+     * @param equalsEnabled    是否开启。是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
      * @return 规则wrapper
      */
     @Override
-    public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterType, boolean enabled) {
-        return getFilterWrapper(caseId, null, filterType.getCode(), enabled);
+    public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterType, boolean equalsEnabled) {
+        return getFilterWrapper(caseId, null, filterType.getCode(), equalsEnabled);
     }
 
     /**
      * 根据专案id获取 规则wrapper
-     * @param caseId
-     * @param filterTypeEnum
-     * @param enabled
+     * @param caseId 专案id
+     * @param filterTypeEnum 过滤类型枚举
+     * @param equalsEnabled 是否开启。是否开启,true为 等于，模糊等于；false为不
      * @param name 根据name获取指定的组名称
-     * @return
+     * @return 语句
      */
 
     @Override
-    public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterTypeEnum, boolean enabled, String name) {
+    public String getFilterWrapper(String caseId, TreasureFilterTypeEnum filterTypeEnum, boolean equalsEnabled, String name) {
         StringBuffer shieldBufferParams = new StringBuffer();
-        buildRuleFilterQueryStatement( null, filterTypeEnum.getCode(), shieldBufferParams, enabled,name);
+        buildRuleFilterQueryStatement( null, filterTypeEnum.getCode(), shieldBufferParams, equalsEnabled,name);
         return shieldBufferParams.toString();
     }
 
@@ -147,8 +144,11 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @param name          增加对规则组名（groupName）的匹配筛选
      */
     @Override
-    public void buildRuleFilterQueryStatement( String remarks, String filterType,
-                                              StringBuffer financeBuffer, Boolean enabled, String name) {
+    public void buildRuleFilterQueryStatement( String remarks,
+                                               String filterType,
+                                               StringBuffer financeBuffer,
+                                               Boolean enabled,
+                                               String name) {
 
         if (financeBuffer == null) {
             throw new IllegalArgumentException("financeBuffer cannot be null");
@@ -173,368 +173,313 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
                         Wrappers.<TreasureRuleFilterEntity>lambdaQuery()
                                 .eq(TreasureRuleFilterEntity::getGroupId, group.getId()));
                 String logic = group.getLogic();
-                buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList, logic,filterType);
-                //System.out.println("whereBuffer = " + whereBuffer);
+                FilterRuleStrategy.buildRuleFilterGroupId(whereBuffer, enabled, groupRuleList, logic,filterType);
             }
         }
-        financeBuffer.append(QueryConstants.AND_STR_APPEND)
+        financeBuffer
+                .append(QueryConstants.AND_STR_APPEND)
                     .append("( ")
                     .append(whereBuffer)
                     .append(" )");
     }
 
 
-    public void buildRuleFilterGroupId(StringBuilder whereBuffer,
-                                       Boolean enabled,
-                                       List<TreasureRuleFilterEntity> ruleList,
-                                       String logic,
-                                       String filterType) {
+//
+//    /**
+//     * 构造规则语句 对列表进行处理。
+//     * @param whereBuffer
+//     * @param enabled
+//     * @param ruleList
+//     * @param logic
+//     */
+//    public void buildRuleFilterGroupId2(StringBuilder whereBuffer,
+//                                       Boolean enabled,
+//                                       List<TreasureRuleFilterEntity> ruleList,
+//                                       String logic,String filterType){
+//        boolean isFirstCondition = true;
+//
+//        //获取rule 的logic
+//        if (ObjectUtil.isNotNull(logic)){
+//            logic=" "+logic+" ";
+//        }else{
+//            logic = QueryConstants.AND_STR_APPEND;
+//        }
+//
+//        for (TreasureRuleFilterEntity rule : ruleList) {
+//            String ruleLogic=QueryConstants.OR_STR_APPEND;
+//            if(ObjectUtil.isNotNull(ruleList)&&ObjectUtil.isNotNull(ruleList.getFirst().getLogic())){
+//                ruleLogic=" "+rule.getLogic()+" ";
+//            }
+//            String tableName = rule.getTableName();
+//            String field = tableName + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
+//            String values = rule.getVal();
+//            if (ObjectUtil.isNull(values)) {
+//                values = "";
+//            }
+//            String[] valSplit = values.split(",");
+//            String  val;
+//            String symbol = rule.getSymbol();
+//            //    是，模糊等于| 不，不等于,模糊不匹配
+//            if (QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ) {
+//                if (enabled) {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(logic);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//
+//                } else {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(logic);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                }
+//            } else {    //         是， 完全等于| 不，完全不等于
+//                if (enabled) {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} = '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(logic);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} = '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                } else {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} <> '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(logic);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} <> '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                }
+//            }
+//            isFirstCondition=false;
+//
+//        }
+//
+//
+//        whereBuffer.append(" )");
+//    }
 
-        if (ruleList == null || ruleList.isEmpty()) return;
-        logic = Optional.ofNullable(logic).map(s -> " " + s + " ").orElse(QueryConstants.AND_STR_APPEND);
-        boolean isFrist = true;
-        // 添加组之间的逻辑（⚠️注意：这里只能是一种完全相同的组，因为无法区分组之间无法保证排序）
-        if (!whereBuffer.isEmpty()){
-            // 第一个组不加逻辑
-            whereBuffer.append(logic);
-        }
-        whereBuffer.append("( ");
-        for (TreasureRuleFilterEntity rule : ruleList) {
-            if (!isFrist) whereBuffer.append(logic);
-            isFrist = false;
-
-            String field = rule.getTableName() + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
-            String[] values = Optional.ofNullable(rule.getVal()).map(v -> v.split(",")).orElse(new String[0]);
-            String symbol = rule.getSymbol();
-
-            boolean useLike = QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ;
-            String operator = enabled ? (useLike ? "LIKE" : "=") : (useLike ? "NOT LIKE" : "<>");
-
-            if (values.length == 0) continue;
-
-            if (values.length == 1) {
-                String trim = values[0].trim();
-                if(operator.contains("LIKE")){
-                    trim = "%" + trim + "%";
-                }
-                whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
-            } else {
-                whereBuffer.append("( ");
-                for (int i = 0; i < values.length; i++) {
-                    if (i > 0) whereBuffer.append(enabled ? QueryConstants.OR_STR_APPEND : QueryConstants.AND_STR_APPEND);
-                    String trim = values[i].trim();
-                    if(operator.contains("LIKE")){
-                        trim = "%" + trim + "%";
-                    }
-                    whereBuffer.append(StrUtil.format("{} {} '{}'", field, operator, trim));
-                }
-                whereBuffer.append(" )");
-            }
-        }
-
-        if(TreasureFilterTypeEnum.SHIELD.getCode().equals(filterType)){
-            // 全局过滤规则添加账号长度过滤语句
-            whereBuffer.append("AND trading_counterparty_count IS NOT NULL\n" +
-                    "  AND LENGTH(TRIM(trading_counterparty_count)) NOT IN (9, 10)");
-        }
-        whereBuffer.append(" )");
-    }
-
-    /**
-     * 构造规则语句 对列表进行处理。
-     * @param whereBuffer
-     * @param enabled
-     * @param ruleList
-     * @param logic
-     */
-    public void buildRuleFilterGroupId2(StringBuilder whereBuffer,
-                                       Boolean enabled,
-                                       List<TreasureRuleFilterEntity> ruleList,
-                                       String logic,String filterType){
-        boolean isFirstCondition = true;
-
-        //获取rule 的logic
-        if (ObjectUtil.isNotNull(logic)){
-            logic=" "+logic+" ";
-        }else{
-            logic = QueryConstants.AND_STR_APPEND;
-        }
-
-        for (TreasureRuleFilterEntity rule : ruleList) {
-            String ruleLogic=QueryConstants.OR_STR_APPEND;
-            if(ObjectUtil.isNotNull(ruleList)&&ObjectUtil.isNotNull(ruleList.getFirst().getLogic())){
-                ruleLogic=" "+rule.getLogic()+" ";
-            }
-            String tableName = rule.getTableName();
-            String field = tableName + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
-            String values = rule.getVal();
-            if (ObjectUtil.isNull(values)) {
-                values = "";
-            }
-            String[] valSplit = values.split(",");
-            String  val;
-            String symbol = rule.getSymbol();
-            //    是，模糊等于| 不，不等于,模糊不匹配
-            if (QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ) {
-                if (enabled) {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(logic);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-
-                } else {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(logic);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                }
-            } else {    //         是， 完全等于| 不，完全不等于
-                if (enabled) {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} = '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(logic);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} = '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                } else {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} <> '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(logic);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(ruleLogic).append(StrUtil.format("{} <> '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                }
-            }
-            isFirstCondition=false;
-
-        }
-
-
-        whereBuffer.append(" )");
-    }
-
-    /**
-     * 构造规则语句 对列表进行处理。
-     * @param whereBuffer
-     * @param enabled
-     * @param ruleList
-     */
-    public void buildRuleFilterGroupId(StringBuilder whereBuffer, Boolean enabled, List<TreasureRuleFilterEntity> ruleList){
-        boolean isFirstCondition = true;
-        for (TreasureRuleFilterEntity rule : ruleList) {
-            String tableName = rule.getTableName();
-            String field = tableName + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
-            String values = rule.getVal();
-            if (ObjectUtil.isNull(values)) {
-                values = "";
-            }
-            String[] valSplit = values.split(",");
-            String  val;
-            String symbol = rule.getSymbol();
-            //    是，模糊等于| 不，不等于,模糊不匹配
-            if (QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ) {
-                if (enabled) {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-
-                } else {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                }
-            } else {    //         是， 完全等于| 不，完全不等于
-                if (enabled) {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} = '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} = '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                } else {
-                    if (isFirstCondition) {
-                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} <> '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                    else {
-                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
-                        if (valSplit.length == 1) {
-                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                        } else {
-                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
-                            for (int i = 1; i < valSplit.length; i++) {
-                                val = valSplit[i].trim();
-                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} <> '{}'", field, val));
-                            }
-                            whereBuffer.append(" ) ");
-                        }
-                    }
-                }
-            }
-            isFirstCondition=false;
-
-        }
-        whereBuffer.append(" )");
-    }
+//    /**
+//     * 构造规则语句 对列表进行处理。
+//     * @param whereBuffer
+//     * @param enabled
+//     * @param ruleList
+//     */
+//    public void buildRuleFilterGroupId3(StringBuilder whereBuffer, Boolean enabled, List<TreasureRuleFilterEntity> ruleList){
+//        boolean isFirstCondition = true;
+//        for (TreasureRuleFilterEntity rule : ruleList) {
+//            String tableName = rule.getTableName();
+//            String field = tableName + "." + StrUtil.toUnderlineCase(rule.getTableFieldName());
+//            String values = rule.getVal();
+//            if (ObjectUtil.isNull(values)) {
+//                values = "";
+//            }
+//            String[] valSplit = values.split(",");
+//            String  val;
+//            String symbol = rule.getSymbol();
+//            //    是，模糊等于| 不，不等于,模糊不匹配
+//            if (QueryMethodEnum.getMethodByCode(symbol) == QueryMethodEnum.EQ) {
+//                if (enabled) {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//
+//                } else {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} NOT LIKE '%{}%'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} NOT LIKE '%{}%'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                }
+//            } else {    //         是， 完全等于| 不，完全不等于
+//                if (enabled) {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} = '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} = '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} = '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                } else {
+//                    if (isFirstCondition) {
+//                        whereBuffer.append(QueryConstants.OR_STR_APPEND).append("( ");
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} <> '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                    else {
+//                        whereBuffer.append(QueryConstants.AND_STR_APPEND);
+//                        if (valSplit.length == 1) {
+//                            whereBuffer.append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                        } else {
+//                            whereBuffer.append("( ").append(StrUtil.format("{} <> '{}'", field, valSplit[0].trim()));
+//                            for (int i = 1; i < valSplit.length; i++) {
+//                                val = valSplit[i].trim();
+//                                whereBuffer.append(QueryConstants.OR_STR_APPEND).append(StrUtil.format("{} <> '{}'", field, val));
+//                            }
+//                            whereBuffer.append(" ) ");
+//                        }
+//                    }
+//                }
+//            }
+//            isFirstCondition=false;
+//
+//        }
+//        whereBuffer.append(" )");
+//    }
 
     /**
      * 获取流水属性*
