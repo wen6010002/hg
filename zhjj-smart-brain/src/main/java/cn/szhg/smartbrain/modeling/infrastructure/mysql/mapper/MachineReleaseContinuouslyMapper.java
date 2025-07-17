@@ -15,8 +15,6 @@ import java.util.List;
 public interface MachineReleaseContinuouslyMapper extends BaseMapper<MachineReleaseContinuouslyEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
     Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuouslyOther(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto, @Param("activeList") List<String> activeList);

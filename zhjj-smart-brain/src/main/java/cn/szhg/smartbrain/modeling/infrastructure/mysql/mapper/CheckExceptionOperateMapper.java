@@ -19,5 +19,4 @@ public interface CheckExceptionOperateMapper extends BaseMapper<CheckExceptionOp
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

@@ -18,7 +18,5 @@ public interface ModifyDistributionFocusMapper extends BaseMapper<ModifyDistribu
 
     Page<ModifyDistributionFocusVo> selectModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, @Param("dto") ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 }

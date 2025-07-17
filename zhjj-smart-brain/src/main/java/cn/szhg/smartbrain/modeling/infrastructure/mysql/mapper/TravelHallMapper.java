@@ -17,9 +17,7 @@ public interface TravelHallMapper extends BaseMapper<TravelHallEntity> {
 
     Page<TravelHallVo> queryTravelHallOther(Page<TravelHallRequestDto> page, @Param("dto") TravelHallRequestDto TravelHallRequestDto, @Param("activeList") List<String> activeList);
 
-    Integer selectHandleNum();
-
-    Integer selectPersonNum();
+    Long selectPersonNum();
 
     Integer selectCustomsNum();
 }

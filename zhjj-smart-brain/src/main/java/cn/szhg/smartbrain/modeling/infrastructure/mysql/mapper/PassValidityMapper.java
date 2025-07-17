@@ -14,8 +14,6 @@ import java.util.List;
 public interface PassValidityMapper extends BaseMapper<PassValidityEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
     Page<PassValidityVo> selectPassValidityOther(Page<PassValidityRequestDto> page, @Param("dto") PassValidityRequestDto PassValidityDto, @Param("activeList") List<String> activeList);

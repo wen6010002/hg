@@ -17,9 +17,5 @@ public interface ConsistencyInspectionMapper extends BaseMapper<ConsistencyInspe
 
     Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, @Param("dto") ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

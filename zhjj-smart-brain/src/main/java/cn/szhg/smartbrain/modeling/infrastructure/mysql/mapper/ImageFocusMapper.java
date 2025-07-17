@@ -15,8 +15,6 @@ import java.util.List;
 public interface ImageFocusMapper extends BaseMapper<ImageFocusEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
     Page<ImageFocusVo> selectImageFocusOther(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto, @Param("activeList") List<String> activeList);

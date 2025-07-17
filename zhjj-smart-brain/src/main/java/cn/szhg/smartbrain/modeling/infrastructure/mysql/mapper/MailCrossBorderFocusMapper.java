@@ -17,9 +17,7 @@ public interface MailCrossBorderFocusMapper extends BaseMapper<MailCrossBorderFo
 
     Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, @Param("dto") MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

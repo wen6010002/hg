@@ -13,15 +13,11 @@ import java.util.List;
 @Mapper
 public interface DrivewayFocusMapper extends BaseMapper<DrivewayFocusEntity> {
 
-
-    Integer selectHandleNum();
-
-
     Page<DrivewayFocusVo> selectDrivewayFocusOther(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto, @Param("activeList") List<String> activeList);
 
     Page<DrivewayFocusVo> selectDrivewayFocus(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto);
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 
     Integer selectCarsNum();
 }

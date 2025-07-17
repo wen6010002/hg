@@ -12,25 +12,25 @@ public class CompanyRequestDto {
     /**
      * 企业名称
      */
-    private String QYMC;
+    private String companyName;
 
     /**
      * 法定代表人
      */
-    private String FDDBR;
+    private String legalPerson;
 
     /**
      * 身份证号
      */
-    private String SWZH;
+    private String idNumber;
 
     /**
      * 经营场所
      */
-    private String ADDR;
+    private String businessPlace;
 
     /**
      * 经营范围
      */
-    private String JYFW;
+    private String businessNature;
 }

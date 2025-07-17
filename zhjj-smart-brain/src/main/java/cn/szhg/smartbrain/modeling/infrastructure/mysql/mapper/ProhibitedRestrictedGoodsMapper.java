@@ -17,9 +17,6 @@ public interface ProhibitedRestrictedGoodsMapper extends BaseMapper<ProhibitedRe
 
     Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, @Param("dto") ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

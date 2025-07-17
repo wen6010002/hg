@@ -48,7 +48,7 @@ public class PriceDeviationRiskServiceImpl implements PriceDeviationRiskService 
             ));
             dataTopVoNew.setCustomsNum(priceDeviationRiskMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(priceDeviationRiskMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(priceDeviationRiskMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

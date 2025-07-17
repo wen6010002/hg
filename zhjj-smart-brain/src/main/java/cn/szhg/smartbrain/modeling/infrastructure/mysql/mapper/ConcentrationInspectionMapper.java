@@ -17,9 +17,6 @@ public interface ConcentrationInspectionMapper extends BaseMapper<ConcentrationI
 
     Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, @Param("dto") ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

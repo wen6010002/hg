@@ -70,7 +70,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
             ));
             dataTopVoNew.setCustomsNum(consistencyInspectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(consistencyInspectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(consistencyInspectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

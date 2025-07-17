@@ -24,7 +24,7 @@ import java.util.List;
 @Mapper
 public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
-    Integer selectPersonName();
+    Long selectPersonName();
 
     // TODO: 2025/6/12 进出境需要添加
     List<HeadManifestExam> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);

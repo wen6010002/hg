@@ -14,8 +14,6 @@ import java.util.List;
 public interface ImageExceptionOperateMapper extends BaseMapper<ImageExceptionOperateEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
     Page<ImageExceptionOperateVo> selectImageExceptionOperateOther(Page<ImageExceptionOperateRequestDto> page, @Param("dto") ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto, @Param("activeList") List<String> activeList);

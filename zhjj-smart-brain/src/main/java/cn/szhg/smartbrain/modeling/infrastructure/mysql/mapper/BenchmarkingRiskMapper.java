@@ -18,6 +18,4 @@ public interface BenchmarkingRiskMapper extends BaseMapper<BenchmarkingRiskEntit
     Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Param("dto") BenchmarkingRiskRequestDto benchmarkingRiskRequestDto);
 
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

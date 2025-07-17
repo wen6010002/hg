@@ -36,7 +36,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Autowired
     private  CheckFacadeMapper checkFacadeMapper;
     @Override
-    public Integer selectPersonName() {
+    public Long selectPersonName() {
         return checkFacadeMapper.selectPersonName();
     }
 

@@ -17,8 +17,6 @@ public interface HitNotCheckMapper extends BaseMapper<HitNotCheckEntity> {
 
     Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, @Param("dto") HitNotCheckRequestDto hitNotCheckRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
 }

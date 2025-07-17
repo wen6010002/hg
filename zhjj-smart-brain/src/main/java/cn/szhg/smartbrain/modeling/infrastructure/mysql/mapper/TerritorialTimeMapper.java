@@ -17,9 +17,7 @@ public interface TerritorialTimeMapper extends BaseMapper<TerritorialTimeEntity>
 
     Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, @Param("dto") TerritorialTimeRequestDto TerritorialTimeRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

@@ -15,8 +15,6 @@ import java.util.List;
 public interface MachineRevertMapper extends BaseMapper<MachineRevertEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
     Page<MachineRevertVo> selectMachineRevertOther(Page<MachineRevertRequestDto> page, @Param("dto") MachineRevertRequestDto MachineRevertRequestDto, @Param("activeList") List<String> activeList);

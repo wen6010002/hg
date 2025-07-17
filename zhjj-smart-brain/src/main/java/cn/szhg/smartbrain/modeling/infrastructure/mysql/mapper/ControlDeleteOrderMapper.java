@@ -20,9 +20,7 @@ public interface ControlDeleteOrderMapper extends BaseMapper<ControlDeleteOrderE
 
     Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, @Param("dto") ControlDeleteOrderRequestDto controlDeleteOrderRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

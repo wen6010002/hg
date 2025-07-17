@@ -81,7 +81,7 @@
     <select id="selectHandleNum" resultType="java.lang.Integer">
         select count(1) from zhjj_analysis_result.travel_goods_disposal_clue where active = 1
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(*) from (
                                  select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
                                  where (dept_all_path like '%皇岗海关%旅检_科%'

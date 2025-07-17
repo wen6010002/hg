@@ -17,9 +17,6 @@ public interface PrescriptionInspectionMapper extends BaseMapper<PrescriptionIns
 
     Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, @Param("dto") PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

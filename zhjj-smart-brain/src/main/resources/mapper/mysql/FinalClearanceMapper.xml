@@ -99,13 +99,10 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.laboratory_report_advance_release_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.laboratory_report_advance_release_clue
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(distinct assign_person) from zhjj_analysis_result.laboratory_report_advance_release_clue
     </select>
 

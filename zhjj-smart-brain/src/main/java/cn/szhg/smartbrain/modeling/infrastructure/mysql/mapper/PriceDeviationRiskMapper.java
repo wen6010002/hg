@@ -17,9 +17,6 @@ public interface PriceDeviationRiskMapper extends BaseMapper<PriceDeviationRiskE
 
     Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, @Param("dto") PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

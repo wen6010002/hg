@@ -51,7 +51,7 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
             ));
             dataTopVoNew.setCustomsNum(benchmarkingRiskMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(benchmarkingRiskMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum((benchmarkingRiskMapper.selectCount(null)));
 
             return dataTopVoNew;
         } catch (Exception e) {

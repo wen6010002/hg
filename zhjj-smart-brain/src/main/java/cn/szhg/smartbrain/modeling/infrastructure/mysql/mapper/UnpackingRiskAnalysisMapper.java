@@ -17,9 +17,5 @@ public interface UnpackingRiskAnalysisMapper extends BaseMapper<UnpackingRiskAna
 
     Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, @Param("dto") UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

@@ -17,9 +17,7 @@ public interface CheckRecordAbnormalMapper extends BaseMapper<CheckRecordAbnorma
 
     Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, @Param("dto") CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

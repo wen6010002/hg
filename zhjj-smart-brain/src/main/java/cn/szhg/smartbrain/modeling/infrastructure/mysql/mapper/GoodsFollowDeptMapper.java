@@ -19,7 +19,5 @@ public interface GoodsFollowDeptMapper extends BaseMapper<GoodsFollowDeptEntity>
 
     Integer selectDeptNum();
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 }

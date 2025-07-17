@@ -17,9 +17,5 @@ public interface ExportControlCheckMapper extends BaseMapper<ExportControlCheckE
 
     Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Param("dto") ExportControlCheckRequestDto ExportControlCheckRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

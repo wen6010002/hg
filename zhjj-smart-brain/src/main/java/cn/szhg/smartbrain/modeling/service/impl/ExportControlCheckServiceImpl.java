@@ -53,7 +53,7 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
             ));
             dataTopVoNew.setCustomsNum(exportControlCheckMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(exportControlCheckMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(exportControlCheckMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

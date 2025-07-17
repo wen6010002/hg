@@ -17,9 +17,5 @@ public interface LaboratoryDetectionMapper extends BaseMapper<LaboratoryDetectio
 
     Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Param("dto") LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

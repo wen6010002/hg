@@ -52,7 +52,7 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
             ));
             dataTopVoNew.setCustomsNum(samplingInspectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(samplingInspectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(samplingInspectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

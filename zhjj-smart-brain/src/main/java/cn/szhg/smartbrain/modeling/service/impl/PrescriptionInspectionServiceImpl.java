@@ -52,7 +52,7 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
             ));
             dataTopVoNew.setCustomsNum(prescriptionInspectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(prescriptionInspectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(prescriptionInspectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

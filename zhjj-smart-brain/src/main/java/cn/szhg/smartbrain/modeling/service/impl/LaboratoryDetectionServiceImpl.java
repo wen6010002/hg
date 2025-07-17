@@ -53,7 +53,7 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
             ));
             dataTopVoNew.setCustomsNum(laboratoryDetectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(laboratoryDetectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(laboratoryDetectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

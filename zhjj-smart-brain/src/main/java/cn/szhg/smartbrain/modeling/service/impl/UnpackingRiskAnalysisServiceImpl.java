@@ -48,7 +48,7 @@ public class UnpackingRiskAnalysisServiceImpl implements UnpackingRiskAnalysisSe
             ));
             dataTopVoNew.setCustomsNum(unpackingRiskAnalysisMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(unpackingRiskAnalysisMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(unpackingRiskAnalysisMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

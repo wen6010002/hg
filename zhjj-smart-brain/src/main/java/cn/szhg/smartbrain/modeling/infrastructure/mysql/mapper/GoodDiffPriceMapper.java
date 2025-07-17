@@ -17,9 +17,7 @@ public interface GoodDiffPriceMapper extends BaseMapper<GoodDiffPriceEntity> {
 
     Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, @Param("dto") GoodDiffPriceRequestDto GoodDiffPriceRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

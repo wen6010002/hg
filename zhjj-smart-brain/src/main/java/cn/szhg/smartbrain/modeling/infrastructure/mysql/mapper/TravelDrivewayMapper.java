@@ -17,10 +17,7 @@ public interface TravelDrivewayMapper extends BaseMapper<TravelDrivewayEntity> {
 
     Page<TravelDrivewayVo> queryTravelDrivewayOther(Page<TravelDrivewayRequestDto> page, @Param("dto") TravelDrivewayRequestDto TravelDrivewayRequestDto, @Param("activeList") List<String> activeList);
 
-    Integer selectHandleNum();
-
-    Integer selectPersonNum();
-
+    Long selectPersonNum();
 
     Integer selectCarsNum();
 }

@@ -53,7 +53,7 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
             ));
             dataTopVoNew.setCustomsNum(prohibitedRestrictedGoodsMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(prohibitedRestrictedGoodsMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(prohibitedRestrictedGoodsMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

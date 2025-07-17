@@ -27,5 +27,5 @@ public class DataTopVo implements Serializable {
 
     /** 覆盖人数 */
     @TableField(value = "person_num")
-    private Integer personNum;
+    private Long personNum;
 }

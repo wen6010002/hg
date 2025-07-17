@@ -17,9 +17,7 @@ public interface GoodDiffCodeMapper extends BaseMapper<GoodDiffCodeEntity> {
 
     Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, @Param("dto") GoodDiffCodeRequestDto goodDiffCodeRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

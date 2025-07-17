@@ -17,9 +17,5 @@ public interface RatingAnomalyMapper extends BaseMapper<RatingAnomalyEntity> {
 
     Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, @Param("dto") RatingAnomalyRequestDto RatingAnomalyRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

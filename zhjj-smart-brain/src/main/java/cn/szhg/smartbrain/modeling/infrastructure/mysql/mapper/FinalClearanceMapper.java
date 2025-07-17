@@ -17,9 +17,7 @@ public interface FinalClearanceMapper extends BaseMapper<FinalClearanceEntity> {
 
     Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Param("dto") FinalClearanceRequestDto FinalClearanceRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

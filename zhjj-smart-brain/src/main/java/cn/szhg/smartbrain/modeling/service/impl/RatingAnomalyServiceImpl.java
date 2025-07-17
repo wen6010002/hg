@@ -47,7 +47,7 @@ public class RatingAnomalyServiceImpl implements RatingAnomalyService {
             ));
             dataTopVoNew.setCustomsNum(ratingAnomalyMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(ratingAnomalyMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(ratingAnomalyMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

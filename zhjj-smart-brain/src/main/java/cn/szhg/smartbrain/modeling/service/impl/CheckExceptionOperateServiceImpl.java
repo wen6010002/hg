@@ -49,7 +49,7 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
             ));
             dataTopVoNew.setCustomsNum(checkExceptionOperateMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(checkExceptionOperateMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(checkExceptionOperateMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

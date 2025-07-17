@@ -64,7 +64,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
             ));
             dataTopVoNew.setCustomsNum(concentrationInspectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(concentrationInspectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(concentrationInspectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {

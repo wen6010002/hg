@@ -18,11 +18,9 @@ public interface DisclosureWorkMapper extends BaseMapper<DisclosureWorkEntity> {
 
     Page<DisclosureWorkVo> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, @Param("dto") DisclosureWorkRequestDto DisclosureWorkRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 
     DisclosureWorkDetailVo queryDisclosureWorkDetail(@Param("id") String id);
 }

@@ -17,9 +17,6 @@ public interface SamplingInspectionMapper extends BaseMapper<SamplingInspectionE
 
     Page<SamplingInspectionVo> querySamplingInspection(Page<SamplingInspectionRequestDto> page, @Param("dto") SamplingInspectionRequestDto SamplingInspectionRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

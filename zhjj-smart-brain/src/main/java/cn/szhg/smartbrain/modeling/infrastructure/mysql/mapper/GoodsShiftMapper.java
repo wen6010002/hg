@@ -17,9 +17,7 @@ public interface GoodsShiftMapper extends BaseMapper<GoodsShiftEntity> {
 
     Page<GoodsShiftVo> queryGoodsShift(Page<GoodsShiftRequestDto> page, @Param("dto") GoodsShiftRequestDto GoodsShiftRequestDto);
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }
