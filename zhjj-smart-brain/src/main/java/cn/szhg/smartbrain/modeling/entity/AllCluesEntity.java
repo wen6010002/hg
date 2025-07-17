@@ -3,13 +3,11 @@ package cn.szhg.smartbrain.modeling.entity;
 
 import cn.hutool.core.lang.UUID;
 import cn.szhg.mysql.entity.BaseEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.FieldConstants;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * 电商模型实体

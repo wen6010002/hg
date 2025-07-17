@@ -1,10 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffCodeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffCodeEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffCodeMapper;
