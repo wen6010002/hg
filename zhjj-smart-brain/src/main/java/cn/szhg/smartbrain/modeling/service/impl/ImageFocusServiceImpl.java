@@ -77,24 +77,16 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
     @Override
     public AllCluesEntity createImageEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ImageFocusEntity imageFocusEntity = imageFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(imageFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(imageFocusEntity.getCustomsCode(),imageFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(imageFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(imageFocusEntity.getActive());
         allCluesEntityNew.setEntityName(imageFocusEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(imageFocusEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(imageFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(imageFocusEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(imageFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(imageFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

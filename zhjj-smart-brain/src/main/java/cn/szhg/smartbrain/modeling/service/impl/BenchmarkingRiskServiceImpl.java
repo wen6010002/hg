@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.nonlaw.BenchmarkingRiskRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.BenchmarkingRiskEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.BenchmarkingRiskMapper;
 import cn.szhg.smartbrain.modeling.service.BenchmarkingRiskService;
@@ -62,25 +63,13 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         BenchmarkingRiskEntity benchmarkingRiskEntity = benchmarkingRiskMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(benchmarkingRiskEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(benchmarkingRiskEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(benchmarkingRiskEntity.getCustomsCode(),benchmarkingRiskEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
         allCluesEntityNew.setEntityName(benchmarkingRiskEntity.getAntecedents());
-        allCluesEntityNew.setEntityType("先行企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(benchmarkingRiskEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
+        allCluesEntityNew.setEntityType(ParamsType.LEADING_ENTERPRISES.getCode());
         allCluesEntityNew.setStartTime(benchmarkingRiskEntity.getStartTime());
         allCluesEntityNew.setEndTime(benchmarkingRiskEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 }

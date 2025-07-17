@@ -61,23 +61,16 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
 
     @Override
     public AllCluesEntity createImageExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ImageExceptionOperateEntity imageExceptionOperateEntity = imageExceptionOperateMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(imageExceptionOperateEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(imageExceptionOperateEntity.getCustomsCode(),imageExceptionOperateEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(imageExceptionOperateEntity.getIEFlag());
-        allCluesEntityNew.setStatus(imageExceptionOperateEntity.getActive());
         allCluesEntityNew.setEntityName(imageExceptionOperateEntity.getEntityName());
         allCluesEntityNew.setEntityType(imageExceptionOperateEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(imageExceptionOperateEntity.getCustomsCode());
         allCluesEntityNew.setAscription(imageExceptionOperateEntity.getProblemEntity());
         allCluesEntityNew.setStartTime(imageExceptionOperateEntity.getStartTime());
         allCluesEntityNew.setEndTime(imageExceptionOperateEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

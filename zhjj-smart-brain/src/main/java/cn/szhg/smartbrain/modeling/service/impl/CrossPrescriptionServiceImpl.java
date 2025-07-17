@@ -11,6 +11,7 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossPrescriptionEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossPrescriptionMapper;
 import cn.szhg.smartbrain.modeling.service.CrossPrescriptionService;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -67,24 +68,16 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
     @Override
     public AllCluesEntity createPrescriptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(crossPrescriptionEntity.getId());
-        allCluesEntityNew.setIEFlag("E");
-        allCluesEntityNew.setStatus(crossPrescriptionEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(crossPrescriptionEntity.getCustomsCode(),crossPrescriptionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(ParamsType.EXIT.getCode());
         allCluesEntityNew.setEntityName(crossPrescriptionEntity.getBillNo());
-        allCluesEntityNew.setEntityType("提运单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(crossPrescriptionEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.DELIVERY_NUMBERS.getCode());
         allCluesEntityNew.setAscription(crossPrescriptionEntity.getChkDeptName());
         allCluesEntityNew.setStartTime(crossPrescriptionEntity.getArrivalTime());
         allCluesEntityNew.setEndTime(crossPrescriptionEntity.getCheckDate());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

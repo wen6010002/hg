@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.inspect.CheckExceptionOperateRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.inspect.CheckExceptionOperateEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckExceptionOperateMapper;
 import cn.szhg.smartbrain.modeling.service.CheckExceptionOperateService;
@@ -60,25 +61,15 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
 
     @Override
     public AllCluesEntity createExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CheckExceptionOperateEntity checkExceptionOperateEntity = checkExceptionOperateMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(checkExceptionOperateEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(checkExceptionOperateEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(checkExceptionOperateEntity.getCustomsCode(),checkExceptionOperateEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(checkExceptionOperateEntity.getEnterpriseName());
-        allCluesEntityNew.setEntityType("稽查企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(checkExceptionOperateEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.INSPECT_ENTERPRISES.getCode());
         allCluesEntityNew.setAscription(checkExceptionOperateEntity.getHandlePersonNo()+ " "+ checkExceptionOperateEntity.getHandleName());
         allCluesEntityNew.setStartTime(checkExceptionOperateEntity.getBeginJobTime().toString());
         allCluesEntityNew.setEndTime(checkExceptionOperateEntity.getFinishJobTime().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 }

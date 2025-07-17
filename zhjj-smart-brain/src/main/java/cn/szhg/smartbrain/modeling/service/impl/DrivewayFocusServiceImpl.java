@@ -78,24 +78,16 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Override
     public AllCluesEntity createDriveFocusEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(drivewayFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(drivewayFocusEntity.getCustomsCode(),drivewayFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(drivewayFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(drivewayFocusEntity.getActive());
         allCluesEntityNew.setEntityName(drivewayFocusEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(drivewayFocusEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(drivewayFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(drivewayFocusEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(drivewayFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(drivewayFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

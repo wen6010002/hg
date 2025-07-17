@@ -61,24 +61,14 @@ public class MachineRevertServiceImpl implements MachineRevertService {
 
     @Override
     public AllCluesEntity createMaupEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         MachineRevertEntity machineRevertEntity = machineRevertMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(machineRevertEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(machineRevertEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(machineRevertEntity.getCustomsCode(),machineRevertEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(machineRevertEntity.getEntityName());
         allCluesEntityNew.setEntityType(machineRevertEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(machineRevertEntity.getCustomsCode());
         allCluesEntityNew.setAscription(machineRevertEntity.getCheckChiefCode());
         allCluesEntityNew.setStartTime(machineRevertEntity.getProblemTime());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

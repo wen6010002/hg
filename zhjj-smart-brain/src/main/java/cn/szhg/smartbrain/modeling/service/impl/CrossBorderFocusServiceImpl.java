@@ -69,24 +69,16 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
 
     @Override
     public AllCluesEntity createBorderEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(crossBorderFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(crossBorderFocusEntity.getCustomsCode(),crossBorderFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(crossBorderFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(crossBorderFocusEntity.getActive());
         allCluesEntityNew.setEntityName(crossBorderFocusEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(crossBorderFocusEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(crossBorderFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(crossBorderFocusEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(crossBorderFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(crossBorderFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

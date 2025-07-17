@@ -78,24 +78,15 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ConsistencyInspectionEntity ConsistencyInspectionEntity = consistencyInspectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(ConsistencyInspectionEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(ConsistencyInspectionEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(ConsistencyInspectionEntity.getCustomsCode(),ConsistencyInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(ConsistencyInspectionEntity.getEntityName());
         allCluesEntityNew.setEntityType(ConsistencyInspectionEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(ConsistencyInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(ConsistencyInspectionEntity.getCheckDeptName()+" "+ConsistencyInspectionEntity.getSupervisoryObject());
         allCluesEntityNew.setStartTime(ConsistencyInspectionEntity.getStartTime());
         allCluesEntityNew.setEndTime(ConsistencyInspectionEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

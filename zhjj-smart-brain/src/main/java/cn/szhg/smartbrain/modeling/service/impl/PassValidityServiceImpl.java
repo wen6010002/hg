@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.PassValidityRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.integrated.PassValidityEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PassValidityMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -60,23 +61,15 @@ public class PassValidityServiceImpl implements PassValidityService {
 
     @Override
     public AllCluesEntity createPaAnaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         PassValidityEntity passValidityEntity = passValidityMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(passValidityEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(passValidityEntity.getCustomsCode(),passValidityEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setStatus(passValidityEntity.getActive());
         allCluesEntityNew.setEntityName(passValidityEntity.getEfficiencyType());
-        allCluesEntityNew.setEntityType("时效描述");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(passValidityEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
+        allCluesEntityNew.setEntityType(ParamsType.TIME_DESCRIPTION.getCode());
         allCluesEntityNew.setStartTime(passValidityEntity.getStartTime());
         allCluesEntityNew.setEndTime(passValidityEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

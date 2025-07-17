@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.searching.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.CompanyRel;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -41,7 +42,8 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public Page<SearchManDetailVo> searchMan(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
-        if(searchManDetailRequestDto.getCodeTs()!=null||searchManDetailRequestDto.getGoodsName()!=null){
+        if (ObjectUtil.isNotNull(searchManDetailRequestDto.getCodeTs())
+                || ObjectUtil.isNotNull(searchManDetailRequestDto.getGoodsName())){
             Page<HeadManifestExam> page1=checkFacadeService.manCheckDataList(page,searchManDetailRequestDto);
             return CheckDetailConvertor.INSTANCE.mapCheckSearchDetailToVo(page1);
         }

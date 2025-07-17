@@ -60,24 +60,14 @@ public class GoodsShiftServiceImpl implements GoodsShiftService {
 
     @Override
     public AllCluesEntity createShiftEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         GoodsShiftEntity goodsShiftEntity = goodsShiftMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(goodsShiftEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(goodsShiftEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodsShiftEntity.getCustomsCode(),goodsShiftEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(goodsShiftEntity.getEntityName());
         allCluesEntityNew.setEntityType(goodsShiftEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodsShiftEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
         allCluesEntityNew.setStartTime(goodsShiftEntity.getStartMonth());
         allCluesEntityNew.setEndTime(goodsShiftEntity.getEndMonth());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

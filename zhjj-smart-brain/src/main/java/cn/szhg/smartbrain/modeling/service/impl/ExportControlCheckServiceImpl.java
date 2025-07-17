@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.ExportControlCheckEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ExportControlCheckMapper;
 import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
@@ -64,24 +65,14 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     @Override
     public AllCluesEntity createExportCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ExportControlCheckEntity exportControlCheckEntity = exportControlCheckMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(exportControlCheckEntity.getId());
-        allCluesEntityNew.setIEFlag(exportControlCheckEntity.getIEFlag());
-        allCluesEntityNew.setStatus(exportControlCheckEntity.getActive());
-        allCluesEntityNew.setEntityName(exportControlCheckEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(exportControlCheckEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
-        allCluesEntityNew.setStartTime(exportControlCheckEntity.getDDate());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
 
-        allCluesEntityNew.setCreateTime(handleTime);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(exportControlCheckEntity.getCustomsCode(),exportControlCheckEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(exportControlCheckEntity.getIEFlag());
+        allCluesEntityNew.setEntityName(exportControlCheckEntity.getEntryId());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
+        allCluesEntityNew.setStartTime(exportControlCheckEntity.getDDate());
 
         return allCluesEntityNew;
     }

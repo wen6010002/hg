@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.politics.ProhibitedRestrictedGoodsRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.ProhibitedRestrictedGoodsEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ProhibitedRestrictedGoodsMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -64,24 +65,13 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
 
     @Override
     public AllCluesEntity createProhibGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ProhibitedRestrictedGoodsEntity prohibitedRestrictedGoodsEntity = prohibitedRestrictedGoodsMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(prohibitedRestrictedGoodsEntity.getId());
-        allCluesEntityNew.setIEFlag(prohibitedRestrictedGoodsEntity.getIEFlag());
-        allCluesEntityNew.setStatus(prohibitedRestrictedGoodsEntity.getActive());
-        allCluesEntityNew.setEntityName(prohibitedRestrictedGoodsEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(prohibitedRestrictedGoodsEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
 
-        allCluesEntityNew.setCreateTime(handleTime);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(prohibitedRestrictedGoodsEntity.getCustomsCode(),prohibitedRestrictedGoodsEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(prohibitedRestrictedGoodsEntity.getIEFlag());
+        allCluesEntityNew.setEntityName(prohibitedRestrictedGoodsEntity.getEntryId());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
 
         return allCluesEntityNew;
     }

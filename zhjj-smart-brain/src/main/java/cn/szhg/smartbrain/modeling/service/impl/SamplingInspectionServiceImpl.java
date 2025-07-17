@@ -63,24 +63,13 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         SamplingInspectionEntity samplingInspectionEntity = samplingInspectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(samplingInspectionEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(samplingInspectionEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(samplingInspectionEntity.getCustomsCode(),samplingInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(samplingInspectionEntity.getEntityName());
         allCluesEntityNew.setEntityType(samplingInspectionEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(samplingInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(samplingInspectionEntity.getCheckDeptName()+" "+samplingInspectionEntity.getCheckPerson());
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

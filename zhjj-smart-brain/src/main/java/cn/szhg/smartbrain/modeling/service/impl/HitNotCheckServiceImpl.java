@@ -11,6 +11,7 @@ import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
@@ -74,25 +75,13 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
     @Override
     public AllCluesEntity createHitEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
-
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         HitNotCheckEntity hitNotCheckEntity = hitNotCheckMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(hitNotCheckEntity.getId());
-        allCluesEntityNew.setIEFlag(hitNotCheckEntity.getIEFlag());
-        allCluesEntityNew.setStatus(hitNotCheckEntity.getActive());
-        allCluesEntityNew.setEntityName(hitNotCheckEntity.getInspectionRecordNo());
-        allCluesEntityNew.setEntityType("查验任务单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(hitNotCheckEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
 
-        allCluesEntityNew.setCreateTime(handleTime);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(hitNotCheckEntity.getCustomsCode(),hitNotCheckEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(hitNotCheckEntity.getIEFlag());
+        allCluesEntityNew.setEntityName(hitNotCheckEntity.getInspectionRecordNo());
+        allCluesEntityNew.setEntityType(ParamsType.INSPECTION_RECORD.getCode());
 
         return allCluesEntityNew;
     }

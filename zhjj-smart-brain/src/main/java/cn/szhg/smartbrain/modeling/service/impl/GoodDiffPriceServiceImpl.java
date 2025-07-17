@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffPriceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffPriceEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffPriceMapper;
 import cn.szhg.smartbrain.modeling.service.GoodDiffPriceService;
@@ -60,23 +61,13 @@ public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
 
     @Override
     public AllCluesEntity createGoodsPriceEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         GoodDiffPriceEntity goodDiffPriceEntity = goodDiffPriceMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(goodDiffPriceEntity.getEntryId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(goodDiffPriceEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodDiffPriceEntity.getCustomsCode(),goodDiffPriceEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(goodDiffPriceEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodDiffPriceEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(goodDiffPriceEntity.getFullProcEr());
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

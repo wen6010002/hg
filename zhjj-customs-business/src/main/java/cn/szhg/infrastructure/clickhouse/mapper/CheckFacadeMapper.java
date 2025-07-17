@@ -20,7 +20,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     Long selectPersonName();
 
-    // TODO: 2025/6/12 进出境需要添加
     List<HeadManifestExam> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("recordNo") String recordNo);

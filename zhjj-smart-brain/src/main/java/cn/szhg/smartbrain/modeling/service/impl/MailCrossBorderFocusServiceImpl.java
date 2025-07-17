@@ -10,6 +10,7 @@ import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.mail.MailCrossBorderFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MailCrossBorderFocusMapper;
@@ -68,24 +69,16 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
 
     @Override
     public AllCluesEntity createMailEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         MailCrossBorderFocusEntity mailCrossBorderFocusEntity = mailCrossBorderFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(mailCrossBorderFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(mailCrossBorderFocusEntity.getCustomsCode(),mailCrossBorderFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(mailCrossBorderFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(mailCrossBorderFocusEntity.getActive());
         allCluesEntityNew.setEntityName(mailCrossBorderFocusEntity.getMailObject());
-        allCluesEntityNew.setEntityType("邮件");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(mailCrossBorderFocusEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.MAIL.getCode());
         allCluesEntityNew.setAscription(mailCrossBorderFocusEntity.getCheckMan());
         allCluesEntityNew.setStartTime(mailCrossBorderFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(mailCrossBorderFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

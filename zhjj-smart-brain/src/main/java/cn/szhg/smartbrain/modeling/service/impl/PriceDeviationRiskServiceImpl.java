@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.nonlaw.PriceDeviationRiskRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.PriceDeviationRiskEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PriceDeviationRiskMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -59,24 +60,13 @@ public class PriceDeviationRiskServiceImpl implements PriceDeviationRiskService 
 
     @Override
     public AllCluesEntity createPriceDeviaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         PriceDeviationRiskEntity priceDeviationRiskEntity = priceDeviationRiskMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(priceDeviationRiskEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(priceDeviationRiskEntity.getActive());
-        allCluesEntityNew.setEntityName(priceDeviationRiskEntity.getBidCompany());
-        allCluesEntityNew.setEntityType("中标企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(priceDeviationRiskEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
-        allCluesEntityNew.setStartTime(priceDeviationRiskEntity.getTimePeriod());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
 
-        allCluesEntityNew.setCreateTime(handleTime);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(priceDeviationRiskEntity.getCustomsCode(),priceDeviationRiskEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setEntityName(priceDeviationRiskEntity.getBidCompany());
+        allCluesEntityNew.setEntityType(ParamsType.BID_WINNING_ENTERPRISE.getCode());
+        allCluesEntityNew.setStartTime(priceDeviationRiskEntity.getTimePeriod());
 
         return allCluesEntityNew;
     }

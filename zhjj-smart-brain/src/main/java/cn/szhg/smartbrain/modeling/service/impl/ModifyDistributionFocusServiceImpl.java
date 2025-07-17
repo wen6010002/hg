@@ -82,24 +82,16 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
     @Override
     public AllCluesEntity createModifyEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(modifyDistributionFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(modifyDistributionFocusEntity.getCustomsCode(),modifyDistributionFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(modifyDistributionFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(modifyDistributionFocusEntity.getActive());
         allCluesEntityNew.setEntityName(modifyDistributionFocusEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(modifyDistributionFocusEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(modifyDistributionFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(modifyDistributionFocusEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(modifyDistributionFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(modifyDistributionFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.nonlaw.UnpackingRiskAnalysisRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.UnpackingRiskAnalysisEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.UnpackingRiskAnalysisMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -59,24 +60,14 @@ public class UnpackingRiskAnalysisServiceImpl implements UnpackingRiskAnalysisSe
 
     @Override
     public AllCluesEntity createUnpackEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         UnpackingRiskAnalysisEntity unpackingRiskAnalysisEntity = unpackingRiskAnalysisMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(unpackingRiskAnalysisEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(unpackingRiskAnalysisEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(unpackingRiskAnalysisEntity.getCustomsCode(),unpackingRiskAnalysisEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(unpackingRiskAnalysisEntity.getBidCompany());
-        allCluesEntityNew.setEntityType("中标企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(unpackingRiskAnalysisEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.BID_WINNING_ENTERPRISE.getCode());
         allCluesEntityNew.setAscription(unpackingRiskAnalysisEntity.getRiskDepartment());
         allCluesEntityNew.setStartTime(unpackingRiskAnalysisEntity.getTimePeriod());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

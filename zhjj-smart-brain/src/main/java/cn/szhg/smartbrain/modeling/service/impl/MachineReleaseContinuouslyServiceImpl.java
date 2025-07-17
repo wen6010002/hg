@@ -75,24 +75,15 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
 
     @Override
     public AllCluesEntity createMaReEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         MachineReleaseContinuouslyEntity machineReleaseContinuouslyEntity = machineReleaseContinuouslyMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(machineReleaseContinuouslyEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(machineReleaseContinuouslyEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(machineReleaseContinuouslyEntity.getCustomsCode(),machineReleaseContinuouslyEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(machineReleaseContinuouslyEntity.getEntityName());
         allCluesEntityNew.setEntityType(machineReleaseContinuouslyEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(machineReleaseContinuouslyEntity.getCustomsCode());
         allCluesEntityNew.setAscription(machineReleaseContinuouslyEntity.getPersonId()+ " "+ machineReleaseContinuouslyEntity.getPersonName());
         allCluesEntityNew.setStartTime(machineReleaseContinuouslyEntity.getStartTime());
         allCluesEntityNew.setEndTime(machineReleaseContinuouslyEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

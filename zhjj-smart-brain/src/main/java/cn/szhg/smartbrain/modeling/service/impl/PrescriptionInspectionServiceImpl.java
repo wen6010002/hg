@@ -63,25 +63,13 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         PrescriptionInspectionEntity prescriptionInspectionEntity = prescriptionInspectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(prescriptionInspectionEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(prescriptionInspectionEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(prescriptionInspectionEntity.getCustomsCode(),prescriptionInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(prescriptionInspectionEntity.getEntityName());
         allCluesEntityNew.setEntityType(prescriptionInspectionEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(prescriptionInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(prescriptionInspectionEntity.getCheckDeptName()+" "+prescriptionInspectionEntity.getCheckPerson());
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 

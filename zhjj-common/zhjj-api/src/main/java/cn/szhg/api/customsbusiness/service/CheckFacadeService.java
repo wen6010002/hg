@@ -29,13 +29,13 @@ public interface CheckFacadeService {
 
     /**
      * 货运散点查询
-     * @return todo
+     * @return 散点详情数据
      */
     List<HeadManifestExam>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 审像散点查询
-     * @return todo
+     * @return 散点详情数据
      */
     List<HeadManifestExam>selectFreightImage(CheckDetailRequestDto checkDetailRequestDto);
 
@@ -47,7 +47,6 @@ public interface CheckFacadeService {
 
     /**
      * 连续跟科详情页
-     * @return todo
      */
      List<HeadManifestExam>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
 
@@ -208,7 +207,7 @@ public interface CheckFacadeService {
      * 人工查验
      * @param page 分页参数
      * @param searchManDetailRequestDto 人工查验入参
-     * @return 人工查验回参
+     * @return 人工查验回参（带商品）
      */
     Page<HeadManifestExam> manCheckDataList(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
 
@@ -216,7 +215,7 @@ public interface CheckFacadeService {
      *   人工查验
      * @param page 分页参数
      * @param searchManDetailRequestDto 人工查验入参
-     * @return todo
+     * @return 人工查验回参（不带商品）
      */
     Page<HeadManifestExam> manCheckData(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
 

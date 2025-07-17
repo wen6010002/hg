@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckRecordAbnormalMapper;
 import cn.szhg.smartbrain.modeling.service.CheckRecordAbnormalService;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -63,25 +64,16 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
 
     @Override
     public AllCluesEntity createCheckRaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CheckRecordAbnormalEntity checkRecordAbnormalEntity = CheckRecordAbnormalMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(checkRecordAbnormalEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(checkRecordAbnormalEntity.getCustomsCode(),checkRecordAbnormalEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(checkRecordAbnormalEntity.getIEFlag());
-        allCluesEntityNew.setStatus(checkRecordAbnormalEntity.getActive());
         allCluesEntityNew.setEntityName(checkRecordAbnormalEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(checkRecordAbnormalEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(checkRecordAbnormalEntity.getManChkPerson1()+" "+checkRecordAbnormalEntity.getManChkPerson2()+" "+checkRecordAbnormalEntity.getChief());
         allCluesEntityNew.setStartTime(checkRecordAbnormalEntity.getManChkTimeStart().toString());
         allCluesEntityNew.setEndTime(checkRecordAbnormalEntity.getManChkTimeEnd().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 

@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ControlDeleteOrderEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ControlDeleteOrderMapper;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -65,24 +66,16 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
 
     @Override
     public AllCluesEntity createConDelEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(controlDeleteOrderEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(controlDeleteOrderEntity.getCustomsCode(),controlDeleteOrderEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(controlDeleteOrderEntity.getIEFlag());
-        allCluesEntityNew.setStatus(controlDeleteOrderEntity.getActive());
         allCluesEntityNew.setEntityName(controlDeleteOrderEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(controlDeleteOrderEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(controlDeleteOrderEntity.getUserCode() + " " + controlDeleteOrderEntity.getUserName());
         allCluesEntityNew.setStartTime(controlDeleteOrderEntity.getOpTime());
         allCluesEntityNew.setEndTime(controlDeleteOrderEntity.getReleaseTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

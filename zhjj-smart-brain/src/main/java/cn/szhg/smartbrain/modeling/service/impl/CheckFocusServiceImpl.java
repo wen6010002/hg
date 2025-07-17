@@ -79,24 +79,16 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     @Override
     public AllCluesEntity createCheckEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(checkFocusEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(checkFocusEntity.getCustomsCode(),checkFocusEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(checkFocusEntity.getIEFlag());
-        allCluesEntityNew.setStatus(checkFocusEntity.getActive());
         allCluesEntityNew.setEntityName(checkFocusEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(checkFocusEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(checkFocusEntity.getCustomsCode());
         allCluesEntityNew.setAscription(checkFocusEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(checkFocusEntity.getStartTime());
         allCluesEntityNew.setEndTime(checkFocusEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

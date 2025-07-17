@@ -74,23 +74,16 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     **/
     @Override
     public AllCluesEntity createGoodsEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         GoodsFollowDeptEntity goodsFollowDeptEntity = goodsFollowDeptMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(goodsFollowDeptEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodsFollowDeptEntity.getCustomsCode(),goodsFollowDeptEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(goodsFollowDeptEntity.getIEFlag());
-        allCluesEntityNew.setStatus(goodsFollowDeptEntity.getActive());
         allCluesEntityNew.setEntityName(goodsFollowDeptEntity.getRegulatoryObjectName());
         allCluesEntityNew.setEntityType(goodsFollowDeptEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodsFollowDeptEntity.getCustomsCode());
         allCluesEntityNew.setAscription(goodsFollowDeptEntity.getSupervisoryObjectName());
         allCluesEntityNew.setStartTime(goodsFollowDeptEntity.getStartTime());
         allCluesEntityNew.setEndTime(goodsFollowDeptEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
 

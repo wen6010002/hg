@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.nonlaw.RatingAnomalyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.RatingAnomalyEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.RatingAnomalyMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -58,24 +59,14 @@ public class RatingAnomalyServiceImpl implements RatingAnomalyService {
 
     @Override
     public AllCluesEntity createRatingEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         RatingAnomalyEntity ratingAnomalyEntity = ratingAnomalyMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(ratingAnomalyEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(ratingAnomalyEntity.getActive());
-        allCluesEntityNew.setEntityName(ratingAnomalyEntity.getBidCompany());
-        allCluesEntityNew.setEntityType("中标企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(ratingAnomalyEntity.getCustomsCode());
-        allCluesEntityNew.setAscription(" ");
-        allCluesEntityNew.setStartTime(ratingAnomalyEntity.getBiddingTime());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
 
-        allCluesEntityNew.setCreateTime(handleTime);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(ratingAnomalyEntity.getCustomsCode(),ratingAnomalyEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+
+        allCluesEntityNew.setEntityName(ratingAnomalyEntity.getBidCompany());
+        allCluesEntityNew.setEntityType(ParamsType.BID_WINNING_ENTERPRISE.getCode());
+        allCluesEntityNew.setStartTime(ratingAnomalyEntity.getBiddingTime());
 
         return allCluesEntityNew;
     }

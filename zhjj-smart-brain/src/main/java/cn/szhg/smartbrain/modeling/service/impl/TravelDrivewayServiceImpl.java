@@ -70,24 +70,16 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     @Override
     public AllCluesEntity createDrivewayEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(travelDrivewayEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(travelDrivewayEntity.getCustomsCode(),travelDrivewayEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(travelDrivewayEntity.getIEFlag());
-        allCluesEntityNew.setStatus(travelDrivewayEntity.getActive());
         allCluesEntityNew.setEntityName(travelDrivewayEntity.getRegulatoryObject());
         allCluesEntityNew.setEntityType(travelDrivewayEntity.getRegulatoryObjectType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(travelDrivewayEntity.getCustomsCode());
         allCluesEntityNew.setAscription(travelDrivewayEntity.getSupervisoryObject());
         allCluesEntityNew.setStartTime(travelDrivewayEntity.getStartTime());
         allCluesEntityNew.setEndTime(travelDrivewayEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 

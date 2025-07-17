@@ -232,6 +232,7 @@
         I_E_PORT AS iEport
         FROM gbase.head_manifest_exam
         WHERE I_E_PORT = #{dto.customsCode}
+          AND I_E_FLAG = #{dto.flag}
           AND ${dto.entityType} = #{dto.entityName}
           AND TRAF_MODE_CN = '公路运输'
           AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}

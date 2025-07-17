@@ -1,12 +1,15 @@
 package cn.szhg.smartbrain.modeling.entity;
 
 
+import cn.hutool.core.lang.UUID;
 import cn.szhg.mysql.entity.BaseEntity;
+import cn.szhg.smartbrain.modeling.entity.constants.FieldConstants;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 电商模型实体
@@ -58,4 +61,18 @@ public class AllCluesEntity  extends BaseEntity {
     /** 处理备注*/
     @TableField(value = "remark")
     private String remark;
+
+
+
+    public AllCluesEntity(String customCode,Integer active,String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        this.setId(UUID.randomUUID().toString().replace("-", ""));
+        this.clueId = problemId;
+        this.setCreateBy(handlePerson);
+        this.setCreateTime(handleTime);
+        this.modelCode = modelCode;
+        this.remark = operateReason;
+        this.status = active;
+        this.customCode = customCode;
+    }
+    public AllCluesEntity() {}
 }

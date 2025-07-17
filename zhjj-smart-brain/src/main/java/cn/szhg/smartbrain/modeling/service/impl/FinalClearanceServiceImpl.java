@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.FinalClearanceMapper;
 import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
@@ -64,24 +65,16 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Override
     public AllCluesEntity createFinalEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(finalClearanceEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(finalClearanceEntity.getCustomsCode(),finalClearanceEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(finalClearanceEntity.getIEFlag());
-        allCluesEntityNew.setStatus(finalClearanceEntity.getActive());
         allCluesEntityNew.setEntityName(finalClearanceEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(finalClearanceEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(finalClearanceEntity.getAssignPerson());
         allCluesEntityNew.setStartTime(finalClearanceEntity.getReleaseTime().toString());
         allCluesEntityNew.setEndTime(finalClearanceEntity.getCompleteOn().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.TerritorialTimeEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TerritorialTimeMapper;
 import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.TerritorialTimeService;
@@ -64,24 +65,16 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     @Override
     public AllCluesEntity createTerritorEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         TerritorialTimeEntity territorialTimeEntity = territorialTimeMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(territorialTimeEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(territorialTimeEntity.getCustomsCode(),territorialTimeEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(territorialTimeEntity.getIEFlag());
-        allCluesEntityNew.setStatus(territorialTimeEntity.getActive());
         allCluesEntityNew.setEntityName(territorialTimeEntity.getRecordNo());
-        allCluesEntityNew.setEntityType("查验任务单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(territorialTimeEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.INSPECTION_RECORD.getCode());
         allCluesEntityNew.setAscription(territorialTimeEntity.getAssignPersonCode() + " " + territorialTimeEntity.getAssignPersonName());
         allCluesEntityNew.setStartTime(territorialTimeEntity.getManChkTimeEnd().toString());
         allCluesEntityNew.setEndTime(territorialTimeEntity.getMaxCompleteOn().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

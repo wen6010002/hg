@@ -5,6 +5,7 @@ import cn.hutool.core.lang.UUID;
 import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffCodeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffCodeEntity;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffCodeMapper;
 import cn.szhg.smartbrain.modeling.service.GoodDiffCodeService;
@@ -62,26 +63,14 @@ public class GoodDiffCodeServiceImpl implements GoodDiffCodeService {
 
     @Override
     public AllCluesEntity createGoodsCodeEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         QueryWrapper<GoodDiffCodeEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("entry_id", problemId);
         GoodDiffCodeEntity goodDiffCodeEntity = goodDiffCodeMapper.selectOne(queryWrapper);
-        allCluesEntityNew.setClueId(goodDiffCodeEntity.getEntryId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(goodDiffCodeEntity.getActive());
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodDiffCodeEntity.getCustomsCode(),goodDiffCodeEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(goodDiffCodeEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodDiffCodeEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(goodDiffCodeEntity.getFullProcEr());
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

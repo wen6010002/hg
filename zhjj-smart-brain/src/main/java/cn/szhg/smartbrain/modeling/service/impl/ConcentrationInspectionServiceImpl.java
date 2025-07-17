@@ -75,24 +75,16 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         ConcentrationInspectionEntity ConcentrationInspectionEntity = concentrationInspectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(ConcentrationInspectionEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(ConcentrationInspectionEntity.getCustomsCode(),ConcentrationInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(ConcentrationInspectionEntity.getIEFlag());
-        allCluesEntityNew.setStatus(ConcentrationInspectionEntity.getActive());
         allCluesEntityNew.setEntityName(ConcentrationInspectionEntity.getEntityName());
         allCluesEntityNew.setEntityType(ConcentrationInspectionEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(ConcentrationInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(ConcentrationInspectionEntity.getDutyDept());
         allCluesEntityNew.setStartTime(ConcentrationInspectionEntity.getStartTime());
         allCluesEntityNew.setEndTime(ConcentrationInspectionEntity.getEndTime());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

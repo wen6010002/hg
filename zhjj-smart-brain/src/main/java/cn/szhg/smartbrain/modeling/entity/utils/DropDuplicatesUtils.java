@@ -176,10 +176,9 @@ public class DropDuplicatesUtils {
      * 查验集中度、查验改派集中度
      * 散点审批科长去重，用于散点
      * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetChief(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
         } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
@@ -194,10 +193,9 @@ public class DropDuplicatesUtils {
      * 动植检查验能力
      * 散点审批科长去重，用于散点
      * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetChiefAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
         } else if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
@@ -212,7 +210,6 @@ public class DropDuplicatesUtils {
      * 去重并统一key,用于查验审批统计
      * @param  responseVoList 当前企业列表
      * @param  allResponseVoList 全部企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetOnlyKey(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
         /* 根据运输方式进行去重*/
@@ -250,7 +247,6 @@ public class DropDuplicatesUtils {
      * 查验集中度、查验改派集中度
      * 散点查验人员去重，用于散点
      * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetCheckPerson(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
         /* 根据运输方式进行去重*/
@@ -268,7 +264,6 @@ public class DropDuplicatesUtils {
      * 动植检查验能力
      * 散点查验人员去重，用于散点
      * @param  responseVoList 当前企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetCheckPersonAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
         /* 根据运输方式进行去重*/
@@ -287,10 +282,9 @@ public class DropDuplicatesUtils {
      * 去重并统一key,用于查验审批统计
      * @param  responseVoList 当前企业列表
      * @param  allResponseVoList 全部企业列表
-     * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
             allResponseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(allResponseVoList);

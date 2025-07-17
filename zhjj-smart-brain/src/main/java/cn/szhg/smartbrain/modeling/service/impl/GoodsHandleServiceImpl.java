@@ -61,24 +61,14 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
 
     @Override
     public AllCluesEntity createGoodsHandleEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         GoodsHandleEntity goodsHandleEntity = goodsHandleMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(goodsHandleEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(goodsHandleEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodsHandleEntity.getCustomsCode(),goodsHandleEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(goodsHandleEntity.getProblemEntity());
-        allCluesEntityNew.setEntityType(" ");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodsHandleEntity.getCustomsCode());
         allCluesEntityNew.setAscription(goodsHandleEntity.getDeptName());
         allCluesEntityNew.setStartTime(goodsHandleEntity.getStartDate().toString());
         allCluesEntityNew.setEndTime(goodsHandleEntity.getEndDate().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }
