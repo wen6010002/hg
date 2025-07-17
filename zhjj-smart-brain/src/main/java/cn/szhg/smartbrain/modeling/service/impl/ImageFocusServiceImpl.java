@@ -110,7 +110,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
-        if (!checkDetailResponseVoList.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
             /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
@@ -183,7 +183,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     public CheckSplashedVo queryImageFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightImage(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
             /* 当人员类型是审批科长*/

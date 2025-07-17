@@ -113,7 +113,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
     @Override
     public TravelSplashedVo queryTravelDrivewaySplashed(TravelDetailRequestDto travelDetailRequestDto) {
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
-        if (!passengerVehicles.isEmpty()){
+        if (CollUtil.isNotEmpty(passengerVehicles)){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
             /* 按照进出境入场时间进行分配*/
@@ -138,7 +138,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
     @Override
     public List<TravelPassOutVo> queryTravelDrivewayPassOut(TravelDetailRequestDto travelDetailRequestDto) {
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
-        if (!passengerVehicles.isEmpty()) {
+        if (CollUtil.isNotEmpty(passengerVehicles)) {
             List<TravelPassOutVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelPassOutToVo(passengerVehicles);
             travelResponseDetailVos.get(0).setTimeDiff("0");
             travelResponseDetailVos.get(0).setType(travelResponseDetailVos.get(0).getFlag().equals("E") ? "外" : "内");

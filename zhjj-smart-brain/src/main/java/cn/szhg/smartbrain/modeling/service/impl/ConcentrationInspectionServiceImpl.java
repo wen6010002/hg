@@ -106,7 +106,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         List<CheckDetailResponseVo> checkDetailResponseVoList = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
-        if (!checkDetailResponseVoList.isEmpty()) {
+        if (CollUtil.isNotEmpty(checkDetailResponseVoList)) {
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
             Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
                     .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
@@ -153,7 +153,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     public CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
@@ -181,7 +181,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     public CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
             /*按照报关单号进行去重*/

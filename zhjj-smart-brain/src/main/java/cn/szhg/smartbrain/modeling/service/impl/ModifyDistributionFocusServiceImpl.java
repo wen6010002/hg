@@ -124,7 +124,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     public CheckSplashedVo queryModifyDistributionFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
             List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
@@ -217,7 +217,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
-        if (!checkDetailResponseVoList.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
             /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);

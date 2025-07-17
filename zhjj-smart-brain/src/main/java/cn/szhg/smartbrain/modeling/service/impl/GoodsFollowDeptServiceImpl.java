@@ -108,7 +108,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
         // TODO: 2025/6/12 车牌需改
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
             Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
@@ -157,7 +157,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     public CheckSplashedVo queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
@@ -185,7 +185,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     public CheckCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
             /*按照报关单号进行去重*/

@@ -122,7 +122,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
-            if (!checkDetailResponseVoList.isEmpty()){
+            if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
             /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
@@ -195,7 +195,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     public CheckSplashedVo queryCheckFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
             List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
@@ -270,7 +270,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     public CheckCustomInformationVo queryCheckFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (!checkDetailResponseVoLists.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
@@ -317,7 +317,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         /* 筛选当前企业*/
         List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
-        if (!checkDetailResponseVoList.isEmpty()){
+        if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
             /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
             List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
@@ -390,7 +390,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
      * @return 去重并定义后的列表
      */
     private static List<CheckDetailResponseVo> processDuplicatesAndSetReassignment(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
         } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {

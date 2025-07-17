@@ -101,7 +101,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     public CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
         List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
-        if (!crossFocusDetailResponseVos.isEmpty()){
+        if (CollUtil.isNotEmpty(crossFocusDetailResponseVos)){
             /*按照报关号进行去重*/
             List<CrossFocusDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForBill(crossFocusDetailResponseVos);
             List<CrossFocusDetailResponseVo> crossFocusDetailResponseVoList = splitAndAddOnlyNameCross(uniqueEntryList);

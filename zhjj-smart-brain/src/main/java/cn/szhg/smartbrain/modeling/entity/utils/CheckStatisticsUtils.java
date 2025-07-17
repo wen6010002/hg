@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.FreightInspectionVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
@@ -13,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -36,12 +38,12 @@ public class CheckStatisticsUtils {
                                 Collectors.toList(),
                                 grouped -> {
                                     // 统计全部唯一key数量
-                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                    int checkCount = Math.toIntExact(grouped.stream()
                                             .map(CheckDetailResponseVo::getOnlyKey)
                                             .distinct()
                                             .count());
                                     // 统计包含“发现异常”的唯一key数量
-                                    Integer caughtCount = Math.toIntExact(grouped.stream()
+                                    int caughtCount = Math.toIntExact(grouped.stream()
                                             .filter(vo -> ParamsType.DISCOVERY_ANOMALIES.getCode().equals(vo.getCheckResult()))
                                             .map(CheckDetailResponseVo::getOnlyKey)
                                             .distinct()
@@ -71,22 +73,22 @@ public class CheckStatisticsUtils {
 
         return list.stream()
                 .collect(Collectors.groupingBy(
-                        vo -> vo.getOnlyPerson(), // 按人员分组
+                        FreightInspectionVo::getOnlyPerson, // 按人员分组
                         Collectors.collectingAndThen(
                                 Collectors.toList(),
                                 grouped -> {
-                                    // 统计全部唯一key数量
-                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                    /* 统计全部唯一key数量 */
+                                    int checkCount = Math.toIntExact(grouped.stream()
                                             .map(CheckDetailResponseVo::getOnlyKey)
                                             .distinct()
                                             .count());
-                                    // 统计包含“发现异常”的唯一key数量
-                                    Integer caughtCount = Math.toIntExact(grouped.stream()
+                                    /* 统计包含“发现异常”的唯一key数量 */
+                                    int caughtCount = Math.toIntExact(grouped.stream()
                                             .filter(vo -> ParamsType.DISCOVERY_ANOMALIES.getCode().equals(vo.getCheckResult()))
                                             .map(CheckDetailResponseVo::getOnlyKey)
                                             .distinct()
                                             .count());
-                                    // 计算查获率
+                                    /* 计算查获率 */
                                     double caughtRate = checkCount > 0 ? (double) caughtCount / checkCount : 0;
 
                                     CheckStatisticsVo vo = new CheckStatisticsVo();
@@ -116,18 +118,18 @@ public class CheckStatisticsUtils {
                         Collectors.collectingAndThen(
                                 Collectors.toList(),
                                 grouped -> {
-                                    // 统计全部唯一key数量
-                                    Integer checkCount = Math.toIntExact(grouped.stream()
+                                    /* 统计全部唯一key数量 */
+                                    int checkCount = Math.toIntExact(grouped.stream()
                                             .map(TravelResponseDetailVo::getOnlyKey)
                                             .distinct()
                                             .count());
-                                    // 统计包含“发现异常”的唯一key数量
-                                    Integer caughtCount = Math.toIntExact(grouped.stream()
+                                    /* 统计包含“发现异常”的唯一key数量 */
+                                    int caughtCount = Math.toIntExact(grouped.stream()
                                             .filter(vo -> ParamsType.DISCOVERY_ANOMALIES.getCode().equals(vo.getInspectionResult()))
                                             .map(TravelResponseDetailVo::getOnlyKey)
                                             .distinct()
                                             .count());
-                                    // 计算查获率
+                                    /* 计算查获率 */
                                     double caughtRate = checkCount > 0 ? (double) caughtCount / checkCount : 0;
 
                                     CheckStatisticsVo vo = new CheckStatisticsVo();
@@ -157,12 +159,12 @@ public class CheckStatisticsUtils {
                         vo -> vo.getCmCheckCustomsCode() + "-" + vo.getManChkDeptName(),
                         Collectors.collectingAndThen(
                                 Collectors.mapping(CheckDetailResponseVo::getOnlyKey, Collectors.toSet()),
-                                CountdSet -> CountdSet.size()
+                                Set::size
                         )
                 ));
 
         // 按关区、科室和人员分组，统计唯一 onlyKey 数量
-        Map<String, CheckInsApprovalVo> result = list.stream()
+        return list.stream()
                 .collect(Collectors.groupingBy(
                         vo -> vo.getCmCheckCustomsCode() + "-" + vo.getManChkDeptName() + "-" + vo.getOnlyPerson(),
                         Collectors.collectingAndThen(
@@ -190,8 +192,6 @@ public class CheckStatisticsUtils {
                                 }
                         )
                 ));
-
-        return result;
     }
 
     /**

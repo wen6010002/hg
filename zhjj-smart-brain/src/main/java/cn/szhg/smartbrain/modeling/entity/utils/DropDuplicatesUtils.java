@@ -9,6 +9,9 @@ import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 
 import java.util.*;
 
+/**
+ * 模型去重工具
+ * */
 public class DropDuplicatesUtils {
     /**
      * 货运查验-按照报关单进行去重
@@ -20,9 +23,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByEntryId.putIfAbsent(vo.getEntryId(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByEntryId.values());
     }
 
 
@@ -36,9 +38,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByEntryId.putIfAbsent(vo.getEntryId() + vo.getOnlyPerson(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByEntryId.values());
     }
 
 
@@ -52,9 +53,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getInspectionRecordNo(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
 
@@ -68,9 +68,8 @@ public class DropDuplicatesUtils {
         for (TravelResponseDetailVo vo : travelResponseDetailVos) {
             uniqueByRecordId.putIfAbsent(vo.getInspectionInfoNo(), vo);
         }
-        List<TravelResponseDetailVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
     /**
@@ -83,9 +82,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getVeLicense() + vo.getManifestId(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
 
@@ -99,9 +97,7 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getVeLicense() + vo.getManifestId()+ vo.getOnlyPerson(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
-
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
     /**
@@ -114,9 +110,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getContaId() + vo.getManifestId(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return  new ArrayList<>(uniqueByRecordId.values());
     }
 
     /**
@@ -129,9 +124,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getContaId() + vo.getManifestId()+ vo.getOnlyPerson(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
     /**
@@ -144,9 +138,8 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getManifestId(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
 
@@ -160,11 +153,24 @@ public class DropDuplicatesUtils {
         for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
             uniqueByRecordId.putIfAbsent(vo.getManifestId()+ vo.getOnlyPerson(), vo);
         }
-        List<CheckDetailResponseVo> uniqueList = new ArrayList<>(uniqueByRecordId.values());
 
-        return uniqueList;
+        return new ArrayList<>(uniqueByRecordId.values());
     }
 
+
+    /**
+     * 跨境电商查验-按照提运单进行去重
+     * @param crossFocusDetailResponseVo 输入的列表
+     * @return 去重后的列表
+     */
+    public static List<CrossFocusDetailResponseVo>  dropDuplicatesForBill(List<CrossFocusDetailResponseVo>  crossFocusDetailResponseVo) {
+        Map<String, CrossFocusDetailResponseVo> uniqueByEntryId = new LinkedHashMap<>();
+        for (CrossFocusDetailResponseVo vo : crossFocusDetailResponseVo) {
+            uniqueByEntryId.putIfAbsent(vo.getBillNo(), vo);
+        }
+
+        return new ArrayList<>(uniqueByEntryId.values());
+    }
 
     /**
      * 查验集中度、查验改派集中度
@@ -209,7 +215,7 @@ public class DropDuplicatesUtils {
      * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetOnlyKey(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
             allResponseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(allResponseVoList);
@@ -247,7 +253,7 @@ public class DropDuplicatesUtils {
      * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetCheckPerson(CheckDetailRequestDto checkDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (checkDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicenseCheckPerson(responseVoList);
         } else if (checkDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
@@ -265,7 +271,7 @@ public class DropDuplicatesUtils {
      * @return 去重并定义后的列表
      */
     public static void processDuplicatesAndSetCheckPersonAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
-        /** 根据运输方式进行去重*/
+        /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicenseCheckPerson(responseVoList);
         } else if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.WATER_TRANSPORT.getCode())) {
@@ -274,23 +280,6 @@ public class DropDuplicatesUtils {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForManifestIdCheckPerson(responseVoList);
         }
     }
-
-
-    /**
-     * 跨境电商查验-按照提运单进行去重
-     * @param crossFocusDetailResponseVo 输入的列表
-     * @return 去重后的列表
-     */
-    public static List<CrossFocusDetailResponseVo>  dropDuplicatesForBill(List<CrossFocusDetailResponseVo>  crossFocusDetailResponseVo) {
-        Map<String, CrossFocusDetailResponseVo> uniqueByEntryId = new LinkedHashMap<>();
-        for (CrossFocusDetailResponseVo vo : crossFocusDetailResponseVo) {
-            uniqueByEntryId.putIfAbsent(vo.getBillNo(), vo);
-        }
-        List<CrossFocusDetailResponseVo> uniqueList = new ArrayList<>(uniqueByEntryId.values());
-
-        return uniqueList;
-    }
-
 
 
     /**

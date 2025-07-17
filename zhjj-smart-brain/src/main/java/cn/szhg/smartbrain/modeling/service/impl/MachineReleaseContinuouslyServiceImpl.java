@@ -106,7 +106,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     public List<MachineReleaseStatisticsVo> queryMacReleaseStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
-        if (!headManifestExams.isEmpty()){
+        if (CollUtil.isNotEmpty(headManifestExams)){
         List<CheckDetailResponseVo> checkDetailResponseVo = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         for (CheckDetailResponseVo vo : checkDetailResponseVo) {
             vo.setMacChief(UserMapUtil.getMappingValue(vo.getMacChief()));
@@ -151,7 +151,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     public CheckSplashedVo queryMacReleaseSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
-        if (!headManifestExams.isEmpty()) {
+        if (CollUtil.isNotEmpty(headManifestExams)) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
 
             /* 当人员类型是审批科长*/
@@ -204,7 +204,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     public CheckCustomInformationVo queryMacReleaseCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
-        if (!headManifestExams.isEmpty()){
+        if (CollUtil.isNotEmpty(headManifestExams)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
             /*按照报关单号进行去重*/
             List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);

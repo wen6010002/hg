@@ -124,7 +124,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     @Override
     public TravelSplashedVo queryDrivewayFocusSplashed(TravelDetailRequestDto travelDetailRequestDto) {
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
-        if (!passengerVehicles.isEmpty()){
+        if (CollUtil.isNotEmpty(passengerVehicles)){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
             /*按照进出境入场时间进行分配*/
@@ -149,7 +149,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     @Override
     public List<TravelPassOutVo> queryDrivewayFocusPassOut(TravelDetailRequestDto travelDetailRequestDto) {
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
-        if (!passengerVehicles.isEmpty()) {
+        if (CollUtil.isNotEmpty(passengerVehicles)) {
             List<TravelPassOutVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelPassOutToVo(passengerVehicles);
             travelResponseDetailVos.get(0).setTimeDiff("0");
             travelResponseDetailVos.get(0).setType(travelResponseDetailVos.get(0).getFlag().equals("E") ? "外" : "内");
@@ -180,7 +180,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         /* 筛选当前车辆*/
         List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
         List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
-        if (!travelResponseDetailVos.isEmpty()){
+        if (CollUtil.isNotEmpty(travelResponseDetailVos)){
             /* 筛选全部企业*/
             travelDetailRequestDto.setLicense("");
             List<PassengerVehicle> passengerVehicleAll = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
