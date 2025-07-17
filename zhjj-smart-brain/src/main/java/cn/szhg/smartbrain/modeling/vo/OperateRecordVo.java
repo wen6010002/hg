@@ -3,8 +3,13 @@ package cn.szhg.smartbrain.modeling.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 线索处理回参
+ */
 @Data
-public class OperateRecordVo {
+public class OperateRecordVo implements Serializable {
 
     /** 线索状态*/
     @TableField(value = "state")

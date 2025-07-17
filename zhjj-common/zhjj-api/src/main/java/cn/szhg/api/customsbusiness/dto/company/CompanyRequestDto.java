@@ -5,10 +5,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
+/**
+ * 企业信息入参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CompanyRequestDto {
+public class CompanyRequestDto implements Serializable {
     /**
      * 企业名称
      */

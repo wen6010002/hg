@@ -5,13 +5,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * 中控未查验总览页查验记录详情回参
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class HitNotCheckInformationVo {
+public class HitNotCheckInformationVo implements Serializable {
 
     /** 修改时间 */
     private String updateTime;

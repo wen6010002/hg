@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.service.GoodsShiftService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsShiftVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,15 +17,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class GoodsShiftController {
 
-    @Autowired
-    private GoodsShiftService goodsShiftService;
+
+    private final GoodsShiftService goodsShiftService;
 
 
     /**
      * 通关漂移列表页
-     * @return
+     * @return  通关漂移模型回参
      */
     @PostMapping ("/queryGoodsShift")
     public ResponseEntity<Page<GoodsShiftVo>> queryGoodsShift(Page<GoodsShiftRequestDto> page, @Validated @RequestBody GoodsShiftRequestDto GoodsShiftRequestDto) {
@@ -35,7 +36,7 @@ public class GoodsShiftController {
 
     /**
      * 通关漂移顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getGoodsShiftTop")
     public ResponseEntity<DataTopVo> getGoodsShiftTop() {

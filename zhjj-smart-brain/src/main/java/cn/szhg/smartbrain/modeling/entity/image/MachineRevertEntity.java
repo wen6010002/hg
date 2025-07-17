@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 审像退改实体
+ */
 @Data
 @TableName("machine_revert_clue")
 public class MachineRevertEntity extends BaseEntity {

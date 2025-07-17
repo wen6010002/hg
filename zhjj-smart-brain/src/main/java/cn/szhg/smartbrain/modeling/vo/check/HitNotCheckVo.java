@@ -3,9 +3,12 @@ package cn.szhg.smartbrain.modeling.vo.check;
 
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
-import jakarta.validation.constraints.NotNull;
+
 import lombok.Data;
 
+/**
+ * 中控未查验模型出参
+ */
 @Data
 public class HitNotCheckVo extends ModelHomeVo {
 

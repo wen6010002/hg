@@ -11,27 +11,27 @@ import java.time.LocalDateTime;
 
 public interface RatingAnomalyService {
     /**
-     *
-     * @param page
-     * @param RatingAnomalyRequestDto
-     * @return
+     *评分异常列表页
+     * @param page 分页参数
+     * @param RatingAnomalyRequestDto 评分异常模型入参
+     * @return 评分异常模型出参
      */
     Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, RatingAnomalyRequestDto RatingAnomalyRequestDto);
 
     /**
-     *
-     * @return
+     *评分异常顶部数量统计
+     * @return 模型顶部数量统计
      */
     DataTopVo getRatingAnomalyTop();
 
     /**
-     *
-     * @param modelCode
-     * @param problemId
-     * @param operateReason
-     * @param handleTime
-     * @param handlePerson
-     * @return
+     *获取评分异常模型的具体实体，添加到总记录表中
+     * @param modelCode 模型代码
+     * @param problemId 问题ID
+     * @param operateReason 操作原因
+     * @param handleTime 处理时间
+     * @param handlePerson 处理人
+     * @return 模型实体
      */
     AllCluesEntity createRatingEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 }

@@ -16,6 +16,9 @@ import java.io.Serializable;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
+/**
+ * todo
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)

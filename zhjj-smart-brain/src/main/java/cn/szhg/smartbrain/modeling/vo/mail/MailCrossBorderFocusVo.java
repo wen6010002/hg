@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 邮件查验集中度模型出参
+ */
 @Data
 public class MailCrossBorderFocusVo extends ModelHomeVo {
 

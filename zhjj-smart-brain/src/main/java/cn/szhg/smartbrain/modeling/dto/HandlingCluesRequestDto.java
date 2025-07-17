@@ -3,11 +3,14 @@ package cn.szhg.smartbrain.modeling.dto;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-
+/**
+ * 线索处理入参
+ */
 @Data
-public class HandlingCluesRequestDto {
+public class HandlingCluesRequestDto implements Serializable {
     /** 线索id*/
     @NotBlank(message = "线索id不能为空")
     private String problemId;

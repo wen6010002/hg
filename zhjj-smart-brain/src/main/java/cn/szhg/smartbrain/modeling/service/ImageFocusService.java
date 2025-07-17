@@ -17,54 +17,54 @@ import java.util.List;
 
 public interface ImageFocusService {
     /**
-     *
-     * @param page
-     * @param ImageFocusRequestDto
-     * @return
+     * 审像查验集中度列表页
+     * @param page 分页参数
+     * @param ImageFocusRequestDto 审像查验集中度列表页入参
+     * @return 审像查验集中度列表页回参
      */
     Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto ImageFocusRequestDto);
 
     /**
-     *
-     * @return
+     * 审像查验集中度顶部数量统计
+     * @return 模型顶部数量统计
      */
     DataTopVo getImageFocusTop();
 
     /**
-     *
-     * @param modelCode
-     * @param problemId
-     * @param operateReason
-     * @param handleTime
-     * @param handlePerson
-     * @return
+     *获取审像集中度模型的具体实体，添加到总记录表中
+     * @param modelCode 模型代码
+     * @param problemId 问题ID
+     * @param operateReason 操作原因
+     * @param handleTime 处理时间
+     * @param handlePerson 处理人
+     * @return 模型实体
      */
     AllCluesEntity createImageEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 
     /**
-     *
-     * @param checkDetailRequestDto
-     * @return
+     * 审像查验集中度详情页
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> queryImageFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     *
-     * @param checkDetailRequestDto
-     * @return
+     * 审像集中度总览页-查验/审批统计
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验审批信息统计
      */
     List<CheckStatisticsVo> queryImageFocusStatistics(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     *
-     * @param checkDetailRequestDto
-     * @return
+     * 审像集中度总览页-查验分布散点
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验模型散点回参
      */
     CheckSplashedVo queryImageFocusSplashed(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     *
-     * @return
+     *获取关员信息
+     * @return 关员信息
      */
     List<UserInfoEntity> selectUserInfo();
 

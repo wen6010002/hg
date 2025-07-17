@@ -4,6 +4,7 @@ package cn.szhg.smartbrain.modeling.vo.travel.overview;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -11,7 +12,7 @@ import java.util.List;
  * */
 
 @Data
-public class TravelSplashedVo {
+public class TravelSplashedVo implements Serializable {
 
     /** 散点数据 */
     private List<TravelResponseDetailVo> detailTimes;

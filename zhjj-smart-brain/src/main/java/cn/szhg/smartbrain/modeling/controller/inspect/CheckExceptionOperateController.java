@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.service.CheckExceptionOperateService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,15 +17,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class CheckExceptionOperateController {
 
-    @Autowired
-    private CheckExceptionOperateService checkExceptionOperateService;
+
+    private final CheckExceptionOperateService checkExceptionOperateService;
 
 
     /**
      * 稽查异常操作列表页
-     * @return
+     * @return 稽查异常操作模型回参
      */
     @PostMapping ("/queryCheckExceptionOperate")
     public ResponseEntity<Page<CheckExceptionOperateVo>> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, @Validated @RequestBody CheckExceptionOperateRequestDto CheckExceptionOperateRequestDto) {
@@ -35,7 +36,7 @@ public class CheckExceptionOperateController {
 
     /**
      * 稽查异常操作顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getCheckExceptionOperateTop")
     public ResponseEntity<DataTopVo> getCheckExceptionOperateTop() {

@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.nonlaw;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 价格偏离风险模型入参
+ */
 @Data
 public class PriceDeviationRiskRequestDto extends ModelHomeDto {
 

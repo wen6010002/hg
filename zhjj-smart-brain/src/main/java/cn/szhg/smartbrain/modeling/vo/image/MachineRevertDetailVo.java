@@ -3,8 +3,13 @@ package cn.szhg.smartbrain.modeling.vo.image;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 审像退改详细回参
+ */
 @Data
-public class MachineRevertDetailVo{
+public class MachineRevertDetailVo implements Serializable {
 
     /** 线索号 */
     private String clueId;

@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 查验改派集中度模型实体
+ */
 @Data
 @TableName("reassign_focus_clue")
 public class ModifyDistributionFocusEntity extends BaseEntity {

@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 连续跟科模型实体
+ */
 @Data
 @TableName("land_tracing_clue")
 public class GoodsFollowDeptEntity extends BaseEntity {

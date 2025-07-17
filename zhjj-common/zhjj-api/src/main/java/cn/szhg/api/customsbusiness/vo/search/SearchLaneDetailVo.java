@@ -4,11 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 
+/**
+ * todo
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchLaneDetailVo {
+public class SearchLaneDetailVo implements Serializable {
 
     /**
      * 关区名称

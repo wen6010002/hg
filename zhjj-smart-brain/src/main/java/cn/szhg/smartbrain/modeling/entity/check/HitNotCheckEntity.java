@@ -6,9 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 中控未查验模型实体
+ */
 @Data
 @TableName("hit_not_check_clue")
 public class HitNotCheckEntity extends BaseEntity {

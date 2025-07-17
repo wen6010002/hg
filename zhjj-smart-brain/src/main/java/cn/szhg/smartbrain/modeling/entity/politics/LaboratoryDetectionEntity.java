@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 出口管制实验室检测详情实体
+ */
 @Data
 @TableName("laboratory_detection_clue")
 public class LaboratoryDetectionEntity extends BaseEntity {

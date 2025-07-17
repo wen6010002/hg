@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 动植物查验能力一致性实体
+ */
 @Data
 @TableName("animal_plant_inspection_clue")
 public class ConsistencyInspectionEntity extends BaseEntity {

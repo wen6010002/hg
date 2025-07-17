@@ -18,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
 
 
@@ -33,8 +33,8 @@ import java.util.List;
 @DubboService(version = "1.0.0")
 public class CheckFacadeServiceImpl implements CheckFacadeService {
 
-    @Autowired
-    private  CheckFacadeMapper checkFacadeMapper;
+
+    private  final CheckFacadeMapper checkFacadeMapper;
     @Override
     public Long selectPersonName() {
         return checkFacadeMapper.selectPersonName();

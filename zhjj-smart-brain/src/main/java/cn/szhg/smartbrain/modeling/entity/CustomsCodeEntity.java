@@ -6,8 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
-
+/**
+ * 关区实体
+ */
 @Data
 @TableName("customs_code")
 public class CustomsCodeEntity extends BaseEntity {

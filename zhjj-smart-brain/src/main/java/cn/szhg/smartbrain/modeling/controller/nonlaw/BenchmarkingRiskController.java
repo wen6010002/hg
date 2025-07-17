@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.service.BenchmarkingRiskService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,15 +17,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class BenchmarkingRiskController {
 
-    @Autowired
-    private BenchmarkingRiskService benchmarkingRiskService;
+
+    private final BenchmarkingRiskService benchmarkingRiskService;
 
 
     /**
      * 围标风险列表页
-     * @return
+     * @return 围标风险模型回参
      */
     @PostMapping ("/queryBenchmarkingRisk")
     public ResponseEntity<Page<BenchmarkingRiskVo>> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, @Validated @RequestBody BenchmarkingRiskRequestDto benchmarkingRiskRequestDto) {
@@ -35,7 +36,7 @@ public class BenchmarkingRiskController {
 
     /**
      * 围标风险顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getBenchmarkingRiskTop")
     public ResponseEntity<DataTopVo> getBenchmarkingRiskTop() {

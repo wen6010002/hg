@@ -7,7 +7,8 @@ import cn.szhg.smartbrain.modeling.service.GoodDiffCodeService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffCodeVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,15 +18,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class GoodDiffCodeController {
 
-    @Autowired
-    private GoodDiffCodeService goodDiffCodeService;
+
+    private final GoodDiffCodeService goodDiffCodeService;
 
 
     /**
      * 同名异归类列表页
-     * @return
+     * @return 同名异归类模型出参
      */
     @PostMapping ("/queryGoodDiffCode")
     public ResponseEntity<Page<GoodDiffCodeVo>> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, @Validated @RequestBody GoodDiffCodeRequestDto GoodDiffCodeRequestDto) {
@@ -35,7 +37,7 @@ public class GoodDiffCodeController {
 
     /**
      * 同名异归类顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getGoodDiffCodeTop")
     public ResponseEntity<DataTopVo> getGoodDiffCodeTop() {

@@ -13,7 +13,7 @@ import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.searching.service.SearchService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,16 +24,16 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RequestMapping("search")
 @RestController
+@RequiredArgsConstructor
 public class SearchController {
 
-    @Autowired
-    private SearchService searchService;
+    private final SearchService searchService;
 
     /**
      * 人工查验
-     * @param page
-     * @param searchManDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param searchManDetailRequestDto 人工查验入参
+     * @return 人工查验回参
      */
     @PostMapping("/searchAll")
     public ResponseEntity<Page<SearchManDetailVo>> searchMan(Page<SearchManDetailRequestDto> page, @RequestBody SearchManDetailRequestDto searchManDetailRequestDto){
@@ -42,9 +42,9 @@ public class SearchController {
 
     /**
      * 机检查验
-     * @param page
-     * @param searchManDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param searchManDetailRequestDto 机检查验入参
+     * @return 机检查验回参
      */
     @PostMapping("/instructionMac")
     public ResponseEntity<Page<SearchMachineDetailVo>> machineCode(Page<SearchMachineDetailRequestDto> page, @RequestBody SearchMachineDetailRequestDto searchManDetailRequestDto){
@@ -53,9 +53,9 @@ public class SearchController {
 
     /**
      * 旅客轨迹
-     * @param page
-     * @param searchTrajectoryDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param searchTrajectoryDetailRequestDto 旅客轨迹入参
+     * @return 旅客轨迹回参
      */
     @PostMapping("/getTrajectory")
     public ResponseEntity<Page<SearchTrajectoryDetailVo>> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, @RequestBody SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto){
@@ -64,9 +64,9 @@ public class SearchController {
 
     /**
      * 小车道监督
-     * @param page
-     * @param lane
-     * @return
+     * @param page 分页参数
+     * @param lane 小车道监督入参
+     * @return 小车道监督回参
      */
     @PostMapping("/getLaneList")
     public ResponseEntity<Page<SearchLaneDetailVo>> getLaneList(Page<SearchLaneDetailRequestDto> page, @RequestBody SearchLaneDetailRequestDto lane){
@@ -75,9 +75,9 @@ public class SearchController {
 
     /**
      * 企业信息
-     * @param page
-     * @param companyRequestDto
-     * @return
+     * @param page 分页参数
+     * @param companyRequestDto 企业信息入参
+     * @return 企业信息出参
      */
     @PostMapping("/getCompanyInfos")
     public ResponseEntity<Page<CompanyRel>>  getCompanyInfos(Page<CompanyRequestDto> page, @RequestBody CompanyRequestDto companyRequestDto){

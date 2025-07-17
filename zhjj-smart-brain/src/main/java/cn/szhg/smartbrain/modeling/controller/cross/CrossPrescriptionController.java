@@ -2,7 +2,7 @@ package cn.szhg.smartbrain.modeling.controller.cross;
 
 
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
-import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
+
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
@@ -12,11 +12,12 @@ import cn.szhg.smartbrain.modeling.service.CrossPrescriptionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+
 
 
 /**
@@ -24,15 +25,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class CrossPrescriptionController {
 
-    @Autowired
-    private CrossPrescriptionService crossPrescriptionService;
+
+    private final CrossPrescriptionService crossPrescriptionService;
 
 
     /**
      * 电商查验时效列表页
-     * @return
+     * @return 电商查验时效分析模型回参
      */
     @PostMapping ("/queryCrossPrescription")
     public ResponseEntity<Page<CrossPrescriptionVo>> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, @Validated @RequestBody CrossPrescriptionRequestDto CrossPrescriptionRequestDto) {
@@ -42,7 +44,7 @@ public class CrossPrescriptionController {
 
     /**
      * 电商查验时效顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getCrossPrescriptionTop")
     public ResponseEntity<DataTopVo> getCrossPrescriptionTop() {
@@ -51,7 +53,7 @@ public class CrossPrescriptionController {
 
     /**
      * 电商查验时效详情页
-     * @return
+     * @return 跨境电商查验时效详情回参
      */
     @PostMapping ("/queryCrossPrescriptionDetail")
     public ResponseEntity<CrossPrescriptionDetailResponse> queryCrossPrescriptionDetail(@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
@@ -60,7 +62,7 @@ public class CrossPrescriptionController {
 
     /**
      * 电商查验时效列表详情页
-     * @return
+     * @return 跨境电商查验时效详情回参
      */
     @PostMapping ("/PageCrossPrescriptionDetail")
     public ResponseEntity<Page<CrossPrescriptionDetailResponseVo>> pageCrossPrescriptionDetail(Page<CrossDetailRequestDto> page,@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
@@ -69,7 +71,7 @@ public class CrossPrescriptionController {
 
     /**
      * 电商商品详情页
-     * @return
+     * @return 跨境电商查验时效详情回参
      */
     @PostMapping ("/PageCrossGoodsDetail")
     public ResponseEntity<Page<CrossGoodsDetailResponseVo>> pageCrossGoodsDetail(Page<CrossDetailRequestDto> page, @RequestBody CrossDetailRequestDto crossDetailRequestDto) {

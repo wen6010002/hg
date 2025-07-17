@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.vo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
  * @since 2025-05-26 14:38
  */
 @Data
-public class MenuVO {
+public class MenuVO implements Serializable {
 
     /**
      * 菜单id

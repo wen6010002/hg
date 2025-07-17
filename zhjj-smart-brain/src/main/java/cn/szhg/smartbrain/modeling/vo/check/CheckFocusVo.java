@@ -5,9 +5,11 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 查验集中模型回参
+ */
 @Data
 public class CheckFocusVo extends ModelHomeVo {
 

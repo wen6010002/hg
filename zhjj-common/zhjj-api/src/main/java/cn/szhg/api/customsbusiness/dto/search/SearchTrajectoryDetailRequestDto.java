@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+/**
+ * 旅客轨迹入参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

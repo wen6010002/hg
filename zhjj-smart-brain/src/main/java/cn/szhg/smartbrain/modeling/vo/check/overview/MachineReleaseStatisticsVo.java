@@ -3,11 +3,14 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
+
+import java.io.Serializable;
+
 /**
  * 机检连续直放查验审批信息统计
  * */
 @Data
-public class MachineReleaseStatisticsVo {
+public class MachineReleaseStatisticsVo implements Serializable {
 
     /** 审批科长 */
     private String chief;

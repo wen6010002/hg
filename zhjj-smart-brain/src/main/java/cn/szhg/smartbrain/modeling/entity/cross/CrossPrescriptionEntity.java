@@ -6,9 +6,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 电商查验时效分析模型实体
+ */
 @Data
 @TableName("e_prescription_clue")
 public class CrossPrescriptionEntity extends BaseEntity {

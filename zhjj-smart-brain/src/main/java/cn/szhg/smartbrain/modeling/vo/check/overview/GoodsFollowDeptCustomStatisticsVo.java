@@ -3,11 +3,13 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 连续跟科模型
  */
 @Data
-public class GoodsFollowDeptCustomStatisticsVo{
+public class GoodsFollowDeptCustomStatisticsVo implements Serializable {
 
     /** 关区 */
     private String customsCode;

@@ -1,18 +1,19 @@
 package cn.szhg.smartbrain.modeling.vo.travel.detail;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
+
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
+
 
 /**
  * 小车道跟科模型详细回参
  */
 @Data
-public class TravelDrivewayDetailVo {
+public class TravelDrivewayDetailVo implements Serializable {
 
 
     /** 进出境标志 */

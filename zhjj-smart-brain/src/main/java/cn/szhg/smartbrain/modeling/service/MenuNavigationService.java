@@ -8,14 +8,14 @@ import java.util.List;
 
 public interface MenuNavigationService {
     /**
-     *
-     * @return
+     * 菜单导航
+     * @return Description
      */
     List<MenuVO> getSysMenus();
 
     /**
-     *
-     * @return
+     *关区代码字典
+     * @return 关区信息
      */
     List<CustomsCodeVo> getCustoms();
 }

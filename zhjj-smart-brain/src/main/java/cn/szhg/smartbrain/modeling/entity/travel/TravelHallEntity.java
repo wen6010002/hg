@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 旅检大厅模型实体
+ */
 @Data
 @TableName("boatman_clue")
 public class TravelHallEntity extends BaseEntity {

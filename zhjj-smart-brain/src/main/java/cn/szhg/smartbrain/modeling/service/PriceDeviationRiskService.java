@@ -11,27 +11,27 @@ import java.time.LocalDateTime;
 
 public interface PriceDeviationRiskService {
     /**
-     *
-     * @param page
-     * @param PriceDeviationRiskRequestDto
-     * @return
+     * 价格偏离风险列表页
+     * @param page 分页参数
+     * @param PriceDeviationRiskRequestDto 价格偏离风险模型入参
+     * @return 价格偏离风险模型出参
      */
     Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto);
 
     /**
-     *
-     * @return
+     * 价格偏离风险顶部数量统计
+     * @return 模型顶部数量统计
      */
     DataTopVo getPriceDeviationRiskTop();
 
     /**
-     *
-     * @param modelCode
-     * @param problemId
-     * @param operateReason
-     * @param handleTime
-     * @param handlePerson
-     * @return
+     *获取价格偏离风险模型的具体实体，添加到总记录表中
+     * @param modelCode 模型代码
+     * @param problemId 问题ID
+     * @param operateReason 操作原因
+     * @param handleTime 处理时间
+     * @param handlePerson 处理人
+     * @return 模型实体
      */
     AllCluesEntity createPriceDeviaEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
 }

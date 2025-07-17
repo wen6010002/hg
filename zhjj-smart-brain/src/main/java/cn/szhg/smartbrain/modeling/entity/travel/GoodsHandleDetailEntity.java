@@ -1,21 +1,22 @@
 package cn.szhg.smartbrain.modeling.entity.travel;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
+
 
 /**
  * 物品处置模型实体
  */
 @Data
 @TableName("travel_goods_disposal_details")
-public class GoodsHandleDetailEntity {
+public class GoodsHandleDetailEntity implements Serializable {
 
     /** 主键*/
     @TableId(type = IdType.ASSIGN_ID)

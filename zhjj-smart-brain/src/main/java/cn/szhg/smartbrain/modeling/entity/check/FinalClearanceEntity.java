@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 报告未出结关放行模型实体
+ */
 @Data
 @TableName("laboratory_report_advance_release_clue")
 public class FinalClearanceEntity extends BaseEntity {

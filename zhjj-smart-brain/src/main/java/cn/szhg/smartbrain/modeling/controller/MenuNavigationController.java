@@ -8,7 +8,7 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.service.MenuNavigationService;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
 import cn.szhg.smartbrain.modeling.vo.MenuVO;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,13 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RequestMapping("SysMenu")
 @RestController
+@RequiredArgsConstructor
 public class MenuNavigationController {
-    @Autowired
-    private MenuNavigationService menuNavigationService;
+
+    private final MenuNavigationService menuNavigationService;
 
     /**
      * 菜单导航
-     * @return
+     * @return Description
      */
     @GetMapping("/getSysMenus")
     @SaCheckLogin
@@ -34,7 +35,7 @@ public class MenuNavigationController {
 
     /**
      * 关区代码字典
-     * @return
+     * @return 关区信息
      */
     @GetMapping("/getCustoms")
     public ResponseEntity<List<CustomsCodeVo>> getCustoms() {

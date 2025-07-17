@@ -1,9 +1,10 @@
 package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -11,7 +12,7 @@ import java.util.List;
  * */
 
 @Data
-public class CheckReassignmentVo {
+public class CheckReassignmentVo implements Serializable {
 
     /** 次数散点数据 */
     private List<CheckReassignmentListVo> detailTimes;

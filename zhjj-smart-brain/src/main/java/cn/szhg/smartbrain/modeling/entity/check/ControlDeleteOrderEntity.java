@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 解控前删单实体
+ */
 @Data
 @TableName("control_delete_orders_clue")
 public class ControlDeleteOrderEntity extends BaseEntity {

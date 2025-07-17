@@ -2,17 +2,21 @@ package cn.szhg.api.customsbusiness.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.AllArgsConstructor;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+
+/**
+ * 企业信息出参
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("company_rel")
-public class CompanyRel {
+public class CompanyRel implements Serializable {
 
     /**
      * 注册号
