@@ -182,7 +182,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<TreasureFileEntity> treasureFileEntities = this.list(wrapper);
         if (!treasureFileEntities.isEmpty()){
             // 删除自己
-            this.removeByIds(ids);
+            removeByIds(ids);
             treasureFileEntities.forEach(treasureFileEntity ->{
                 // 删除流水数据
                 transactionInfoService.deleteByFileId(treasureFileEntity.getId());
@@ -286,16 +286,16 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      * 异步提取数据*
      *
      * @param processKey processKey
-     * @param fileId
+     * @param treasureFile 文件对象
      */
     @Override
-    public RepeatDto asyncGovernData(String processKey, String fileId) {
+    public RepeatDto asyncGovernData(String processKey, TreasureFileEntity treasureFile) {
+        String fileId = treasureFile.getId();
          // 获取数据
-        TreasureTransactionDto treasureTransactionDto = getDataList(processKey, fileId);
+        TreasureTransactionDto treasureTransactionDto = getDataList(processKey, treasureFile);
          // 获取文件对象
-         TreasureFileEntity file = getById(fileId);
-         if (!ObjectUtil.equals(file.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
-                 &&!ObjectUtil.equals(file.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
+         if (!ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
+                 &&!ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
              caffeineUtils.put(fileId+CaffeineConstants.FILE_STATUS, 60);
          }
          if (ObjectUtil.isNotNull(treasureTransactionDto)){
@@ -310,11 +310,12 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     /**
      * 同表数据重复判断
      * @param processKey 唯一键
-     * @param fileId 文件id
+     * @param treasureFile 文件id
      */
     @SneakyThrows
     @SuppressWarnings("unchecked")
-    private TreasureTransactionDto getDataList(String processKey, String fileId){
+    private TreasureTransactionDto getDataList(String processKey, TreasureFileEntity treasureFile){
+        String fileId = treasureFile.getId();
         LocalDateTime localDateTime = FilePathUtil.getUniqueLocalDateTime();
         // 计时器
         TimeInterval timer = DateUtil.timer();
@@ -328,7 +329,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         Map<String, List<Integer>> reflectMap;
         //1.将表头的中文信息转化为 数据库中的字段信息 excelHeadMap
         try {
-            TreasureFileEntity treasureFile = baseMapper.selectById(fileId);
             if (ObjectUtil.isNotNull(treasureFile)
                     && ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
                     && ObjectUtil.notEqual(treasureFile.getTransformStatus(), TreasureFileTransformStatusEnum.FILE_TRANSITION_FAILED.getCode())
@@ -385,7 +385,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                             //                                获取该文件所属专案id
                             String caseId = treasureFile.getCaseId();
                             treasureTransactionDto.setCaseId(caseId);
-                            treasureTransactionDto.setFileId(treasureFile.getId());
+                            treasureTransactionDto.setFileId(fileId);
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
 
@@ -454,109 +454,108 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     @Override
-    public void extractData(String fileId)  {
+    public void extractData(TreasureFileEntity treasureFile)  {
 
-            Map<String, Integer> excelHeadMap = new HashMap<>(64);
-            // 1.读取表头数据
-            // 获取文件对象
-            TreasureFileEntity treasureFile = getById(fileId);
-                // 只有未处理的文件数据才可以提取
-                if (
-                        ObjectUtil.isNotNull(treasureFile)
-                        && ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
-                        && StrUtil.isNotBlank(treasureFile.getFilePath())
-                ) {
-                    // 获取文件输入流  InputStream 是单项流（只能使用一次）
-                    try(InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath()))
-                     {
-                        // 获取要提取表格的表头信息
-                        excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
-                        if (ObjectUtil.isNotNull(excelHeadMap)){
-                            caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap);
-                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.FIFTEEN);
-                        }
-                    } catch (Exception e) {
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS,ProgressConstants.HUNDRED);
-                        treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-                        treasureFile.setRemarks("提取失败1");
-                        baseMapper.updateById(treasureFile);
-                        e.printStackTrace();
+        Map<String, Integer> excelHeadMap = new HashMap<>(64);
+        String fileId = treasureFile.getId();
+        // 1.读取表头数据
+            // 只有未处理的文件数据才可以提取
+            if (
+                    ObjectUtil.isNotNull(treasureFile)
+                    && ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
+                    && StrUtil.isNotBlank(treasureFile.getFilePath())
+            ) {
+                // 获取文件输入流  InputStream 是单项流（只能使用一次）
+                try(InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath()))
+                 {
+                    // 获取要提取表格的表头信息
+                    excelHeadMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
+                    if (ObjectUtil.isNotNull(excelHeadMap)){
+                        caffeineUtils.put(CaffeineConstants.TABLE_HEAD + fileId , excelHeadMap);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.FIFTEEN);
                     }
+                } catch (Exception e) {
+                    caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS,ProgressConstants.HUNDRED);
+                    treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
+                    treasureFile.setRemarks("提取失败1");
+                    baseMapper.updateById(treasureFile);
+                    e.printStackTrace();
                 }
+            }
 
 
-                // 2.获取所有的转换规则 todo需要提取
-                List<TreasureRuleTransformEntity> transformList = treasureRuleTransformService.list(Wrappers.<TreasureRuleTransformEntity>lambdaQuery()
-                        .eq(TreasureRuleTransformEntity::getDelFlag, CommonConstants.FLAG_NO)
-                        .orderByAsc(TreasureRuleTransformEntity::getSort)
-                );
-                // 获取transformList中的ruleDict
-                List<Map<String,String>> ruleDictionaries = transformList.stream().map(TreasureRuleTransformEntity::getRuleDict).toList();
+            // 2.获取所有的转换规则 todo需要提取
+            List<TreasureRuleTransformEntity> transformList = treasureRuleTransformService.list(Wrappers.<TreasureRuleTransformEntity>lambdaQuery()
+                    .eq(TreasureRuleTransformEntity::getDelFlag, CommonConstants.FLAG_NO)
+                    .orderByAsc(TreasureRuleTransformEntity::getSort)
+            );
+            // 获取transformList中的ruleDict
+            List<Map<String,String>> ruleDictionaries = transformList.stream().map(TreasureRuleTransformEntity::getRuleDict).toList();
 
-                // 转换规则匹配
-                if (CollUtil.isNotEmpty(excelHeadMap)){
-                    boolean isMate=true;
-                    String transformId = "";
-                    for (TreasureRuleTransformEntity treasureTransform : transformList) {
-                        // 主要规则匹配
-                        Map<String, String> ruleDict = treasureTransform.getRuleDict();
-                        isMate = true;
-                        if (CollUtil.isNotEmpty(ruleDict)) {
-                            // 校验是否完全匹配
-                            for (String dictKey : ruleDict.keySet()) {
-                                String dictValue = ruleDict.get(dictKey);
-                                String[] dictList = dictValue.split(TreasureTransformRuleConstants.REMARK_SEPARATOR_RE_STR);
-                                //只有当表头中包含了规则中的全部字段才算转换成功
-                                for (String dictTmp : dictList) {
-                                    if (StrUtil.isNotBlank(dictTmp) && !excelHeadMap.containsKey(dictTmp)) {
-                                        isMate = false;
-                                        break;
-                                    }
-                                }
-                                if (!isMate) {
+            // 转换规则匹配
+            if (CollUtil.isNotEmpty(excelHeadMap)){
+                boolean isMate=true;
+                String transformId = "";
+                for (TreasureRuleTransformEntity treasureTransform : transformList) {
+                    // 主要规则匹配
+                    Map<String, String> ruleDict = treasureTransform.getRuleDict();
+                    isMate = true;
+                    if (CollUtil.isNotEmpty(ruleDict)) {
+                        // 校验是否完全匹配
+                        for (String dictKey : ruleDict.keySet()) {
+                            String dictValue = ruleDict.get(dictKey);
+                            String[] dictList = dictValue.split(TreasureTransformRuleConstants.REMARK_SEPARATOR_RE_STR);
+                            //只有当表头中包含了规则中的全部字段才算转换成功
+                            for (String dictTmp : dictList) {
+                                if (StrUtil.isNotBlank(dictTmp) && !excelHeadMap.containsKey(dictTmp)) {
+                                    isMate = false;
                                     break;
                                 }
                             }
-                            // 完全匹配 记录规则id
-                            if (isMate) {
-                                transformId = treasureTransform.getId();
+                            if (!isMate) {
                                 break;
                             }
                         }
-                    }
-                    if (isMate) {
-                        // 如果有匹配的规则 更新文件状态
-                        treasureFile.setTransformId(transformId);
-                        treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode());
-                        treasureFile.setRemarks("提取中");
-                        updateById(treasureFile);
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 30);
-                    } else {
-                        // 固定规则不匹配
-                        boolean success;
-                        try {
-                            //success表示找到了匹配规则
-                            success = filterManager.executeFilters(treasureFile);
-                        } catch (Exception e) {
-                            success=true;
-                            e.printStackTrace();
-                        }
-                        if (success) {
-                            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
-                            treasureFile.setRemarks("表头匹配失败，请检查该文件是否正确！");
-                            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-                            updateById(treasureFile);
-                        } else{
-                                treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
-                                treasureFile.setRemarks("提取成功");
+                        // 完全匹配 记录规则id
+                        if (isMate) {
+                            transformId = treasureTransform.getId();
+                            break;
                         }
                     }
-                } else {
-                    treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
-                    treasureFile.setRemarks("未获取到表头,请检查该文件是否正确！");
-                    caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
-                    updateById(treasureFile);
                 }
+                if (isMate) {
+                    // 如果有匹配的规则 更新文件状态
+                    treasureFile.setTransformId(transformId);
+                    treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode());
+                    treasureFile.setRemarks("提取中");
+                    updateById(treasureFile);
+                    caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, 30);
+                } else {
+                    // 固定规则不匹配
+                    boolean success;
+                    try {
+                        //success表示找到了匹配规则
+                        success = filterManager.executeFilters(treasureFile);
+                    } catch (Exception e) {
+                        success=true;
+                        e.printStackTrace();
+                    }
+                    if (success) {
+                        treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
+                        treasureFile.setRemarks("表头匹配失败，请检查该文件是否正确！");
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                        updateById(treasureFile);
+                    } else{
+                            treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode());
+                            treasureFile.setRemarks("提取成功");
+                    }
+                }
+            } else {
+                treasureFile.setStatus(TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode());
+                treasureFile.setRemarks("未获取到表头,请检查该文件是否正确！");
+                caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
+                updateById(treasureFile);
+            }
 
         //开启自动匹配模式
         if (ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())){
@@ -849,29 +848,32 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         fileList.forEach(treasureFile-> this.restoreFile(treasureFile.getCaseId(),treasureFile.getUrl()) );
         // 2.文件数据入库
         //批量获取fileList的id
-        List<String> ids = fileList.stream().map(TreasureFileEntity::getId).toList();
-        if (CollectionUtil.isEmpty(ids)) {
-            return null;
-        }
+//        List<String> ids = fileList.stream().map(TreasureFileEntity::getId).toList();
+//        if (CollectionUtil.isEmpty(ids)) {
+//            return null;
+//        }
+
+
 
         String uuid = IdUtil.simpleUUID();
         // 一个文件开启一个 线程进行 处理
         List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
-        for (String fileId : ids) {
+
+        for (TreasureFileEntity treasureFileEntity : fileList) {
+            String fileId = treasureFileEntity.getId();
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                         // todo 提取成固定方法（TreasureFileEntity）
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
-                        this.extractData(fileId);
+                        this.extractData(treasureFileEntity);
                     }, executor)
                     .thenApplyAsync(res -> {
                         // 补 全数据（异步）
-                        return this.asyncGovernData(uuid, fileId);
+                        return this.asyncGovernData(uuid, treasureFileEntity);
                     }, executor)
                     .thenCompose(repeatListener::handleEvent)
                     .exceptionally(ex -> {
                         ex.printStackTrace();
                         System.out.println(Thread.currentThread().getName());
-                        System.out.println("???????????????????????????????????????????????????");
                         System.out.println(ex.getMessage());
                         log.error("文件处理异常，fileId: {}", fileId, ex);
                         // 修改文件状态为提取失败
@@ -885,6 +887,35 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     });
             completableFutures.add(future);
         }
+//
+//        for (String fileId : ids) {
+//            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+//                        // todo 提取成固定方法（TreasureFileEntity）
+//                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.TEN);
+//                        this.extractData(fileId);
+//                    }, executor)
+//                    .thenApplyAsync(res -> {
+//                        // 补 全数据（异步）
+//                        return this.asyncGovernData(uuid, fileId);
+//                    }, executor)
+//                    .thenCompose(repeatListener::handleEvent)
+//                    .exceptionally(ex -> {
+//                        ex.printStackTrace();
+//                        System.out.println(Thread.currentThread().getName());
+//                        System.out.println("???????????????????????????????????????????????????");
+//                        System.out.println(ex.getMessage());
+//                        log.error("文件处理异常，fileId: {}", fileId, ex);
+//                        // 修改文件状态为提取失败
+//                        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
+//                                .in(TreasureFileEntity::getId, fileId)
+//                                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+//                                .set(TreasureFileEntity::getRemarks, "提取失败3");
+//                        this.update(updateWrapper);
+//                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
+//                        return null;
+//                    });
+//            completableFutures.add(future);
+//        }
         // 等待所有任务完成并执行后续处理
         CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
                 .thenRunAsync(()->repeatListener.duplicateWithSql2(caseId))

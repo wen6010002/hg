@@ -148,7 +148,7 @@ public class TreasureFileController {
 
 
     /**
-     * 获取数据重复文件 todo 大文件不显示
+     * 获取数据重复文件
      */
     @Operation(summary = "获取数据重复文件")
     @GetMapping("/getRepeat")
@@ -233,7 +233,7 @@ public class TreasureFileController {
 
     private List<DuplicateDto> getDuplicateDtosFromCache(String caseId) {
 
-// 注入 ObjectMapper 或者 new 一个
+    // 注入 ObjectMapper 或者 new 一个
         ObjectMapper objectMapper = new ObjectMapper();
 
         List<DuplicateDto> duplicateDtos = objectMapper.convertValue(
@@ -276,8 +276,6 @@ public class TreasureFileController {
     }
 
     private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
-        System.out.println("treasureTransaction");
-        System.out.println(treasureTransaction);
         duplicateDtos.parallelStream().forEach(dto -> {
             if (dto.getTransactionEntities() != null) {
                 List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
@@ -371,7 +369,7 @@ public class TreasureFileController {
     //
 
     /**
-     * 匹配度 todo
+     * 匹配度
      */
     @Operation(summary = "查询匹配度")
     @GetMapping("/match/{fileId}")

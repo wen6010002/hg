@@ -61,7 +61,7 @@ public interface CommonTransactionService {
      * @param vo  需要查询的人和caseId
      * @return 与此人的交易关系
      */
-    List<CommonTraderObject> graphMore(TransactionJointVO vo);
+    List<List<String>> graphMore(TransactionJointVO vo);
 
 
     /**

@@ -301,16 +301,45 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
 
     @Override
-    public List<CommonTraderObject> graphMore(TransactionJointVO vo) {
-        if (ObjectUtil.isNull(vo)||StrUtil.isBlank(vo.getName())) {
-            return Collections.emptyList(); // 建议返回空列表而不是 null
+    public List<List<String>> graphMore(TransactionJointVO vo) {
+        if (ObjectUtil.isNull(vo) || StrUtil.isBlank(vo.getName())) {
+            return Collections.emptyList();
         }
-        //1.获取缓存中的数据
+
+        // 获取数据
         List<CommonTraderObject> allList = getCommonTraderObjects(vo);
-        //2.赛选数据name或name2为传进来的name（找一层相关的节点，直到找到一个本方为止）
-        return allList.parallelStream().filter(
-                commonTraderObject -> vo.getName().equals(commonTraderObject.getName()) || vo.getName().equals(commonTraderObject.getName2())
-        ).toList();
+
+        // 获取所有“本方”名称，转为 Set 提升查询效率
+        Set<String> myNames = new HashSet<>(transactionInfoService.queryAllBenNames(vo.getCaseId()));
+
+        // 筛选满足条件的数据
+        return allList.parallelStream()
+                .filter(obj -> vo.getName().equals(obj.getName())
+                        || vo.getName().equals(obj.getName2())
+                        || vo.getName().equals(obj.getTradingCounterpartyName()))
+                .map(obj -> buildNameList(obj, myNames))
+                .filter(list -> !list.isEmpty()) // 可选：过滤掉空列表（如果允许空列表可省略）
+                .collect(Collectors.toList());
+    }
+
+    // 提取为独立方法，便于复用和测试
+    private List<String> buildNameList(CommonTraderObject obj, Set<String> myNames) {
+        List<String> innerList = new ArrayList<>();
+
+        innerList.add(obj.getName() + "（本）");
+        String counterparty = obj.getTradingCounterpartyName();
+        if (StrUtil.isNotBlank(counterparty)) {
+            if (myNames.contains(counterparty)) {
+                innerList.add(counterparty + "（本）");
+            } else {
+                innerList.add(counterparty + "（共）");
+            }
+        }
+        innerList.add(obj.getName2() + "（本）");
+
+
+
+        return innerList;
     }
 
 
