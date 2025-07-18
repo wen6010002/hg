@@ -22,10 +22,10 @@ public interface UserAuthorizeService extends IService<UserAuthorizeEntity> {
      */
     UserAuthorizeEntity getByTypeAndId(AuthTypeEnum type, String openId);
 
-
-    /**
-     * 根据平台类型和UserId查询用户授权信息
-     */
-    UserAuthorizeEntity getByTypeAndUserId(AuthTypeEnum type, String userId);
+//
+//    /**
+//     * 根据平台类型和UserId查询用户授权信息
+//     */
+//    UserAuthorizeEntity getByTypeAndUserId(AuthTypeEnum type, String userId);
 
 }

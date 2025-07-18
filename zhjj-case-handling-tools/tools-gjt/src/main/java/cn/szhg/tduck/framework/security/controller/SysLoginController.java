@@ -98,7 +98,6 @@ public class SysLoginController {
     @Operation(summary = "获取用户信息")
     @GetMapping("/getInfo")
     public Result<?> getInfo(HttpServletRequest request) {
-        System.out.println("-------------------------------");
         LoginUserEntity loginUser = tokenService.getLoginUser(request);
         SysUserVO user = loginUser.getUser();
         // 角色集合

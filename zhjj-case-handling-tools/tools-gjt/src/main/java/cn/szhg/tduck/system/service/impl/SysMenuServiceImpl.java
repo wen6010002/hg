@@ -42,34 +42,24 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     private final SysRoleMapper roleMapper;
     private final SysRoleMenuMapper roleMenuMapper;
 
-    /**
-     * 根据用户查询系统菜单列表(系统管理显示菜单)
-     *
-     * @param userId 用户ID
-     * @return 菜单列表
-     */
-    @Override
-    public List<SysMenuEntity> getMenuList(String userId) {
-        return getMenuList(new SysMenuEntity(), userId);
-    }
-
-    /**
-     * 查询系统菜单列表(系统管理显示菜单)
-     *
-     * @param menu 菜单信息
-     * @return 菜单列表
-     */
-    @Override
-    public List<SysMenuEntity> getMenuList(SysMenuEntity menu, String userId) {
-        List<SysMenuEntity> menuList;
-        // 管理员显示所有菜单信息
-        if (SysUserEntity.isAdmin(userId)) {
-            menuList = menuMapper.selectMenuList(menu);
-        } else {
-            menuList = menuMapper.selectMenuListByUserId(menu, userId);
-        }
-        return menuList;
-    }
+//
+//    /**
+//     * 查询系统菜单列表(系统管理显示菜单)
+//     *
+//     * @param menu 菜单信息
+//     * @return 菜单列表
+//     */
+//    @Override
+//    public List<SysMenuEntity> getMenuList(SysMenuEntity menu, String userId) {
+//        List<SysMenuEntity> menuList;
+//        // 管理员显示所有菜单信息
+//        if (SysUserEntity.isAdmin(userId)) {
+//            menuList = menuMapper.selectMenuList(menu);
+//        } else {
+//            menuList = menuMapper.selectMenuListByUserId(menu, userId);
+//        }
+//        return menuList;
+//    }
 
     /**
      * 根据用户ID查询菜单(路由显示菜单)
@@ -88,16 +78,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return buildRouterMenuList(menus, CommonConstants.MENU_ROOT_ID);
     }
 
-    /**
-     * 获取菜单树信息 (没有使用过)
-     *
-     * @return 选中菜单列表
-     */
-    @Override
-    public List<SysMenuEntity> getMenuTreeAll() {
-        List<SysMenuEntity> menus = menuMapper.selectMenuTreeAll();
-        return buildRouterMenuList(menus, CommonConstants.MENU_ROOT_ID);
-    }
+
 
     /**
      * 根据用户ID查询权限
@@ -117,57 +98,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return permsSet;
     }
 
-    /**
-     * 根据角色ID查询菜单树信息
-     *
-     * @param roleId 角色ID
-     * @return 选中菜单列表
-     */
-    @Override
-    public List<String> getMenuListByRoleId(String roleId) {
-        SysRoleEntity role = roleMapper.selectById(roleId);
-        return menuMapper.selectMenuIdListByRoleId(roleId, role.getMenuCheckStrictly());
-    }
 
-    /**
-     * 根据菜单id判断是否存在菜单子节点
-     *
-     * @param menuId 菜单ID
-     * @return 结果
-     */
-    @Override
-    public boolean hasChildByMenuId(String menuId) {
-        long result = menuMapper.selectCount(Wrappers.<SysMenuEntity>lambdaQuery().eq(SysMenuEntity::getParentId, menuId));
-        return result > 0;
-    }
-
-    /**
-     * 查询菜单使用数量
-     *
-     * @param menuId 菜单ID
-     * @return 结果
-     */
-    @Override
-    public boolean checkMenuExistRole(String menuId) {
-        long result = roleMenuMapper.selectCount(Wrappers.<SysRoleMenuEntity>lambdaQuery().eq(SysRoleMenuEntity::getMenuId, menuId));
-        return result > 0;
-    }
-
-    /**
-     * 校验有同一父节点的菜单名称是否唯一
-     *
-     * @param menu 菜单信息
-     * @return 结果
-     */
-    @Override
-    public String checkMenuNameUnique(SysMenuEntity menu) {
-        String menuId = ObjectUtil.isNull(menu.getId()) ? "-1L" : menu.getId();
-        SysMenuEntity info = menuMapper.selectOne(Wrappers.<SysMenuEntity>lambdaQuery().eq(SysMenuEntity::getMenuName, menu.getMenuName()).eq(SysMenuEntity::getParentId, menu.getParentId()).last(CommonConstants.SQL_LIMIT_ONE));
-        if (ObjectUtil.isNotNull(info) && ObjectUtil.notEqual(info.getId(), menuId)) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
-    }
 
     /**
      * 构建前端路由所需要的菜单
@@ -217,17 +148,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return routers;
     }
 
-    /**
-     * 构建前端所需要下拉树结构
-     *
-     * @param menus 菜单列表
-     * @return 下拉树结构列表
-     */
-    @Override
-    public List<TreeSelectVO> buildMenuTreeSelect(List<SysMenuEntity> menus) {
-        List<TreeSelectVO> treeSelectVOList = menus.stream().map(TreeSelectVO::new).collect(Collectors.toList());
-        return TreeUtils.buildTreeSelect(treeSelectVOList);
-    }
+
 
     /**
      * 获取路由名称

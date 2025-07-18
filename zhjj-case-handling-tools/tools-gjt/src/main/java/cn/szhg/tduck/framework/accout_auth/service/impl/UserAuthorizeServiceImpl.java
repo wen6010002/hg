@@ -25,10 +25,10 @@ public class UserAuthorizeServiceImpl extends ServiceImpl<UserAuthorizeMapper, U
                 .eq(UserAuthorizeEntity::getType, type));
     }
 
-    @Override
-    public UserAuthorizeEntity getByTypeAndUserId(AuthTypeEnum type, String userId) {
-        return this.getOne(Wrappers.<UserAuthorizeEntity>lambdaQuery()
-                .eq(UserAuthorizeEntity::getUserId, userId)
-                .eq(UserAuthorizeEntity::getType, type));
-    }
+//    @Override
+//    public UserAuthorizeEntity getByTypeAndUserId(AuthTypeEnum type, String userId) {
+//        return this.getOne(Wrappers.<UserAuthorizeEntity>lambdaQuery()
+//                .eq(UserAuthorizeEntity::getUserId, userId)
+//                .eq(UserAuthorizeEntity::getType, type));
+//    }
 }

@@ -37,6 +37,7 @@ public class UserAuthorizeController {
 
 
     private final UserAuthorizeService userAuthorizeService;
+
     private final UserAuthorizeExtraService userAuthorizeExtraService;
 
     /**

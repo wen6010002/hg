@@ -66,31 +66,31 @@ public class TreeSelectVO implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<TreeSelectVO> children;
 
-    public TreeSelectVO(SysDeptEntity dept) {
-        this.id = dept.getId();
-        this.parentId = dept.getParentId();
-        this.label = dept.getName();
-        this.sort = dept.getSort();
-        this.type = "dept";
-        this.children = dept.getChildren().stream().map(TreeSelectVO::new).collect(Collectors.toList());
-    }
+//    public TreeSelectVO(SysDeptEntity dept) {
+//        this.id = dept.getId();
+//        this.parentId = dept.getParentId();
+//        this.label = dept.getName();
+//        this.sort = dept.getSort();
+//        this.type = "dept";
+//        this.children = dept.getChildren().stream().map(TreeSelectVO::new).collect(Collectors.toList());
+//    }
 
-    public TreeSelectVO(SysMenuEntity menu) {
-        this.id = menu.getId();
-        this.parentId = menu.getParentId();
-        this.label = menu.getMenuName();
-        this.sort = menu.getSort();
-        this.type = "menu";
-        this.children = menu.getChildren().stream().map(TreeSelectVO::new).collect(Collectors.toList());
-    }
-
-    public TreeSelectVO(SysUserEntity user) {
-        this.id = user.getId();
-        this.parentId = user.getDeptId();
-        this.label = user.getStandardName();
-        this.sort = user.getSort();
-        this.type = "user";
-        this.children = null;
-    }
+//    public TreeSelectVO(SysMenuEntity menu) {
+//        this.id = menu.getId();
+//        this.parentId = menu.getParentId();
+//        this.label = menu.getMenuName();
+//        this.sort = menu.getSort();
+//        this.type = "menu";
+//        this.children = menu.getChildren().stream().map(TreeSelectVO::new).collect(Collectors.toList());
+//    }
+//
+//    public TreeSelectVO(SysUserEntity user) {
+//        this.id = user.getId();
+//        this.parentId = user.getDeptId();
+//        this.label = user.getStandardName();
+//        this.sort = user.getSort();
+//        this.type = "user";
+//        this.children = null;
+//    }
 
 }
