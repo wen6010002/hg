@@ -67,6 +67,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     private final ProhibitedRestrictedGoodsService prohibitedRestrictedGoodsService;
     private final LaboratoryDetectionService laboratoryDetectionService;
     private final ExportControlCheckService exportControlCheckService;
+    private final LicenceSupervisionService licenceSupervisionService;
     private final CheckFacadeService checkFacadeService;
     @Override
     public List<OperateRecordVo> getHistoryResult(OperateRecordRequestDto operateRecordRequestDto) {
@@ -335,6 +336,8 @@ public class ModelPublicServiceImpl implements ModelPublicService {
                         laboratoryDetectionService.createLabDeteEntity(modelCode, problemId, operateReason, handleTime, handlePerson);
                 case "ExportControlCheck" ->
                         exportControlCheckService.createExportCheckEntity(modelCode, problemId, operateReason, handleTime, handlePerson);
+                case "LicenceSupervision" ->
+                        licenceSupervisionService.createLicenceSupervisionEntity(modelCode, problemId, operateReason, handleTime, handlePerson);
                 default -> {
                     log.error("未知的模型代码：{}", modelCode);
                     throw new RuntimeException("未知的模型代码：" + modelCode);
