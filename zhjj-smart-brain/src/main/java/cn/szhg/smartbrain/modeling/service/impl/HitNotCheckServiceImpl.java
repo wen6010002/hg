@@ -11,13 +11,9 @@ import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.HitNotCheckEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
-import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper;
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
@@ -42,11 +38,12 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
     private final HitNotCheckMapper hitNotCheckMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, HitNotCheckRequestDto hitNotCheckRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(hitNotCheckRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(hitNotCheckRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return hitNotCheckMapper.queryHitNotCheckOther(page,hitNotCheckRequestDto,activeList);
         }else {

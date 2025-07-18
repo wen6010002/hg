@@ -4,9 +4,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsShiftRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.GoodsShiftEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsShiftMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsShiftService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsShiftVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -26,11 +26,12 @@ import java.util.List;
 public class GoodsShiftServiceImpl implements GoodsShiftService {
 
     private final GoodsShiftMapper goodsShiftMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<GoodsShiftVo> queryGoodsShift(Page<GoodsShiftRequestDto> page, GoodsShiftRequestDto goodsShiftRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(goodsShiftRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsShiftRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return goodsShiftMapper.queryGoodsShiftOther(page,goodsShiftRequestDto,activeList);
         }else {

@@ -7,8 +7,8 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.SamplingInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.SamplingInspectionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.SamplingInspectionMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.SamplingInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.SamplingInspectionVo;
@@ -28,12 +28,13 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
 
     private final SamplingInspectionMapper samplingInspectionMapper;
     private final AnimalPlantFacadeService animalPlantFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<SamplingInspectionVo> querySamplingInspection(Page<SamplingInspectionRequestDto> page, SamplingInspectionRequestDto samplingInspectionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(samplingInspectionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(samplingInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return samplingInspectionMapper.querySamplingInspectionOther(page,samplingInspectionRequestDto,activeList);
         }else {

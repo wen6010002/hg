@@ -11,10 +11,10 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.DrivewayFocusEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
@@ -43,12 +43,13 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     private final DrivewayFocusMapper drivewayFocusMapper;
     private final TravelFacadeService travelFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto drivewayFocusRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(drivewayFocusRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(drivewayFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return drivewayFocusMapper.selectDrivewayFocusOther(page,drivewayFocusRequestDto,activeList);
         }else {

@@ -9,13 +9,9 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConcentrationInspectionEntity;
-import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConcentrationInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.ConcentrationInspectionService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
@@ -40,12 +36,12 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
 
     private final ConcentrationInspectionMapper concentrationInspectionMapper;
     private final AnimalPlantFacadeService animalPlantFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
 
     @Override
     public Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto concentrationInspectionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(concentrationInspectionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(concentrationInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return concentrationInspectionMapper.queryConcentrationInspectionOther(page,concentrationInspectionRequestDto,activeList);
         }else {

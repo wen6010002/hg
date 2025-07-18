@@ -5,8 +5,8 @@ import cn.szhg.smartbrain.modeling.dto.nonlaw.RatingAnomalyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.RatingAnomalyEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.RatingAnomalyMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.RatingAnomalyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.RatingAnomalyVo;
@@ -25,11 +25,12 @@ import java.util.List;
 public class RatingAnomalyServiceImpl implements RatingAnomalyService {
 
     private final RatingAnomalyMapper ratingAnomalyMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, RatingAnomalyRequestDto ratingAnomalyRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(ratingAnomalyRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(ratingAnomalyRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return ratingAnomalyMapper.queryRatingAnomalyOther(page,ratingAnomalyRequestDto,activeList);
         }else {

@@ -8,9 +8,9 @@ import cn.szhg.smartbrain.modeling.dto.check.CheckRecordAbnormalRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckRecordAbnormalEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckRecordAbnormalMapper;
 import cn.szhg.smartbrain.modeling.service.CheckRecordAbnormalService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckRecordAbnormalVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -31,11 +31,13 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
 
     private final CheckRecordAbnormalMapper CheckRecordAbnormalMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
 
     @Override
     public Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(checkRecordAbnormalRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkRecordAbnormalRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,checkRecordAbnormalRequestDto,activeList);
         }else {

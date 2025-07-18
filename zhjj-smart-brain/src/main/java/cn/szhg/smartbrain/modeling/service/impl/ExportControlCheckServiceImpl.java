@@ -8,9 +8,9 @@ import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.ExportControlCheckEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ExportControlCheckMapper;
 import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.ExportControlCheckVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -30,12 +30,12 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     private final ExportControlCheckMapper exportControlCheckMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
 
     @Override
     public Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, ExportControlCheckRequestDto exportControlCheckRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(exportControlCheckRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(exportControlCheckRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return exportControlCheckMapper.queryExportControlCheckOther(page,exportControlCheckRequestDto,activeList);
         }else {

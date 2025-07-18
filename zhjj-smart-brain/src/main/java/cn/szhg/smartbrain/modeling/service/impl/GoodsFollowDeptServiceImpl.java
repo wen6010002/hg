@@ -9,13 +9,9 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.GoodsFollowDeptEntity;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
@@ -39,11 +35,12 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
     private final GoodsFollowDeptMapper goodsFollowDeptMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, GoodsFollowDeptRequestDto goodsFollowDeptRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(goodsFollowDeptRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsFollowDeptRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
         }else {

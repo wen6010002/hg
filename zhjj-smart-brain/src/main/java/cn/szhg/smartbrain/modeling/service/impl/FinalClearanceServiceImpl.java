@@ -8,9 +8,9 @@ import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.FinalClearanceMapper;
 import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -31,11 +31,12 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     private final FinalClearanceMapper finalClearanceMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto finalClearanceRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(finalClearanceRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(finalClearanceRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return finalClearanceMapper.queryFinalClearanceOther(page,finalClearanceRequestDto,activeList);
         }else {

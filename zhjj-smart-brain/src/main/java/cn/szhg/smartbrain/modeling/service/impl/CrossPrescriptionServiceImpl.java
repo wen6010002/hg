@@ -11,9 +11,9 @@ import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossPrescriptionEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossPrescriptionMapper;
 import cn.szhg.smartbrain.modeling.service.CrossPrescriptionService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -34,12 +34,13 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     private final CrossPrescriptionMapper crossPrescriptionMapper;
     private final CheckFacadeService checkFacadeService;
     private final CrossFacadeService crossFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto crossPrescriptionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(crossPrescriptionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(crossPrescriptionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return crossPrescriptionMapper.selectCrossPrescriptionOther(page,crossPrescriptionRequestDto,activeList);
         }else {

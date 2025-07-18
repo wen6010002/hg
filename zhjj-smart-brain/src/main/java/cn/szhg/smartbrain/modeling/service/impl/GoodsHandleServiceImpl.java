@@ -6,10 +6,10 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.GoodsCategoryMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsHandleMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsHandleService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -28,11 +28,12 @@ import java.util.List;
 public class GoodsHandleServiceImpl implements GoodsHandleService {
 
     private final GoodsHandleMapper goodsHandleMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, GoodsHandleRequestDto goodsHandleRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(goodsHandleRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsHandleRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return goodsHandleMapper.queryGoodsHandleOther(page,goodsHandleRequestDto,activeList);
         }else {

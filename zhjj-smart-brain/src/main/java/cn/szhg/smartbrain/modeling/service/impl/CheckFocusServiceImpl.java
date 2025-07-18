@@ -13,13 +13,9 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
-import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.*;
@@ -45,12 +41,14 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     private final CheckFocusMapper checkFocusMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
 
 
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(checkFocusRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList);
         } else {

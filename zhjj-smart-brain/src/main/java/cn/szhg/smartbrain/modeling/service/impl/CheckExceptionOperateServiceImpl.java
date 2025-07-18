@@ -5,9 +5,9 @@ import cn.szhg.smartbrain.modeling.dto.inspect.CheckExceptionOperateRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.inspect.CheckExceptionOperateEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckExceptionOperateMapper;
 import cn.szhg.smartbrain.modeling.service.CheckExceptionOperateService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -27,11 +27,12 @@ import java.util.List;
 public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateService {
 
     private final CheckExceptionOperateMapper checkExceptionOperateMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, CheckExceptionOperateRequestDto checkExceptionOperateRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(checkExceptionOperateRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkExceptionOperateRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,checkExceptionOperateRequestDto,activeList);
         }else {

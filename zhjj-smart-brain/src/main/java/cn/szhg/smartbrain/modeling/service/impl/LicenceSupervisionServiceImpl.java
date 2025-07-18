@@ -9,9 +9,9 @@ import cn.szhg.smartbrain.modeling.dto.politics.LicenceSupervisionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.LicenceSupervisionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.LicenceSupervisionMapper;
 import cn.szhg.smartbrain.modeling.service.LicenceSupervisionService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.LicenceSupervisionVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -31,12 +31,13 @@ public class LicenceSupervisionServiceImpl implements LicenceSupervisionService 
 
     private final LicenceSupervisionMapper LicenceSupervisionMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<LicenceSupervisionVo> queryLicenceSupervision(Page<LicenceSupervisionRequestDto> page, LicenceSupervisionRequestDto LicenceSupervisionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(LicenceSupervisionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(LicenceSupervisionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return LicenceSupervisionMapper.queryLicenceSupervisionOther(page,LicenceSupervisionRequestDto,activeList);
         }else {

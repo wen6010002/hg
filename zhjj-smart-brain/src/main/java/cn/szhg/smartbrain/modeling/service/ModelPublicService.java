@@ -148,10 +148,4 @@ public interface ModelPublicService {
      */
     List<CheckDetailResponseVo> getChangPending(CheckSplashedRequestDto checkDetailRequestDto);
 
-    /**
-     *
-     * @param activeCode 激活码
-     * @return 字符串
-     */
-    List<String> getActiveListByCode(Integer activeCode);
 }

@@ -5,8 +5,8 @@ import cn.szhg.smartbrain.modeling.dto.nonlaw.UnpackingRiskAnalysisRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.UnpackingRiskAnalysisEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.UnpackingRiskAnalysisMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.UnpackingRiskAnalysisService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.UnpackingRiskAnalysisVo;
@@ -25,12 +25,13 @@ import java.util.List;
 public class UnpackingRiskAnalysisServiceImpl implements UnpackingRiskAnalysisService {
 
     private final UnpackingRiskAnalysisMapper unpackingRiskAnalysisMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, UnpackingRiskAnalysisRequestDto unpackingRiskAnalysisRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(unpackingRiskAnalysisRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(unpackingRiskAnalysisRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return unpackingRiskAnalysisMapper.queryUnpackingRiskAnalysisOther(page,unpackingRiskAnalysisRequestDto,activeList);
         }else {

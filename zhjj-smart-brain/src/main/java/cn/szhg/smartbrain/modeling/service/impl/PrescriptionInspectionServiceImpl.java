@@ -7,8 +7,8 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.PrescriptionInspectionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PrescriptionInspectionMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo;
@@ -29,11 +29,12 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
 
     private final PrescriptionInspectionMapper prescriptionInspectionMapper;
     private final AnimalPlantFacadeService animalPlantFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto prescriptionInspectionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(prescriptionInspectionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(prescriptionInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,prescriptionInspectionRequestDto,activeList);
         }else {

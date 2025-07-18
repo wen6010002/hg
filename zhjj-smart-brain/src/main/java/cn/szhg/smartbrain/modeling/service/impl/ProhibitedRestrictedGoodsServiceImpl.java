@@ -8,8 +8,8 @@ import cn.szhg.smartbrain.modeling.dto.politics.ProhibitedRestrictedGoodsRequest
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.ProhibitedRestrictedGoodsEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ProhibitedRestrictedGoodsMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.ProhibitedRestrictedGoodsService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo;
@@ -30,12 +30,13 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
 
     private final ProhibitedRestrictedGoodsMapper prohibitedRestrictedGoodsMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, ProhibitedRestrictedGoodsRequestDto prohibitedRestrictedGoodsRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(prohibitedRestrictedGoodsRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(prohibitedRestrictedGoodsRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return prohibitedRestrictedGoodsMapper.queryProhibitedRestrictedGoodsOther(page,prohibitedRestrictedGoodsRequestDto,activeList);
         }else {

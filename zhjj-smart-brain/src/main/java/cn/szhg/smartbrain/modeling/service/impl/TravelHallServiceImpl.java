@@ -8,8 +8,8 @@ import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelHallEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelHallMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.TravelHallService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo;
@@ -30,11 +30,12 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     private final TravelHallMapper travelHallMapper;
     private final TravelFacadeService travelFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, TravelHallRequestDto travelHallRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(travelHallRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(travelHallRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return travelHallMapper.queryTravelHallOther(page,travelHallRequestDto,activeList);
         }else {

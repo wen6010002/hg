@@ -8,9 +8,9 @@ import cn.szhg.smartbrain.modeling.dto.politics.LaboratoryDetectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.LaboratoryDetectionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.LaboratoryDetectionMapper;
 import cn.szhg.smartbrain.modeling.service.LaboratoryDetectionService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -30,12 +30,13 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
 
     private final LaboratoryDetectionMapper laboratoryDetectionMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, LaboratoryDetectionRequestDto laboratoryDetectionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(laboratoryDetectionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(laboratoryDetectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,laboratoryDetectionRequestDto,activeList);
         }else {

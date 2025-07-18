@@ -13,7 +13,6 @@ import cn.szhg.smartbrain.modeling.entity.image.MachineReleaseContinuouslyEntity
 import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineReleaseContinuouslyMapper;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
@@ -41,12 +40,13 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
 
     private final MachineReleaseContinuouslyMapper machineReleaseContinuouslyMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<MachineReleaseContinuouslyVo> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, MachineReleaseContinuouslyRequestDto machineReleaseContinuouslyRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(machineReleaseContinuouslyRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(machineReleaseContinuouslyRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,machineReleaseContinuouslyRequestDto,activeList);
         }else {

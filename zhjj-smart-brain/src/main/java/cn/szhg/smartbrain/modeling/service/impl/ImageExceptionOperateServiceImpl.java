@@ -5,9 +5,9 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.ImageExceptionOperateRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.integrated.ImageExceptionOperateEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageExceptionOperateMapper;
 import cn.szhg.smartbrain.modeling.service.ImageExceptionOperateService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.ImageExceptionOperateVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -27,12 +27,13 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
 
     private final ImageExceptionOperateMapper imageExceptionOperateMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto imageExceptionOperateRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(imageExceptionOperateRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(imageExceptionOperateRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return imageExceptionOperateMapper.selectImageExceptionOperateOther(page,imageExceptionOperateRequestDto,activeList);
         }else {

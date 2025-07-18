@@ -10,13 +10,9 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestD
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConsistencyInspectionEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
-import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
-import cn.szhg.smartbrain.modeling.entity.utils.StatisticsInformationUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConsistencyInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.ConsistencyInspectionService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
@@ -43,12 +39,13 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
     private final ConsistencyInspectionMapper consistencyInspectionMapper;
     private final AnimalPlantFacadeService animalPlantFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, ConsistencyInspectionRequestDto consistencyInspectionRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(consistencyInspectionRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(consistencyInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return consistencyInspectionMapper.queryConsistencyInspectionOther(page,consistencyInspectionRequestDto,activeList);
         }else {

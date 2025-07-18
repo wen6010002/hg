@@ -8,12 +8,12 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
 import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
@@ -35,12 +35,13 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     private final CrossBorderFocusMapper crossBorderFocusMapper;
     private final CheckFacadeService checkFacadeService;
     private final CrossFacadeService crossFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto crossBorderFocusRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(crossBorderFocusRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(crossBorderFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return crossBorderFocusMapper.selectCrossBorderFocusOther(page,crossBorderFocusRequestDto,activeList);
         }else {

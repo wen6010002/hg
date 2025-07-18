@@ -1,15 +1,14 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 
-import cn.szhg.api.customsbusiness.service.TravelFacadeService;
-import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+@RequiredArgsConstructor
 
 public class UserMapUtil {
 
@@ -18,8 +17,7 @@ public class UserMapUtil {
      * @param users 用户列表
      * @ return换后的 Map
      */
-    @Autowired
-    private ImageFocusService imageFocusService;
+    private final ImageFocusService imageFocusService;
     private static final Map<String, String> USER_MAPPING = new HashMap<>();
 
     @PostConstruct

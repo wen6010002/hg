@@ -8,6 +8,7 @@ import cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface BenchmarkingRiskService {
 
@@ -35,4 +36,6 @@ public interface BenchmarkingRiskService {
      * @return 线索实体
      */
     AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson);
+
+
 }

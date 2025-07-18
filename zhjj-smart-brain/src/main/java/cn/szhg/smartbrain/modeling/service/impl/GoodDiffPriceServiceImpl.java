@@ -5,9 +5,9 @@ import cn.szhg.smartbrain.modeling.dto.tariff.GoodDiffPriceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.tariff.GoodDiffPriceEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodDiffPriceMapper;
 import cn.szhg.smartbrain.modeling.service.GoodDiffPriceService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -26,12 +26,13 @@ import java.util.List;
 public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
 
     private final GoodDiffPriceMapper goodDiffPriceMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, GoodDiffPriceRequestDto goodDiffPriceRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(goodDiffPriceRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodDiffPriceRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return goodDiffPriceMapper.queryGoodDiffPriceOther(page,goodDiffPriceRequestDto,activeList);
         }else {

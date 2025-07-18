@@ -5,8 +5,8 @@ import cn.szhg.smartbrain.modeling.dto.nonlaw.PriceDeviationRiskRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.PriceDeviationRiskEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PriceDeviationRiskMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.PriceDeviationRiskService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.PriceDeviationRiskVo;
@@ -26,11 +26,12 @@ import java.util.List;
 public class PriceDeviationRiskServiceImpl implements PriceDeviationRiskService {
 
     private final PriceDeviationRiskMapper priceDeviationRiskMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, PriceDeviationRiskRequestDto priceDeviationRiskRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(priceDeviationRiskRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(priceDeviationRiskRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return priceDeviationRiskMapper.queryPriceDeviationRiskOther(page,priceDeviationRiskRequestDto,activeList);
         }else {

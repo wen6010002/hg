@@ -8,8 +8,8 @@ import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.TerritorialTimeEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TerritorialTimeMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.TerritorialTimeService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo;
@@ -30,12 +30,13 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     private final TerritorialTimeMapper territorialTimeMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, TerritorialTimeRequestDto territorialTimeRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(territorialTimeRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(territorialTimeRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return territorialTimeMapper.queryTerritorialTimeOther(page,territorialTimeRequestDto,activeList);
         }else {

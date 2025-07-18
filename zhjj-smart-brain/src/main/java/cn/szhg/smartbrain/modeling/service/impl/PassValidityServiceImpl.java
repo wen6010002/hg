@@ -6,8 +6,8 @@ import cn.szhg.smartbrain.modeling.dto.integrated.PassValidityRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.integrated.PassValidityEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PassValidityMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.PassValidityService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.PassValidityVo;
@@ -28,11 +28,12 @@ public class PassValidityServiceImpl implements PassValidityService {
 
     private final PassValidityMapper passValidityMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto passValidityRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(passValidityRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(passValidityRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return passValidityMapper.selectPassValidityOther(page,passValidityRequestDto,activeList);
         }else {

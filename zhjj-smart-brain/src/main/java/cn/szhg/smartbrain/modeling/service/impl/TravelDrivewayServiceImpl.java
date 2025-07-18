@@ -9,9 +9,9 @@ import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelDrivewayEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
@@ -37,11 +37,12 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     private final TravelDrivewayMapper travelDrivewayMapper;
     private final TravelFacadeService travelFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, TravelDrivewayRequestDto travelDrivewayRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(travelDrivewayRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(travelDrivewayRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return travelDrivewayMapper.queryTravelDrivewayOther(page,travelDrivewayRequestDto,activeList);
         }else {

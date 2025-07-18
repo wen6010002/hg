@@ -11,10 +11,10 @@ import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.mail.MailCrossBorderFocusEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MailCrossBorderFocusMapper;
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
 import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
@@ -35,11 +35,12 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
 
     private final MailCrossBorderFocusMapper mailCrossBorderFocusMapper;
     private final MailFacadeService mailFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, MailCrossBorderFocusRequestDto mailCrossBorderFocusRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(mailCrossBorderFocusRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(mailCrossBorderFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return mailCrossBorderFocusMapper.queryMailCrossBorderFocusOther(page,mailCrossBorderFocusRequestDto,activeList);
         }else {

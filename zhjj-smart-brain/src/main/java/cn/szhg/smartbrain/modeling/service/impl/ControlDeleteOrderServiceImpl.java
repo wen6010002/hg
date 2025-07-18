@@ -8,9 +8,9 @@ import cn.szhg.smartbrain.modeling.dto.check.ControlDeleteOrderRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ControlDeleteOrderEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ControlDeleteOrderMapper;
 import cn.szhg.smartbrain.modeling.service.ControlDeleteOrderService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderDetailVo;
 import cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo;
@@ -32,11 +32,12 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
 
     private final ControlDeleteOrderMapper controlDeleteOrderMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, ControlDeleteOrderRequestDto controlDeleteOrderRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(controlDeleteOrderRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(controlDeleteOrderRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return controlDeleteOrderMapper.queryControlDeleteOrderOther(page,controlDeleteOrderRequestDto,activeList);
         }else {

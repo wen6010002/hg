@@ -11,7 +11,6 @@ import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
 import cn.szhg.smartbrain.modeling.service.*;
@@ -24,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 
 
@@ -176,17 +174,6 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Boolean.FALSE;
     }
 
-    /**根据状态码返回不同的状态*/
-    public List<String> getActiveListByCode(Integer activeCode) {
-        if (HandelStatus.COMPLETELY_UNPROCESSED.getCode().equals(activeCode)) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            return CustomsConstants.getUnActiveList();
-        } else if (HandelStatus.ALL_PROCESSED.getCode().equals(activeCode)) {
-            // 当 active 为 -2 时，设置为 1, 3
-            return CustomsConstants.getReActiveList();
-        }
-        return Collections.emptyList();
-    }
 
     /**
      * 查验流程日志

@@ -5,9 +5,9 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.image.MachineRevertRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.image.MachineRevertEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineRevertMapper;
 import cn.szhg.smartbrain.modeling.service.MachineRevertService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo;
@@ -27,12 +27,13 @@ public class MachineRevertServiceImpl implements MachineRevertService {
 
     private final MachineRevertMapper machineRevertMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<MachineRevertVo> queryMachineRevert(Page<MachineRevertRequestDto> page, MachineRevertRequestDto machineRevertRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(machineRevertRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(machineRevertRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return machineRevertMapper.selectMachineRevertOther(page,machineRevertRequestDto,activeList);
         }else {

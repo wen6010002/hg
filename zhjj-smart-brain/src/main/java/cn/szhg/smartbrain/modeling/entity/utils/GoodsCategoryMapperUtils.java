@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.entity.utils;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -14,10 +15,10 @@ import java.util.Map;
 * 物品处置模型的物品类别转换
 * */
 @Component
+@RequiredArgsConstructor
 public class GoodsCategoryMapperUtils {
 
-    @Autowired
-    private TravelFacadeService travelFacadeService;
+    private final TravelFacadeService travelFacadeService;
     private static final Map<String, String> CATEGORY_MAPPING = new HashMap<>();
 
     @PostConstruct

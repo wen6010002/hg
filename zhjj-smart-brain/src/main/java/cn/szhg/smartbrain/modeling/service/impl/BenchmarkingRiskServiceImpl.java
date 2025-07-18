@@ -5,9 +5,9 @@ import cn.szhg.smartbrain.modeling.dto.nonlaw.BenchmarkingRiskRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.nonlaw.BenchmarkingRiskEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.BenchmarkingRiskMapper;
 import cn.szhg.smartbrain.modeling.service.BenchmarkingRiskService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -27,13 +27,11 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
 
 
     private final BenchmarkingRiskMapper benchmarkingRiskMapper;
-    private final ModelPublicService modelPublicService;
-
-
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
     @Override
     public Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, BenchmarkingRiskRequestDto benchmarkingRiskRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(benchmarkingRiskRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(benchmarkingRiskRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return benchmarkingRiskMapper.queryBenchmarkingRiskOther(page,benchmarkingRiskRequestDto,activeList);
         }else {

@@ -6,9 +6,9 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.inspect.DisclosureWorkEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DisclosureWorkMapper;
 import cn.szhg.smartbrain.modeling.service.DisclosureWorkService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
@@ -28,11 +28,12 @@ import java.util.List;
 public class DisclosureWorkServiceImpl implements DisclosureWorkService {
 
     private final DisclosureWorkMapper disclosureWorkMapper;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
     public Page<DisclosureWorkVo> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, DisclosureWorkRequestDto disclosureWorkRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(disclosureWorkRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(disclosureWorkRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return disclosureWorkMapper.queryDisclosureWorkOther(page,disclosureWorkRequestDto,activeList);
         }else {

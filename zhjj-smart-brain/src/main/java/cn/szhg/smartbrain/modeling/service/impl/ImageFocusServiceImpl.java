@@ -11,12 +11,12 @@ import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.image.ImageFocusEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.UserMapUtil;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
-import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
@@ -43,12 +43,13 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
     private final ImageFocusMapper imageFocusMapper;
     private final CheckFacadeService checkFacadeService;
-    private final ModelPublicService modelPublicService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
 
     @Override
     public Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto imageFocusRequestDto) {
-        List<String> activeList = modelPublicService.getActiveListByCode(imageFocusRequestDto.getActive());
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(imageFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
             return imageFocusMapper.selectImageFocusOther(page,imageFocusRequestDto,activeList);
         }else {
