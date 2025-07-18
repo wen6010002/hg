@@ -6,6 +6,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.MailFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 import cn.szhg.infrastructure.clickhouse.mapper.MailFacadeMapper;
 import lombok.RequiredArgsConstructor;
@@ -31,5 +32,10 @@ public class MailFacadeServiceImpl implements MailFacadeService {
     @Override
     public List<MailDetailResponseVo> selectMailFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return mailFacadeMapper.selectMailFocusDetail(checkDetailRequestDto);
+    }
+
+    @Override
+    public List<MailFocusStatisticsVo> selectMailFocusStatistics(CheckDetailRequestDto checkDetailRequestDto) {
+        return mailFacadeMapper.selectMailFocusStatistics(checkDetailRequestDto);
     }
 }

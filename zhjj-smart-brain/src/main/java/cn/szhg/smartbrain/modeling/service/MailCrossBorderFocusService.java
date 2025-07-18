@@ -2,12 +2,14 @@ package cn.szhg.smartbrain.modeling.service;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
+import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -23,4 +25,7 @@ public interface MailCrossBorderFocusService {
 
     List<MailDetailResponseVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    List<MailFocusStatisticsVo> queryMailFocusStatistics(CheckDetailRequestDto checkDetailRequestDto);
+
+    MailCheckSplashedVo queryMailFocusSplashed(CheckDetailRequestDto checkDetailRequestDto);
 }

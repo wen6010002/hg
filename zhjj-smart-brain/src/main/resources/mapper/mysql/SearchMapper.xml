@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.searching.infrastructure.mysql.mapper.SearchMapper">
+
+    <resultMap id="SearchMan" type="cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo">
+        <result property="entryId" column="ENTRY_ID"/>
+        <result property="manifestId" column="MANIFEST_ID"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO"/>
+        <result property="codeTs" column="CODE_TS"/>
+        <result property="goodsName" column="G_NAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="iEPort" column="I_E_PORT_CN"/>
+        <result property="iEDate" column="I_E_DATE"/>
+        <result property="declPortCn" column="DECL_PORT_CN"/>
+        <result property="declDate" column="D_DATE"/>
+        <result property="agentName" column="AGENT_NAME"/>
+        <result property="tradeName" column="TRADE_NAME"/>
+        <result property="ownerName" column="OWNER_NAME"/>
+        <result property="driverName" column="DRIVER_NAME"/>
+        <result property="veLicense" column="VE_LICENSE_NO"/>
+        <result property="assignTime" column="ASSIGN_TIME"/>
+        <result property="dutyDept" column="DUTY_DEPT"/>
+        <result property="customsCode" column="CUSTOMS_CODE"/>
+        <result property="manChkPersonFirst" column="MAN_CHK_PERSON1"/>
+        <result property="manChkPersonSecond" column="MAN_CHK_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+        <result property="manChkStartTime" column="MAN_CHK_TIME_START"/>
+        <result property="manChkEndTime" column="MAN_CHK_TIME_END"/>
+        <result property="checkResult" column="MAN_RESULT_TOTAL"/>
+        <result property="checkNotes" column="MAN_CHK_NOTES"/>
+    </resultMap>
+
+    <select id="manCheckDataList" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+                 ( select
+                       ENTRY_ID,CODE_TS,G_NAME
+                   from list
+        <where>
+            <if test="dto.codeTs != null and dto.codeTs != ''">
+                 CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+            </if>
+        </where>
+        )
+        SELECT * from (
+                          SELECT distinct
+                              ENTRY_ID ,
+                              MANIFEST_ID ,
+                              INSPECTION_RECORD_NO,
+                              I_E_PORT_CN ,
+                              I_E_DATE ,
+                              TRADE_NAME ,
+                              AGENT_NAME,
+                              OWNER_NAME ,
+                              D_DATE ,
+                              VE_LICENSE_NO ,
+                              DRIVER_NAME ,
+                              DECL_PORT_CN,
+                              I_E_FLAG,
+                              ASSIGN_TIME,
+                              DUTY_DEPT,
+                              case when MAN_RESULT_TOTAL = '0' then '未见异常'
+                                   when MAN_RESULT_TOTAL = '1' then '发现异常'
+                                   when MAN_RESULT_TOTAL = '2' then '无法确定'
+                                   else MAN_RESULT_TOTAL
+                                  end as MAN_RESULT_TOTAL,
+                              concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,
+                              concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+                              concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF,
+                              MAN_CHK_NOTES,
+                              CM_CHECK_CUSTOMS_CODE as CUSTOMS_CODE,
+                              MAN_CHK_TIME_START,
+                              MAN_CHK_TIME_END
+                          from head_manifest_exam
+        <where>
+            ENTRY_ID  global IN (SELECT ENTRY_ID FROM head_manifest_exam_selected)
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
+            AND CF_CHECK_TYPE LIKE '1%'
+
+            <if test="dto.port != null and dto.port != ''">
+                AND DECL_PORT = #{dto.port}
+            </if>
+            <if test="dto.iEport != null and dto.iEport != ''">
+                AND I_E_PORT_CN = #{dto.iEport}
+            </if>
+            <if test="dto.driverName != null and dto.driverName != ''">
+                AND DRIVER_NAME LIKE CONCAT('%', #{dto.driverName}, '%')
+            </if>
+            <if test="dto.entryId != null and dto.entryId != ''">
+                AND ENTRY_ID LIKE CONCAT('%', #{dto.entryId}, '%')
+            </if>
+            <if test="dto.manifestId != null and dto.manifestId != ''">
+                AND MANIFEST_ID LIKE CONCAT('%', #{dto.manifestId}, '%')
+            </if>
+            <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+                AND INSPECTION_RECORD_NO LIKE CONCAT('%', #{dto.inspectionRecordNo}, '%')
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO LIKE CONCAT('%', #{dto.veLicense}, '%')
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.tradeName != null and dto.tradeName != ''">
+                AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.endTime != null">
+                AND I_E_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+        </where>
+                          order by I_E_DATE desc
+                      ) t1
+            GLOBAL left join head_manifest_exam_selected t2
+            on t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+    <select id="manCheckData" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+                 (SELECT distinct
+                      ENTRY_ID ,
+                      MANIFEST_ID ,
+                      INSPECTION_RECORD_NO,
+                      I_E_PORT_CN ,
+                      I_E_DATE ,
+                      TRADE_NAME ,
+                      AGENT_NAME,
+                      OWNER_NAME ,
+                      D_DATE ,
+                      VE_LICENSE_NO ,
+                      DRIVER_NAME ,
+                      DECL_PORT_CN,
+                      I_E_FLAG,
+                      ASSIGN_TIME,
+                      DUTY_DEPT,
+                      case when MAN_RESULT_TOTAL = '0' then '未见异常'
+                           when MAN_RESULT_TOTAL = '1' then '发现异常'
+                           when MAN_RESULT_TOTAL = '2' then '无法确定'
+                           else MAN_RESULT_TOTAL
+                          end as MAN_RESULT_TOTAL,
+                      concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,
+                      concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+                      concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF,
+                      MAN_CHK_NOTES,CM_CHECK_CUSTOMS_CODE as CUSTOMS_CODE,MAN_CHK_TIME_START,MAN_CHK_TIME_END
+                  from head_manifest_exam
+                  <where>
+                      MAN_RESULT_TOTAL is not null
+                      and CM_CHECK_CUSTOMS_CODE like '53%'
+                      and CF_CHECK_TYPE like '1%'
+                      <if test="dto.port != null and dto.port != ''">
+                          AND DECL_PORT = #{dto.port}
+                      </if>
+                      <if test="dto.iEport != null and dto.iEport != ''">
+                          AND I_E_PORT_CN = #{dto.iEport}
+                      </if>
+                      <if test="dto.driverName != null and dto.driverName != ''">
+                          AND DRIVER_NAME LIKE CONCAT('%', #{dto.driverName}, '%')
+                      </if>
+                      <if test="dto.entryId != null and dto.entryId != ''">
+                          AND ENTRY_ID LIKE CONCAT('%', #{dto.entryId}, '%')
+                      </if>
+                      <if test="dto.manifestId != null and dto.manifestId != ''">
+                          AND MANIFEST_ID LIKE CONCAT('%', #{dto.manifestId}, '%')
+                      </if>
+                      <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+                          AND INSPECTION_RECORD_NO LIKE CONCAT('%', #{dto.inspectionRecordNo}, '%')
+                      </if>
+                      <if test="dto.veLicense != null and dto.veLicense != ''">
+                          AND VE_LICENSE_NO LIKE CONCAT('%', #{dto.veLicense}, '%')
+                      </if>
+                      <if test="dto.flag != null and dto.flag != ''">
+                          AND I_E_FLAG = #{dto.flag}
+                      </if>
+                      <if test="dto.tradeName != null and dto.tradeName != ''">
+                          AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+                      </if>
+                      <if test="dto.startTime != null and dto.endTime != null">
+                          AND I_E_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+                      </if>
+                  </where>
+        order by I_E_DATE desc)
+        SELECT * from (
+                          select
+                              ENTRY_ID,CODE_TS,G_NAME
+                          from list
+                          <where>
+                              ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected )
+                              <where>
+                                  <if test="dto.codeTs != null and dto.codeTs != ''">
+                                      AND CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+                                  </if>
+                                  <if test="dto.goodsName != null and dto.goodsName != ''">
+                                      AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+                                  </if>
+                              </where>
+                          </where>
+                        )t1
+            GLOBAL right join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+</mapper>

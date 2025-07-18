@@ -251,51 +251,104 @@ public class ModelPublicServiceImpl implements ModelPublicService {
         return Boolean.FALSE;
     }
 
+    /**
+     * 查验流程日志
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailWorkFlowVo> queryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailWorkflow(page,checkDetailRequestDto);
     }
 
+    /**
+     * 申报商品信息
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailGoodsVo> queryGoodsDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailGoods(page,checkDetailRequestDto);
     }
 
+    /**
+     * 实验室报告信息
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailLab(page,checkDetailRequestDto);
     }
+
 
     @Override
     public Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDetailEntryWorkflow(page,checkDetailRequestDto);
     }
 
+    /**
+     * 报关单表头
+     * @param checkRequestDto
+     * @return
+     */
     @Override
     public List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
         return checkFacadeService.selectDeclarationHead(checkRequestDto);
     }
 
+    /**
+     * 报关单表体
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationBody(page,checkDetailRequestDto);
     }
 
+    /**
+     * 报关单流程
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckSplashedFlowVo> getWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return  checkFacadeService.selectWorkFlow(page,checkDetailRequestDto);
     }
 
+    /**
+     * 布控基本情况表
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationInstr(page,checkDetailRequestDto);
     }
 
+    /**
+     * 查验记录单表头
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public Page<CheckDetailResponseVo> getDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
     }
 
+    /**
+     * 改派单记录
+     * @param checkDetailRequestDto
+     * @return
+     */
     @Override
     public List<CheckDetailResponseVo> getChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeService.selectChangPending(checkDetailRequestDto);

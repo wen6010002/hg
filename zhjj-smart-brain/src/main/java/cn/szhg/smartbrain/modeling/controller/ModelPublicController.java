@@ -137,6 +137,11 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.queryLabDetail(page,checkDetailRequestDto));
     }
 
+    /**
+     * 报关单表头
+     * @param checkRequestDto
+     * @return
+     */
     @PostMapping("/getDeclarationHead")
     public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckSplashedRequestDto checkRequestDto){
         Integer resKey=checkRequestDto.getResKey();
@@ -144,26 +149,55 @@ public class ModelPublicController {
         return ResponseEntity.ok(modelPublicService.getDeclarationHead(checkRequestDto));
     }
 
+    /**
+     * 报关单表体
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @PostMapping("/getDeclarationBody")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getDeclarationBody(page,checkDetailRequestDto));
     }
 
-
+    /**
+     * 报关单流程
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @PostMapping("/getWorkFlow")
     public ResponseEntity<Page<CheckSplashedFlowVo>> getWorkFlow(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getWorkFlow(page,checkDetailRequestDto));
     }
 
+    /**
+     * 布控基本情况表
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @PostMapping("/getDeclarationInstr")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationInstr(Page<CheckSplashedRequestDto>page,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getDeclarationInstr(page,checkDetailRequestDto));
     }
+
+    /**
+     * 查验记录单表头
+     * @param page
+     * @param checkDetailRequestDto
+     * @return
+     */
     @PostMapping("/getDeclarationExam")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationExam(Page<CheckSplashedRequestDto>page,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getDeclarationExam(page,checkDetailRequestDto));
     }
 
+    /**
+     * 改派单记录
+     * @param checkDetailRequestDto
+     * @return
+     */
     @PostMapping("/getChangPending")
    public ResponseEntity<List<CheckDetailResponseVo>> getChangPending(@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
         return ResponseEntity.ok(modelPublicService.getChangPending(checkDetailRequestDto));

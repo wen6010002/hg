@@ -2,8 +2,11 @@ package cn.szhg.facade;
 
 
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
+import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
@@ -38,12 +41,31 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
-        System.out.println(checkFacadeMapper.selectFreightInspection(checkDetailRequestDto));
-        return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+            return checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto);
+        }
+        else{
+            return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+        }
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectFreightImage(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectFreightImage(checkDetailRequestDto);
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
+        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+            return checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto);
+        }
+        else{
+            return checkFacadeMapper.selectCheckFocusInsApproval(checkDetailRequestDto);
+        }
+    }
+
+    @Override
+    public List<HeadManifestExam> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
        return checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
     }
 
@@ -51,6 +73,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo());
+    }
+
+    @Override
+    public List<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectHitNotCheckInformation(checkDetailRequestDto.getRecordNo());
     }
 
     @Override
@@ -146,5 +173,30 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectChangPending(checkDetailRequestDto);
+    }
+
+    @Override
+    public VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectVirtualDate(checkDetailRequestDto.getEntityName());
+    }
+
+    @Override
+    public List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList) {
+        return checkFacadeMapper.selectReassignment(manifestIdList,entryIdList);
+    }
+
+    @Override
+    public Page<HeadManifestExam> manCheckDataList(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
+        return checkFacadeMapper.manCheckDataList(page,searchManDetailRequestDto);
+    }
+
+    @Override
+    public Page<HeadManifestExam> manCheckData(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
+        return checkFacadeMapper.manCheckData(page,searchManDetailRequestDto);
+    }
+
+    @Override
+    public Page<HeadManifestExam> machineCode(Page<SearchMachineDetailRequestDto> page, SearchMachineDetailRequestDto searchManDetailRequestDto) {
+        return checkFacadeMapper.machineCode(page,searchManDetailRequestDto);
     }
 }

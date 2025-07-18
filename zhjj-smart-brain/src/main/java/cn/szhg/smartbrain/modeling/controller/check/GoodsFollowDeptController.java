@@ -2,14 +2,13 @@ package cn.szhg.smartbrain.modeling.controller.check;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptCustomStatisticsVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
@@ -75,16 +74,16 @@ public class GoodsFollowDeptController {
      * @return
      */
     @PostMapping ("/queryGoodsFollowDeptSplashed")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryGoodsFollowDeptSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<CheckSplashedVo> queryGoodsFollowDeptSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptSplashed(checkDetailRequestDto));
     }
 
     /**
-     * 连续跟科总览页-通关信息统计
+     * 连续跟科总览页-基础信息统计
      * @return
      */
     @PostMapping ("/queryGoodsFollowDeptCustomInformation")
-    public ResponseEntity<GoodsFollowDeptCustomInformationVo> queryGoodsFollowDeptCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<CheckCustomInformationVo> queryGoodsFollowDeptCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(goodsFollowDeptService.queryGoodsFollowDeptCustomInformation(checkDetailRequestDto));
     }
 }

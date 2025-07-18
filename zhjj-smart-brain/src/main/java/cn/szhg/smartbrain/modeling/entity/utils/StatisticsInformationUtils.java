@@ -23,7 +23,7 @@ public class StatisticsInformationUtils {
         Map<String, Map<String, Integer>> countMap = new HashMap<>();
 
         // 初始化统计字段
-        String[] fields = {"veLicense", "driverName", "agentName", "tradeName", "ownerName", "goodsNames","checkPerson","chief"};
+        String[] fields = {"veLicense", "driverName", "agentName", "tradeName", "ownerName", "goodsNames"};
         for (String field : fields) {
             countMap.put(field, new HashMap<>());
         }

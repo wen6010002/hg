@@ -5,19 +5,56 @@
     <select id="selectMailFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo">
         SELECT MAIL_NO as mailNo,D_PORT as declPort,I_E_FLAG as flag,SEND_NAME as sendName,SEND_TEL as sendTel,
                RECV_NAME as recvName,RECV_TEL as recvTel,MAIN_G_NAME as mainGoodsName, COUNTRY_NAME as country,
+               I_E_DATE as iEDate,CREATE_DATE as createDate,
                case when CHECK_RESULT = '1' then '未见异常'
                     when CHECK_RESULT = '2' then '发现异常'
                     else CHECK_RESULT
                    end as checkResult,
                CHECK_DATE as checkDate,MAIL_OBJECT as mailObject,
+               RISK_INFO as riskInfo,RISK_TYPE_NAME as riskType,RISK_OBJECT as riskObject,
                OPERATE_USER_1_NAME as checkPersonFirst,OPERATE_USER_DEPT_1 as deptName,
                OPERATE_USER_2 as checkPersonSecond
         FROM gbase.post_mail_exam
         WHERE MAIL_OBJECT= #{dto.entityName}
           AND D_PORT= #{dto.customsCode}
           AND I_E_FLAG= #{dto.flag}
+          AND OPERATE_USER_DEPT_1 = #{dto.deptName}
           AND CHECK_DATE between #{dto.startTime}  AND #{dto.endTime}
           AND CHECK_ID IS NOT NULL
+    </select>
+    <select id="selectMailFocusStatistics"
+            resultType="cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo">
+        with mail_ as (
+            select MAIL_NO,OPERATE_USER_DEPT_1 AS CHECK_DEPT,
+                   OPERATE_USER_1_NAME,OPERATE_USER_2,
+                   CASE WHEN CHECK_RESULT='2' THEN MAIL_NO
+                        ELSE NULL END AS CATCH_MAIL_NO
+            from gbase.post_mail_exam
+            where MAIL_OBJECT= #{dto.entityName}
+              AND D_PORT= #{dto.customsCode}
+              AND I_E_FLAG= #{dto.flag}
+              AND OPERATE_USER_DEPT_1 = #{dto.deptName}
+              AND CHECK_DATE between #{dto.startTime} AND #{dto.entityName}
+        )
+
+        SELECT t1.*
+        FROM (SELECT CHECK_DEPT AS deptName,
+                     CHECK_MAN AS checkPerson,
+                     COUNT(DISTINCT MAIL_NO) AS checkCount,
+                     COUNT(DISTINCT CATCH_MAIL_NO) AS caughtCount,
+                     caughtCount/checkCount AS caughtRate
+              FROM (
+                       select MAIL_NO,CHECK_DEPT,
+                              OPERATE_USER_1_NAME AS CHECK_MAN,CATCH_MAIL_NO
+                       from mail_
+                       UNION ALL
+                       select MAIL_NO,CHECK_DEPT,
+                              OPERATE_USER_2 AS CHECK_MAN,CATCH_MAIL_NO
+                       from mail_)T
+              GROUP BY CHECK_DEPT,CHECK_MAN) t1
+                 CROSS JOIN
+                 (SELECT COUNT(DISTINCT MAIL_NO) AS all_check FROM mail_) t2
+        order by Concentration desc
     </select>
 
 

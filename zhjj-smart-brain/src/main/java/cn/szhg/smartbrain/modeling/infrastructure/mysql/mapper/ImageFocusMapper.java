@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
+import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.entity.image.ImageFocusEntity;
 import cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -21,4 +22,6 @@ public interface ImageFocusMapper extends BaseMapper<ImageFocusEntity> {
     Page<ImageFocusVo> selectImageFocusOther(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto, @Param("activeList") List<String> activeList);
 
     Page<ImageFocusVo> selectImageFocus(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto);
+
+    List<UserInfoEntity> selectUserInfo();
 }

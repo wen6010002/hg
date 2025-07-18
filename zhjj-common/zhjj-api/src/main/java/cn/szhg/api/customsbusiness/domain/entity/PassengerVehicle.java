@@ -1,33 +1,44 @@
 package cn.szhg.api.customsbusiness.domain.entity;
 
+import cn.hutool.core.date.DatePattern;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("passenger_vehicle")
-public class PassengerVehicle {
+public class PassengerVehicle implements Serializable {
 
   @TableField("REL_ID")
   private String relId;
 
   @TableField("DOMESTIC_LISENCE_NO")
-  private String domesticLisenceNo;
+  private String licence;
 
   @TableField("CUSTOMS_CODE")
   private String customsCode;
 
   @TableField("I_E_FLAG")
-  private String iEFlag;
+  private String flag;
 
   @TableField("I_E_TIME")
-  private Timestamp iETime;
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private LocalDateTime iETime;
 
   @TableField("REL_TYPE")
   private String relType;
@@ -42,7 +53,7 @@ public class PassengerVehicle {
   private String dutyDept;
 
   @TableField("INSPECTIONINFONO")
-  private String inspectioninfono;
+  private String inspectionInfoNo;
 
   @TableField("DEPARTMENTID")
   private String departmentid;
@@ -54,16 +65,16 @@ public class PassengerVehicle {
   private String positionno;
 
   @TableField("MACHINERESULT")
-  private long machineresult;
+  private long machineResult;
 
   @TableField("MACHINENO")
-  private String machineno;
+  private String machineNo;
 
   @TableField("MACHINEDESC")
-  private String machinedesc;
+  private String machineDesc;
 
   @TableField("INSPECTIONRECORD")
-  private String inspectionrecord;
+  private String inspectionRecord;
 
   @TableField("CREATEUSERID")
   private String createuserid;
@@ -81,7 +92,7 @@ public class PassengerVehicle {
   private String updateuserid;
 
   @TableField("INSPECTIONRESULT")
-  private long inspectionresult;
+  private long inspectionResult;
 
   @TableField("OPINION")
   private long opinion;
@@ -89,17 +100,11 @@ public class PassengerVehicle {
   @TableField("OTHERDESC")
   private String otherdesc;
 
-  @TableField("CUSTOMSCODE")
-  private String customscode;
-
   @TableField("CARNUMBER")
   private String carnumber;
 
   @TableField("OPUSERNUMBER")
   private String opusernumber;
-
-  @TableField("FLAG")
-  private long flag;
 
   @TableField("DIVISIONNAME")
   private String divisionname;
@@ -108,7 +113,7 @@ public class PassengerVehicle {
   private String portname;
 
   @TableField("DEPARTMENTNAME")
-  private String departmentname;
+  private String travelChkDeptName;
 
   @TableField("INOUTTYPE")
   private long inouttype;
@@ -117,10 +122,16 @@ public class PassengerVehicle {
   private String examobjectid;
 
   @TableField("HITTIME")
-  private Timestamp hittime;
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private Timestamp hitTime;
 
   @TableField("ASSIGNTIME")
-  private Timestamp assigntime;
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private Timestamp assignTime;
 
   @TableField("INSPECTIONUSER1NUMBER")
   private String inspectionuser1Number;
@@ -151,4 +162,13 @@ public class PassengerVehicle {
 
   @TableField("CTRL_REQ")
   private String ctrlReq;
+
+  @TableField(exist = false)
+  private String inspectionUserFirst;
+
+  @TableField(exist = false)
+  private String inspectionUserSecond;
+
+  @TableField(exist = false)
+  private String chief;
 }

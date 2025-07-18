@@ -2,12 +2,16 @@ package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
 import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.service.ConcentrationInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -53,5 +57,35 @@ public class ConcentrationInspectionController {
     @PostMapping ("/queryConcentrationInspectionDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryConcentrationInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(concentrationInspectionService.queryConcentrationInspectionDetail(animalPlantDetailRequestDto));
+    }
+
+
+    /**
+     * 动植检连续跟科总览页-通关统计
+     * @return
+     */
+    @PostMapping ("/queryConcentrationCustomStatistics")
+    public ResponseEntity<List<GoodsFollowDeptCustomStatisticsVo>> queryConcentrationCustomStatistics(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomStatistics(animalPlantDetailRequestDto));
+    }
+
+
+    /**
+     * 动植检连续跟科总览页-通关分布散点
+     * @return
+     */
+    @PostMapping ("/queryConcentrationDeptSplashed")
+    public ResponseEntity<CheckSplashedVo> queryConcentrationDeptSplashed(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationDeptSplashed(animalPlantDetailRequestDto));
+    }
+
+
+    /**
+     * 动植检连续跟科总览页-基础信息统计
+     * @return
+     */
+    @PostMapping ("/queryConcentrationCustomInformation")
+    public ResponseEntity<CheckCustomInformationVo> queryConcentrationCustomInformation(@RequestBody  animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomInformation(animalPlantDetailRequestDto));
     }
 }

@@ -2,13 +2,15 @@ package cn.szhg.smartbrain.modeling.controller.check;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.HitNotCheckRequestDto;
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -55,5 +57,35 @@ public class HitNotCheckController {
     @PostMapping ("/queryHitNotCheckDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryHitNotCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(hitNotCheckService.queryHitNotCheckDetail(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 中控未查验总览页-查验分布散点
+     * @return
+     */
+    @PostMapping ("/queryHitNotCheckSplashed")
+    public ResponseEntity<CheckSplashedVo> queryHitNotCheckSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(hitNotCheckService.queryHitNotCheckSplashed(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 中控未查验总览页-基础信息统计
+     * @return
+     */
+    @PostMapping ("/queryHitNotCheckCustomInformation")
+    public ResponseEntity<CheckCustomInformationVo> queryHitNotCheckCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(hitNotCheckService.queryHitNotCheckCustomInformation(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 中控未查验总览页-查验记录详情
+     * @return
+     */
+    @PostMapping ("/queryHitNotCheckCheckInformation")
+    public ResponseEntity<List<HitNotCheckInformationVo>> queryHitNotCheckCheckInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(hitNotCheckService.queryHitNotCheckCheckInformation(checkDetailRequestDto));
     }
 }

@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.service;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 
@@ -38,4 +39,12 @@ public interface AnimalPlantFacadeService {
      * @return
      */
     List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+
+
+    /**
+     * 获取动植检监督模型散点数据
+     * @param animalPlantDetailRequestDto
+     * @return
+     */
+    List<HeadManifestExam> selectFreightInspection(animalPlantDetailRequestDto animalPlantDetailRequestDto);
 }

@@ -2,6 +2,43 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.AnimalPlantFacadeMapper">
 
+
+    <sql id="selectFreightInspectionVo">
+        SELECT distinct
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_TIME_START AS manChkStartTime,
+            MAN_CHK_TIME_END AS manChkEndTime,
+            MAN_CHK_NOTES AS checkNotes,
+            COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else '无'
+                end as checkResult
+        from
+            head_manifest_exam
+    </sql>
+
     <select id="selectSamplingInspectionDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
         SELECT DISTINCT
             t1.ASSIGN_DEPT_NAME as assignDeptName,
@@ -90,7 +127,7 @@
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
         AND ENTRY_YEAR IN ('2024')
         )
-        AND t1.I_E_PORT LIKE #{dto.customsCode}
+        AND t1.I_E_PORT = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
@@ -185,7 +222,7 @@
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
         AND ENTRY_YEAR IN ('2023', '2024')
         )
-        AND t1.I_E_PORT LIKE #{dto.customsCode}
+        AND t1.I_E_PORT = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
         AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
@@ -320,6 +357,71 @@
              ) T1
                  JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
      </select>
+    <select id="selectFreightInspection1"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        WITH list_ AS (
+            SELECT ENTRY_ID,
+                   G_NO,
+                   CODE_TS,
+            LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
+        FROM list
+        WHERE LEFT(CODE_TS, 8) = #{dto.codeTs}
+          AND ENTRY_YEAR IN ('2023', '2024')
+          AND G_NAME LIKE '%鲜%'
+          AND ORIGIN_COUNTRY_CN = #{dto.country}
+            )
+        SELECT T1.*, T2.G_NO  as goodsNo, T2.CODE_TS as codeTs, T2.G_NAME as goodsName, T2.ORIGIN_COUNTRY_CN as country
+        FROM (
+        <include refid="selectFreightInspectionVo"/>
+        <where>
+            <if test="dto.modelCode != null and dto.modelCode == 'ConcentrationInspection'">
+                AND I_E_PORT = #{dto.customsCode}
+                AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ConsistencyInspection'">
+                AND MAN_CHK_DEPT_NAME = #{dto.deptName}
+                AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            </if>
+            AND ${dto.entityType} = #{dto.entityName}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = 'I'
+            AND MAN_CHK_PERSON1_NAME IS NOT NULL
+            AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
+        </where>
+             ) T1
+                 JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+    </select>
+    <select id="selectFreightInspection2"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        WITH list_ AS (
+        SELECT ENTRY_ID,
+        G_NO,
+        CODE_TS,
+        LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
+        FROM list
+        WHERE  ENTRY_YEAR IN ('2023', '2024')
+        AND G_NAME LIKE '%鲜%'
+        AND ORIGIN_COUNTRY_CN = #{dto.country}
+        )
+        SELECT T1.*, T2.G_NO  as goodsNo, T2.CODE_TS as codeTs, T2.G_NAME as goodsName, T2.ORIGIN_COUNTRY_CN as country
+        FROM (
+        <include refid="selectFreightInspectionVo"/>
+        WHERE MAN_CHK_PERSON1_NAME IS NOT NULL
+        AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
+        AND I_E_FLAG = 'I'
+        AND I_E_PORT = #{dto.customsCode}
+        AND ${dto.entityType} = #{dto.entityName}
+        AND MAN_CHK_DEPT_NAME = #{dto.deptName}
+        AND TRAF_MODE_CN = #{dto.trafMode}
+        AND ASSIGN_DEPT_NAME = #{dto.deptName}
+        AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+        ) T1
+        JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+    </select>
 
 
 </mapper>

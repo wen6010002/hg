@@ -1,20 +1,26 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
+import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +28,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameCross;
 
 
 @Service
@@ -93,6 +102,33 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     public List<CrossFocusDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
         return crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+    }
+
+    @Override
+    public CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto) {
+        crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
+        List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        if (!crossFocusDetailResponseVos.isEmpty()){
+            /**按照报关号进行去重*/
+            List<CrossFocusDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForBill(crossFocusDetailResponseVos);
+            List<CrossFocusDetailResponseVo> crossFocusDetailResponseVoList = splitAndAddOnlyNameCross(uniqueEntryList);
+
+            /**按照查验时间进行分配*/
+            for (CrossFocusDetailResponseVo vo : crossFocusDetailResponseVoList) {
+                vo.setScatterTime(vo.getCheckDate());
+                vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDeptName()+"-"+vo.getOnlyPerson());
+            }
+            /**封装返回结果*/
+            CrossCheckSplashedVo crossCheckSplashedVo = new CrossCheckSplashedVo();
+            crossCheckSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeCross(crossFocusDetailResponseVoList));
+            crossCheckSplashedVo.setStartTime(crossDetailRequestDto.getStartTime());
+            crossCheckSplashedVo.setEndTime(crossDetailRequestDto.getEndTime());
+
+            return crossCheckSplashedVo;
+        }else {
+            log.info("查询数据为空！");
+            return new CrossCheckSplashedVo();
+        }
     }
 
 }

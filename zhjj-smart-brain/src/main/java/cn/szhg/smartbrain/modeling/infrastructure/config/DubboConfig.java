@@ -49,6 +49,9 @@ public class DubboConfig {
     public SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService() {
         return sysUserModelCustomsFacadeService;
     }
+    @DubboReference(version = "1.0.0")
+    private CompanyFacadeService companyFacadeService;
+
     @Bean
     @ConditionalOnMissingBean(name = "checkFacadeService")
     public CheckFacadeService checkFacadeService() {
@@ -75,4 +78,19 @@ public class DubboConfig {
         return animalPlantFacadeService;
     }
 
+    @Bean
+    @ConditionalOnMissingBean(name = "sysMenuFacadeService")
+    public SysMenuFacadeService sysMenuFacadeService() {
+        return sysMenuFacadeService;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "sysUserModelCustomFacadeService")
+    public SysUserModelCustomFacadeService sysUserModelCustomFacadeService() {
+        return sysUserModelCustomFacadeService;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "companyFacadeService")
+    public CompanyFacadeService companyFacadeService(){return companyFacadeService;}
 }

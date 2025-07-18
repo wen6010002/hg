@@ -19,6 +19,13 @@ public class animalPlantDetailRequestDto implements Serializable {
     /** 问题主体 */
     private String entityName;
 
+    /** 人员 */
+    private String personName;
+
+    /** 人员类型 */
+    private String personType;
+
+
     /** 问题主体类型 */
     private String entityType;
 
@@ -48,6 +55,9 @@ public class animalPlantDetailRequestDto implements Serializable {
 
     /** 监管对象（人员） */
     private String checkPerson;
+
+    /** 模型代码 */
+    private String modelCode;
 
 
 

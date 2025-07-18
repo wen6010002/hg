@@ -1,25 +1,32 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelDrivewayRequestDto;
-import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelDrivewayEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelDrivewayMapper;
 import cn.szhg.smartbrain.modeling.service.TravelDrivewayService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -103,5 +110,59 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
         travelDrivewayDetailVo.setEndTime(travelDrivewayEntity.getEndTime());
 
         return travelDrivewayDetailVo;
+    }
+
+    @Override
+    public TravelSplashedVo queryTravelDrivewaySplashed(TravelDetailRequestDto travelDetailRequestDto) {
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        if (!passengerVehicles.isEmpty()){
+            List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
+
+            /**按照进出境入场时间进行分配*/
+            for (TravelResponseDetailVo vo : travelResponseDetailVos) {
+                vo.setScatterTime(vo.getIETime());
+                vo.setScatterYaxis(vo.getCustomsCode()+"-"+vo.getDutyDept());
+            }
+
+            /**封装返回结果*/
+            TravelSplashedVo travelSplashedVo = new TravelSplashedVo();
+            travelSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTimeTravel(travelResponseDetailVos));
+            travelSplashedVo.setStartTime(travelDetailRequestDto.getStartTime());
+            travelSplashedVo.setEndTime(travelDetailRequestDto.getEndTime());
+
+            return travelSplashedVo;
+        }else {
+            log.info("查询数据为空！");
+            return new TravelSplashedVo();
+        }
+    }
+
+    @Override
+    public List<TravelPassOutVo> queryTravelDrivewayPassOut(TravelDetailRequestDto travelDetailRequestDto) {
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        if (!passengerVehicles.isEmpty()) {
+            List<TravelPassOutVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelPassOutToVo(passengerVehicles);
+            travelResponseDetailVos.get(0).setTimeDiff("0");
+            travelResponseDetailVos.get(0).setType(travelResponseDetailVos.get(0).getFlag().equals("E") ? "外" : "内");
+
+            // 计算停留时长及赋值境内境外
+            for (int i = 1; i < travelResponseDetailVos.size(); i++) {
+                TravelPassOutVo current = travelResponseDetailVos.get(i);
+                TravelPassOutVo previous = travelResponseDetailVos.get(i - 1);
+
+                Duration duration = Duration.between(previous.getIETime(), current.getIETime());
+                long days = duration.toDays();
+                long hours = duration.toHoursPart();
+                long minutes = duration.toMinutesPart();
+
+                current.setTimeDiff(days + "天" + hours + "小时" + minutes + "分钟");
+                current.setType(current.getFlag().equals("E") ? "外" : "内");
+            }
+
+            return travelResponseDetailVos;
+        } else {
+            log.info("查询数据为空！");
+            return new ArrayList<>();
+        }
     }
 }

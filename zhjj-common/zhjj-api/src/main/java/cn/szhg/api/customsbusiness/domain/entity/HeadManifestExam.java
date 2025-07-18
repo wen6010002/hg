@@ -31,7 +31,7 @@ public class HeadManifestExam implements Serializable {
     private String preEntryId;
 
     @TableField("I_E_FLAG")
-    private String iEFlag;
+    private String flag;
 
     @TableField("I_E_PORT")
     private String iEPort;
@@ -315,6 +315,13 @@ public class HeadManifestExam implements Serializable {
     @TableField("CF_CHECK_STATE")
     private String cfCheckState;
 
+    @TableField("CF_CREATE_TIME")
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private String cfCreateTime;
+
+
     @TableField("CHECK_STATUS")
     private String checkStatus;
 
@@ -493,7 +500,7 @@ public class HeadManifestExam implements Serializable {
     private String mrRecordNo;
 
     @TableField("CHECK_PROC_IDEA")
-    private String checkProcIdea;
+    private Integer macProcIdea;
 
     @TableField("CHECK_RESULT")
     private String checkResult;
@@ -505,43 +512,52 @@ public class HeadManifestExam implements Serializable {
     private String checkSiteName;
 
     @TableField("CHECK_PERSON1_CODE")
-    private String checkPerson1Code;
+    private String macChkPersonFirst;
 
     @TableField("CHECK_PERSON2_CODE")
-    private String checkPerson2Code;
+    private String macChkPersonSecond;
 
     @TableField("CHECK_FIRST_RESULT")
-    private String checkFirstResult;
+    private String macCheckFirstResult;
 
     @TableField("CHECK_FIRST_NOTES")
-    private String checkFirstNotes;
+    private String macCheckFirstNotes;
 
     @TableField("CHECK_FIRST_TIME")
-    private Timestamp checkFirstTime;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckFirstTime;
 
     @TableField("CHECK_SECOND_RESULT")
-    private String checkSecondResult;
+    private String macCheckSecondResult;
 
     @TableField("CHECK_SECOND_NOTES")
-    private String checkSecondNotes;
+    private String macCheckSecondNotes;
 
     @TableField("CHECK_SECOND_TIME")
-    private Timestamp checkSecondTime;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckSecondTime;
 
     @TableField("CHECK_CHIEF_CODE")
-    private String checkChiefCode;
+    private String macChief;
 
     @TableField("CHECK_CHIEF_NAME")
-    private String checkChiefName;
+    private String macChiefName;
 
     @TableField("CHECK_CHIEF_RESULT")
-    private String checkChiefResult;
+    private String macCheckResult;
 
     @TableField("CHECK_CHIEF_NOTES")
-    private String checkChiefNotes;
+    private String macCheckNotes;
 
     @TableField("CHECK_CHIEF_DATE")
-    private Timestamp checkChiefDate;
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+    private LocalDateTime macCheckDate;
 
     @TableField("CHECK_TIME")
     private Timestamp checkTime;
@@ -561,11 +577,12 @@ public class HeadManifestExam implements Serializable {
     @TableField("POUND")
     private String pound;
 
+
+    @TableField("IS_SAMPLING_INSPECTION")
+    private String isSamplingInspection;
+
     @TableField("MODIFY_COMMAND_REASON")
     private String modifyCommandReason;
-
-    @TableField("CHECK_RESULT_CONTENT")
-    private String checkResultContent;
 
     @TableField("MR_ENTRY_ID")
     private String mrEntryId;
@@ -637,7 +654,7 @@ public class HeadManifestExam implements Serializable {
     private String doubleCheckResult;
 
     @TableField("DOUBLE_CHECK_NOTES")
-    private String doubleCheckNotes;
+    private String checkNotes;
 
     @TableField("TRANSFER_FLAG")
     private String transferFlag;
@@ -658,7 +675,7 @@ public class HeadManifestExam implements Serializable {
     private String documentType;
 
     @TableField("CM_CHECK_STATE")
-    private String cmCheckState;
+    private String status;
 
     @TableField("CM_ENTRY_ID")
     private String cmEntryId;
@@ -685,7 +702,7 @@ public class HeadManifestExam implements Serializable {
     private String cmCheckType;
 
     @TableField("CM_CONTA_ID")
-    private String cmContaId;
+    private String contaId;
 
     @TableField("CM_DISTRIBUTE_TIME")
     private Timestamp cmDistributeTime;
@@ -793,16 +810,24 @@ public class HeadManifestExam implements Serializable {
     private String manChkDeptName;
 
     @TableField("MAN_CHK_PERSON1_CODE")
-    private String manChkPerson1Code;
+    private String manChkPersonFirstCode;
+
+    /** 人工查验人员1 */
+    @TableField(exist = false)
+    private String manChkPersonFirst;
 
     @TableField("MAN_CHK_PERSON1_NAME")
-    private String manChkPerson1Name;
+    private String manChkPersonFirstName;
 
     @TableField("MAN_CHK_PERSON2_CODE")
-    private String manChkPerson2Code;
+    private String manChkPersonSecondCode;
 
     @TableField("MAN_CHK_PERSON2_NAME")
-    private String manChkPerson2Name;
+    private String manChkPersonSecondName;
+
+    /** 人工查验人员2 */
+    @TableField(exist = false)
+    private String manChkPersonSecond;
 
     @TableField("MAN_CHK_NOTES")
     private String manChkNotes;
@@ -916,15 +941,52 @@ public class HeadManifestExam implements Serializable {
     private String mainCheckPersonId;
 
     @TableField("VE_LICENSE_NO_FULL")
-    private String veLicenseNoFull;
+    private String veLicense;
+
+    @TableField("REASSIGNMENT_COUNT")
+    private String ressignCount;
+
+    @TableField("REASSIGN_REASONS")
+    private String ressignReasons;
+
+    @TableField("REASSIGN_CHEIF")
+    private String ressignChief;
+
+
 
     @TableField(exist = false)
-    /** 商品名称 */
     private String goodsName;
 
     @TableField(exist = false)
-    /** 商品名称 */
     private String codeTs;
 
+    @TableField(exist = false)
+    private String examMinute;
 
+    @TableField(exist = false)
+    private String goodsNo;
+
+    @TableField(exist = false)
+    private String country;
+
+    @TableField(exist = false)
+    private String goodsModel;
+
+    @TableField(exist = false)
+    private String tradeCurrCn;
+
+    @TableField(exist = false)
+    private String declPrice;
+
+    @TableField(exist = false)
+    private String goodsQty;
+
+    @TableField(exist = false)
+    private String goodsUnit;
+
+    @TableField(exist = false)
+    private String tradeTotal;
+
+    @TableField(exist = false)
+    private String chief;
 }

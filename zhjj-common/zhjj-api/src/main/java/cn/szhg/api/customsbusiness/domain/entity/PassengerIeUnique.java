@@ -24,7 +24,7 @@ public class PassengerIeUnique {
   private String locationName;
 
   @TableField("i_e_flag")
-  private String iEFlag;
+  private String flag;
 
   @TableField("pass_id")
   private String passId;

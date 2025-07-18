@@ -2,14 +2,15 @@ package cn.szhg.smartbrain.modeling.controller.mail;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
-import cn.szhg.smartbrain.modeling.dto.travel.detail.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
+import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -56,5 +57,23 @@ public class MailCrossBorderFocusController {
     @PostMapping ("/queryMailCrossBorderFocusDetail")
     public ResponseEntity<List<MailDetailResponseVo>> queryMailCrossBorderFocusDetail(@Validated @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(mailCrossBorderFocusService.queryMailCrossBorderFocusDetail(checkDetailRequestDto));
+    }
+
+    /**
+     * 邮件查验集中度总览页-查验/审批统计
+     * @return
+     */
+    @PostMapping ("/queryMailFocusStatistics")
+    public ResponseEntity<List<MailFocusStatisticsVo>> queryMailFocusStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(mailCrossBorderFocusService.queryMailFocusStatistics(checkDetailRequestDto));
+    }
+
+    /**
+     * 邮件查验集中度总览页-查验分布散点
+     * @return
+     */
+    @PostMapping ("/queryMailFocusSplashed")
+    public ResponseEntity<MailCheckSplashedVo> queryMailFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(mailCrossBorderFocusService.queryMailFocusSplashed(checkDetailRequestDto));
     }
 }

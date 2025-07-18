@@ -6,6 +6,10 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo;
@@ -54,5 +58,35 @@ public class MachineReleaseContinuouslyController {
     @PostMapping ("/queryMachineReleaseContinuouslyDetail")
     public ResponseEntity<List<MachineReleaseContinuouslyDetailVo>> queryMachineReleaseContinuouslyDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(machineReleaseContinuouslyService.queryMachineReleaseContinuouslyDetail(checkDetailRequestDto.getId()));
+    }
+
+
+    /**
+     * 机检连续直放总览页-查验/审批统计
+     * @return
+     */
+    @PostMapping ("/queryMacReleaseStatistics")
+    public ResponseEntity<List<MachineReleaseStatisticsVo>> queryMacReleaseStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(machineReleaseContinuouslyService.queryMacReleaseStatistics(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 机检连续直放总览页-查验分布散点
+     * @return
+     */
+    @PostMapping ("/queryMacReleaseSplashed")
+    public ResponseEntity<CheckSplashedVo> queryMacReleaseSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(machineReleaseContinuouslyService.queryMacReleaseSplashed(checkDetailRequestDto));
+    }
+
+
+    /**
+     * 机检连续直放总览页-基础信息统计
+     * @return
+     */
+    @PostMapping ("/queryMacReleaseCustomInformation")
+    public ResponseEntity<CheckCustomInformationVo> queryMacReleaseCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(machineReleaseContinuouslyService.queryMacReleaseCustomInformation(checkDetailRequestDto));
     }
 }
