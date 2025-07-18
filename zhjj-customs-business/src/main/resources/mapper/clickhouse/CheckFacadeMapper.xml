@@ -1398,5 +1398,15 @@
         </where>)
         <include refid="selectFreightInspectionListVo"/>
     </select>
+    <select id="selectLicenceSupervisionData"
+            resultType="cn.szhg.api.customsbusiness.vo.check.LicenceSupervisionDataVo">
+        SELECT
+            LICENSE_NO as LicenseNo, TRADE_NAME as tradeName,OWNER_NAME as ownerName,LIC_ALLOW_DATE as licAllowDate,LIC_SIGN_DATE as licSignDate, COUN_C_NAME as tradeCountryCn,
+            TRADE_MODE_NAME as tradeModeName,G_NAME as goodsName,LIC_USD_PRICE_TOTAL as licPrice,CHECK_MARK as checkMark, NOTE_S as notes,
+            concat(LIC_QTY_TOTAL, ' ', UNIT_NAME) AS licQty
+        FROM ex_ele_head t1
+        GLOBAL LEFT JOIN country t2 ON t1.TRADE_COUNTRY = t2.COUNTRY_CODE
+        WHERE LICENSE_NO = #{licenseNoClean}
+    </select>
 
 </mapper>

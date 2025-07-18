@@ -87,4 +87,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<CheckDetailResponseVo> selectCheckFocusInsApproval(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<HeadManifestExam> selectFreightImage(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    List<LicenceSupervisionDataVo> selectLicenceSupervisionData(@Param("licenseNoClean") String licenseNoClean);
 }

@@ -142,6 +142,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
+    public List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectLicenceSupervisionData(checkDetailRequestDto.getLicenseNoClean());
+    }
+
+    @Override
     public List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }

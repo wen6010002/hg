@@ -133,6 +133,14 @@ public interface CheckFacadeService {
      */
     Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
+
+    /**
+     * 获取许可证详情数据
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 许可证信息统一回参
+     */
+    List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto);
+
     /**
      * 获取属地查检时效模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
