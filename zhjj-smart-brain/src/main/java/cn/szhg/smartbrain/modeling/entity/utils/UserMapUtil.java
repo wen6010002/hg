@@ -9,12 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 @RequiredArgsConstructor
-
 public class UserMapUtil {
 
     /**
      * 将 List<User> 转换为 Map<String, String>，键是 User 的 code，值是 User 的 name
-     * @param users 用户列表
      * @ return换后的 Map
      */
     private final ImageFocusService imageFocusService;

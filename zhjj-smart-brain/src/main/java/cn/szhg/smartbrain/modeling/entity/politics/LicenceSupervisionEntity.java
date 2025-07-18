@@ -5,10 +5,12 @@ import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 出口管制许可证监督模型实体
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName("licence_supervision_clue")
 public class LicenceSupervisionEntity extends BaseEntity {
