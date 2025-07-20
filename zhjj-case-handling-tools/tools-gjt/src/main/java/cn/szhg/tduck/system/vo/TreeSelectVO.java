@@ -1,10 +1,6 @@
 package cn.szhg.tduck.system.vo;
 
-import cn.szhg.tduck.system.entity.SysDeptEntity;
-import cn.szhg.tduck.system.entity.SysMenuEntity;
-import cn.szhg.tduck.system.entity.SysUserEntity;
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +9,6 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * TreeSelectVO 树结构数据封装类

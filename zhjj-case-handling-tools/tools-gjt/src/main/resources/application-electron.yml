@@ -15,7 +15,6 @@ spring:
       idle-timeout: 60000
       pool-name: DatebookHikariCP
       max-lifetime: 3600000
-      connection-test-query: SELECT 1
 mybatis-plus:
   type-aliases-package: cn.szhg.tduck.*.entity
   mapper-locations: classpath*:cn/szhg/tduck/mapper/**/*.xml
@@ -33,28 +32,20 @@ mybatis-plus:
     jdbc-type-for-null: varchar
     # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   type: com.zaxxer.hikari.HikariDataSource
-
-
   h2:
     console:
       path: /h2-console
       enabled: true
 
-### 日志级别
+# 日志级别
 logging:
   level:
     cn.szhg.tduck: off
-#   config: classpath:logback-spring.xml
 
-config:
-  redis:
-    #    是否使用部门用户树后端缓存 dept_user_tree: true开启，false关闭
-    dept_user_tree: ${config_redis_dept_user_tree:false}
-
-# 证书相关
-license:
-  #  有效天数
-  validDays: 90
+# # 证书相关
+# license:
+#   #  有效天数
+#   validDays: 90
 
 
 

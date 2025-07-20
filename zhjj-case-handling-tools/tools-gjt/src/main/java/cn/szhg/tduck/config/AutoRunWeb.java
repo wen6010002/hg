@@ -9,10 +9,10 @@ import org.springframework.context.event.EventListener;
 import java.io.IOException;
 
 /**
- * AutoRunWeb
+ * AutoRunWeb：
  *
  * @author WuChaoRun
- * @createTime 2024/9/10 13:58:01
+ * &#064;createTime  2024/9/10 13:58:01
  */
 @Configuration
 public class AutoRunWeb {
