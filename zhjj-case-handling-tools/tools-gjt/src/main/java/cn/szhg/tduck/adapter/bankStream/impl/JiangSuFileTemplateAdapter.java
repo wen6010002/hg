@@ -1,7 +1,8 @@
-package cn.szhg.tduck.treasure.handler.impl;
+package cn.szhg.tduck.adapter.bankStream.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 
+import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
@@ -10,11 +11,12 @@ import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
-import cn.szhg.tduck.treasure.handler.FileTemplateService;
+
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import jakarta.annotation.Resource;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -30,30 +32,31 @@ import java.util.stream.Collectors;
  */
 @Order(1)
 @Service
-public class JiangSuFileTemplateServiceImpl implements FileTemplateService {
+public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
 
     @Resource
-     private TreasureRuleTransformService treasureRuleTransformService;
+    private TreasureRuleTransformService treasureRuleTransformService;
 
     @Resource
-     private CaffeineUtils caffeineUtils;
+    private CaffeineUtils caffeineUtils;
 
 
-    public ExcelHeadDto sniffing(TreasureFileEntity treasureFile) throws IOException {
+    public ExcelHeadDto sniffing2(TreasureFileEntity treasureFile) throws IOException {
         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
         // 1.读取到 excel表格
         InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
         Workbook workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
 //        Sheet sheet = StringUtils.isNotBlank(sheetName) ? workbook.getSheet(sheetName) : workbook.getSheetAt(0);
-         Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
-        System.out.println(treasureRuleTransformService);
+        Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+        // ??? 读取江苏相关的？
         List<TreasureRuleTransformEntity> fileTransformList =
                 treasureRuleTransformService.list().stream().filter(item -> {
                     System.out.println(item);
                     return  item.getName().contains("江苏");}).collect(Collectors.toList());
         //怎么读取rule json字符串的key value
-        //遍历fileTransformList
+        //遍历fileTransformList 多个模版进行遍历
         for (int k =0; k< fileTransformList.size(); k++) {
+            // 逐个符合的特殊规则进行匹配
             Map<String, String> ruleDict = fileTransformList.get(k).getRuleDict();
 
             //获取所有的value 然后与读取的excel进行匹配
@@ -206,36 +209,190 @@ public class JiangSuFileTemplateServiceImpl implements FileTemplateService {
 
     }
 
-    @Override
-    public List<TreasureTransactionEntity> exportTemplate(TreasureFileEntity treasureFile) throws IOException {
-        ExcelHeadDto excelHeadDto =sniffing(treasureFile);
-        if (ObjectUtil.isNull(excelHeadDto)){
-            return null;
+
+    public ExcelHeadDto sniffing(TreasureFileEntity treasureFile) throws IOException {
+        ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+        // 1. 读取Excel文件
+        InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
+        Workbook workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
+        Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+
+        List<TreasureRuleTransformEntity> fileTransformList = super.queryRules( "江苏");
+
+        for (TreasureRuleTransformEntity treasureRuleTransformEntity : fileTransformList) {
+            Map<String, String> ruleDict = treasureRuleTransformEntity.getRuleDict();
+            List<String> needHeader = ruleDict.values().stream()
+                    .filter(item -> !item.isEmpty())
+                    .toList();
+
+            Map<String, Integer> excelHeadMap = new HashMap<>();
+            List<String> excelHeader = new ArrayList<>();
+            int startCell = -1;
+            boolean isStart = false;
+            int number = 0;
+            Map<String, String> constants = new HashMap<>();
+
+            // 3. 统一处理HSSF/XSSF的行遍历
+            Iterator<Row> rowIterator;
+            if (workbook instanceof HSSFWorkbook) {
+                int physicalNumberOfRows = sheet.getPhysicalNumberOfRows();
+                rowIterator = new Iterator<Row>() {
+                    private int currentIndex = 0;
+
+                    @Override
+                    public boolean hasNext() {
+                        return currentIndex < physicalNumberOfRows;
+                    }
+
+                    @Override
+                    public Row next() {
+                        return sheet.getRow(currentIndex++);
+                    }
+                };
+            } else {
+                rowIterator = sheet.iterator();
+            }
+
+            while (rowIterator.hasNext()) {
+                Row row = rowIterator.next();
+                int i = row.getRowNum();
+
+                if (TransactionExcelUtils.isRowEmpty(row)) {
+                    continue;
+                }
+
+                // 4. 读取当前行的单元格值
+                List<String> rowList = new ArrayList<>();
+                for (int cellNum = 0; cellNum < row.getLastCellNum(); cellNum++) {
+                    Cell cell = row.getCell(cellNum);
+                    if (cell != null) {
+                        rowList.add(cell.getStringCellValue());
+                    }
+                }
+
+                if (isStart) {
+                    if (excelHeader.size() != rowList.size()) {
+                        break;
+                    }
+                    for (int j = 0; j < rowList.size(); j++) {
+                        constants.put(excelHeader.get(j), rowList.get(j));
+                    }
+                    isStart = false;
+                }
+
+                // 5. 匹配当前行与规则中的列名
+                List<String> difference = rowList.stream()
+                        .filter(needHeader::contains)
+                        .toList();
+                number += difference.size();
+
+                double matchingDegree = (double) difference.size() / needHeader.size();
+
+                if (startCell > -1 && matchingDegree > 0) {
+                    startCell = i;
+                    excelHeadMap = TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
+
+                    Map<String, Integer> excelHeadMap1 = excelHeadMap;
+                    int j = 100;
+                    for (Map.Entry<String, String> entry : constants.entrySet()) {
+                        excelHeadMap1.put(entry.getKey(), j++);
+                    }
+
+                    caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1.keySet());
+
+                    if (number + 1 == needHeader.size() || number == needHeader.size()) {
+                        excelHeadDto.setExcelHeadMap(excelHeadMap);
+                        excelHeadDto.setConstantHeadMap(constants);
+                        excelHeadDto.setStartCell(startCell);
+                        excelHeadDto.setIsMatch(true);
+                        excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                        inputStream.close(); // 手动关闭资源
+                        return excelHeadDto;
+                    }
+                    inputStream.close(); // 手动关闭资源
+                    return null;
+                }
+
+                if (startCell == -1 && matchingDegree > 0) {
+                    startCell = i;
+                    excelHeader = rowList;
+                    isStart = true;
+                }
+            }
         }
-        //获取ruleMap
-        List<TreasureRuleTransformEntity> fileTransformList =
-                treasureRuleTransformService.list().stream().filter(item -> item.getName().contains("江苏")).collect(Collectors.toList());
-//        Map<String, Object> ruleMap = JsonUtils.jsonToMap(fileTransformList.get(0).getRule());
 
-        fileTransformList= fileTransformList.stream().filter(item -> item.getName().equals(excelHeadDto.getRuleName())).collect(Collectors.toList());
-        Map<String, String> ruleMap = fileTransformList.get(0).getRuleDict();
-        Map<String, List<Integer>> dictReflectMap = TransactionExcelUtils.getDictReflectMap(ruleMap, excelHeadDto.getExcelHeadMap());
-            //将江苏银行的file传进去classpath
-            InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-            List<TreasureTransactionEntity> transactionInfoList = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream, treasureFile.getFileName(), dictReflectMap, excelHeadDto.getStartCell(),null);
-            //取出账户名和当前账号
-            String name = excelHeadDto.getConstantHeadMap().get(ruleMap.get(TreasureTransformRuleConstants.NAME));
-            String currentCount = excelHeadDto.getConstantHeadMap().get(ruleMap.get(TreasureTransformRuleConstants.CURRENT_COUNT));
-
-            //将name和currentCount进行批量填充
-
-            transactionInfoList.forEach(item -> {
-                item.setName(name);
-                item.setCurrentCount(currentCount);
-            });
-            return transactionInfoList;
-
+        inputStream.close(); // 确保资源释放
+        return null;
     }
 
+
+    @Override
+    public List<TreasureTransactionEntity> matchTemplate(TreasureFileEntity treasureFile) throws IOException {
+        // 1. 获取Excel头信息
+        ExcelHeadDto excelHeadDto = sniffing(treasureFile);
+        if (ObjectUtil.isNull(excelHeadDto)) {
+            return null;
+        }
+
+        // 2. 获取匹配的规则配置
+        TreasureRuleTransformEntity matchedRule = getMatchedRule(treasureFile, excelHeadDto);
+        if (matchedRule == null) {
+            return null;
+        }
+
+        // 3. 构建列映射关系
+        Map<String, String> ruleMap = matchedRule.getRuleDict();
+        Map<String, List<Integer>> dictReflectMap = TransactionExcelUtils.getDictReflectMap(
+                ruleMap,
+                excelHeadDto.getExcelHeadMap()
+        );
+
+        // 4. 读取Excel数据并转换
+        try (InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())) {
+            List<TreasureTransactionEntity> transactionList = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(
+                    inputStream,
+                    treasureFile.getFileName(),
+                    dictReflectMap,
+                    excelHeadDto.getStartCell(),
+                    null
+            );
+
+            // 5. 填充账户信息
+            fillAccountInfo(transactionList, ruleMap, excelHeadDto.getConstantHeadMap());
+
+            return transactionList;
+        }
+    }
+
+    /**
+     * 获取匹配的规则配置
+     */
+    private TreasureRuleTransformEntity getMatchedRule(TreasureFileEntity treasureFile, ExcelHeadDto excelHeadDto) {
+        return treasureRuleTransformService.list().stream()
+                .filter(item -> item.getName().contains("江苏") &&
+                        item.getName().equals(excelHeadDto.getRuleName()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * 填充账户信息到交易数据中
+     */
+    private void fillAccountInfo(
+            List<TreasureTransactionEntity> transactionList,
+            Map<String, String> ruleMap,
+            Map<String, String> constantMap
+    ) {
+        String nameKey = ruleMap.get(TreasureTransformRuleConstants.NAME);
+        String countKey = ruleMap.get(TreasureTransformRuleConstants.CURRENT_COUNT);
+
+        String accountName = ObjectUtil.isNotEmpty(nameKey) ? constantMap.get(nameKey) : null;
+        String accountNumber = ObjectUtil.isNotEmpty(countKey) ? constantMap.get(countKey) : null;
+
+        transactionList.forEach(item -> {
+            item.setName(accountName);
+            item.setCurrentCount(accountNumber);
+        });
+    }
 
 }
