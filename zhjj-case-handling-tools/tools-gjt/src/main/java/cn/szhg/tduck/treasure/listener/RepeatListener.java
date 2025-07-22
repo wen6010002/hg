@@ -142,10 +142,7 @@ public class RepeatListener {
     }
 
     public void duplicateWithSql2(String caseId) {
-
         try {
-            // 0.先删除缓存中的数据重复
-            caffeineUtils.delete(caseId);
             //System.out.println(Thread.currentThread().getName() + "--数据重复");
             // 1. 先查出所有重复的id
             List<String> treasureTransactionEntityIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId);

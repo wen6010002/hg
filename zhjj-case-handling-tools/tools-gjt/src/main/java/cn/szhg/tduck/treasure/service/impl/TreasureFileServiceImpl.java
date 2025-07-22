@@ -1071,6 +1071,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
         String caseId = fileList.getFirst().getCaseId();
+        //先清楚数据重复缓存
+        caffeineUtils.delete(caseId);
         // 1.恢复文件为正常状态 (上传时给文件数据设置了禁用状态（逻辑删除）)
         fileList.forEach(treasureFile-> this.restoreFile(treasureFile.getCaseId(),treasureFile.getUrl()) );
         // 2.文件数据入库

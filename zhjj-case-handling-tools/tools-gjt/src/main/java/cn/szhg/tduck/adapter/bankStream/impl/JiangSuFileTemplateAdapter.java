@@ -61,6 +61,7 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
 
             //获取所有的value 然后与读取的excel进行匹配
             Map<String,Integer> excelHeadMap=new HashMap<>();
+            //
             List<String> needHeader = ruleDict.values().stream().filter(item->!item.equals("")).collect(Collectors.toList());
             List<String> excelHeader = new ArrayList<>();
             int startCell = -1;
@@ -72,21 +73,25 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
             if (workbook instanceof HSSFWorkbook){
                 int physicalNumberOfRows = sheet.getPhysicalNumberOfRows();
                 for (int i=0;i<physicalNumberOfRows;i++) {
+                    // 向下遍历行
                     Row row = sheet.getRow(i);
 
                     if (TransactionExcelUtils.isRowEmpty(row)) {
                         continue; // 跳过本次循环，不执行以下代码
                     }
                     List<String> rowList = new ArrayList<>();
+
                     for (int cellNum = 0; cellNum < row.getLastCellNum(); cellNum++) {
                         if (ObjectUtil.isNotNull(row.getCell(cellNum)))
                             rowList.add(row.getCell(cellNum).getStringCellValue());
 
                     }
                     if (isStart) {
+                        //
                         if(excelHeader.size()!=rowList.size()){
-                            return null;
+                            break;
                         }
+                        // 当前行和数据constants<中文值,常量值>
                         for (int j = 0; j < rowList.size(); j++) {
                             constants.put(excelHeader.get(j), rowList.get(j));
                         }
@@ -95,14 +100,15 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                     // 取交集
                     List<String> difference = rowList.stream()
                             .filter(header -> needHeader.contains(header))
-                            .collect(Collectors.toList());
+                            .toList();
+                    //1 + 8
                     number += difference.size();
                     // 判断匹配度
                     // 3. 对每行进行逐个匹配
                     double matchingDegree = (double) difference.size() / needHeader.size();
                     // 4. 匹配度大于xx% 获取该行的行数 存储起来
                     if (startCell > -1 && matchingDegree > 0) {
-                        // 获取最后一行
+                        // 获取最后一行 ？？为什么是等于i
                         startCell = i;
                         excelHeadMap = TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
                         //将constants拼接到excelHeadMap中
@@ -114,6 +120,7 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                         }
                         //存到本地缓存里面
                         caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1.keySet());
+                        // number + 1 z
                         if (number + 1 == needHeader.size()||number==needHeader.size()) {
                             excelHeadDto.setExcelHeadMap(excelHeadMap);
                             excelHeadDto.setConstantHeadMap(constants);
@@ -335,7 +342,7 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
         }
 
         // 2. 获取匹配的规则配置
-        TreasureRuleTransformEntity matchedRule = getMatchedRule(treasureFile, excelHeadDto);
+        TreasureRuleTransformEntity matchedRule = super.getMatchedRule(excelHeadDto, "江苏");
         if (matchedRule == null) {
             return null;
         }
@@ -364,16 +371,6 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
         }
     }
 
-    /**
-     * 获取匹配的规则配置
-     */
-    private TreasureRuleTransformEntity getMatchedRule(TreasureFileEntity treasureFile, ExcelHeadDto excelHeadDto) {
-        return treasureRuleTransformService.list().stream()
-                .filter(item -> item.getName().contains("江苏") &&
-                        item.getName().equals(excelHeadDto.getRuleName()))
-                .findFirst()
-                .orElse(null);
-    }
 
     /**
      * 填充账户信息到交易数据中
