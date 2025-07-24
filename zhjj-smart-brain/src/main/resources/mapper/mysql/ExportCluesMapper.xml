@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ExportCluesMapper">
+
+    <resultMap id="ExportCluesVoResultMap" type="cn.szhg.smartbrain.modeling.vo.exportClues.ExportCluesVo">
+        <result property="modelFiled" column="model_filed" jdbcType="VARCHAR"/>
+        <result property="modelCode" column="model_code" jdbcType="VARCHAR"/>
+        <result property="clueId" column="clue_id" jdbcType="VARCHAR"/>
+        <result property="residentTeam" column="resident_team" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+        <result property="operateTime" column="operate_time" jdbcType="VARCHAR"/>
+        <result property="state" column="state" jdbcType="VARCHAR"/>
+        <result property="duration" column="duration" jdbcType="VARCHAR"/>
+        <result property="operate" column="operate" jdbcType="VARCHAR"/>
+        <result property="operateReason" column="operate_reason" jdbcType="VARCHAR"/>
+    </resultMap>
+    <select id="selectProcessedClues" resultType="cn.szhg.smartbrain.modeling.vo.exportClues.ExportCluesVo" resultMap="ExportCluesVoResultMap">
+        with select_operate as (select model_filed,clue_id,resident_team,customs_code,create_time,operate_time,state,
+                                       TIMESTAMPDIFF(DAY, start_time, end_time) AS duration,operate,operate_reason,model_code
+                                from operate_record)
+        select * from select_operate
+        <where>
+            <if test="dto.modelFiled != null and dto.modelFiled != ''">
+                and model_filed= #{dto.modelFiled}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode != ''">
+                <foreach item="item" index="index" collection="dto.modelCode"
+                         open="model_code in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.state != null and dto.state != ''">
+                <foreach item="item" index="index" collection="dto.state"
+                         open="state in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.clueId != null and dto.clueId != ''">
+                and clue_id= #{dto.clueId}
+            </if>
+            <if test="dto.residentTeam != null and dto.residentTeam != ''">
+                and resident_team= #{dto.residentTeam}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code= #{dto.customsCode}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and create_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and create_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.startDate != null and dto.startDate != '' ">
+                and operate_time <![CDATA[ >= ]]> #{dto.startDate}
+            </if>
+            <if test="dto.endDate != null and dto.endDate != '' ">
+                and operate_time <![CDATA[ <= ]]> #{dto.endDate}
+            </if>
+            <if test="dto.duration != null and dto.duration != ''">
+                and duration >= #{dto.duration}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectUntreatedClues" resultType="cn.szhg.smartbrain.modeling.vo.exportClues.ExportCluesVo">
+        select id as clueId,customs_code as customsCode,create_time as createTime, active as state,
+        #{info.type} as modelFiled,#{info.modelCode} as modelCode
+         from ${modelTableName}
+        <where>
+            del_flag = 0 and active = 0
+            <if test="dto.clueId != null and dto.clueId != ''">
+                and id = #{dto.clueId}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and create_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and create_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ActiveListByCodeImpl implements ActiveListByCodeUtils {
 
-    /**根据状态码返回不同的状态*/
+
     public List<String> getActiveListByCode(Integer activeCode) {
         if (HandelStatus.COMPLETELY_UNPROCESSED.getCode().equals(activeCode)) {
             // 当 active 为 -1 时，设置为 0, 4, 5, 6

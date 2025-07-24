@@ -34,4 +34,16 @@ public class HandlingCluesRequestDto implements Serializable {
 
     /** uuid*/
     private String uuid;
+
+    /** 业务领域 */
+    private String modelFiled;
+
+    /** 关区代码 */
+    private String customsCode;
+
+    /** 派驻组 */
+    private String residentTeam;
+
+    /** 创建时间 */
+    private String createTime;
 }

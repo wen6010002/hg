@@ -33,8 +33,8 @@
     </resultMap>
 
     <insert id="addClue">
-        insert into zhjj_analysis_result.operate_record('id','state','operate_reason','operate','operate_time','clue_id','model_code')
-        values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode})
+        insert into zhjj_analysis_result.operate_record('id','state','operate_reason','operate','operate_time','clue_id','model_code','model_filed','resident_team','create_time','customs_code')
+        values (#{dto.uuid},#{dto.status},#{dto.operateReason},#{dto.handlePerson},#{dto.handleTime},#{dto.problemId},#{dto.modelCode},#{dto.modelFiled},#{dto.residentTeam},#{dto.createTime},#{dto.customsCode})
     </insert>
     <insert id="addAllClue">
         insert into zhjj_analysis_result.all_clue('id','clue_id','entity_type','entity_name','custom_code','start_time','end_time','i_e_flag','status','ascription','create_by','create_time','model_code','remark')

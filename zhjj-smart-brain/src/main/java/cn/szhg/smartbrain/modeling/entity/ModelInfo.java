@@ -36,4 +36,5 @@ public class ModelInfo implements Serializable {
     private Integer version;
     private Integer expectedMinutes;
     private String coverCustoms;
+    private String ruleImg;
 }

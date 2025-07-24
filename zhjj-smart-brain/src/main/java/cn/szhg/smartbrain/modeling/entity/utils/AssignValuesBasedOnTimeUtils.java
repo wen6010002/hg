@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.check.FreightInspectionVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
@@ -21,7 +22,7 @@ public class AssignValuesBasedOnTimeUtils {
     public static List<CheckDetailResponseVo> assignValuesBasedOnTime(List<CheckDetailResponseVo> checkDetailResponseVoList) {
         // 按照 time 字段从大到小排序
         List<CheckDetailResponseVo> sortedList = checkDetailResponseVoList.stream()
-                .sorted(Comparator.comparing(vo -> vo.getScatterTime(), Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(FreightInspectionVo::getScatterTime, Comparator.reverseOrder()))
                 .collect(Collectors.toList());
 
         // 计算步长
@@ -47,7 +48,7 @@ public class AssignValuesBasedOnTimeUtils {
     public static List<MailDetailResponseLocalVo> assignValuesBasedOnTimeMail(List<MailDetailResponseLocalVo> mailDetailResponseLocalVoList) {
         // 按照 time 字段从大到小排序
         List<MailDetailResponseLocalVo> sortedList = mailDetailResponseLocalVoList.stream()
-                .sorted(Comparator.comparing(vo -> vo.getScatterTime(), Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(FreightInspectionVo::getScatterTime, Comparator.reverseOrder()))
                 .collect(Collectors.toList());
 
         // 计算步长
@@ -73,7 +74,7 @@ public class AssignValuesBasedOnTimeUtils {
     public static List<CrossFocusDetailResponseVo> assignValuesBasedOnTimeCross(List<CrossFocusDetailResponseVo> crossFocusDetailResponseVoList) {
         // 按照 time 字段从大到小排序
         List<CrossFocusDetailResponseVo> sortedList = crossFocusDetailResponseVoList.stream()
-                .sorted(Comparator.comparing(vo -> vo.getScatterTime(), Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(FreightInspectionVo::getScatterTime, Comparator.reverseOrder()))
                 .collect(Collectors.toList());
 
         // 计算步长
@@ -100,7 +101,7 @@ public class AssignValuesBasedOnTimeUtils {
     public static List<TravelResponseDetailVo> assignValuesBasedOnTimeTravel(List<TravelResponseDetailVo> travelResponseDetailVos) {
         // 按照 time 字段从大到小排序
         List<TravelResponseDetailVo> sortedList = travelResponseDetailVos.stream()
-                .sorted(Comparator.comparing(vo -> vo.getScatterTime(), Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(FreightInspectionVo::getScatterTime, Comparator.reverseOrder()))
                 .collect(Collectors.toList());
 
         // 计算步长

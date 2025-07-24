@@ -11,6 +11,7 @@ import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.ModelVersionEntity;
+import cn.szhg.smartbrain.modeling.entity.constants.FieldConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
 import cn.szhg.smartbrain.modeling.service.*;
@@ -80,7 +81,10 @@ public class ModelPublicServiceImpl implements ModelPublicService {
 
         HandlingCluesRequestDto handlingCluesRequestNew = new HandlingCluesRequestDto();
         handlingCluesRequestNew.setHandlePerson(user.getUsername()+ " " +user.getRealname());
+        handlingCluesRequestNew.setModelFiled(handlingCluesRequestDto.getModelFiled());
+        handlingCluesRequestNew.setCreateTime(handlingCluesRequestDto.getCreateTime());
         handlingCluesRequestNew.setModelCode(handlingCluesRequestDto.getModelCode());
+        handlingCluesRequestNew.setResidentTeam(FieldConstants.getOperateMapping(handlingCluesRequestDto.getCustomsCode()));
         handlingCluesRequestNew.setStatus(handlingCluesRequestDto.getStatus());
         handlingCluesRequestNew.setOperateReason(handlingCluesRequestDto.getOperateReason());
         handlingCluesRequestNew.setProblemId(handlingCluesRequestDto.getProblemId());
