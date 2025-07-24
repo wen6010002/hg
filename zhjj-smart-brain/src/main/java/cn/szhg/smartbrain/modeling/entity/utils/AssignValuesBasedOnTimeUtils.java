@@ -9,7 +9,9 @@ import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-
+/**
+ * 散点定位方法
+ * */
 public class AssignValuesBasedOnTimeUtils {
 
     /**
