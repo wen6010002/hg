@@ -314,7 +314,8 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
         // 筛选满足条件的数据
         return allList.parallelStream()
-                .filter(obj -> vo.getName().equals(obj.getName())
+                .filter(obj ->
+                        vo.getName().equals(obj.getName())
                         || vo.getName().equals(obj.getName2())
                         || vo.getName().equals(obj.getTradingCounterpartyName()))
                 .map(obj -> buildNameList(obj, myNames))

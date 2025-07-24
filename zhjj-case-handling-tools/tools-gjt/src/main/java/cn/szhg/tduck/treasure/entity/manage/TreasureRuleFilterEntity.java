@@ -15,6 +15,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+
 /**
  * 关纪通-过滤规则管理对象 treasure_rule_filter
  *
@@ -29,6 +31,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = false)
 public class TreasureRuleFilterEntity extends TreasureBaseEntity<TreasureRuleFilterEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

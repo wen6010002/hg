@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -28,6 +29,7 @@ public class QueryRequestVO {
     /**
      * 所属专案id
      */
+    @NotNull
     @Schema(description = "所属专案id")
     private String caseId;
     /**

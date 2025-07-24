@@ -1,6 +1,7 @@
 package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.BooleanUtil;
@@ -80,15 +81,38 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     public Page<TreasureTransactionEntity> pageQueryCustom(QueryRequestVO request) {
         Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
         PageUtils.setPageOrderByParams(page, request.getParams());
-        // 获取全局规则(自定义过滤规则)
-        String wrapper = getQueryWrapper(request);
-        // 共享全局过滤规则
-        caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
+        String wrapper = "";
         String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+        if (ObjectUtil.isNotEmpty(request.getConditionList()) && CollectionUtil.isNotEmpty(request.getConditionList().getConditionList())){
+            // 获取全局规则(自定义过滤规则)
+            wrapper = getQueryWrapper(request);
+            // 共享全局过滤规则
+            caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
+            if (request.getEnableShield()) {
+                shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+            }
         }
+        long startTime = System.currentTimeMillis();
+
         List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
+        // 查询关系信息
+        LambdaQueryWrapper<TreasureRelationEntity> relationWrapper = new LambdaQueryWrapper<TreasureRelationEntity>()
+                .in(TreasureRelationEntity::getGroupName, treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet()))
+                .select(TreasureRelationEntity::getGroupName, TreasureRelationEntity::getRelation);
+        Map<String,String> relationMap = treasureRelationService.list(relationWrapper).stream().collect(Collectors.toMap(
+                TreasureRelationEntity::getGroupName,
+                TreasureRelationEntity::getRelation,
+                (existing, replacement) -> existing
+        ));
+        // 将关系数据根据GroupName匹配到treasureTransactionEntities中
+        for (TreasureTransactionEntity entity : treasureTransactionEntities) {
+            String groupName = entity.getGroupName();
+            if (relationMap.containsKey(groupName)) {
+                entity.setRelation(relationMap.get(groupName));
+            }
+        }
+        long endTime = System.currentTimeMillis();
+        System.out.println("执行耗时：" + (endTime - startTime) + " ms");
         page.setRecords(treasureTransactionEntities);
         return page;
     }

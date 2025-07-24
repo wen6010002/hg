@@ -53,6 +53,12 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 是否符合各种规则1为命中规则、0为未命中(屏蔽规则为最后一位)
+     */
+    @Schema(description = "规则标志")
+    private String ruleCodeStr;
+
 
 
     /**

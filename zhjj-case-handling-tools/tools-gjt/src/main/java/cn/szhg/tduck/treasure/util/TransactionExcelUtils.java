@@ -9,7 +9,6 @@ import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.github.pjfanning.xlsx.StreamingReader;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -24,8 +23,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -740,77 +737,96 @@ public class TransactionExcelUtils {
      * @param reflectMap 映射后的map
      * @return 银行流水交易信息对象集合
      */
-    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(InputStream in, TreasureFileEntity treasureFile, Map<String, List<Integer>> reflectMap,Map<String, Integer> excelHeadMap) throws Exception{
+    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(
+            InputStream in, TreasureFileEntity treasureFile,
+            Map<String, List<Integer>> reflectMap, Map<String, Integer> excelHeadMap) throws Exception {
+
         log.info("==> getTransactionInfoListByReadExcelMultiple");
-        // 创建集合，用来储存excel行的对象
+
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
-        //创建Excel工作薄
-        try {
-            Workbook work = getWorkbook(in, treasureFile.getFileName());
-            if (ObjectUtil.isNull(work)) {
-                log.warn("getTransactionInfoListByReadExcelMultiple {}的Excel工作薄为空！", treasureFile.getFileName());
+
+        try (Workbook workbook = getWorkbook(in, treasureFile.getFileName())) {
+            if (workbook == null) {
+                log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
                 return infoList;
-            }
-            // 在工作簿获取目标工作表
-            Sheet sheetAt = work.getSheetAt(treasureFile.getSheetNum());
-            //如果该sheet是空的，直接continue
-            if (ObjectUtil.isNull(sheetAt)) {
-                return infoList;
-            }
-            // 获取到最后一行
-            //标记是否已跳过表头
-            boolean headerSkipped=false;
-//            Iterator<Row> rowIterator = sheet.rowIterator();
-//            while(rowIterator.hasNext()){
-//                Row row = rowIterator.next();
-//                if (row==null){
-//                    continue;
-//                }
-//                //判断该行是否有特定的信息足以判断其为标头字段
-//                if (countNonEmptyCells(row)>=7){
-//                    rowHead=row;
-//                    break;
-//                }
-//            }
-            Iterator<Row> rowIterator = sheetAt.iterator();
-            while (rowIterator.hasNext()) {
-                Row row = rowIterator.next();
-                //如果当前行的单元格数量少于5个
-                if (countNonEmptyCells(row)<5){
-                    continue;
-                }
-                //跳过表头行
-                if (!headerSkipped){
-                    headerSkipped=true;
-                    continue;
-                }
-                extracted(reflectMap, infoList, row,excelHeadMap);
             }
 
-//            // 遍历excel
-//                //todo 可以抽取一下遍历excel的重复代码
-//                for (int i = 1; i < physicalNumberOfRows; i++) {
-//                    // 获取当前行数据，不是行数
-//                    Row rowOne = sheetAt.getRow(i);
-//                   //如果当前行的单元格数量少于5个
-//                    if (countNonEmptyCells(rowOne)<5){
-//                      continue;
-//                    }
-//                    //跳过表头行
-//                    if (!headerSkipped){
-//                        headerSkipped=true;
-//                        continue;
-//                    }
-//
-//                    extracted(reflectMap, infoList, rowOne,excelHeadMap);
-//                }
+            Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+            if (sheet == null) {
+                log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                return infoList;
+            }
+
+            boolean headerSkipped = false;
+            for (Row row : sheet) {
+                // 跳过空行或内容太少的行
+                if (countNonEmptyCells(row) < 5) {
+                    continue;
+                }
+
+                // 跳过表头
+                if (!headerSkipped) {
+                    headerSkipped = true;
+                    continue;
+                }
+
+                // 处理当前行
+                try {
+                    extracted(reflectMap, infoList, row, excelHeadMap);
+                } catch (Exception e) {
+                    log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                }
+            }
 
         } catch (Exception e) {
-            log.info("getTransactionInfoListByReadExcelMultiple Generate Error: {}", e.getMessage());
+            log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+            throw e;
         }
-        log.info("==> getTransactionInfoListByReadExcelMultiple finish transfer, infoList.size = {}", infoList.size());
+
+        log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
         return infoList;
     }
+//    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(InputStream in, TreasureFileEntity treasureFile, Map<String, List<Integer>> reflectMap,Map<String, Integer> excelHeadMap) throws Exception{
+//        log.info("==> getTransactionInfoListByReadExcelMultiple");
+//        // 创建集合，用来储存excel行的对象
+//        List<TreasureTransactionEntity> infoList = new ArrayList<>();
+//        //创建Excel工作薄
+//        try {
+//            Workbook work = getWorkbook(in, treasureFile.getFileName());
+//            if (ObjectUtil.isNull(work)) {
+//                log.warn("getTransactionInfoListByReadExcelMultiple {}的Excel工作薄为空！", treasureFile.getFileName());
+//                return infoList;
+//            }
+//            // 在工作簿获取目标工作表
+//            Sheet sheetAt = work.getSheetAt(treasureFile.getSheetNum());
+//            //如果该sheet是空的，直接continue
+//            if (ObjectUtil.isNull(sheetAt)) {
+//                return infoList;
+//            }
+//            // 获取到最后一行
+//            //标记是否已跳过表头
+//            boolean headerSkipped=false;
+//            Iterator<Row> rowIterator = sheetAt.iterator();
+//            while (rowIterator.hasNext()) {
+//                Row row = rowIterator.next();
+//                //如果当前行的单元格数量少于5个
+//                if (countNonEmptyCells(row)<5){
+//                    continue;
+//                }
+//                //跳过表头行
+//                if (!headerSkipped){
+//                    headerSkipped=true;
+//                    continue;
+//                }
+//                extracted(reflectMap, infoList, row,excelHeadMap);
+//            }
+//
+//        } catch (Exception e) {
+//            log.info("getTransactionInfoListByReadExcelMultiple Generate Error: {}", e.getMessage());
+//        }
+//        log.info("==> getTransactionInfoListByReadExcelMultiple finish transfer, infoList.size = {}", infoList.size());
+//        return infoList;
+//    }
 
 
     /**
@@ -986,16 +1002,16 @@ public class TransactionExcelUtils {
 
     /**
      * 读取excel 已知表头行获取银行流水交易信息对象集合*
-     * @param reflectMap
-     * @param infoList
-     * @param rowOne
+     * @param reflectMap 映射行字典
+     * @param infoList 存储excel行对象集合
+     * @param rowOne 读取的行
      */
     public static void extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, Row rowOne, Map<String, Integer> excelHeadMap) {
         // 创建对象用来存行数据
         TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
 
         // 定义变量来存储是否需要跳过该行
-        boolean skipRow = true;
+       // boolean skipRow = true;
 
         // 使用通用方法提取字段
         String feedbackUnit = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.FEEDBACK_UNIT);
@@ -1068,7 +1084,7 @@ public class TransactionExcelUtils {
                 .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
                 .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
                 .setCompanyName(companyName).setRemarks(remarks);
-        if (ObjectUtil.isNotNull(infoEntity)&&skipRow) {
+        if (ObjectUtil.isNotNull(infoEntity)) {
             // 把对象放到集合里
             infoList.add(infoEntity);
         }

@@ -179,7 +179,7 @@ public class TreasureFileController {
                 .map(entities -> {
                     TreasureFileEntity parent = new TreasureFileEntity();
                     BeanUtil.copyProperties(entities.getFirst(), parent);
-                    parent.setId(entities.getFirst().getId()); // 可选：parent ID 设置为 fileId
+                    parent.setId(entities.getFirst().getId()+1); // 可选：parent ID 设置为 fileId
 
                     List<TreasureFileEntity> children = entities.stream()
                             .peek(e -> e.setFileName(e.getSheetName()))
@@ -275,6 +275,7 @@ public class TreasureFileController {
     }
 
     private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
+        // todo 先通过 fileId和重复字符串查出重复数据再进行过滤返回
         duplicateDtos.parallelStream().forEach(dto -> {
             if (dto.getTransactionEntities() != null) {
                 List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()

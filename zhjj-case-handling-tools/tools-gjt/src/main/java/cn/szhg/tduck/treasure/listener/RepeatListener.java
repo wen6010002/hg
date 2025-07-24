@@ -108,8 +108,6 @@ public class RepeatListener {
                     }, asyncExecutor);
 
             return voidCompletableFuture;
-
-
     }
 
 
@@ -152,7 +150,6 @@ public class RepeatListener {
                 queryWrapper.eq(TreasureFileEntity::getCaseId,caseId).select(TreasureFileEntity::getId);
                 treasureFileMapper.selectList(queryWrapper).stream().map(BaseEntity::getId).forEach(
                         fileId -> {
-                            // 改为删除这个文件的值, 因为这个文件已经处理完成.这样可以释放内存
                             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
                         }
                 );
@@ -211,7 +208,7 @@ public class RepeatListener {
                         return dto;
                     })
                     .collect(Collectors.toList());
-
+            // todo 改成只存储重复标识和文件id 这样可以减少内存使用
             caffeineUtils.put(caseId, collect);
 
         } catch (Exception e) {

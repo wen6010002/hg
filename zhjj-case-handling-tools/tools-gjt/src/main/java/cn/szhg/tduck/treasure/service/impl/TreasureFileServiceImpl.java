@@ -14,6 +14,8 @@ import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.SecurityUtils;
+import cn.szhg.tduck.filter.DynamicKeywordMatcher;
+import cn.szhg.tduck.filter.KeywordMatcher;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.ProgressConstants;
@@ -21,11 +23,13 @@ import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
+import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRuleFilterEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.listener.RepeatListener;
 import cn.szhg.tduck.adapter.bankStream.FilterManager;
@@ -36,10 +40,12 @@ import cn.szhg.tduck.treasure.service.TreasureAccountService;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
+import cn.szhg.tduck.treasure.service.rule.TreasureRuleFilterService;
 import cn.szhg.tduck.treasure.util.AsyncRunProcessUtils;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -76,8 +82,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     private final TreasureTransactionService transactionInfoService;
 
-    private final TreasureRuleTransformMapper treasureRuleTransformMapper;
-
     private final TreasureRuleTransformService treasureRuleTransformService;
 
     private final CaffeineUtils caffeineUtils;
@@ -89,6 +93,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     private final TreasureAccountService treasureAccountService;
 
     private final TreasureTransactionMapper treasureTransactionMapper;
+
+
+    private final DynamicKeywordMatcher dynamicKeywordMatcher;
 
     private final RepeatListener repeatListener;
 
@@ -377,7 +384,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 }
                 //2.读取数据
                 // 获取转化规则
-                TreasureRuleTransformEntity treasureTransform = treasureRuleTransformMapper.selectById(treasureFile.getTransformId());
+                TreasureRuleTransformEntity treasureTransform = treasureRuleTransformService.getById(treasureFile.getTransformId());
                 if (ObjectUtil.isNotNull(treasureTransform) && StrUtil.isNotBlank(treasureTransform.getRule())) {
                       ruleMap = treasureTransform.getRuleDict();
                     if (CollUtil.isNotEmpty(ruleMap)) {
@@ -417,16 +424,18 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                                         treasureTransactionEntity.setCodeStr(treasureTransactionEntity.getHashHf()+"_"+treasureTransactionEntity.getHashMix());
                                         // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                                         treasureTransactionEntity.buildGroupName();
+                                        // ⚠️新增 添加ac自动机对数据进行匹配 todo
+                                        if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())){
+                                            // 如果规则多了要判断可以改成在set方法中先获取这个值在修改这个值
+                                            treasureTransactionEntity.setRuleCodeStr("1");
+                                        }
+
                                     }
                             );
                             //将每个表格的时间插入到 caffeine 中
                             repeatListener.setFileTime(fileId,localDateTime);
                             // 将每一个表格的银行流水数据放在一起
                             treasureTransactionDto.setInfoList(transactionEntities);
- //                           treasureTransactionDtos.add(treasureTransactionDto);
-//                                    treasureFile = getObject(caseId, fileId, treasureFile, infoList);
-//                                    saveData(caseId, fileId, treasureFile, infoList);
-
 
                         } catch (Exception e) {
                             treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
