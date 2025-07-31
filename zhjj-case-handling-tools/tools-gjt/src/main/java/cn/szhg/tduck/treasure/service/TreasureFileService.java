@@ -22,16 +22,6 @@ import java.util.Map;
  */
 public interface TreasureFileService extends IService<TreasureFileEntity> {
 
-
-    /**
-     * 根据路径逻辑恢复文件*
-     *
-     * @param caseId   专案id
-     * @param filePath 路径
-     */
-    void restoreFile(String caseId, String filePath);
-
-
     /**
      *
      * @param caseId 专案id
@@ -126,8 +116,6 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
 
 
 
-    Boolean changeTreasureFileEntityStatusByCaseId(String fileId);
-
 
 
     /**
@@ -154,9 +142,24 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     Boolean clearByCaseId(String caseId);
 
     /**
-     * 获取重复数据
+     * 获取重复数据文件列表
      *
      * @param caseId 专案id
      */
     PageVo<DuplicateDto> getContrastData(String fileId, String caseId, Integer size, Integer current, TreasureTransactionEntity treasureTransaction);
+
+    /**
+     * 获取重复数据
+     *
+     * @param page 分页对象
+     * @param treasureFile  过滤对象
+     */
+    PageVo<TreasureFileEntity> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile);
+
+    /**
+     * 查询文件匹配度
+     *
+     * @param fileId 文件id
+     */
+    String match(String fileId);
 }

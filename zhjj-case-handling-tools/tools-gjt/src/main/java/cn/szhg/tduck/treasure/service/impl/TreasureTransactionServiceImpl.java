@@ -19,6 +19,7 @@ import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.constants.rule.QueryConstants;
+import cn.szhg.tduck.treasure.constants.rule.RuleCodeConstants;
 import cn.szhg.tduck.treasure.dto.CardDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
@@ -88,19 +89,15 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         Page<TreasureTransactionEntity> page = new Page<>(request.getCurrent(), request.getSize());
         PageUtils.setPageOrderByParams(page, request.getParams());
         String wrapper = "";
-        String shieldWrapper = "";
         if (ObjectUtil.isNotEmpty(request.getConditionList()) && CollectionUtil.isNotEmpty(request.getConditionList().getConditionList())){
             // 获取全局规则(自定义过滤规则)
             wrapper = getQueryWrapper(request);
             // 共享全局过滤规则
             caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
-            if (request.getEnableShield()) {
-                shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-            }
-        }
-        long startTime = System.currentTimeMillis();
 
-        List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
+        }
+
+        List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, request.getEnableShield(), request);
         Set<String> collect = treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet());
 
         // 查询关系信息
@@ -119,8 +116,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 entity.setRelation(relationMap.get(groupName));
             }
         }
-        long endTime = System.currentTimeMillis();
-        System.out.println("执行耗时：" + (endTime - startTime) + " ms");
         page.setRecords(treasureTransactionEntities);
         return page;
     }
@@ -135,14 +130,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     @Override
     public List<TransactionRelationGraphVO> selectGraphRelation(QueryRequestVO request) {
         String wrapper = getQueryWrapper(request);
-//        if (Boolean.TRUE.equals(caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS_FLAG + request.getCaseId()))) {
-//            caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
-//        }
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return baseMapper.selectGraphRelation(wrapper, shieldWrapper, request);
+        return baseMapper.selectGraphRelation(wrapper, request.getEnableShield(), request);
     }
 
     /**
@@ -150,24 +138,24 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则标识
      * @return 分页查询结果
      */
     @Override
-    public Page<TransactionLargeAmountVO> pageQuerySingleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, String shieldWrapper) {
-        return baseMapper.pageQuerySingleLargeAmount(page, entity, shieldWrapper);
+    public Page<TransactionLargeAmountVO> pageQuerySingleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, Boolean shieldFlag) {
+        return baseMapper.pageQuerySingleLargeAmount(page, entity, shieldFlag);
     }
 
     /**
      * 列表查询-单笔大金额*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @return 分页查询结果
      */
     @Override
-    public List<TransactionLargeAmountVO> listQuerySingleLargeAmount(TreasureTransactionEntity entity, String shieldWrapper) {
-        return baseMapper.pageQuerySingleLargeAmount(entity, shieldWrapper);
+    public List<TransactionLargeAmountVO> listQuerySingleLargeAmount(TreasureTransactionEntity entity, Boolean shieldFlag) {
+        return baseMapper.pageQuerySingleLargeAmount(entity, shieldFlag);
     }
 
     /**
@@ -175,37 +163,37 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则标识
      * @return 分页查询结果
      */
     @Override
-    public Page<TransactionLargeAmountVO> pageQueryMultipleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, String shieldWrapper) {
-        return baseMapper.pageQueryMultipleLargeAmount(page, entity, shieldWrapper);
+    public Page<TransactionLargeAmountVO> pageQueryMultipleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, Boolean shieldFlag) {
+        return baseMapper.pageQueryMultipleLargeAmount(page, entity, shieldFlag);
     }
 
     /**
      * 列表查询-时段大金额*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @return 分页查询结果
      */
     @Override
-    public List<TransactionLargeAmountVO> listQueryMultipleLargeAmount(TreasureTransactionEntity entity, String shieldWrapper) {
-        return baseMapper.pageQueryMultipleLargeAmount(entity, shieldWrapper);
+    public List<TransactionLargeAmountVO> listQueryMultipleLargeAmount(TreasureTransactionEntity entity, Boolean shieldFlag) {
+        return baseMapper.pageQueryMultipleLargeAmount(entity, shieldFlag);
     }
 
     /**
      * 查询收支汇总(理财)-柱状图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
     @Override
-    public EchartOption<BigDecimal> selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
+    public EchartOption<BigDecimal> selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
         EchartOption<BigDecimal> echartOption = new EchartOption<>();
         Set<String> legend = new HashSet<>();
         legend.add("收入");
@@ -222,19 +210,19 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         switch (QueryMethodEnum.getMethodByCode(financeType)) {
 //            含有理财
             case INCLUDE:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldWrapper, null, null,globalWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldFlag, null, null,globalWrapper);
                 break;
 //            并有理财
             case EQ:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceBothSummary(entity, shieldWrapper, yesWrapper, noWrapper,globalWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceBothSummary(entity, shieldFlag, yesWrapper, noWrapper,globalWrapper);
                 break;
 //            只有理财
             case FULL_EQ:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldWrapper, yesWrapper, null,globalWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldFlag, yesWrapper, null,globalWrapper);
                 break;
 //            没有理财
             case NOT_INCLUDE:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldWrapper, null, noWrapper,globalWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummary(entity, shieldFlag, null, noWrapper,globalWrapper);
                 break;
             default:
                 break;
@@ -286,13 +274,13 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      * 查询收支汇总(理财)-饼图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
     @Override
-    public EchartOption<EchartSeriesData<BigDecimal>> selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
+    public EchartOption<EchartSeriesData<BigDecimal>> selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
         EchartOption<EchartSeriesData<BigDecimal>> echartOption = new EchartOption<>();
         Set<String> legend = new HashSet<>();
         List<EchartSeries<EchartSeriesData<BigDecimal>>> series = new ArrayList<>();
@@ -303,9 +291,9 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
             globalWrapper = (String) caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS+entity.getCaseId());
         }
         if (BooleanUtil.isTrue(entity.getEnableIncome())) {
-            queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome(entity, shieldWrapper, yesWrapper, noWrapper,globalWrapper);
+            queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome(entity, shieldFlag, yesWrapper, noWrapper,globalWrapper);
         } else {
-            queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummaryPieChart(entity, shieldWrapper, null, null,globalWrapper);
+            queryResult = baseMapper.selectQueryRevenueExpenseWithFinanceSummaryPieChart(entity, shieldFlag, null, null,globalWrapper);
         }
         EchartSeries<EchartSeriesData<BigDecimal>> pieSeries = new EchartSeries<>();
         List<EchartSeriesData<BigDecimal>> pieSeriesDataList = new ArrayList<>();
@@ -327,14 +315,14 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 分页查询结果
      */
     @Override
-    public Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper) {
-        return baseMapper.pageQueryRevenueExpenseWithFinanceSummary(page, entity, shieldWrapper, yesWrapper, noWrapper);
+    public Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
+        return baseMapper.pageQueryRevenueExpenseWithFinanceSummary(page, entity, shieldFlag, yesWrapper, noWrapper);
     }
 
 
@@ -344,13 +332,13 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      * 查询收支汇总(现金)-柱状图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 柱状图数据
      */
     @Override
-    public EchartOption<BigDecimal> selectQueryRevenueExpenseWithCashBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
+    public EchartOption<BigDecimal> selectQueryRevenueExpenseWithCashBarChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
         EchartOption<BigDecimal> echartOption = new EchartOption<>();
         Set<String> legend = new HashSet<>();
         legend.add("收入");
@@ -362,19 +350,19 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         switch (QueryMethodEnum.getMethodByCode(financeType)) {
 //            含有现金
             case INCLUDE:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldWrapper, null, null);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldFlag, null, null);
                 break;
 //            并有现金
             case EQ:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithCashBothSummary(entity, shieldWrapper, yesWrapper, noWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithCashBothSummary(entity, shieldFlag, yesWrapper, noWrapper);
                 break;
 //            只有现金
             case FULL_EQ:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldWrapper, yesWrapper, null);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldFlag, yesWrapper, null);
                 break;
 //            没有现金
             case NOT_INCLUDE:
-                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldWrapper, null, noWrapper);
+                queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummary(entity, shieldFlag, null, noWrapper);
                 break;
             default:
                 break;
@@ -426,22 +414,22 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      * 查询收支汇总(现金)-饼图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 柱状图数据
      */
     @Override
-    public EchartOption<EchartSeriesData<BigDecimal>> selectQueryRevenueExpenseWithCashPieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper) {
+    public EchartOption<EchartSeriesData<BigDecimal>> selectQueryRevenueExpenseWithCashPieChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
         EchartOption<EchartSeriesData<BigDecimal>> echartOption = new EchartOption<>();
         Set<String> legend = new HashSet<>();
         List<EchartSeries<EchartSeriesData<BigDecimal>>> series = new ArrayList<>();
         List<TransactionRevenueExpenseVO> queryResult;
 
         if (BooleanUtil.isTrue(entity.getEnableIncome())) {
-            queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummaryPieChartWithIncome(entity, shieldWrapper, yesWrapper, noWrapper);
+            queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummaryPieChartWithIncome(entity, shieldFlag, yesWrapper, noWrapper);
         } else {
-            queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummaryPieChart(entity, shieldWrapper, null, null);
+            queryResult = baseMapper.selectQueryRevenueExpenseWithCashSummaryPieChart(entity, shieldFlag, null, null);
         }
         EchartSeries<EchartSeriesData<BigDecimal>> pieSeries = new EchartSeries<>();
         List<EchartSeriesData<BigDecimal>> pieSeriesDataList = new ArrayList<>();
@@ -463,14 +451,14 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 分页查询结果
      */
     @Override
-    public Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper) {
-        return baseMapper.pageQueryRevenueExpenseWithCashSummary(page, entity, shieldWrapper, yesWrapper, noWrapper);
+    public Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, Boolean shieldFlag, String yesWrapper, String noWrapper) {
+        return baseMapper.pageQueryRevenueExpenseWithCashSummary(page, entity, shieldFlag, yesWrapper, noWrapper);
     }
 
 
@@ -557,15 +545,15 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      * 重点消费-图谱关系图*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    重点消费规则（大额消费规则）
      * @param noWrapper     现金规则|他人转账规则
      * @return 分页查询结果
      */
     @Override
-    public List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
+    public List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, Boolean shieldFlag,
                                                                                                   String yesWrapper, String noWrapper) {
-        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldWrapper, yesWrapper, noWrapper);
+        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldFlag, yesWrapper, noWrapper);
     }
 
 
@@ -608,19 +596,12 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
-//
-//    @Override
-//    public Boolean deleteByFileId(String fileId) {
-//        //根据fileId删除数据
-//        return SqlHelper.retBool(baseMapper.deleteByFileId(fileId));
-//    }
+
 
     @Override
     public Boolean deleteShieldData(String caseId) {
-        String shieldWrapper = treasureRuleFilterService.getFilterWrapper(caseId, TreasureFilterTypeEnum.SHIELD, false);
-        // 取出shieldWrapper 的第一个and 然后替换为 not and
-        shieldWrapper = shieldWrapper.replaceFirst(QueryConstants.AND_STR_APPEND, QueryConstants.NOT_AND_STR_APPEND);
-        return baseMapper.deleteByCaseId(caseId,shieldWrapper);
+        LambdaQueryWrapper<TreasureTransactionEntity> eq = new LambdaQueryWrapper<TreasureTransactionEntity>().eq(TreasureTransactionEntity::getRuleCodeStr, RuleCodeConstants.SHIELD);
+        return baseMapper.delete(eq) > 0;
     }
 
 
@@ -768,9 +749,9 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo) {
-        String shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        String shieldFlag = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         String globalWrapper = "";
-        return baseMapper.queryPublicGroupName(page,vo,globalWrapper,shieldWrapper);
+        return baseMapper.queryPublicGroupName(page,vo,globalWrapper,Boolean.TRUE);
     }
 
     @Override
@@ -837,11 +818,11 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if(StrUtil.isNotBlank(wrapper)){
             caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
         }
-        String shieldWrapper = "";
-        if (request.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TreasureTransactionEntity> records = baseMapper.pageQueryCustom(null, wrapper, shieldWrapper, request);
+//        String shieldFlag = "";
+//        if (request.getEnableShield()) {
+//            shieldFlag = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
+        List<TreasureTransactionEntity> records = baseMapper.pageQueryCustom(null, wrapper, request.getEnableShield(), request);
         if (CollectionUtils.isEmpty(records)) {
             throw new BusinessException("没有可导出的数据");
         }

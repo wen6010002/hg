@@ -11,10 +11,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.adapter.bankStream.FilterManager;
 import cn.szhg.tduck.common.constant.CommonConstants;
-import cn.szhg.tduck.common.util.CaffeineUtils;
-import cn.szhg.tduck.common.util.PageUtils;
-import cn.szhg.tduck.common.util.QueryWrapperUtils;
-import cn.szhg.tduck.common.util.SecurityUtils;
+import cn.szhg.tduck.common.util.*;
 import cn.szhg.tduck.filter.DynamicKeywordMatcher;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
@@ -85,7 +82,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     private final SnowflakeGenerator snowflakeGenerator;
 
     private final TreasureAccountService treasureAccountService;
-
 
     private final DynamicKeywordMatcher dynamicKeywordMatcher;
 
@@ -163,17 +159,17 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
 
-
-    /**
-     * 根据路径逻辑恢复文件*
-     *
-     * @param caseId   专案id
-     * @param filePath 路径
-     */
-    @Override
-    public void restoreFile(@Param("caseId") String caseId, String filePath) {
-        baseMapper.restoreFile(caseId, filePath);
-    }
+//
+//    /**
+//     * 根据路径逻辑恢复文件*
+//     *
+//     * @param caseId   专案id
+//     * @param filePath 路径
+//     */
+//    @Override
+//    public void restoreFile(@Param("caseId") String caseId, String filePath) {
+//        baseMapper.restoreFile(caseId, filePath);
+//    }
 
 
 
@@ -317,7 +313,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                     && ObjectUtil.notEqual(treasureFile.getTransformStatus(), TreasureFileTransformStatusEnum.FILE_TRANSITION_FAILED.getCode())
             ) {
                 // 获取文件输入流
-                InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
+                //InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
 
                 excelHeadMap = (Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
                 //当执行了自动匹配规则时将excelHeadMap更改
@@ -349,7 +345,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         // 获取一一对应的映射关系
                         reflectMap = TransactionExcelUtils.getDictReflectMap(ruleMap, excelHeadMap);
                         //  需要重新获取文件流，不然会报错
-                        inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
+                        InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
                         try {
                             //                                获取该文件所属专案id
                             String caseId = treasureFile.getCaseId();
@@ -385,6 +381,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                                         if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())){
                                             // 如果规则多了要判断可以改成在set方法中先获取这个值在修改这个值
                                             treasureTransactionEntity.setRuleCodeStr("1");
+                                        }else{
+                                            treasureTransactionEntity.setRuleCodeStr("0");
                                         }
 
                                     }
@@ -686,7 +684,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         LambdaQueryWrapper<TreasureTransactionEntity> transactionEntityLambdaQueryWrapper = new LambdaQueryWrapper<TreasureTransactionEntity>()
                 .eq(TreasureTransactionEntity::getCaseId, caseId)
                 .eq(TreasureTransactionEntity::getSourceId, fileId)
-                .eq(TreasureTransactionEntity::getId, ids);
+                .in(TreasureTransactionEntity::getId, ids);
         transactionInfoService.remove(transactionEntityLambdaQueryWrapper);
         // 2. 这里比较复杂，需要修改全部保留的数据的codeStr来解除文件重复。
         // 2.1 查询所有hashCodeStr对应的 ID 然后按照hashCodeStr进行分组
@@ -845,15 +843,15 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         return treasureFileEntities;
     }
 
-    public Boolean changeTreasureFileEntityStatusByCaseId(String caseId){
-        //将文件对应的status和remarks
-        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
-                .eq(TreasureFileEntity::getCaseId, caseId)
-                .set(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.NORMAl.getCode())
-                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())
-                .set(TreasureFileEntity::getRemarks, "提取成功");
-        return update(updateWrapper);
-    }
+//    public Boolean changeTreasureFileEntityStatusByCaseId(String caseId){
+//        //将文件对应的status和remarks
+//        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
+//                .eq(TreasureFileEntity::getCaseId, caseId)
+//                .set(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.NORMAl.getCode())
+//                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())
+//                .set(TreasureFileEntity::getRemarks, "提取成功");
+//        return update(updateWrapper);
+//    }
 
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
@@ -943,6 +941,63 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 1.直接查询数据库中的数据重复
         treasureTransaction.setSourceId(fileId);
         return paginate(repeatListener.duplicateWithSql(caseId, treasureTransaction), size, current);
+    }
+
+    @Override
+    public PageVo<TreasureFileEntity> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
+        // 设置分页排序参数
+        PageUtils.setPageOrderByParams(page, treasureFile.getParams());
+        treasureFile.setCreateBy(SecurityUtils.getUserId());
+
+        // 构建查询条件
+        LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName())
+                .eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus())
+                .and(wrapper -> wrapper
+                        .eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+                        .or()
+                        .eq(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())
+                );
+
+        // 数据库分页查询
+        Page<TreasureFileEntity> filePage = page(page, queryWrapper);
+
+        // 按 fileId 分组（假设相同文件用 fileId 标识，而不是 id）
+        Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
+                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
+
+        // 聚合为父子结构
+        List<TreasureFileEntity> newRecords = groupedMap.values().stream()
+                .filter(entities -> !entities.isEmpty())
+                .map(entities -> {
+                    TreasureFileEntity parent = new TreasureFileEntity();
+                    BeanUtil.copyProperties(entities.getFirst(), parent);
+                    parent.setId(entities.getFirst().getId()+1); // 可选：parent ID 设置为 fileId
+
+                    List<TreasureFileEntity> children = entities.stream()
+                            .peek(e -> e.setFileName(e.getSheetName()))
+                            .toList();
+
+                    parent.setChildren(children);
+                    return parent;
+                })
+                .toList();
+
+        // 返回结果
+        PageVo<TreasureFileEntity> pageVo = new PageVo<>((int) filePage.getTotal(), newRecords);
+        return pageVo;
+    }
+
+    @Override
+    public String match(String fileId) {
+        // 直接从本地缓存中获取当前表头信息
+        Map<String, Integer>excelHead1= (Map<String, Integer>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
+        List<String> excelHead = new ArrayList<>();
+        if (ObjectUtil.isNotNull(excelHead)){
+            excelHead = new ArrayList<>(excelHead1.keySet());
+        }
+        //获取全部的规则模板
+        return getMatch(excelHead);
     }
 
 

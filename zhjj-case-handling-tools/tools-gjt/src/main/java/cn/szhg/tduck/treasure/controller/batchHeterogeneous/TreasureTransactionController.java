@@ -169,13 +169,9 @@ public class TreasureTransactionController {
     @Operation(summary = "收入支出(理财)-饼图数据查询")
     @GetMapping("/revenueExpense/finance/pie/query")
     public Result<?> selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO vo) {
-        String shieldWrapper = "";
-        if (vo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
         String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
         String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
-        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithFinancePieChart(vo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithFinancePieChart(vo, vo.getEnableShield(), yesWrapper, noWrapper));
     }
     /**
      * 收入支出(理财)-分页查询
@@ -202,10 +198,10 @@ public class TreasureTransactionController {
         if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_EXPENSE)) {
             transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_EXPENSE);
         }
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
+//        String shieldWrapper = "";
+//        if (transactionInfo.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
         String yesWrapper = null;
         String noWrapper = null;
 //         使用收入规则
@@ -243,7 +239,7 @@ public class TreasureTransactionController {
             }
         }
 
-        return Result.success(treasureTransactionService.pageQueryRevenueExpenseWithFinanceSummary(page, transactionInfo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.pageQueryRevenueExpenseWithFinanceSummary(page, transactionInfo, transactionInfo.getEnableShield(), yesWrapper, noWrapper));
     }
 
     /*----------------------------------------------------全览收支end------------------------------------------------------------------------*/
@@ -313,11 +309,11 @@ public class TreasureTransactionController {
     @GetMapping("/page/largeAmount/single")
     public Result<?> pageQuerySingleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity transactionInfo) {
         PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return Result.success(treasureTransactionService.pageQuerySingleLargeAmount(page, transactionInfo, shieldWrapper));
+//        String shieldWrapper = "";
+//        if (transactionInfo.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
+        return Result.success(treasureTransactionService.pageQuerySingleLargeAmount(page, transactionInfo, transactionInfo.getEnableShield()));
     }
 
     /**
@@ -330,11 +326,7 @@ public class TreasureTransactionController {
             transactionInfo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
         }
         PageUtils.setPageOrderByParams(page, transactionInfo.getParams());
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        return Result.success(treasureTransactionService.pageQueryMultipleLargeAmount(page, transactionInfo, shieldWrapper));
+        return Result.success(treasureTransactionService.pageQueryMultipleLargeAmount(page, transactionInfo, transactionInfo.getEnableShield()));
     }
 
     /**
@@ -347,13 +339,13 @@ public class TreasureTransactionController {
         if (ObjectUtil.isNull(vo.getTradingTimeSlotFormat())) {
             vo.setTradingTimeSlotFormat(TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT);
         }
-        String shieldWrapper = "";
-        if (vo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
+//        String shieldWrapper = "";
+//        if (vo.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
         String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.FINANCE, true);
         String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.FINANCE, false);
-        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithFinanceBarChart(vo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithFinanceBarChart(vo, vo.getEnableShield(), yesWrapper, noWrapper));
     }
 
 
@@ -369,13 +361,9 @@ public class TreasureTransactionController {
         if (ObjectUtil.isNull(vo.getTradingTimeSlotFormat())) {
             vo.setTradingTimeSlotFormat(TreasureConstants.DEFAULT_TRADING_TIME_SLOT_FORMAT);
         }
-        String shieldWrapper = "";
-        if (vo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
         String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
         String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, false);
-        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithCashBarChart(vo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithCashBarChart(vo, vo.getEnableShield(), yesWrapper, noWrapper));
     }
 
     /**
@@ -384,13 +372,10 @@ public class TreasureTransactionController {
     @Operation(summary = "收入支出(现金)-饼图数据查询")
     @GetMapping("/revenueExpense/cash/pie/query")
     public Result<?> selectQueryRevenueExpenseWithCashPieChart(TransactionRevenueExpenseVO vo) {
-        String shieldWrapper = "";
-        if (vo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
+
         String yesWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
         String noWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LEGITIMATE_INCOME, false);
-        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithCashPieChart(vo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.selectQueryRevenueExpenseWithCashPieChart(vo, vo.getEnableShield(), yesWrapper, noWrapper));
     }
 
     /**
@@ -408,10 +393,6 @@ public class TreasureTransactionController {
         }
         if (StrUtil.contains(transactionInfo.getTradingFlag(), TreasureConstants.TRADING_FLAG_EXPENSE)) {
             transactionInfo.setBorrowFlag(TreasureConstants.BORROW_FLAG_EXPENSE);
-        }
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
         }
         String yesWrapper = null;
         String noWrapper = null;
@@ -449,7 +430,7 @@ public class TreasureTransactionController {
                     break;
             }
         }
-        return Result.success(treasureTransactionService.pageQueryRevenueExpenseWithCashSummary(page, transactionInfo, shieldWrapper, yesWrapper, noWrapper));
+        return Result.success(treasureTransactionService.pageQueryRevenueExpenseWithCashSummary(page, transactionInfo, transactionInfo.getEnableShield(), yesWrapper, noWrapper));
     }
 
 
@@ -523,11 +504,11 @@ public class TreasureTransactionController {
     @Operation(summary = "导出银行流水交易信息列表-单笔大金额")
     @PostMapping("/export/largeAmount/single")
     public void exportAllSingleLargeAmount(@RequestBody TreasureTransactionEntity transactionInfo) {
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TransactionLargeAmountVO> list = treasureTransactionService.listQuerySingleLargeAmount(transactionInfo, shieldWrapper);
+//        String shieldWrapper = "";
+//        if (transactionInfo.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
+        List<TransactionLargeAmountVO> list = treasureTransactionService.listQuerySingleLargeAmount(transactionInfo, transactionInfo.getEnableShield());
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-单笔大金额", TransactionLargeAmountVO.class);
     }
 
@@ -540,11 +521,11 @@ public class TreasureTransactionController {
         if (ObjectUtil.isNull(transactionInfo.getIntervalDays())) {
             transactionInfo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
         }
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TransactionLargeAmountVO> list = treasureTransactionService.listQueryMultipleLargeAmount(transactionInfo, shieldWrapper);
+//        String shieldWrapper = "";
+//        if (transactionInfo.getEnableShield()) {
+//            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
+//        }
+        List<TransactionLargeAmountVO> list = treasureTransactionService.listQueryMultipleLargeAmount(transactionInfo, transactionInfo.getEnableShield());
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-时段大金额", TransactionLargeAmountVO.class);
     }
 
@@ -554,11 +535,7 @@ public class TreasureTransactionController {
     @Operation(summary = "导出银行流水交易信息列表-时段大金额-更多详情")
     @PostMapping("/export/largeAmount/more")
     public void exportAllMoreMultipleLargeAmount(@RequestBody TreasureTransactionEntity transactionInfo) {
-        String shieldWrapper = "";
-        if (transactionInfo.getEnableShield()) {
-            shieldWrapper = treasureRuleFilterService.getFilterWrapper(transactionInfo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-        }
-        List<TransactionLargeAmountVO> list = treasureTransactionService.listQuerySingleLargeAmount(transactionInfo, shieldWrapper);
+        List<TransactionLargeAmountVO> list = treasureTransactionService.listQuerySingleLargeAmount(transactionInfo, transactionInfo.getEnableShield());
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-时段大金额-更多详情", TransactionLargeAmountVO.class);
     }
 

@@ -156,12 +156,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     Page<TreasureTransactionEntity> pageQueryCustom(QueryRequestVO request);
 
-//    /***
-//     * 列表查询数据宝典-对象
-//     * @param request 参数
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> listQueryCustom( QueryRequestVO request);
+
 
     /**
      * 查询交易关系*
@@ -176,223 +171,124 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @return 分页查询结果
      */
-    Page<TransactionLargeAmountVO> pageQuerySingleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, String shieldWrapper);
+    Page<TransactionLargeAmountVO> pageQuerySingleLargeAmount(Page<TransactionLargeAmountVO> page,
+                                                              TreasureTransactionEntity entity,
+                                                              Boolean shieldFlag);
 
     /**
      * 列表查询-单笔大金额*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则标识
      * @return 分页查询结果
      */
-    List<TransactionLargeAmountVO> listQuerySingleLargeAmount(TreasureTransactionEntity entity, String shieldWrapper);
+    List<TransactionLargeAmountVO> listQuerySingleLargeAmount(TreasureTransactionEntity entity, Boolean shieldFlag);
 
     /**
      * 分页查询-时段大金额*
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则标识
      * @return 分页查询结果
      */
-    Page<TransactionLargeAmountVO> pageQueryMultipleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, String shieldWrapper);
+    Page<TransactionLargeAmountVO> pageQueryMultipleLargeAmount(Page<TransactionLargeAmountVO> page, TreasureTransactionEntity entity, Boolean shieldFlag);
 
     /**
      * 列表查询-时段大金额*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则标识
      * @return 分页查询结果
      */
-    List<TransactionLargeAmountVO> listQueryMultipleLargeAmount(TreasureTransactionEntity entity, String shieldWrapper);
+    List<TransactionLargeAmountVO> listQueryMultipleLargeAmount(TreasureTransactionEntity entity, Boolean shieldFlag);
 
     /**
      * 查询收支汇总(理财)-柱状图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag    屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
-    EchartOption<BigDecimal> selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption<BigDecimal> selectQueryRevenueExpenseWithFinanceBarChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
     /**
      * 查询收支汇总(理财)-饼图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 柱状图数据
      */
-    EchartOption<EchartSeriesData<BigDecimal>>  selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption<EchartSeriesData<BigDecimal>>  selectQueryRevenueExpenseWithFinancePieChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
     /**
      * 分页查询-查询收入支出(理财)数据*
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有理财规则
      * @param noWrapper     无理财规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
-//    /**
-//     * 列表查询-查询收入支出(理财)数据*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    有理财规则
-//     * @param noWrapper     无理财规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> listQueryRevenueExpenseWithFinanceSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
 
 
     /**
      * 查询收支汇总(现金)-柱状图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 柱状图数据
      */
-    EchartOption selectQueryRevenueExpenseWithCashBarChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption selectQueryRevenueExpenseWithCashBarChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
     /**
      * 查询收支汇总(现金)-饼图数据*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 柱状图数据
      */
-    EchartOption selectQueryRevenueExpenseWithCashPieChart(TransactionRevenueExpenseVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    EchartOption selectQueryRevenueExpenseWithCashPieChart(TransactionRevenueExpenseVO entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
     /**
      * 分页查询-查询收入支出(现金)数据*
      *
      * @param page          分页对象
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    有现金规则
      * @param noWrapper     无现金规则
      * @return 分页查询结果
      */
-    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
+    Page<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(Page<TreasureTransactionEntity> page, TreasureTransactionEntity entity, Boolean shieldFlag, String yesWrapper, String noWrapper);
 
-//    /**
-//     * 列表查询-查询收入支出(现金)数据*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    有现金规则
-//     * @param noWrapper     无现金规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> listQueryRevenueExpenseWithCashSummary(TreasureTransactionEntity entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-
-
-//    /**
-//     * 共同交易-列表查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    List<TransactionJointVO> listQueryJointTransactionSummary(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-//    /**
-//     * 共同交易-关系图谱（没有账号信息）
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    List<TransactionJointVO> listQueryJointTransactionGraph(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-
-//    /**
-//     * 共同交易-更多详情对话框-分页查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> listQueryJointTransactionMore(TransactionJointVO entity, String shieldWrapper, String yesWrapper, String noWrapper);
-
-
-
-//    /**
-//     * 重点消费-列表查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    重点消费规则（大额消费规则）
-//     * @param noWrapper     现金规则|他人转账规则
-//     * @return 分页查询结果
-//     */
-//    List<TransactionLargeScaleConsumptionVO> listQueryLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
-//                                                                                   String yesWrapper, String noWrapper);
 
     /**
      * 重点消费-图谱关系图*
      *
      * @param entity        查询参数
-     * @param shieldWrapper 屏蔽规则
+     * @param shieldFlag 屏蔽规则
      * @param yesWrapper    重点消费规则（大额消费规则）
      * @param noWrapper     现金规则|他人转账规则
      * @return 分页查询结果
      */
-    List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
+    List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity,
+                                                                                           Boolean shieldFlag,
                                                                                            String yesWrapper, String noWrapper);
-//
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashMixValueList(String caseId);
-
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashHfValueList(String caseId);
-
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashMixValueListByFileIdAndCreateTime(String caseId, String fileId, String createTime);
-
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashHfValueListByFileIdAndCreateTime(String caseId,String fileId,String createTime);
 
     /**
      * 根据专案id物理删除数据*
@@ -420,35 +316,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(String caseId, String anonymousName);
 
-//    /**
-//     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
-//     *
-//     * @param caseId 专案id
-//     * @return 是否处理成功
-//     */
-//    boolean handleOtherDataToSalaryData(String caseId);
 
-
-//    /**
-//     * 处理数据，把其中的流水属性【其它】根据条件转为【工资】*
-//     * @param caseId
-//     * @return
-//     */
-//    List<TreasureTransactionEntity> handleOtherDataToSalaryDataByZzh(String caseId,List<TreasureTransactionEntity> infoLists);
-
-//
-//    /**
-//     * 根据hashMix和hashHf查询出对应的数据集
-//     */
-//    List<TreasureTransactionEntity> selectByHashMixAndHashHf(Long hashMix, Long hashHf, String caseId);
-//
-
-//    /**
-//     * 根据fileId删除数据
-//     * @param fileId
-//     * @return
-//     */
-//    Boolean deleteByFileId(String fileId);
 
     /**
      * 删除过滤规则数据
@@ -460,39 +328,6 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 
     int queryDuplicateCount(String caseId, String currentFileId);
 
-
-//
-//    /**
-//     * 查询现金交易
-//     * @param vo
-//     * @param shieldWrapper
-//     * @param cashWrapper
-//     * @param addressWrapper
-//     * @return
-//     */
-//    List<TreasureTransactionEntity> pageQueryCash(TransactionCashVO vo, String shieldWrapper, String cashWrapper, String addressWrapper);
-//
-
-
-
-
-//    /**
-//     * 共同交易图谱
-//     * @param result
-//     * @param vo
-//     */
-//
-//    List<TransactionJointVO> getJointResultGraph(List<TransactionJointVO> result, TransactionJointVO vo);
-//
-//
-//    /**
-//     * 过滤共同交易结果
-//     * @param result
-//     * @param vo
-//     * @return
-//     */
-//
-//    List<TransactionJointVO> filterJointResult(List<TransactionJointVO> result, TransactionJointVO vo);
 
 
 

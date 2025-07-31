@@ -9,6 +9,7 @@ import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.github.pjfanning.xlsx.StreamingReader;
+import com.github.pjfanning.xlsx.impl.StreamingSheet;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -168,118 +169,7 @@ public class TransactionExcelUtils {
 
 
 
-//
-//    /**
-//     * 获取IO流中的数据，组装成List<List<Object>>对象
-//     *
-//     * @param in       文件流
-//     * @param fileName 文件名称
-//     * @return 获取IO流中的数据，组装成List<List<Object>>对象
-//     * @throws Exception 异常
-//     */
-//    public static List<List<Object>> getListByExcel(InputStream in, String fileName) throws Exception {
-//        // 创建Excel工作薄
-//        Workbook work = getWorkbook(in, fileName);
-//        if (ObjectUtil.isNull(work)) {
-//            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
-//            return null;
-////            throw new Exception("创建Excel工作薄为空！");
-//        }
-////         excel的数据list
-//        List<List<Object>> list = new ArrayList<>();
-//        // 页数
-//        Sheet sheet;
-//        //行数
-//        Row row;
-//        //列数
-//        Cell cell;
-//        //遍历Excel中所有的sheet
-//        for (int i = 0; i < work.getNumberOfSheets(); i++) {
-//            sheet = work.getSheetAt(i);
-//            if (sheet == null) {
-//                continue;
-//            }
-//            //遍历当前sheet中的所有行
-//            for (int j = sheet.getFirstRowNum(); j <= sheet.getLastRowNum(); j++) {
-//                row = sheet.getRow(j);
-//                if (row == null) {
-//                    continue;
-//                }
-//                //遍历所有的列
-//                List<Object> li = new ArrayList<>();
-//                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
-//                    cell = row.getCell(y);
-//                    li.add(getCellValueStr(cell));
-//                }
-//                list.add(li);
-//            }
-//        }
-//        return list;
-//    }
 
-//    /**
-//     * 获取IO流中的数据，组装成List<List<Object>>对象,获取前20行数据
-//     *
-//     * @param in       文件流
-//     * @param fileName 文件名称
-//     * @return 获取IO流中的数据，组装成List<List<Object>>对象
-//     * @throws Exception 异常
-//     */
-//    public static List<List<Object>> getListByExcelRowOf20(InputStream in, String fileName) throws Exception {
-//        // 创建Excel工作薄
-//        Workbook work = getWorkbook(in, fileName);
-//        if (ObjectUtil.isNull(work)) {
-//            log.warn("getListByExcel {}的Excel工作薄为空！", fileName);
-//            return null;
-////            throw new Exception("创建Excel工作薄为空！");
-//        }
-////         excel的数据list
-//        List<List<Object>> list = new ArrayList<>();
-//        // 页数
-//        Sheet sheet;
-//        //行数
-//        Row row;
-//        //列数
-//        Cell cell;
-//        //遍历Excel中所有的sheet
-//        for (int i = 0; i < work.getNumberOfSheets(); i++) {
-//            sheet = work.getSheetAt(i);
-//            if (sheet == null) {
-//                continue;
-//            }
-//            //遍历当前sheet中的所有行
-//            for (int j = sheet.getFirstRowNum(); j <= sheet.getFirstRowNum()+20; j++) {
-//                row = sheet.getRow(j);
-//                //遍历所有的列
-//                List<Object> li = new ArrayList<>();
-//                for (int y = row.getFirstCellNum(); y < row.getLastCellNum(); y++) {
-//                    cell = row.getCell(y);
-//                    li.add(getCellValueStr(cell));
-//                }
-//                list.add(li);
-//            }
-//        }
-//        return list;
-//    }
-
-
-//
-//    public static List<List<Object>> getExcelHeadByRules(InputStream in, String fileName) throws Exception {
-//        List<List<Object>> excelLists= getListByExcelRowOf20(in, fileName);
-//        //根据该行判断是否有表头关键字来判断其是否是表头行
-//        List<List<Object>> resLists=new ArrayList<>();
-//
-//
-//        for (int i = 0; i <excelLists.size(); i++) {
-//            if (excelLists.get(i).stream().anyMatch(item -> item.toString().contains("名称") || item.toString().contains("账号")|| item.toString().contains("交易时间"))) {
-//                //将行数加上
-//                excelLists.get(i).add(i);
-//                resLists.add(excelLists.get(i));
-//            }
-//        }
-//        return resLists;
-//
-//    }
 
 
     /**
@@ -324,23 +214,6 @@ public class TransactionExcelUtils {
         switch (cell.getCellType()) {
             //数值型
             case NUMERIC:
-                //todo 时间转换
-//                if (DateUtil.isCellDateFormatted(cell)) {
-//                    //如果是date类型则 ，获取该cell的date值
-//                    Date date = DateUtil.getJavaDate(cell.getNumericCellValue());
-//                    SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-//                    value = format.format(date);
-//                } else {// 纯数字
-//                    BigDecimal big = BigDecimal.valueOf(cell.getNumericCellValue());
-//                    value = big.toString();
-//                    //解决1234.0  去掉后面的.0
-//                    if (ObjectUtil.isNotNull(value) && StrUtil.isNotEmpty(value.trim())) {
-//                        String[] item = value.split("[.]");
-//                        if (1 < item.length && NUMBER_ZERO.equals(item[1])) {
-//                            value = item[0];
-//                        }
-//                    }
-//                }
                 if (DateUtil.isCellDateFormatted(cell)) {
                     // 如果是日期类型，则获取该单元格的日期值并格式化
                     Date date = cell.getDateCellValue();
@@ -351,16 +224,6 @@ public class TransactionExcelUtils {
                 }
                 break;
 
-//            // 公式类型
-//            case FORMULA:
-//                //读公式计算值
-//                //判断一下会出现Illegal
-//                value = String.valueOf(cell.getNumericCellValue());
-//                // 如果获取的数据值为非法值,则转换为获取字符串
-//                if (NUMBER_NAN.equals(value)) {
-//                    value = cell.getStringCellValue();
-//                }
-//                break;
             // 布尔类型
             case BOOLEAN:
                 value = " " + cell.getBooleanCellValue();
@@ -886,7 +749,7 @@ public class TransactionExcelUtils {
 
         if (sheet instanceof HSSFSheet) {
             processHSSF(sheet, result, reflectMap, startRow, endRow);
-        } else if (sheet instanceof XSSFSheet) {
+        } else if (sheet instanceof StreamingSheet) {
             processXSSF(sheet, result, reflectMap, startRow, endRow);
         } else {
             log.warn("Unsupported sheet type: {}", sheet.getClass().getSimpleName());
@@ -926,6 +789,8 @@ public class TransactionExcelUtils {
             }
         }
     }
+
+
 
 
 
@@ -1084,6 +949,13 @@ public class TransactionExcelUtils {
                 .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
                 .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
                 .setCompanyName(companyName).setRemarks(remarks);
+        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
+                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
+                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
+                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
+                ObjectUtil.isEmpty(infoEntity.getRemarks())){
+            return;
+        }
         if (ObjectUtil.isNotNull(infoEntity)) {
             // 把对象放到集合里
             infoList.add(infoEntity);

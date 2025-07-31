@@ -52,8 +52,6 @@ public class TreasureFileController {
     private final TreasureFileService treasureFileService;
 
 
-    private final CaffeineUtils caffeineUtils;
-
     /**
      * 查询数据宝典文件列表  (需要caseId)
      */
@@ -149,47 +147,7 @@ public class TreasureFileController {
     @Operation(summary = "获取数据重复文件")
     @GetMapping("/getRepeat")
     public Result<?> getRepeat(Page<TreasureFileEntity> page, TreasureFileEntity treasureFile) {
-        // 设置分页排序参数
-        PageUtils.setPageOrderByParams(page, treasureFile.getParams());
-        treasureFile.setCreateBy(SecurityUtils.getUserId());
-
-        // 构建查询条件
-        LambdaQueryWrapper<TreasureFileEntity> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.like(StrUtil.isNotBlank(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName())
-                .eq(StrUtil.isNotBlank(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus())
-                .and(wrapper -> wrapper
-                        .eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                        .or()
-                        .eq(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.FILE_DUPLICATE.getCode())
-                );
-
-        // 数据库分页查询
-        Page<TreasureFileEntity> filePage = treasureFileService.page(page, queryWrapper);
-
-        // 按 fileId 分组（假设相同文件用 fileId 标识，而不是 id）
-        Map<String, List<TreasureFileEntity>> groupedMap = filePage.getRecords().stream()
-                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
-
-        // 聚合为父子结构
-        List<TreasureFileEntity> newRecords = groupedMap.values().stream()
-                .filter(entities -> !entities.isEmpty())
-                .map(entities -> {
-                    TreasureFileEntity parent = new TreasureFileEntity();
-                    BeanUtil.copyProperties(entities.getFirst(), parent);
-                    parent.setId(entities.getFirst().getId()+1); // 可选：parent ID 设置为 fileId
-
-                    List<TreasureFileEntity> children = entities.stream()
-                            .peek(e -> e.setFileName(e.getSheetName()))
-                            .toList();
-
-                    parent.setChildren(children);
-                    return parent;
-                })
-                .toList();
-
-        // 返回结果
-        PageVo<TreasureFileEntity> pageVo = new PageVo<>((int) filePage.getTotal(), newRecords);
-        return Result.success(pageVo);
+        return Result.success(treasureFileService.getRepeat(page,treasureFile));
     }
 
 
@@ -260,16 +218,9 @@ public class TreasureFileController {
      */
     @Operation(summary = "查询匹配度")
     @GetMapping("/match/{fileId}")
-    @SuppressWarnings("unchecked")
     public Result<?> match(@PathVariable("fileId") String fileId) {
-        // 直接从本地缓存中获取当前表头信息
-        Map<String, Integer>excelHead1= (Map<String, Integer>) caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
-        List<String> excelHead = new ArrayList<>();
-        if (ObjectUtil.isNotNull(excelHead)){
-            excelHead = new ArrayList<>(excelHead1.keySet());
-        }
-        //获取全部的规则模板
-        return Result.success(treasureFileService.getMatch(excelHead));
+        return Result.success(treasureFileService.match(fileId));
+
     }
 
 
@@ -330,141 +281,7 @@ public class TreasureFileController {
 
 
 
-//    public class  printer implements Callable<String>{
-//        @Override
-//        public String call() throws Exception {
-//            return "";
-//        }
-//    }
 
-
-
-
-
-
-//     /**
-//     * 【数据提取】识别文件数据是否有匹配的转换规则
-//     *
-//     * @param ids 主键串
-//     */
-//    @Operation(summary = "【数据提取】识别文件数据是否有匹配的转换规则")
-//    @PostMapping("/extract/{ids}")
-//    public Result<?> extractData(@PathVariable(value = "ids") List<String> ids) throws IOException {
-//
-//        return Result.success(resultMap);
-//    }
-
-    /**
-     * 【数据上传】批量新增数据宝典文件  (需要caseId)
-     */
-
-
-
-/*
-    */
-/**
-     * 【数据治理】根据匹配的转换规则把文件数据存储到mysql中
-     *
-     * @param ids 主键串
-     *//*
-
-    @Operation(summary = "【数据治理】根据匹配的转换规则把文件数据存储到mysql中")
-    @PostMapping("/govern/{ids}")
-    public Result<?> governData(@PathVariable List<String> ids) {
-        if (CollectionUtil.isEmpty(ids)) {
-            return Result.failed("没有数据可治理");
-        }
-        String uuid = IdUtil.simpleUUID();
-        treasureFileService.asyncGovernData(uuid, ids);
-        return Result.success(uuid);
-    }
-*/
-//--------------------------------1111111111111111111111111111111111111111111111111111111111111111
-//    /**
-//     * 【重置】把文件状态恢复成 status=0;transformStatus=0
-//     *
-//     * @param ids 主键串
-//     */
-//    @Operation(summary = "【重置】把文件状态恢复成 status=0;transformStatus=0")
-//    @PostMapping("/reset/{ids}")
-//    public Result<?> resetData(@PathVariable("ids") List<String> ids) {
-//        if (CollectionUtil.isEmpty(ids)) {
-//            return Result.failed("没有数据可重置");
-//        }
-//        boolean result = treasureFileService.update(new TreasureFileEntity() {{
-//            setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode());
-//            setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
-//            setRemarks("无");
-//        }}, Wrappers.<TreasureFileEntity>lambdaQuery().in(TreasureFileEntity::getId, ids));
-//        return Result.success(result);
-//    }
-//
-//
-//    /**
-//     * 【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)
-//     */
-//    @Operation(summary = "【重置数据库】清空自己的数据，需要物理删除，不可逻辑删除  (需要caseId)")
-//    @GetMapping("/clear/soft/{caseId}")
-//    public Result<?> clearSoft(@PathVariable("caseId") String caseId) {
-//        return Result.success(transactionInfoService.remove(Wrappers.<TreasureTransactionEntity>lambdaQuery()
-//                .eq(ObjectUtil.isNotNull(caseId), TreasureTransactionEntity::getCaseId, caseId)
-//        ));
-//    }
-//
-//
-//
-//
-//
-//
-//
-//    @Operation(summary = "获取所有模板信息")
-//    @GetMapping("/model")
-//    public Result<?> getModel() {
-//        // id 和 名称
-//        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
-//        wrapper.select(TreasureRuleTransformEntity::getId, TreasureRuleTransformEntity::getName);
-//        List<TreasureRuleTransformEntity> list = treasureRuleTransformService.list(wrapper);
-//        List<ModelVo> modelVos = list.stream().map(i -> {
-//            ModelVo modelVo = new ModelVo();
-//            modelVo.setValue(i.getName());
-//            modelVo.setId(i.getId());
-//            return modelVo;
-//        }).collect(Collectors.toList());
-//        return Result.success(modelVos);
-//    }
-//
-//
-//
-//    @Operation(summary = "获取模板表头信息")
-//    @GetMapping("/model/head")
-//    public Result<?> getModelHead(@RequestParam("fileId") String fileId,@RequestParam("templateId") String templateId) {
-//        // 获取模板表头
-//        LambdaQueryWrapper<TreasureRuleTransformEntity> wrapper = new LambdaQueryWrapper<>();
-//        wrapper.select(TreasureRuleTransformEntity::getRule).eq(TreasureRuleTransformEntity::getId, templateId);
-//        TreasureRuleTransformEntity treasureRuleTransformEntity = treasureRuleTransformService.getOne(wrapper);
-//        Map<String, String> ruleDict = treasureRuleTransformEntity.getRuleDict();
-//        List<String> modelHead=new ArrayList<>();
-//        //规则表头
-//        for (String value : ruleDict.values()) {
-//            if (value.contains(";")){
-//                String[] values = value.split(";");
-//                modelHead.addAll(Arrays.asList(values));
-//            }else {
-//                modelHead.add(value);
-//            }
-//        }
-//        // 直接从本地缓存中获取当前表头信息
-//        Set<String> excelHead1= (Set<String>) caffeineUtils.get("head"+fileId);
-//        List<String> excelHead=new ArrayList<>();
-//        if (ObjectUtil.isNotNull(excelHead1)){
-//            excelHead = excelHead1.stream().collect(Collectors.toList());
-//        }
-//        ExcelHeadVo excelHeadVo = new ExcelHeadVo();
-//        excelHeadVo.setExcelHead(excelHead);
-//        excelHeadVo.setModelHead(modelHead);
-//        return Result.success(excelHeadVo);
-//    }
-//
 
 
 

@@ -155,18 +155,15 @@ public class RepeatListener {
 
             if (treasureTransaction == null) {
                 updateFileStatusAndProgress(allEntities, caseId);
-                //只缓存 hashCodeStr
-                //Set<String> collect = allEntities.parallelStream().map(TreasureTransactionEntity::getCodeStr).collect(Collectors.toSet());
-                //caffeineUtils.put(caseId,collect);
                 return Collections.emptyList();
             }
 
             // 3. 按 codeStr 分组
-            Map<String, List<TreasureTransactionEntity>> groupedMap = allEntities.stream()
+            Map<String, List<TreasureTransactionEntity>> groupedMap = allEntities.parallelStream()
                     .collect(Collectors.groupingBy(TreasureTransactionEntity::getCodeStr));
 
             // 4. 转换为 DuplicateDto 列表
-            return groupedMap.entrySet().stream()
+            return groupedMap.entrySet().parallelStream()
                     .map(entry -> new DuplicateDto(entry.getKey(), entry.getValue()))
                     .collect(Collectors.toList());
 
