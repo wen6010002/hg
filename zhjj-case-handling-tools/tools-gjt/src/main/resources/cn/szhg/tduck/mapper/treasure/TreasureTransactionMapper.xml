@@ -2065,10 +2065,7 @@
 <!--        </if>-->
 
 <!--    </select>-->
-    <!--    根据专案id物理删除数据-->
-    <delete id="deleteTransactionByCaseId" parameterType="String">
-        delete from treasure_transaction where treasure_transaction.case_id = #{caseId}
-    </delete>
+
     <!--    获取所有名称是无效的数据-->
     <select id="selectNameIsInvalidBlankBankAccountByName" parameterType="java.lang.String"
             resultMap="TransactionInfoResult">
@@ -2175,18 +2172,46 @@
                         COUNT(*) OVER (PARTITION BY CODE_STR) AS cnt
                  FROM treasure_transaction
                  WHERE del_flag = 0 AND case_id = #{caseId}
+                 <if test="entity != null ">
+                     <if test="entity.sourceId != null and entity.sourceId != ''">
+                         AND code_str in ( select distinct code_str from treasure_transaction where source_id = #{entity.sourceId})
+                     </if>
+                     <if test="entity.feedbackUnit != null and entity.feedbackUnit != ''">
+                         AND feedback_unit like CONCAT('%', #{entity.feedbackUnit}, '%')
+                     </if>
+                     <if test="entity.name  != null and entity.name  != ''">
+                         AND name like CONCAT('%', #{entity.name}, '%')
+                     </if>
+                     <if test="entity.borrowFlag != null and entity.borrowFlag != ''">
+                         AND borrow_flag = #{entity.borrowFlag}
+                     </if>
+                     <if test="entity.amount != null and entity.amount != ''">
+                         AND amount >= #{amount}
+                     </if>
+
+                     <if test="entity.balance != null and entity.balance != ''">
+                         AND balance >= #{balance}
+                     </if>
+
+                     <if test="entity.amount != null and entity.amount != ''">
+                         AND amount >= #{amount}
+                     </if>
+                     <if test="entity.tradingTime != null and entity.tradingTime != ''">
+                         AND trading_time >= #{tradingTime}
+                     </if>
+                </if>
              ) t
         WHERE cnt > 1;
     </select>
 
 
 
-    <!--    根据专案id物理删除数据-->
-    <delete id="deleteByFileId" parameterType="String">
-        delete
-        from treasure_transaction
-        where treasure_transaction.source_id = #{fileId}
-    </delete>
+<!--    &lt;!&ndash;    根据专案id物理删除数据&ndash;&gt;-->
+<!--    <delete id="deleteByFileId" parameterType="String">-->
+<!--        delete-->
+<!--        from treasure_transaction-->
+<!--        where treasure_transaction.source_id = #{fileId}-->
+<!--    </delete>-->
 
     <delete id="deleteByCaseId">
         delete
@@ -2284,6 +2309,23 @@
             AND ${globalWrapper}
         </if>
 
+    </select>
+    <select id="queryDuplicateCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM (
+                 SELECT code_str
+                 FROM treasure_transaction
+                 WHERE
+                     case_id = #{caseId}
+                   AND code_str IN (
+                     SELECT code_str
+                     FROM treasure_transaction
+                     WHERE SOURCE_ID = #{fileId}
+                       AND case_id = #{caseId}
+                 )
+                 GROUP BY code_str
+                 HAVING COUNT(*) > 1
+             ) t;
     </select>
 
 </mapper>

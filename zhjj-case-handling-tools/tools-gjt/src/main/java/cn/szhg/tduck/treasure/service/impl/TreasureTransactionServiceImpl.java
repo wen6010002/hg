@@ -71,6 +71,12 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     private final CaffeineUtils caffeineUtils;
 
+    @Override
+    public int queryDuplicateCount(String caseId, String currentFileId) {
+        return baseMapper.queryDuplicateCount(caseId, currentFileId);
+    }
+
+
 
     /***
      * 分页查询数据宝典-对象
@@ -95,9 +101,11 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         long startTime = System.currentTimeMillis();
 
         List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, shieldWrapper, request);
+        Set<String> collect = treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet());
+
         // 查询关系信息
         LambdaQueryWrapper<TreasureRelationEntity> relationWrapper = new LambdaQueryWrapper<TreasureRelationEntity>()
-                .in(TreasureRelationEntity::getGroupName, treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet()))
+                .in(CollectionUtil.isNotEmpty(collect),TreasureRelationEntity::getGroupName,collect)
                 .select(TreasureRelationEntity::getGroupName, TreasureRelationEntity::getRelation);
         Map<String,String> relationMap = treasureRelationService.list(relationWrapper).stream().collect(Collectors.toMap(
                 TreasureRelationEntity::getGroupName,
@@ -544,20 +552,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         ExcelUtils.exportExcel(page.getRecords(), "银行流水交易信息数据-重点消费（大额消费）-资金来源为现金存入", TransactionLargeScaleConsumptionVO.class);
     }
 
-//    /**
-//     * 重点消费-列表查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    重点消费规则（大额消费规则）
-//     * @param noWrapper     现金规则|他人转账规则
-//     * @return 分页查询结果
-//     */
-//    @Override
-//    public List<TransactionLargeScaleConsumptionVO> listQueryLargeScaleConsumptionSummary(TransactionLargeScaleConsumptionVO entity, String shieldWrapper,
-//                                                                                          String yesWrapper, String noWrapper) {
-//        return baseMapper.pageQueryLargeScaleConsumptionSummary(entity, shieldWrapper, yesWrapper, noWrapper);
-//    }
 
     /**
      * 重点消费-图谱关系图*
@@ -574,50 +568,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldWrapper, yesWrapper, noWrapper);
     }
 
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    @Override
-//    public Set<Long> selectHashMixValueList(String caseId) {
-//        return baseMapper.selectHashMixValueList(caseId);
-//    }
 
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    @Override
-//    public Set<Long> selectHashHfValueList(String caseId) {
-//        return baseMapper.selectHashHfValueList(caseId);
-//    }
-
-
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    @Override
-//    public Set<Long> selectHashMixValueListByFileIdAndCreateTime(String caseId, String fileId, String createTime) {
-//        return baseMapper.selectHashMixValueListByFileIdAndCreateTime(caseId, fileId, createTime);
-//    }
-
-//    /**
-//     * 获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    @Override
-//    public Set<Long> selectHashHfValueListByFileIdAndCreateTime(String caseId, String fileId, String createTime) {
-//        return baseMapper.selectHashHfValueListByFileIdAndCreateTime(caseId, fileId, createTime);
-//    }
 
     /**
      * 根据专案id物理删除数据*
@@ -627,7 +578,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public boolean deleteTransactionByCaseId(String caseId) {
-        return SqlHelper.retBool(baseMapper.deleteTransactionByCaseId(caseId));
+        LambdaQueryWrapper<TreasureTransactionEntity> eq = new LambdaQueryWrapper<TreasureTransactionEntity>().eq(TreasureTransactionEntity::getCaseId, caseId);
+        return SqlHelper.retBool(baseMapper.delete(eq));
     }
 
     /**
@@ -656,12 +608,12 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
 
-
-    @Override
-    public Boolean deleteByFileId(String fileId) {
-        //根据fileId删除数据
-        return SqlHelper.retBool(baseMapper.deleteByFileId(fileId));
-    }
+//
+//    @Override
+//    public Boolean deleteByFileId(String fileId) {
+//        //根据fileId删除数据
+//        return SqlHelper.retBool(baseMapper.deleteByFileId(fileId));
+//    }
 
     @Override
     public Boolean deleteShieldData(String caseId) {
@@ -670,6 +622,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         shieldWrapper = shieldWrapper.replaceFirst(QueryConstants.AND_STR_APPEND, QueryConstants.NOT_AND_STR_APPEND);
         return baseMapper.deleteByCaseId(caseId,shieldWrapper);
     }
+
 
 
     @Override
@@ -745,226 +698,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
-
-//        /**
-//     * 共同交易-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param vo        查询参数
-//     * @return 分页查询结果
-//     */
-//    @Override
-//    @SuppressWarnings("unchecked")
-//    public JointPageVo<TransactionJointVO> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO vo) {
-//        if (ObjectUtil.isEmpty(vo)) {
-//            return new JointPageVo<>();
-//        }
-//
-//        String cacheKey = CacheConstants.JOINT_TRANSACTION_CACHE_KEY + vo.getCaseId();
-//
-//        // 1. 先尝试从缓存获取数据
-//        List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(cacheKey);
-//
-//        if (CollectionUtil.isEmpty(jointTransactionVoList)) {
-//            ReentrantLock lock = new ReentrantLock();
-//            lock.lock();
-//            try {
-//                // 再次检查缓存是否被其他线程加载
-//                jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(cacheKey);
-//                if (CollectionUtil.isEmpty(jointTransactionVoList)) {
-//                    jointTransactionVoList = getTransactionJointVOS(vo);
-//                    if (CollectionUtil.isNotEmpty(jointTransactionVoList)) {
-//                        caffeineUtils.put(cacheKey, jointTransactionVoList);
-//                    }
-//                }
-//            } finally {
-//                lock.unlock();
-//            }
-//        }
-//
-//        if (CollectionUtil.isEmpty(jointTransactionVoList)) {
-//            return new JointPageVo<>();
-//        }
-//
-//        // 2. 开始按条件过滤
-//        List<TransactionJointVO> filteredList = jointTransactionVoList;
-//
-//        if (StrUtil.isNotBlank(vo.getName())) {
-//            String targetName = vo.getName();
-//            filteredList = filteredList.stream()
-//                    .filter(item -> !StrUtil.equals(item.getName(), targetName)
-//                            && !StrUtil.equals(item.getName2(), targetName))
-//                    .toList();
-//        }
-//
-//        if (StrUtil.isNotBlank(vo.getTradingCounterpartyName())) {
-//            String counterparty = vo.getTradingCounterpartyName();
-//            filteredList = filteredList.stream()
-//                    .filter(item -> !StrUtil.equals(item.getTradingCounterpartyName(), counterparty))
-//                    .toList();
-//        }
-//
-//        if (ObjectUtil.isNotNull(vo.getTradeCount())) {
-//            Long tradeCount = vo.getTradeCount();
-//            filteredList = filteredList.stream()
-//                    .filter(item -> item.getTradeCount().compareTo(tradeCount) >= 0)
-//                    .toList();
-//        }
-//
-//        if (ObjectUtil.isNotNull(vo.getTradeSumAmount())) {
-//            BigDecimal tradeSumAmount = vo.getTradeSumAmount();
-//            filteredList = filteredList.stream()
-//                    .filter(item -> item.getTradeSumAmount().compareTo(tradeSumAmount) >= 0)
-//                    .toList();
-//        }
-//
-//        if (ObjectUtil.isNotNull(vo.getTradingTimeSlotStart()) || ObjectUtil.isNotNull(vo.getTradingTimeSlotEnd())) {
-//            LocalDateTime start = vo.getTradingTimeSlotStart();
-//            LocalDateTime end = vo.getTradingTimeSlotEnd();
-//
-//            final LocalDateTime finalStart = start;
-//            final LocalDateTime finalEnd = end;
-//
-//            filteredList = filteredList.stream()
-//                    .filter(item -> {
-//                        LocalDateTime tradeTime = item.getTradingTimeSlotStart(); // 修正字段名
-//                        if (tradeTime == null) return false;
-//
-//                        boolean afterStart = true;
-//                        boolean beforeEnd = true;
-//
-//                        if (finalStart != null) {
-//                            afterStart = !tradeTime.isBefore(finalStart);
-//                        }
-//                        if (finalEnd != null) {
-//                            beforeEnd = !tradeTime.isAfter(finalEnd);
-//                        }
-//
-//                        return afterStart && beforeEnd;
-//                    })
-//                    .toList();
-//        }
-//
-//        // 3. 分页处理
-//        return buildPagedResult(filteredList, page);
-//    }
-
-    /**
-     * 构建分页结果
-     */
-//    private JointPageVo<TransactionJointVO> buildPagedResult(List<TransactionJointVO> list, Page<TransactionJointVO> page) {
-//        if (page == null) {
-//            return new JointPageVo<>(list, list.size(), 0L, 0L, 0L);
-//        }
-//
-//        PageUtils.setPageOrderByParams(page, null); // 或传入具体参数
-//
-//        int total = list.size();
-//        long startIndex = (page.getCurrent() - 1) * page.getSize();
-//        if (startIndex >= total) {
-//            return new JointPageVo<>(Collections.emptyList(), total, page.getSize(), page.getCurrent(), page.getPages());
-//        }
-//
-//        List<TransactionJointVO> pagedList = list.stream()
-//                .skip(startIndex)
-//                .limit(page.getSize())
-//                .toList();
-//
-//        return new JointPageVo<>(pagedList, total, page.getSize(), page.getCurrent(), page.getPages());
-//    }
-
-
-//
-//    public List<TransactionJointVO> getTransactionJointVOS(TransactionJointVO vo) {
-//        List<TransactionJointVO> jointTransactionVoList;
-//        // 1. 获取屏蔽规则 & 查询交易数据
-////        String shieldWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-////        String globalWrapper = null;
-////        // 获取全局规则
-////
-////        List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.queryPublicGroupName(null, vo, globalWrapper, shieldWrapper,Boolean.FALSE);
-//
-//
-//
-//
-//        // 2. 按 groupName 分组
-//        Map<String, List<TreasureTransactionEntity>> groupMap = treasureTransactionEntities.stream()
-//                .collect(Collectors.groupingBy(TreasureTransactionEntity::getGroupName));
-//
-//        // 3. 构建反向索引：Map<Counterparty, Set<groupName>>
-//        Map<String, Set<String>> counterpartyToGroups = new HashMap<>();
-//        for (var entry : groupMap.entrySet()) {
-//            String groupName = entry.getKey();
-//            Set<String> counterparties = entry.getValue().stream()
-//                    .map(TreasureTransactionEntity::getTradingCounterpartyName)
-//                    .filter(Objects::nonNull)
-//                    .collect(Collectors.toSet());
-//
-//            for (String cp : counterparties) {
-//                counterpartyToGroups.computeIfAbsent(cp, k -> new HashSet<>()).add(groupName);
-//            }
-//        }
-//
-//        // 4. 收集结果容器
-//        jointTransactionVoList = new ArrayList<>();
-//
-//        // 5. 遍历每个 counterparty，对其关联的 groups 进行两两组合
-//        for (Map.Entry<String, Set<String>> entry : counterpartyToGroups.entrySet()) {
-//            String counterparty = entry.getKey();
-//            Set<String> groups = entry.getValue();
-//
-//            if (groups.size() < 2) continue; // 只有一个 group 不构成关系
-//
-//            List<String> groupList = new ArrayList<>(groups);
-//
-//            // 两两组合（i < j）
-//            for (int i = 0; i < groupList.size(); i++) {
-//                for (int j = i + 1; j < groupList.size(); j++) {
-//                    String groupA = groupList.get(i);
-//                    String groupB = groupList.get(j);
-//
-//                    // 获取两个 group 的 name（只需取第一个）
-//                    String name1 = groupMap.get(groupA).getFirst().getName();
-//                    String name2 = groupMap.get(groupB).getFirst().getName();
-//
-//                    // 合并交易记录，统计金额、次数、时间等
-//                    List<TreasureTransactionEntity> filteredA = groupMap.get(groupA).stream()
-//                            .filter(t -> counterparty.equals(t.getTradingCounterpartyName()))
-//                            .toList();
-//
-//                    List<TreasureTransactionEntity> filteredB = groupMap.get(groupB).stream()
-//                            .filter(t -> counterparty.equals(t.getTradingCounterpartyName()))
-//                            .toList();
-//
-//                    int totalCount = filteredA.size() + filteredB.size();
-//                    BigDecimal totalAmount = BigDecimal.ZERO;
-//                    LocalDateTime earliest = null;
-//                    LocalDateTime latest = null;
-//
-//                    for (TreasureTransactionEntity t : Stream.concat(filteredA.stream(), filteredB.stream()).toList()) {
-//                        totalAmount = totalAmount.add(Optional.ofNullable(t.getAmount()).orElse(BigDecimal.ZERO));
-//                        LocalDateTime tradeTime = t.getTradingTime();
-//                        if (tradeTime != null) {
-//                            if (earliest == null || tradeTime.isBefore(earliest)) earliest = tradeTime;
-//                            if (latest == null || tradeTime.isAfter(latest)) latest = tradeTime;
-//                        }
-//                    }
-//
-//                    TransactionJointVO dto = new TransactionJointVO();
-//                    dto.setName(name1);
-//                    dto.setName2(name2);
-//                    dto.setTradingCounterpartyName(counterparty);
-//                    dto.setTradeCount((long) totalCount);
-//                    dto.setTradeSumAmount(totalAmount);
-//                    dto.setTradingTimeSlotStart(earliest);
-//                    dto.setTradingTimeSlotEnd(latest);
-//                    dto.buildGroupName();
-//                    jointTransactionVoList.add(dto);
-//                }
-//            }
-//        }
-//        return jointTransactionVoList;
-//    }
 
 
 
@@ -1092,6 +825,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         page.setRecords(treasureTransactionEntities);
         return  page;
     }
+
+
 
 
     @Override

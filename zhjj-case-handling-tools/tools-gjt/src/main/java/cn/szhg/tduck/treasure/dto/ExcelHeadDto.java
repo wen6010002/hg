@@ -35,6 +35,8 @@ public class ExcelHeadDto {
     //规则
     private String ruleName;
 
+    //真实数据从那张表开始
+    private int sheetNum;
 
 
 

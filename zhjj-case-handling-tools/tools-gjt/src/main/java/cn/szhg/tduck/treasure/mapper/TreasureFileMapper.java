@@ -4,6 +4,7 @@ package cn.szhg.tduck.treasure.mapper;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -30,12 +31,15 @@ public interface TreasureFileMapper extends BaseMapper<TreasureFileEntity> {
 //    /**
 //     * 根据专案id物理删除数据*
 //     *
-//     * @param id       id
-//     * @param caseId   专案id
-//     * @param createBy createBy
+//     * @param ids   文件ids
 //     * @return 删除结果
 //     */
-//    int deleteFile(@Param("id") String id, @Param("caseId") String caseId, @Param("createBy") String createBy);
-
+//    @Delete("<script>DELETE FROM treasure_file WHERE id IN " +
+//            "<foreach item='id' collection='ids' open='(' separator=',' close=')'>" +
+//            "#{id}" +
+//            "</foreach>" +
+//            "</script>")
+//    void deleteBatchPhysicalByIds(@Param("id") List<String> ids);
+//
 
 }

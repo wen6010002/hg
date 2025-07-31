@@ -18,6 +18,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,6 +37,7 @@ import java.util.Map;
 @Schema(description = "基础实体类")
 public class BaseEntity<T> extends Model {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**

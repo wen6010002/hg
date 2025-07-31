@@ -19,6 +19,9 @@ import java.util.List;
  * @date 2023-12-04 15:06:17
  */
 public interface TreasureTransactionService extends IService<TreasureTransactionEntity> {
+    /*----------------------------------------------------基础方法------------------------------------------------------------------------*/
+
+//    int deleteBatchPhysicalByIds(List<String> ids);
 
     /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
 
@@ -440,12 +443,12 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 //    List<TreasureTransactionEntity> selectByHashMixAndHashHf(Long hashMix, Long hashHf, String caseId);
 //
 
-    /**
-     * 根据fileId删除数据
-     * @param fileId
-     * @return
-     */
-    Boolean deleteByFileId(String fileId);
+//    /**
+//     * 根据fileId删除数据
+//     * @param fileId
+//     * @return
+//     */
+//    Boolean deleteByFileId(String fileId);
 
     /**
      * 删除过滤规则数据
@@ -453,6 +456,9 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @return 是否成功
      */
     Boolean deleteShieldData(String caseId);
+
+
+    int queryDuplicateCount(String caseId, String currentFileId);
 
 
 //

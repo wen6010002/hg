@@ -1,7 +1,10 @@
 package cn.szhg.tduck.treasure.service;
 
+import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.vo.PageVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
@@ -121,7 +124,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
     RepeatDto asyncGovernData(String processKey, TreasureFileEntity treasureFile);
 
 
-    Boolean changeTreasureFileEntityStatus(String fileId);
+
 
     Boolean changeTreasureFileEntityStatusByCaseId(String fileId);
 
@@ -149,4 +152,11 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param caseId 专案id
      */
     Boolean clearByCaseId(String caseId);
+
+    /**
+     * 获取重复数据
+     *
+     * @param caseId 专案id
+     */
+    PageVo<DuplicateDto> getContrastData(String fileId, String caseId, Integer size, Integer current, TreasureTransactionEntity treasureTransaction);
 }

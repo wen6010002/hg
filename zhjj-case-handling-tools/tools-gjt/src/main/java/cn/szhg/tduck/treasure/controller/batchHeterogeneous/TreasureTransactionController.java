@@ -634,12 +634,12 @@ public class TreasureTransactionController {
 
 
 
-    //根据文件id删除数据
-    @Operation(summary = "根据文件id删除数据")
-    @PostMapping("/deleteByFileId/{fileId}")
-    public Result<?> deleteByFileId(@PathVariable("fileId") String fileId) {
-        return Result.success(treasureTransactionService.deleteByFileId(fileId));
-    }
+//    //根据文件id删除数据 todo
+//    @Operation(summary = "根据文件id删除数据")
+//    @PostMapping("/deleteByFileId/{fileId}")
+//    public Result<?> deleteByFileId(@PathVariable("fileId") String fileId) {
+//        return Result.success(treasureTransactionService.deleteByFileId(fileId));
+//    }
 
     /**
      * 根据caseId筛选出所有的名称、本方账号、本方卡号

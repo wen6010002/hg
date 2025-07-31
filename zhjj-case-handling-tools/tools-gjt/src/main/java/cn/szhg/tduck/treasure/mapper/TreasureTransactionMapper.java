@@ -6,6 +6,7 @@ import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -17,6 +18,33 @@ import java.util.List;
  * @date 2023-12-04 15:06:17
  */
 public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactionEntity> {
+
+
+//    /**
+//     * 物理删除指定 IDs 的记录
+//     */
+//    @Delete("<script>DELETE FROM treasure_transaction WHERE id IN " +
+//            "<foreach item='id' collection='ids' open='(' separator=',' close=')'>" +
+//            "#{id}" +
+//            "</foreach>" +
+//            "</script>")
+//    int deleteBatchPhysicalByIds(@Param("ids") List<String> ids);
+//
+//
+
+//    /**
+//     * 根据专案id物理删除数据*
+//     *
+//     * @param caseId 专案id
+//     * @return 删除结果
+//     *     <!--    根据专案id物理删除数据-->
+//     *     <delete id="deleteTransactionByCaseId" parameterType="String">
+//     *         delete from treasure_transaction where treasure_transaction.case_id = #{caseId}
+//     *     </delete>
+//     */
+//    @Delete("delete from treasure_transaction where treasure_transaction.case_id = #{caseId}")
+//    int deleteTransactionByCaseId(@Param("caseId") String caseId);
+
 
 
     /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
@@ -31,19 +59,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 
 
 
-//    /**
-//     * 现金存取-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    现金规则+可能交易网点地址规则
-//     * @param noWrapper     无现金规则
-//     * @return 分页查询结果
-//     */
-//    Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, @Param("entity") TransactionCashVO entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                            @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
-
     /**
      * 现金存取-列表查询*
      *
@@ -56,36 +71,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TransactionCashVO> listQueryCashStoreAndPaySummary(@Param("entity") TransactionCashVO entity, @Param("shieldWrapper") String shieldWrapper,
                                                             @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-//    /**
-//     * 现金存取-更多详情对话框--分页查询*
-//     *
-//     * @param page          分页对象 todo 删除
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    现金规则+可能交易网点地址规则
-//     * @param noWrapper     无现金规则
-//     * @return 分页查询结果
-//     */
-//    Page<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(Page<TreasureTransactionEntity> page,
-//                                                                 @Param("entity") TransactionCashVO entity,
-//                                                                 @Param("shieldWrapper") String shieldWrapper,
-//                                                                 @Param("yesWrapper") String yesWrapper,
-//                                                                 @Param("noWrapper") String noWrapper);
-//
-//    /**
-//     * 现金存取-更多详情对话框--列表查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    现金规则+可能交易网点地址规则
-//     * @param noWrapper     无现金规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> pageQueryCashStoreAndPayMore(@Param("entity") TransactionCashVO entity,
-//                                                                 @Param("shieldWrapper") String shieldWrapper,
-//                                                                 @Param("yesWrapper") String yesWrapper,
-//                                                                 @Param("noWrapper") String noWrapper);
-//
 
     Boolean deleteByCaseId(String caseId,String shieldWrapper);
 
@@ -107,13 +92,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                     @Param("shieldWrapper") String shieldWrapper,
                                                     @Param("entity") QueryRequestVO request);
 
-//
-//    List<TreasureTransactionEntity> listQueryCash(Page<TreasureTransactionEntity> page,
-//                                                  @Param("entity") TransactionCashVO entity,
-//                                                  @Param("shieldWrapper") String shieldWrapper,
-//                                                  @Param("cashWrapper") String cashWrapper,
-//                                                  @Param("addressWrapper") String addressWrapper,
-//                                                  @Param("globalWrapper") String globalWrapper
 
     /**
      * 列表查询-查询交易关系*
@@ -181,19 +159,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                                               @Param("shieldWrapper") String shieldWrapper,
                                                                               @Param("yesWrapper") String yesWrapper,
                                                                               @Param("noWrapper") String noWrapper);
-//
-//    /**
-//     * 收支汇总(理财)-分页查询-查询收入支出(理财)数据*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    有理财规则
-//     * @param noWrapper     无理财规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> pageQueryRevenueExpenseWithFinanceSummary(@Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                                              @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
-
 
     /**
      * 收支汇总(现金)-列表查询-查询收入支出(现金)数据*
@@ -259,42 +224,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                                            @Param("yesWrapper") String yesWrapper,
                                                                            @Param("noWrapper") String noWrapper);
 
-//    /**
-//     * 收支汇总(现金)-分页查询-查询收入支出(现金)数据*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    有现金规则
-//     * @param noWrapper     无现金规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> pageQueryRevenueExpenseWithCashSummary(@Param("entity") TreasureTransactionEntity entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                                           @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-//    /**
-//     * 共同交易-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    Page<TransactionJointVO> pageQueryJointTransactionSummary(Page<TransactionJointVO> page, @Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                              @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
-//
-//    /**
-//     * 共同交易-列表查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    List<TransactionJointVO> pageQueryJointTransactionSummary(@Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                              @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
     /**
      * 共同交易-关系图谱（没有账号信息）
@@ -309,17 +239,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                             @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
 
-//    /**
-//     * 共同交易-更多详情对话框-分页查询*
-//     *
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> pageQueryJointTransactionMore(@Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
 
 
@@ -351,45 +270,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(@Param("entity") TransactionLargeScaleConsumptionVO entity, @Param("shieldWrapper") String shieldWrapper,
                                                                                            @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
 
-//    /**
-//     * 列表查询-获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashMixValueList(@Param("caseId") String caseId);
 
-//    /**
-//     * 列表查询-获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashHfValueList(@Param("caseId") String caseId);
-
-//    /**
-//     * 列表查询-获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashMixValueListByFileIdAndCreateTime(@Param("caseId") String caseId, @Param("fileId") String fileId, @Param("createTime")String createTime);
-
-//    /**
-//     * 列表查询-获取已有的哈希列表*
-//     *
-//     * @param caseId 专案id
-//     * @return 哈希列表
-//     */
-//    Set<Long> selectHashHfValueListByFileIdAndCreateTime(@Param("caseId") String caseId,@Param("fileId") String fileId,@Param("createTime")String createTime);
-
-    /**
-     * 根据专案id物理删除数据*
-     *
-     * @param caseId 专案id
-     * @return 删除结果
-     */
-    int deleteTransactionByCaseId(@Param("caseId") String caseId);
 
     /**
      * 获取所有名称是无效的数据*
@@ -410,61 +291,39 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(@Param("caseId") String caseId, @Param("anonymousName") String anonymousName);
 
 //    /**
-//     * 根据哈希查询数据*
-//     * @param hashMix
-//     * @param hashHf
-//     * @return
+//     * 根据文件id物理删除数据
+//     * @param fileId 文件id
+//     * @return 数量
 //     */
-//    List<TreasureTransactionEntity> selectByHashMixAndHashHf(@Param("hashMix") Long hashMix, @Param("hashHf") Long hashHf, @Param("caseId") String caseId);
+//    int deleteByFileId(@Param("fileId") String fileId);
+//
 
     /**
-     * 根据文件id物理删除数据
-     * @param fileId 文件id
+     * 获取专案下所有流水数据信息和文件名称和表名称
+     * @param caseId 专案号
+     * @param ids 流水id范围过滤条件
      * @return 数量
      */
-    int deleteByFileId(@Param("fileId") String fileId);
-
-
-
-
-
-
     List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId, @Param("ids") List<String> ids);
 
-    List<String> findDuplicateCodeStrs(String caseId);
+    /**
+     * 获取数据重复的数据的id
+     * @param caseId 专案号
+     * @param treasureTransaction 过滤条件
+     * @return 数量
+     */
+    List<String> findDuplicateCodeStrs(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
 
+
+    /**
+     * 获取数据重复的数据的id
+     * @param caseId 专案号
+     * @param fileId 文件号
+     * @return 数量
+     */
+    Integer queryDuplicateCount(@Param("caseId") String caseId,@Param("fileId") String fileId);
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
-
-//    /***
-//     * 列表查询-自定义列表查询数据宝典
-//     * @param customWrapper 分页查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param request 参数
-//     * @return 分页查询结果
-//     */
-//    List<TreasureTransactionEntity> pageQueryCustom(
-//                @Param("customWrapper") String customWrapper,
-//                @Param("shieldWrapper") String shieldWrapper,
-//                @Param("jointWrapper") String jointWrapper,
-//                @Param("entity") QueryRequestVO request
-//    );
-
-
-
-//    /**
-//     * 共同交易-更多详情对话框-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param entity        查询参数
-//     * @param shieldWrapper 屏蔽规则
-//     * @param yesWrapper    共同交易规则规则
-//     * @param noWrapper     无规则
-//     * @return 分页查询结果
-//     */
-//    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, @Param("entity") TransactionJointVO entity, @Param("shieldWrapper") String shieldWrapper,
-//                                                                  @Param("yesWrapper") String yesWrapper, @Param("noWrapper") String noWrapper);
-//
 
 
 

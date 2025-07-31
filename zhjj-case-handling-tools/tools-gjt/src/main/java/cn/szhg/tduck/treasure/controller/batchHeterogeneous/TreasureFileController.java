@@ -32,10 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -79,13 +76,13 @@ public class TreasureFileController {
 
 
     /**
-     * 删除数据宝典文件
+     * 删除文件数据
      *
      * @param ids 主键串
      */
     @Operation(summary = "删除数据宝典文件")
     @GetMapping("/delete")
-    public Result<Boolean> delete( @RequestParam("ids") List<String> ids,@RequestParam("caseId") String caseId) {
+    public Result<Boolean> delete(@RequestParam("ids") List<String> ids,@RequestParam("caseId") String caseId) {
         return Result.success(treasureFileService.deleteFileByFileIds(ids,caseId));
     }
 
@@ -200,7 +197,7 @@ public class TreasureFileController {
 
 
     /**
-     * 获取异表数据重复
+     * 获取数据重复
      */
     @Operation(summary = "获取数据重复")
     @GetMapping("/contrast")
@@ -209,120 +206,10 @@ public class TreasureFileController {
                                @RequestParam("size") Integer size,
                                @RequestParam("current") Integer current,
                                TreasureTransactionEntity treasureTransaction) {
-
-        List<DuplicateDto> duplicateDtos = getDuplicateDtosFromCache(caseId);
-        if (duplicateDtos == null) {
-            return Result.success("数据重复已经合并无需再操作");
-        }
-
-        List<DuplicateDto> repeatVoList = filterByFileId(duplicateDtos, fileId);
-
-        if (repeatVoList.isEmpty()) {
-            treasureFileService.changeTreasureFileEntityStatus(fileId);
-            return Result.success("当前数据重复已合并完成");
-        }
-
-        List<DuplicateDto> filteredDtos = filterByTreasureTransaction(repeatVoList, treasureTransaction);
-        filteredDtos = removeEmptyTransactionDtos(filteredDtos);
-
-        // 分页处理
-        PageVo<DuplicateDto> pageVo = paginate(filteredDtos, size, current);
+        PageVo<DuplicateDto> pageVo = treasureFileService.getContrastData(fileId, caseId,size,current, treasureTransaction);
         return Result.success(pageVo);
     }
 
-    private List<DuplicateDto> getDuplicateDtosFromCache(String caseId) {
-
-    // 注入 ObjectMapper 或者 new 一个
-        ObjectMapper objectMapper = new ObjectMapper();
-
-        List<DuplicateDto> duplicateDtos = objectMapper.convertValue(
-                caffeineUtils.get(caseId),
-                new TypeReference<List<DuplicateDto>>() {}
-        );
-        if (ObjectUtil.isEmpty(duplicateDtos)) {
-            return null;
-        }
-        return duplicateDtos;
-    }
-    private List<DuplicateDto> filterByFileId(List<DuplicateDto> duplicateDtos, String fileId) {
-        return duplicateDtos.stream()
-                .filter(dto -> dto.getTransactionEntities() != null &&
-                        dto.getTransactionEntities().stream()
-                                .anyMatch(entity -> fileId.equals(entity.getSourceId())))
-                .toList();
-    }
-    private List<DuplicateDto> removeEmptyTransactionDtos(List<DuplicateDto> duplicateDtos) {
-        return duplicateDtos.stream()
-                .filter(dto -> !CollectionUtil.isEmpty(dto.getTransactionEntities()))
-                .toList();
-    }
-    private PageVo<DuplicateDto> paginate(List<DuplicateDto> list, int size, int current) {
-        if (current <= 0) current = 1;
-
-        int total = list.size();
-        int startIndex = (current - 1) * size;
-
-        if (startIndex >= total) {
-            return new PageVo<>(total, Collections.emptyList());
-        }
-
-        List<DuplicateDto> paginatedList = list.stream()
-                .skip(startIndex)
-                .limit(size)
-                .toList();
-
-        return new PageVo<>(total, paginatedList);
-    }
-
-    private List<DuplicateDto> filterByTreasureTransaction(List<DuplicateDto> duplicateDtos, TreasureTransactionEntity treasureTransaction) {
-        // todo 先通过 fileId和重复字符串查出重复数据再进行过滤返回
-        duplicateDtos.parallelStream().forEach(dto -> {
-            if (dto.getTransactionEntities() != null) {
-                List<TreasureTransactionEntity> filtered = dto.getTransactionEntities().stream()
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getFeedbackUnit()) &&
-                                        ObjectUtil.isNotNull(entity.getFeedbackUnit()) &&
-                                        entity.getFeedbackUnit().contains(treasureTransaction.getFeedbackUnit()))
-                                        || StrUtil.isBlank(treasureTransaction.getFeedbackUnit())
-                        )
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getName()) &&
-                                        ObjectUtil.isNotNull(entity.getName()) &&
-                                        entity.getName().contains(treasureTransaction.getName()))
-                                        || StrUtil.isBlank(treasureTransaction.getName())
-                        )
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getBorrowFlag()) &&
-                                        ObjectUtil.isNotNull(entity.getBorrowFlag()) &&
-                                        entity.getBorrowFlag().equals(treasureTransaction.getBorrowFlag()))
-                                        || StrUtil.isBlank(treasureTransaction.getBorrowFlag())
-                        )
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getAmount()) &&
-                                        ObjectUtil.isNotNull(entity.getAmount()) &&
-                                        entity.getAmount().compareTo(treasureTransaction.getAmount()) >= 0)
-                                        || ObjectUtil.isNull(treasureTransaction.getAmount())
-                        )
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getBalance()) &&
-                                        ObjectUtil.isNotNull(entity.getBalance()) &&
-                                        entity.getBalance().compareTo(treasureTransaction.getBalance()) >= 0)
-                                        || ObjectUtil.isNull(treasureTransaction.getBalance())
-                        )
-
-                        .filter(entity ->
-                                (ObjectUtil.isNotNull(treasureTransaction.getTradingTime()) &&
-                                        ObjectUtil.isNotNull(entity.getTradingTime()) &&
-                                        entity.getTradingTime().toLocalDate().isAfter(treasureTransaction.getTradingTime().toLocalDate()))
-                                        || ObjectUtil.isNull(treasureTransaction.getTradingTime())
-                        )
-                        .toList();
-
-                dto.setTransactionEntities(filtered);
-            }
-        });
-        return duplicateDtos;
-    }
 
 
     /**
