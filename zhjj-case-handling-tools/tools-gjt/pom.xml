@@ -7,7 +7,6 @@
         <groupId>cn.szhg</groupId>
         <artifactId>zhjj-case-handling-tools</artifactId>
         <version>1.0.0-SNAPSHOT</version>
-<!--        <relativePath>../../pom.xml</relativePath>-->
     </parent>
 
     <artifactId>tools-gjt</artifactId>
@@ -359,4 +358,50 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+
+    <!-- 添加这个build配置解决字体文件问题 -->
+    <build>
+        <finalName>${project.name}</finalName>
+
+        <!-- 禁用资源过滤，确保字体文件不被处理 -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
+
+        <plugins>
+            <!-- 明确指定资源插件版本和配置 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <!-- 指定字体文件不被过滤 -->
+                    <nonFilteredFileExtensions>
+                        <nonFilteredFileExtension>woff</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>woff2</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>ttf</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>eot</nonFilteredFileExtension>
+                    </nonFilteredFileExtensions>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
