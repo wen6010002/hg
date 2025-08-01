@@ -1,7 +1,10 @@
 package cn.szhg.tduck.treasure.service.mange;
 
+import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 
 /**
@@ -13,4 +16,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface TreasureRelationService extends IService<TreasureRelationEntity> {
 
     Boolean saveTreasureRelationEntity(TreasureRelationEntity treasureRelation);
+
+    List<TreasureRelationEntity> readRelationByExcel(List<TreasureFileEntity> fileList);
 }

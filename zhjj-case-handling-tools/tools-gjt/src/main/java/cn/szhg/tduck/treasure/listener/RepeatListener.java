@@ -135,23 +135,13 @@ public class RepeatListener {
         return remark.toString();
     }
     public List<DuplicateDto> duplicateWithSql(String caseId, TreasureTransactionEntity treasureTransaction) {
+
         try {
-            // 1. 查询所有重复的 codeStr 对应的 ID
-            List<String> duplicateIds = treasureTransactionMapper.findDuplicateCodeStrs(caseId, treasureTransaction);
             if (treasureTransaction == null) {
                 handleNoDuplicateData(caseId);
             }
-
-            // 2. 分批查询完整数据
-            List<TreasureTransactionEntity> allEntities = new ArrayList<>();
-            int batchSize = 3000;
-            for (int i = 0; i < duplicateIds.size(); i += batchSize) {
-                int end = Math.min(i + batchSize, duplicateIds.size());
-                List<String> subIds = duplicateIds.subList(i, end);
-                List<TreasureTransactionEntity> batch = treasureTransactionMapper.getFileNameAndSheetNameByCaseId(caseId, subIds);
-                allEntities.addAll(batch);
-            }
-
+            // 1.查询所有的重复数据
+            List<TreasureTransactionEntity> allEntities = treasureTransactionMapper.getFileNameAndSheetName(caseId,treasureTransaction);
 
             if (treasureTransaction == null) {
                 updateFileStatusAndProgress(allEntities, caseId);
@@ -159,11 +149,11 @@ public class RepeatListener {
             }
 
             // 3. 按 codeStr 分组
-            Map<String, List<TreasureTransactionEntity>> groupedMap = allEntities.parallelStream()
+            Map<String, List<TreasureTransactionEntity>> groupedMap = allEntities.stream()
                     .collect(Collectors.groupingBy(TreasureTransactionEntity::getCodeStr));
 
             // 4. 转换为 DuplicateDto 列表
-            return groupedMap.entrySet().parallelStream()
+            return groupedMap.entrySet().stream()
                     .map(entry -> new DuplicateDto(entry.getKey(), entry.getValue()))
                     .collect(Collectors.toList());
 

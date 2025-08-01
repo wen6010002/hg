@@ -56,7 +56,9 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 
@@ -193,7 +195,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
         }
         // 2.check文件重复todo
-        checkAllFileStatus(caseId, null);
+        try{
+            checkAllFileStatus(caseId,null);
+        }catch (Exception e){
+            log.error("检查文件数据重复异常",e);
+        }
         return Boolean.TRUE;
     }
 
@@ -512,7 +518,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      * @param statusEnum   目标状态枚举
      * @param remark       备注信息
      */
-    private void updateTreasureFileStatus(TreasureFileEntity treasureFile,
+    public void updateTreasureFileStatus(TreasureFileEntity treasureFile,
                                           TreasureFileStatusEnum statusEnum,
                                           String remark) {
         treasureFile.setStatus(statusEnum.getCode());
@@ -643,23 +649,41 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     /**
      * @param caseId 专案id
      */
-    private void checkAllFileStatus(String caseId,String currentFileId) {
+    private void checkAllFileStatus(String caseId,String currentFileId) throws InterruptedException, ExecutionException {
         // 1.直接查询现在所有的数据重复文件对象
         LambdaQueryWrapper<TreasureFileEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(TreasureFileEntity::getCaseId, caseId);
         wrapper.eq(TreasureFileEntity::getDelFlag, 0);
         wrapper.eq(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
         List<TreasureFileEntity> treasureFileEntities = list(wrapper);
+
         // 2.判断每个文件是否有数据重复
-        treasureFileEntities.forEach(entry -> {
-            String fileId = entry.getId();
-            if (transactionInfoService.queryDuplicateCount(caseId, fileId) < 1) {
-                // 3.没有数据重复的文件，则更新文件数据状态
-                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
-                treasureFileEntity.setId(fileId);
-                updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
-            }
-        });
+        List<CompletableFuture<Void>> futures = treasureFileEntities.stream()
+                .map(entry -> CompletableFuture.runAsync(() -> {
+                    // 执行你的业务逻辑
+                    String fileId = entry.getId();
+                    if (transactionInfoService.queryDuplicateCount(caseId, fileId) < 1) {
+                        // 3.没有数据重复的文件，则更新文件数据状态
+                        TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                        treasureFileEntity.setId(fileId);
+                        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+                    }
+                }, executor))
+                .toList();
+
+        // 等待所有任务完成
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).get();
+
+
+//        treasureFileEntities.parallelStream().forEach(entry -> {
+//            String fileId = entry.getId();
+//            if (transactionInfoService.queryDuplicateCount(caseId, fileId) < 1) {
+//                // 3.没有数据重复的文件，则更新文件数据状态
+//                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+//                treasureFileEntity.setId(fileId);
+//                updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+//            }
+//        });
         // 重新判断一下自己的状态
         if (StrUtil.isNotBlank(currentFileId) && transactionInfoService.queryDuplicateCount(caseId, currentFileId) < 1){
             TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
@@ -704,7 +728,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             });
         }
         // 3.检验其他文件的数据重复是否存在，不存在则修改文件状态
-        checkAllFileStatus(caseId,fileId);
+        try{
+            checkAllFileStatus(caseId,fileId);
+        }catch (Exception e){
+            log.error("检查文件数据重复异常",e);
+        }
         return Boolean.TRUE;
     }
 
@@ -721,7 +749,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         treasureFileEntity.setId(fileId);
         updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
         // 2.检验其他文件的数据重复是否存在，不存在则修改文件状态
-        checkAllFileStatus(caseId,fileId);
+        try{
+            checkAllFileStatus(caseId,fileId);
+        }catch (Exception e){
+            log.error("检查文件数据重复异常",e);
+        }
         return Boolean.TRUE;
 
     }
@@ -748,7 +780,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         LambdaQueryWrapper<TreasureTransactionEntity> in = new LambdaQueryWrapper<TreasureTransactionEntity>().in(TreasureTransactionEntity::getId, idsToDelete);
         transactionInfoService.remove(in);
         // 4.检验其他文件的数据重复是否存在，不存在则修改文件状态
-        checkAllFileStatus(caseId,fileId);
+        try{
+            checkAllFileStatus(caseId,fileId);
+        }catch (Exception e){
+            log.error("检查文件数据重复异常",e);
+        }
         return Boolean.TRUE;
 
     }
@@ -843,15 +879,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         return treasureFileEntities;
     }
 
-//    public Boolean changeTreasureFileEntityStatusByCaseId(String caseId){
-//        //将文件对应的status和remarks
-//        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
-//                .eq(TreasureFileEntity::getCaseId, caseId)
-//                .set(TreasureFileEntity::getFileStatus, TreasureFileStatus1Enum.NORMAl.getCode())
-//                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS.getCode())
-//                .set(TreasureFileEntity::getRemarks, "提取成功");
-//        return update(updateWrapper);
-//    }
+
 
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {

@@ -1570,59 +1570,86 @@
     </select>
 
 
-
-
-
-    <select id="getFileNameAndSheetNameByCaseId"
+    <select id="getFileNameAndSheetName"
             resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
-        select
-            t1.*,
-            t2.SHEET_NAME as sheetName,
-            t2.FILE_NAME as fileName
-        from treasure_transaction t1 left join treasure_file t2 on  t1.source_id = t2.id
-        where t1.DEL_FLAG = 0 and t2.DEL_FLAG = 0 and t1.case_id = #{caseId} and t1.id in
-        <foreach collection="ids" item="item" open="(" separator="," close=")">
-            #{item}
-        </foreach>
+        SELECT
+        t1.* ,
+        t2.SHEET_NAME as sheetName,
+        t2.FILE_NAME as fileName
+        FROM
+        treasure_transaction t1
+        LEFT JOIN treasure_file t2 ON t1.source_id = t2.id
+        WHERE
+        t1.DEL_FLAG = 0 and t2.DEL_FLAG = 0 and t1.case_id = #{caseId}
+        and t1.CODE_STR IN ( SELECT CODE_STR FROM treasure_transaction GROUP BY CODE_STR HAVING count( CODE_STR ) > 1 )
+        <if test="entity != null ">
+            <if test="entity.sourceId != null and entity.sourceId != ''">
+                AND t1.code_str in ( select distinct code_str from treasure_transaction where source_id = #{entity.sourceId})
+            </if>
+            <if test="entity.feedbackUnit != null and entity.feedbackUnit != ''">
+                AND t1.feedback_unit like CONCAT('%', #{entity.feedbackUnit}, '%')
+            </if>
+            <if test="entity.name  != null and entity.name  != ''">
+                AND t1.name like CONCAT('%', #{entity.name}, '%')
+            </if>
+            <if test="entity.borrowFlag != null and entity.borrowFlag != ''">
+                AND t1.borrow_flag = #{entity.borrowFlag}
+            </if>
+            <if test="entity.amount != null and entity.amount != ''">
+                AND t1.amount >= #{entity.amount}
+            </if>
+            <if test="entity.balance != null and entity.balance != ''">
+                AND t1.balance >= #{entity.balance}
+            </if>
+            <if test="entity.tradingTime != null and entity.tradingTime != ''">
+                AND t1.trading_time >= #{entity.tradingTime}
+            </if>
+        </if>
     </select>
-    <select id="findDuplicateCodeStrs" resultType="java.lang.String">
-        SELECT ID
-        FROM (
-                 SELECT ID, CODE_STR,
-                        COUNT(*) OVER (PARTITION BY CODE_STR) AS cnt
-                 FROM treasure_transaction
-                 WHERE del_flag = 0 AND case_id = #{caseId}
-                 <if test="entity != null ">
-                     <if test="entity.sourceId != null and entity.sourceId != ''">
-                         AND code_str in ( select distinct code_str from treasure_transaction where source_id = #{entity.sourceId})
-                     </if>
-                     <if test="entity.feedbackUnit != null and entity.feedbackUnit != ''">
-                         AND feedback_unit like CONCAT('%', #{entity.feedbackUnit}, '%')
-                     </if>
-                     <if test="entity.name  != null and entity.name  != ''">
-                         AND name like CONCAT('%', #{entity.name}, '%')
-                     </if>
-                     <if test="entity.borrowFlag != null and entity.borrowFlag != ''">
-                         AND borrow_flag = #{entity.borrowFlag}
-                     </if>
-                     <if test="entity.amount != null and entity.amount != ''">
-                         AND amount >= #{amount}
-                     </if>
 
-                     <if test="entity.balance != null and entity.balance != ''">
-                         AND balance >= #{balance}
-                     </if>
 
-                     <if test="entity.amount != null and entity.amount != ''">
-                         AND amount >= #{amount}
-                     </if>
-                     <if test="entity.tradingTime != null and entity.tradingTime != ''">
-                         AND trading_time >= #{tradingTime}
-                     </if>
-                </if>
-             ) t
-        WHERE cnt > 1;
-    </select>
+
+<!--    <select id="findDuplicateCodeStrs" resultType="java.lang.String">-->
+
+<!--        select * from treasure_transaction t1 left join treasure_file t2 on  t1.source_id = t2.id where t1.CODE_STR in (select  CODE_STR from treasure_transaction group by CODE_STR having count(CODE_STR) > 1);-->
+
+<!--        SELECT ID-->
+<!--        FROM (-->
+<!--                 SELECT ID, CODE_STR,-->
+<!--                        COUNT(*) OVER (PARTITION BY CODE_STR) AS cnt-->
+<!--                 FROM treasure_transaction-->
+<!--                 WHERE del_flag = 0 AND case_id = #{caseId}-->
+<!--                 <if test="entity != null ">-->
+<!--                     <if test="entity.sourceId != null and entity.sourceId != ''">-->
+<!--                         AND code_str in ( select distinct code_str from treasure_transaction where source_id = #{entity.sourceId})-->
+<!--                     </if>-->
+<!--                     <if test="entity.feedbackUnit != null and entity.feedbackUnit != ''">-->
+<!--                         AND feedback_unit like CONCAT('%', #{entity.feedbackUnit}, '%')-->
+<!--                     </if>-->
+<!--                     <if test="entity.name  != null and entity.name  != ''">-->
+<!--                         AND name like CONCAT('%', #{entity.name}, '%')-->
+<!--                     </if>-->
+<!--                     <if test="entity.borrowFlag != null and entity.borrowFlag != ''">-->
+<!--                         AND borrow_flag = #{entity.borrowFlag}-->
+<!--                     </if>-->
+<!--                     <if test="entity.amount != null and entity.amount != ''">-->
+<!--                         AND amount >= #{amount}-->
+<!--                     </if>-->
+
+<!--                     <if test="entity.balance != null and entity.balance != ''">-->
+<!--                         AND balance >= #{balance}-->
+<!--                     </if>-->
+
+<!--                     <if test="entity.amount != null and entity.amount != ''">-->
+<!--                         AND amount >= #{amount}-->
+<!--                     </if>-->
+<!--                     <if test="entity.tradingTime != null and entity.tradingTime != ''">-->
+<!--                         AND trading_time >= #{tradingTime}-->
+<!--                     </if>-->
+<!--                </if>-->
+<!--             ) t-->
+<!--        WHERE cnt > 1;-->
+<!--    </select>-->
 
 
 

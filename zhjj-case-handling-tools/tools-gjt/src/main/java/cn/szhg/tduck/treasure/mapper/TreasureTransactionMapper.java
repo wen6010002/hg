@@ -306,18 +306,17 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     /**
      * 获取专案下所有流水数据信息和文件名称和表名称
      * @param caseId 专案号
-     * @param ids 流水id范围过滤条件
      * @return 数量
      */
-    List<TreasureTransactionEntity> getFileNameAndSheetNameByCaseId(@Param("caseId") String caseId, @Param("ids") List<String> ids);
+    List<TreasureTransactionEntity> getFileNameAndSheetName(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
 
     /**
-     * 获取数据重复的数据的id
-     * @param caseId 专案号
-     * @param treasureTransaction 过滤条件
-     * @return 数量
-     */
-    List<String> findDuplicateCodeStrs(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
+//     * 获取数据重复的数据的id
+//     * @param caseId 专案号
+//     * @param treasureTransaction 过滤条件
+//     * @return 数量
+//     */
+//    List<String> findDuplicateCodeStrs(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
 
 
     /**

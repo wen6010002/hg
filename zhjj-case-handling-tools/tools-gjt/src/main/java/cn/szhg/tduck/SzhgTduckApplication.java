@@ -52,7 +52,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
         "cn.szhg.tduck.framework.webhook.mapper",
         "cn.szhg.tduck.system.mapper",
         "cn.szhg.tduck.treasure.mapper",
-        "cn.szhg.tduck.police.mapper"})
+        "cn.szhg.tduck.personnel.mapper"})
 @EnableAsync
 @EnableTransactionManagement
 @EnableAspectJAutoProxy(exposeProxy = true)

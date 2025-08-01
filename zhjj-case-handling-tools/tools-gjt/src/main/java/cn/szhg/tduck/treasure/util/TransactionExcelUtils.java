@@ -19,6 +19,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -43,14 +44,14 @@ public class TransactionExcelUtils {
      * 2007- 版本的excel
      */
     private final static String EXCEL_2007U = ".xlsx";
-    /**
-     * 数字 0*
-     */
-    private final static String NUMBER_ZERO = "0";
-    /**
-     * 数字 NaN*
-     */
-    private final static String NUMBER_NAN = "NaN";
+//    /**
+//     * 数字 0*
+//     */
+//    private final static String NUMBER_ZERO = "0";
+//    /**
+//     * 数字 NaN*
+//     */
+//    private final static String NUMBER_NAN = "NaN";
     /**
      * 字符串 null*
      */
@@ -298,38 +299,38 @@ public class TransactionExcelUtils {
 
 
 
-    /**
-     * 获取映射后的map*
-     *
-     * @param ruleMap      规则map
-     * @param excelHeadMap excel表头map
-     * @return 映射后的map
-     */
-    public static Map<String, Integer> getReflectMap(Map<String, Object> ruleMap, Map<String, Integer> excelHeadMap) {
-        Map<String, Integer> reflectMap = new HashMap<>(16);
-        for (String key : ruleMap.keySet()) {
-            Integer value = -1;
-            String dictRemarkStr = ruleMap.get(key).toString();
-            if (StrUtil.equals(key, TreasureTransformRuleConstants.REMARKS)) {
-                if (StrUtil.isNotBlank(dictRemarkStr)) {
-                    String[] remarkList = dictRemarkStr.split(TreasureTransformRuleConstants.REMARK_SEPARATOR_RE_STR);
-                    value = remarkList.length;
-                    for (int i = 0; i < value; i++) {
-                        int remarkValue = excelHeadMap.getOrDefault(remarkList[i], -1);
-                        if (remarkValue > -1) {
-                            reflectMap.put(TreasureTransformRuleConstants.REMARKS + i, remarkValue);
-                        }
-                    }
-                }
-            } else {
-                value = excelHeadMap.getOrDefault(dictRemarkStr, -1);
-            }
-            if (value > -1) {
-                reflectMap.put(key, value);
-            }
-        }
-        return reflectMap;
-    }
+//    /**
+//     * 获取映射后的map*
+//     *
+//     * @param ruleMap      规则map
+//     * @param excelHeadMap excel表头map
+//     * @return 映射后的map
+//     */
+//    public static Map<String, Integer> getReflectMap(Map<String, Object> ruleMap, Map<String, Integer> excelHeadMap) {
+//        Map<String, Integer> reflectMap = new HashMap<>(16);
+//        for (String key : ruleMap.keySet()) {
+//            Integer value = -1;
+//            String dictRemarkStr = ruleMap.get(key).toString();
+//            if (StrUtil.equals(key, TreasureTransformRuleConstants.REMARKS)) {
+//                if (StrUtil.isNotBlank(dictRemarkStr)) {
+//                    String[] remarkList = dictRemarkStr.split(TreasureTransformRuleConstants.REMARK_SEPARATOR_RE_STR);
+//                    value = remarkList.length;
+//                    for (int i = 0; i < value; i++) {
+//                        int remarkValue = excelHeadMap.getOrDefault(remarkList[i], -1);
+//                        if (remarkValue > -1) {
+//                            reflectMap.put(TreasureTransformRuleConstants.REMARKS + i, remarkValue);
+//                        }
+//                    }
+//                }
+//            } else {
+//                value = excelHeadMap.getOrDefault(dictRemarkStr, -1);
+//            }
+//            if (value > -1) {
+//                reflectMap.put(key, value);
+//            }
+//        }
+//        return reflectMap;
+//    }
 
 
     /**
@@ -364,233 +365,237 @@ public class TransactionExcelUtils {
         return reflectMap;
     }
 
-    /**
-     * 读取excel获取银行流水交易信息对象集合*
-     *
-     * @param in         文件流
-     * @param fileName   文件名称
-     * @param reflectMap 映射后的map
-     * @return 银行流水交易信息对象集合
-     */
-    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcel(InputStream in, String fileName, Map<String, Integer> reflectMap) {
-        log.info("==> getTransactionInfoListByReadExcel");
-        // 创建集合，用来储存excel行的对象
-        List<TreasureTransactionEntity> infoList = new ArrayList<>();
-        //创建Excel工作薄
-        try {
-            Workbook work = getWorkbook(in, fileName);
-            if (ObjectUtil.isNull(work)) {
-                log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", fileName);
-                return infoList;
-            }
+/*
+    */
+///**
+//     * 读取excel获取银行流水交易信息对象集合*
+//     *
+//     * @param in         文件流
+//     * @param fileName   文件名称
+//     * @param reflectMap 映射后的map
+//     * @return 银行流水交易信息对象集合
+//     *//*
 
-            // 在工作簿获取目标工作表
-            Sheet sheetAt = work.getSheetAt(0);
-            // 获取到最后一行
-            int physicalNumberOfRows = sheetAt.getPhysicalNumberOfRows();
-//     遍历excel
-            for (int i = 1; i < physicalNumberOfRows; i++) {
-                // 创建对象用来存行数据
-                TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
-                // 获取当前行数据，不是行数
-                Row rowOne = sheetAt.getRow(i);
-                String feedbackUnit = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.FEEDBACK_UNIT)) {
-                    try {
-                        feedbackUnit = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.FEEDBACK_UNIT)));
-                    } catch (NullPointerException e) {
-                        feedbackUnit = "";
-                    }
-                }
-                String name = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.NAME)) {
-                    try {
-                        name = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.NAME)));
-                    } catch (NullPointerException e) {
-                        name = "";
-                    }
-                }
-                String idCard = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.ID_CARD)) {
-                    try {
-                        idCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.ID_CARD)));
-                    } catch (NullPointerException e) {
-                        idCard = "";
-                    }
-                }
-                String queryCardNumber = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.QUERY_CARD_NUMBER)) {
-                    try {
-                        queryCardNumber = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.QUERY_CARD_NUMBER)));
-                    } catch (NullPointerException e) {
-                        queryCardNumber = "";
-                    }
-                }
-                String currentCount = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENT_COUNT)) {
-                    try {
-                        currentCount = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENT_COUNT)));
-                    } catch (NullPointerException e) {
-                        currentCount = "";
-                    }
-                }
-                String currentCard = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENT_CARD)) {
-                    try {
-                        currentCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENT_CARD)));
-                    } catch (NullPointerException e) {
-                        currentCard = "";
-                    }
-                }
-                String borrowFlag = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.BORROW_FLAG)) {
-                    try {
-                        borrowFlag = transferBorrowFlag(getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.BORROW_FLAG))));
-                    } catch (NullPointerException e) {
-                        borrowFlag = "";
-                    }
-                }
-                String currencyType = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENCY_TYPE)) {
-                    try {
-                        currencyType = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENCY_TYPE)));
-                    } catch (NullPointerException e) {
-                        currencyType = "";
-                    }
-                }
-                BigDecimal amount = null;
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.AMOUNT)) {
-                    String amountStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.AMOUNT)));
-                    amount = getExcelCellNumberValue(amountStr);
-                }
-                BigDecimal balance = null;
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.BALANCE)) {
-                    String balanceStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.BALANCE)));
-                    balance = getExcelCellNumberValue(balanceStr);
-                }
-                String serialNumber = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.SERIAL_NUMBER)) {
-                    try {
-                        serialNumber = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.SERIAL_NUMBER)));
-                    } catch (NullPointerException e) {
-                        serialNumber = "";
-                    }
-                }
-                //todo 日期格式的处理
-                LocalDateTime tradingTime = null;
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_TIME)) {
-                    String tradingTimeStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_TIME)));
-                    tradingTime = getExcelCellLocalDateTimeValue(tradingTimeStr);
-                }
-                String tradingCounterpartyName = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_NAME)) {
-                    try {
-                        tradingCounterpartyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_NAME)));
-                    } catch (NullPointerException e) {
-                        tradingCounterpartyName = null;
-                    }
-                }
-                String tradingCounterpartyCount = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_COUNT)) {
-                    try {
-                        tradingCounterpartyCount = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_COUNT)));
-                    } catch (NullPointerException e) {
-                        tradingCounterpartyCount = null;
-                    }
-                }
-                String tradingCounterpartyCard = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_CARD)) {
-                    try {
-                        tradingCounterpartyCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_CARD)));
-                    } catch (NullPointerException e) {
-                        tradingCounterpartyCard = null;
-                    }
-                }
-                String tradingCounterpartyIdCard = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_ID_CARD)) {
-                    try {
-                        tradingCounterpartyIdCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_ID_CARD)));
-                    } catch (NullPointerException e) {
-                        tradingCounterpartyIdCard = "";
-                    }
-                }
-                BigDecimal tradingCounterpartyBalance = null;
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BALANCE)) {
-                    String tradingCounterpartyBalanceStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BALANCE)));
-                    tradingCounterpartyBalance = getExcelCellNumberValue(tradingCounterpartyBalanceStr);
-                }
-                String tradingCounterpartyBank = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BANK)) {
-                    try {
-                        tradingCounterpartyBank = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BANK)));
-                    } catch (NullPointerException e) {
-                        tradingCounterpartyBank = "";
-                    }
-                }
-                String transactionProxyName = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME)) {
-                    try {
-                        transactionProxyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME)));
-                    } catch (NullPointerException e) {
-                        transactionProxyName = "";
-                    }
-                }
-                String transactionAddress = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRANSACTION_ADDRESS)) {
-                    try {
-                        transactionAddress = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRANSACTION_ADDRESS)));
-                    } catch (NullPointerException e) {
-                        transactionAddress = "";
-                    }
-                }
-                String companyName = "";
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.COMPANY_NAME)) {
-                    try {
-                        companyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.COMPANY_NAME)));
-                    } catch (NullPointerException e) {
-                        companyName = "";
-                    }
-                }
-                StringBuilder remarks = new StringBuilder();
-                if (reflectMap.containsKey(TreasureTransformRuleConstants.REMARKS)) {
-                    try {
-                        Integer remarkSize = reflectMap.getOrDefault(TreasureTransformRuleConstants.REMARKS, -1);
-                        if (remarkSize > 0) {
-                            for (int j = 0; j < remarkSize; j++) {
-                                String remarkStrTmp = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.REMARKS + j)));
-                                if (StrUtil.isNotBlank(remarkStrTmp)) {
-                                    remarks.append(remarkStrTmp).append(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR);
-                                }
-                            }
-                        }
-                    } catch (NullPointerException e) {
-                        remarks = new StringBuilder();
-                    }
-                }
+//    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcel(InputStream in, String fileName, Map<String, Integer> reflectMap) {
+//        log.info("==> getTransactionInfoListByReadExcel");
+//        // 创建集合，用来储存excel行的对象
+//        List<TreasureTransactionEntity> infoList = new ArrayList<>();
+//        //创建Excel工作薄
+//        try {
+//            Workbook work = getWorkbook(in, fileName);
+//            if (ObjectUtil.isNull(work)) {
+//                log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", fileName);
+//                return infoList;
+//            }
+//
+//            // 在工作簿获取目标工作表
+//            Sheet sheetAt = work.getSheetAt(0);
+//            // 获取到最后一行
+//            int physicalNumberOfRows = sheetAt.getPhysicalNumberOfRows();
+////     遍历excel
+//            for (int i = 1; i < physicalNumberOfRows; i++) {
+//                // 创建对象用来存行数据
+//                TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
+//                // 获取当前行数据，不是行数
+//                Row rowOne = sheetAt.getRow(i);
+//                String feedbackUnit = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.FEEDBACK_UNIT)) {
+//                    try {
+//                        feedbackUnit = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.FEEDBACK_UNIT)));
+//                    } catch (NullPointerException e) {
+//                        feedbackUnit = "";
+//                    }
+//                }
+//                String name = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.NAME)) {
+//                    try {
+//                        name = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.NAME)));
+//                    } catch (NullPointerException e) {
+//                        name = "";
+//                    }
+//                }
+//                String idCard = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.ID_CARD)) {
+//                    try {
+//                        idCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.ID_CARD)));
+//                    } catch (NullPointerException e) {
+//                        idCard = "";
+//                    }
+//                }
+//                String queryCardNumber = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.QUERY_CARD_NUMBER)) {
+//                    try {
+//                        queryCardNumber = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.QUERY_CARD_NUMBER)));
+//                    } catch (NullPointerException e) {
+//                        queryCardNumber = "";
+//                    }
+//                }
+//                String currentCount = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENT_COUNT)) {
+//                    try {
+//                        currentCount = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENT_COUNT)));
+//                    } catch (NullPointerException e) {
+//                        currentCount = "";
+//                    }
+//                }
+//                String currentCard = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENT_CARD)) {
+//                    try {
+//                        currentCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENT_CARD)));
+//                    } catch (NullPointerException e) {
+//                        currentCard = "";
+//                    }
+//                }
+//                String borrowFlag = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.BORROW_FLAG)) {
+//                    try {
+//                        borrowFlag = transferBorrowFlag(getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.BORROW_FLAG))));
+//                    } catch (NullPointerException e) {
+//                        borrowFlag = "";
+//                    }
+//                }
+//                String currencyType = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.CURRENCY_TYPE)) {
+//                    try {
+//                        currencyType = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.CURRENCY_TYPE)));
+//                    } catch (NullPointerException e) {
+//                        currencyType = "";
+//                    }
+//                }
+//                BigDecimal amount = null;
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.AMOUNT)) {
+//                    String amountStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.AMOUNT)));
+//                    amount = getExcelCellNumberValue(amountStr);
+//                }
+//                BigDecimal balance = null;
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.BALANCE)) {
+//                    String balanceStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.BALANCE)));
+//                    balance = getExcelCellNumberValue(balanceStr);
+//                }
+//                String serialNumber = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.SERIAL_NUMBER)) {
+//                    try {
+//                        serialNumber = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.SERIAL_NUMBER)));
+//                    } catch (NullPointerException e) {
+//                        serialNumber = "";
+//                    }
+//                }
+//                //todo 日期格式的处理
+//                LocalDateTime tradingTime = null;
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_TIME)) {
+//                    String tradingTimeStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_TIME)));
+//                    tradingTime = getExcelCellLocalDateTimeValue(tradingTimeStr);
+//                }
+//                String tradingCounterpartyName = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_NAME)) {
+//                    try {
+//                        tradingCounterpartyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_NAME)));
+//                    } catch (NullPointerException e) {
+//                        tradingCounterpartyName = null;
+//                    }
+//                }
+//                String tradingCounterpartyCount = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_COUNT)) {
+//                    try {
+//                        tradingCounterpartyCount = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_COUNT)));
+//                    } catch (NullPointerException e) {
+//                        tradingCounterpartyCount = null;
+//                    }
+//                }
+//                String tradingCounterpartyCard = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_CARD)) {
+//                    try {
+//                        tradingCounterpartyCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_CARD)));
+//                    } catch (NullPointerException e) {
+//                        tradingCounterpartyCard = null;
+//                    }
+//                }
+//                String tradingCounterpartyIdCard = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_ID_CARD)) {
+//                    try {
+//                        tradingCounterpartyIdCard = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_ID_CARD)));
+//                    } catch (NullPointerException e) {
+//                        tradingCounterpartyIdCard = "";
+//                    }
+//                }
+//                BigDecimal tradingCounterpartyBalance = null;
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BALANCE)) {
+//                    String tradingCounterpartyBalanceStr = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BALANCE)));
+//                    tradingCounterpartyBalance = getExcelCellNumberValue(tradingCounterpartyBalanceStr);
+//                }
+//                String tradingCounterpartyBank = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BANK)) {
+//                    try {
+//                        tradingCounterpartyBank = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BANK)));
+//                    } catch (NullPointerException e) {
+//                        tradingCounterpartyBank = "";
+//                    }
+//                }
+//                String transactionProxyName = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME)) {
+//                    try {
+//                        transactionProxyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME)));
+//                    } catch (NullPointerException e) {
+//                        transactionProxyName = "";
+//                    }
+//                }
+//                String transactionAddress = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.TRANSACTION_ADDRESS)) {
+//                    try {
+//                        transactionAddress = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.TRANSACTION_ADDRESS)));
+//                    } catch (NullPointerException e) {
+//                        transactionAddress = "";
+//                    }
+//                }
+//                String companyName = "";
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.COMPANY_NAME)) {
+//                    try {
+//                        companyName = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.COMPANY_NAME)));
+//                    } catch (NullPointerException e) {
+//                        companyName = "";
+//                    }
+//                }
+//                StringBuilder remarks = new StringBuilder();
+//                if (reflectMap.containsKey(TreasureTransformRuleConstants.REMARKS)) {
+//                    try {
+//                        Integer remarkSize = reflectMap.getOrDefault(TreasureTransformRuleConstants.REMARKS, -1);
+//                        if (remarkSize > 0) {
+//                            for (int j = 0; j < remarkSize; j++) {
+//                                String remarkStrTmp = getCellValueStr(rowOne.getCell(reflectMap.get(TreasureTransformRuleConstants.REMARKS + j)));
+//                                if (StrUtil.isNotBlank(remarkStrTmp)) {
+//                                    remarks.append(remarkStrTmp).append(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR);
+//                                }
+//                            }
+//                        }
+//                    } catch (NullPointerException e) {
+//                        remarks = new StringBuilder();
+//                    }
+//                }
+//
+//                // 获取目标单元格的值并存进对象中
+//                infoEntity.setFeedbackUnit(feedbackUnit).setName(name)
+//                        .setIdCard(idCard).setQueryCardNumber(queryCardNumber)
+//                        .setCurrentCount(currentCount).setCurrentCard(currentCard)
+//                        .setBorrowFlag(borrowFlag).setCurrencyType(currencyType)
+//                        .setAmount(amount).setBalance(balance)
+//                        .setTradingTime(tradingTime).setSerialNumber(serialNumber)
+//                        .setTradingCounterpartyName(tradingCounterpartyName).setTradingCounterpartyCount(tradingCounterpartyCount)
+//                        .setTradingCounterpartyCard(tradingCounterpartyCard).setTradingCounterpartyIdCard(tradingCounterpartyIdCard)
+//                        .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
+//                        .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
+//                        .setCompanyName(companyName).setRemarks(remarks.toString());
+//                if (ObjectUtil.isNotNull(infoEntity)) {
+//                    // 把对象放到集合里
+//                    infoList.add(infoEntity);
+//                }
+//            }
+//        } catch (Exception e) {
+//            log.info("getTransactionInfoListByReadExcel Generate Error: {}", e.getMessage());
+//        }
+//        log.info("==> getTransactionInfoListByReadExcel finish transfer, infoList.size = {}", infoList.size());
+//        return infoList;
+//    }
 
-                // 获取目标单元格的值并存进对象中
-                infoEntity.setFeedbackUnit(feedbackUnit).setName(name)
-                        .setIdCard(idCard).setQueryCardNumber(queryCardNumber)
-                        .setCurrentCount(currentCount).setCurrentCard(currentCard)
-                        .setBorrowFlag(borrowFlag).setCurrencyType(currencyType)
-                        .setAmount(amount).setBalance(balance)
-                        .setTradingTime(tradingTime).setSerialNumber(serialNumber)
-                        .setTradingCounterpartyName(tradingCounterpartyName).setTradingCounterpartyCount(tradingCounterpartyCount)
-                        .setTradingCounterpartyCard(tradingCounterpartyCard).setTradingCounterpartyIdCard(tradingCounterpartyIdCard)
-                        .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
-                        .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
-                        .setCompanyName(companyName).setRemarks(remarks.toString());
-                if (ObjectUtil.isNotNull(infoEntity)) {
-                    // 把对象放到集合里
-                    infoList.add(infoEntity);
-                }
-            }
-        } catch (Exception e) {
-            log.info("getTransactionInfoListByReadExcel Generate Error: {}", e.getMessage());
-        }
-        log.info("==> getTransactionInfoListByReadExcel finish transfer, infoList.size = {}", infoList.size());
-        return infoList;
-    }
 
     /**
      * 读取excel获取银行流水交易信息对象集合*
@@ -772,17 +777,20 @@ public class TransactionExcelUtils {
         }
     }
 
-    private static void processXSSF(Sheet sheet, List<TreasureTransactionEntity> result,
-                                    Map<String, List<Integer>> reflectMap, Integer startRow, Integer endRow) {
+    private static void processXSSF(Sheet sheet,
+                                    List<TreasureTransactionEntity> result,
+                                    Map<String, List<Integer>> reflectMap,
+                                    Integer startRow,
+                                    Integer endRow) {
 
         int i = -1;
         for (Row row : sheet) {
             i++;
             if (i < startRow + 1) {
-                continue;
+                continue; // 跳过起始行之前的行（如表头）
             }
             if (endRow != null && i >= endRow) {
-                break;
+                break; // 到达结束行则停止
             }
             if (row != null) {
                 extracted(reflectMap, result, row, null);
@@ -790,80 +798,6 @@ public class TransactionExcelUtils {
         }
     }
 
-
-
-
-
-//    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple1(InputStream in, String fileName, Map<String, List<Integer>> reflectMap,Integer startRow,Integer endRow) {
-//        log.info("==> getTransactionInfoListByReadExcelMultiple");
-//        // 创建集合，用来储存excel行的对象
-//        List<TreasureTransactionEntity> infoList = new ArrayList<>();
-//        Workbook workbook = null;
-//        //创建Excel工作薄
-//        try {
-//            Workbook work = getWorkbook(in, fileName);
-//            //判断是2003还是2007，根据work类型判断
-//
-//            if (ObjectUtil.isNull(work)) {
-//                log.warn("getTransactionInfoListByReadExcelMultiple {}的Excel工作薄为空！", fileName);
-//                return infoList;
-//            }
-//            //遍历sheet读取里面的数据
-//            int number = work.getNumberOfSheets();
-//
-//            for(int j=0;j<number;j++){
-//                // 在工作簿获取目标工作表
-//                Sheet sheetAt = work.getSheetAt(j);
-//                //如果该sheet是空的，直接continue
-//                if (ObjectUtil.isNull(sheetAt)) {
-//                    continue;
-//                }
-//                if (work instanceof HSSFWorkbook){
-//                    // 获取到最后一行
-//                    int physicalNumberOfRows=sheetAt.getPhysicalNumberOfRows();
-//                    if (ObjectUtil.isNotNull(endRow)){
-//                        physicalNumberOfRows=endRow;
-//                    }
-//
-//                    // 遍历excel
-//                    //todo 可抽取一下遍历excel的重复代码
-//                    for (int i = startRow+1; i < physicalNumberOfRows; i++) {
-//                        // 获取当前行数据，不是行数
-//                        Row rowOne = sheetAt.getRow(i);
-//                        extracted(reflectMap, infoList, rowOne,null);
-//                    }
-//                }else{
-//                    int i=-1;
-//                    Iterator<Row> rowIterator = sheetAt.iterator();
-//                    while(rowIterator.hasNext()){
-//                        i++;
-//                        //怎么跳过i行
-//                        Row row = rowIterator.next();
-//                        if (i<startRow+1){
-//                            continue;
-//                        }
-//                        if(ObjectUtil.isNotNull(endRow)&&i>=endRow-1){
-//                            return infoList;
-//                        }
-//                        extracted(reflectMap, infoList, row,null);
-//
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            log.info("getTransactionInfoListByReadExcelMultiple Generate Error: {}", e.getMessage());
-//        }finally{
-//            try{
-//                in.close();
-//                workbook.close();
-//            }catch(Exception e){
-//                log.info("getTransactionInfoListByReadExcelMultiple finally error: {}", e.getMessage());
-//            }
-//
-//        }
-//        log.info("==> getTransactionInfoListByReadExcelMultiple finish transfer, infoList.size = {}", infoList.size());
-//        return infoList;
-//    }
 
     /**
      * 读取excel 已知表头行获取银行流水交易信息对象集合*
@@ -1234,20 +1168,92 @@ public class TransactionExcelUtils {
         }
     }
 
-    public static void main(String[] args) {
-        List<String> timeStrList = new ArrayList<>();
-        timeStrList.add("20231105");
-        timeStrList.add("2023-11-05 12:01:40");
-        timeStrList.add("2023/11/05 12:01:40");
-        timeStrList.add("2023-11-05 12:01:40");
-        timeStrList.add("20231105 120120");
-        timeStrList.add("20231105");
-        timeStrList.add("2023年11月05日 12时01分40秒");
-        timeStrList.add("2023年11月5日 12时1分40秒");
 
-        for (String timeStr : timeStrList) {
-            System.out.println("timeStr=" + timeStr + "; 转换后=" + getExcelCellLocalDateTimeValue(timeStr));
+    public static <T> List<T> getTreasureRelationListByReadExcel(
+            InputStream in, TreasureFileEntity treasureFile,
+            Map<String, List<Integer>> reflectMap, Map<String, Integer> excelHeadMap,Class<T> clazz) throws Exception {
+        log.info("==> getTransactionInfoListByReadExcel");
+        List<T> infoList = new ArrayList<>();
+        try {
+            Workbook workbook = TransactionExcelUtils.getWorkbook(in, treasureFile.getFileName());
+            if(workbook==null){
+                log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", treasureFile.getFileName());
+                return infoList;
+            }
+            Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+            if (sheet == null) {
+                log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                return infoList;
+            }
+
+            boolean headerSkipped = false;
+            for (Row row : sheet) {
+                // 跳过空行或内容太少的行
+                if (countNonEmptyCells(row) < 4) {
+                    continue;
+                }
+
+                // 跳过表头
+                if (!headerSkipped) {
+                    headerSkipped = true;
+                    continue;
+                }
+
+                // 处理当前行
+                try {
+                    extracted2(reflectMap, infoList, row, excelHeadMap,clazz);
+                } catch (Exception e) {
+                    log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+            throw e;
         }
+        log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
+        return infoList;
+    }
 
+    private static <T> void extracted2(Map<String, List<Integer>> reflectMap, List<T> infoList, Row row, Map<String, Integer> excelHeadMap, Class<T> clazz) throws Exception {
+        T infoEntity=clazz.getConstructor().newInstance();
+        Field[]fields=clazz.getDeclaredFields();
+        for(Field field:fields){
+            if(field.getType().equals(String.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractField(reflectMap,row,field.getName()));
+            }
+            if(field.getType().equals(Long.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractLong(reflectMap,row,field.getName()));
+            }
+            if(field.getType().equals(LocalDateTime.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractLocalDateTime(reflectMap,row,field.getName()));
+            }
+        }
+        infoList.add(infoEntity);
+    }
+
+    private static Long extractLong(Map<String, List<Integer>> reflectMap, Row row, String name) {
+        if (!reflectMap.containsKey(name)) {
+            return null;
+        }
+        try {
+            List<Integer> colList = reflectMap.get(name);
+            if (colList.isEmpty()) {
+                return null;
+            }
+            Long strList=null;
+            for (Integer col : colList) {
+                Cell cell = row.getCell(col);
+                String cellValue = getCellValueStr(cell); // 假设已有此工具方法
+                if (StrUtil.isNotBlank(cellValue)) {
+                    strList = Long.parseLong(cellValue.trim());
+                }
+            }
+            return strList;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
