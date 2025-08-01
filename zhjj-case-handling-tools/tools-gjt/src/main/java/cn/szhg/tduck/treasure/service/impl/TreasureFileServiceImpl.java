@@ -25,6 +25,7 @@ import cn.szhg.tduck.treasure.dto.RepeatDto;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.listener.RepeatListener;
 import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
@@ -705,11 +706,13 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
     @Override
     public Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr) {
         // 1.删除ids对应的数据
-        LambdaQueryWrapper<TreasureTransactionEntity> transactionEntityLambdaQueryWrapper = new LambdaQueryWrapper<TreasureTransactionEntity>()
-                .eq(TreasureTransactionEntity::getCaseId, caseId)
-                .eq(TreasureTransactionEntity::getSourceId, fileId)
-                .in(TreasureTransactionEntity::getId, ids);
-        transactionInfoService.remove(transactionEntityLambdaQueryWrapper);
+        if (CollectionUtil.isNotEmpty(ids)){
+            System.out.println(ids);
+            LambdaQueryWrapper<TreasureTransactionEntity> transactionEntityLambdaQueryWrapper = new LambdaQueryWrapper<TreasureTransactionEntity>()
+                    .eq(TreasureTransactionEntity::getCaseId, caseId)
+                    .in(TreasureTransactionEntity::getId, ids);
+            transactionInfoService.remove(transactionEntityLambdaQueryWrapper);
+        }
         // 2. 这里比较复杂，需要修改全部保留的数据的codeStr来解除文件重复。
         // 2.1 查询所有hashCodeStr对应的 ID 然后按照hashCodeStr进行分组
         if (CollectionUtil.isNotEmpty(hashCodeStr)){
@@ -961,6 +964,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             OssStorageFactory.getStorageService().delete(filePath);
         });
         remove(wrappers);
+        // 清空 账号信息 treasure_account
+        LambdaQueryWrapper<TreasureAccountEntity> treasureAccountEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        treasureAccountService.remove(treasureAccountEntityLambdaQueryWrapper);
         return transactionInfoService.deleteTransactionByCaseId(caseId);
     }
 

@@ -29,8 +29,8 @@ public class MybatisPlusConfig {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         // 添加分页插件
         interceptor.addInnerInterceptor(paginationInnerInterceptor());
-        // 添加防止全表更新与删除插件
-        interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
+//        // 添加防止全表更新与删除插件
+//        interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
         // 添加乐观锁插件 （mybatis3.4.0以上时使用）
         interceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
         return interceptor;

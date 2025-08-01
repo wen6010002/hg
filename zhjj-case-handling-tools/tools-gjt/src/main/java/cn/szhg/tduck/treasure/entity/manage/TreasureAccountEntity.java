@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.util.Objects;
 
 /**
@@ -31,6 +32,7 @@ import java.util.Objects;
 @TableName("treasure_account")
 public class TreasureAccountEntity extends TreasureBaseEntity<TreasureAccountEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
