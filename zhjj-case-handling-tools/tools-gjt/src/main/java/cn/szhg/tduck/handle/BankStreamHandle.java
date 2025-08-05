@@ -17,7 +17,6 @@ import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
-import cn.szhg.tduck.treasure.dto.TimeDto;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -59,7 +58,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
     @Autowired
     private TreasureFileService treasureFileService;
 
-    private TreasureAccountService treasureAccountService;
+    private final TreasureAccountService treasureAccountService;
 
     private final SnowflakeGenerator snowflakeGenerator;
 
@@ -184,7 +183,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                 treasureTransactionEntity.buildGroupName();
                 // ⚠️新增 添加ac自动机对数据进行匹配
-                if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())){
+                String tradingCounterpartyCount = treasureTransactionEntity.getTradingCounterpartyCount().trim();
+                if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())
+                        || tradingCounterpartyCount.length() == 9
+                        || tradingCounterpartyCount.length() == 10){
                     // 如果规则多了要判断可以改成在set方法中先获取这个值在修改这个值
                     treasureTransactionEntity.setRuleCodeStr("1");
                 }else{
