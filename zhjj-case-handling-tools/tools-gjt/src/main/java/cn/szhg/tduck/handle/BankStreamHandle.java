@@ -630,8 +630,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 || TreasureFileStatus1Enum.FILE_DUPLICATE.getCode().equals(treasureFile.getFileStatus())) {
             return; // 跳过重复文件
         }
-        String remark = buildRemarkMessage(treasureFile.getId());
-        treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, remark);
+        //String remark = buildRemarkMessage(treasureFile.getId());
+        treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, null);
     }
 
     @SuppressWarnings("unchecked")

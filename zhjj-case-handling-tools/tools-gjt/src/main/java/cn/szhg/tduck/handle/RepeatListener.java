@@ -90,8 +90,8 @@ public class RepeatListener {
             LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
                     .in(TreasureFileEntity::getId, ids)
                     .ne(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())
-                    .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                    .set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
+                    .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode());
+                    //.set(TreasureFileEntity::getRemarks, "数据重复,请确定数据是否替换或保留原数据");
             treasureFileMapper.update(null, updateWrapper);
         }
 
