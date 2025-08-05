@@ -101,19 +101,19 @@ public class TreasureAccountController {
         return Result.success(treasureAccountService.removeByIds(ids));
     }
 
-    /**
-     * 导自动补全所有信息表的数据的名称和交易对手名称
-     */
-    @Operation(summary = "自动补全所有信息表的数据的名称和交易对手名称")
-    @GetMapping("/complete/{id}")
-    public Result<Boolean> completeDataName(@PathVariable("id") String id) {
-        String allCase = "all";
-        if (ObjectUtil.equals(id, allCase)) {
-            return Result.success(treasureAccountService.handleCompleteInvalidNameData(null));
-        } else {
-            return Result.success(treasureAccountService.handleCompleteInvalidNameData(id));
-        }
-    }
+//    /**
+//     * 导自动补全所有信息表的数据的名称和交易对手名称
+//     */
+//    @Operation(summary = "自动补全所有信息表的数据的名称和交易对手名称")
+//    @GetMapping("/complete/{id}")
+//    public Result<Boolean> completeDataName(@PathVariable("id") String id) {
+//        String allCase = "all";
+//        if (ObjectUtil.equals(id, allCase)) {
+//            return Result.success(treasureAccountService.handleCompleteInvalidNameData(null));
+//        } else {
+//            return Result.success(treasureAccountService.handleCompleteInvalidNameData(id));
+//        }
+//    }
 
     /**
      * 下载导入账号数据模板

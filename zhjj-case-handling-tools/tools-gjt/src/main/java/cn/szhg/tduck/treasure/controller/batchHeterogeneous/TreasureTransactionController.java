@@ -570,7 +570,7 @@ public class TreasureTransactionController {
     /**
      * 根据caseId筛选出所有的名称、本方账号、本方卡号
      *
-     * @param caseId
+     * @param caseId 专案id
      * @return
      */
     @Operation(summary = "根据caseId筛选出所有的名称、本方账号、本方卡号")

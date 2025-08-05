@@ -36,6 +36,8 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
     private final CaffeineUtils caffeineUtils;
 
+    private final ReentrantLock lock = new ReentrantLock();
+
 
     @Override
     @SuppressWarnings("unchecked")
@@ -48,7 +50,6 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(cacheKey);
 
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
-            ReentrantLock lock = new ReentrantLock();
             lock.lock();
             try {
                 // 再次检查缓存是否被其他线程加载

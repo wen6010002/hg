@@ -10,8 +10,11 @@ public interface CaffeineConstants {
 
     // 文件转换信息
      String TRANSFORM = "transform";
+//
+//    // 统一每个表格数据的插入时间
+//     String TABLE_TIME = "time";
 
-    // 统一每个表格数据的插入时间
-     String TABLE_TIME = "time";
+    // 节假日
+    String VACATION = "vacation";
 
 }
