@@ -183,17 +183,13 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                 treasureTransactionEntity.buildGroupName();
                 // ⚠️新增 添加ac自动机对数据进行匹配
-                String tradingCounterpartyCount = treasureTransactionEntity.getTradingCounterpartyCount().trim();
-                if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())
-                        || tradingCounterpartyCount.length() == 9
-                        || tradingCounterpartyCount.length() == 10){
+                int size = treasureTransactionEntity.getTradingCounterpartyCount().trim().length();
+                if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName()) || size == 9 || size == 10){
                     // 如果规则多了要判断可以改成在set方法中先获取这个值在修改这个值
                     treasureTransactionEntity.setRuleCodeStr("1");
                 }else{
                     treasureTransactionEntity.setRuleCodeStr("0");
                 }
-                // 补全名称无效数据
-                entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
                 annotateImportantDate(treasureTransactionEntity, keyDates);
             } catch (Exception e) {
                 log.warn("标注重要日期时发生异常，交易ID: {}, 时间: {}",
@@ -201,6 +197,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 // 失败不中断整体流程
             }
         }
+        // 补全名称无效数据
+        entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
         repeatDto.setInfoList(entities);
         return repeatDto;
     }
@@ -464,7 +462,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 获取文件对象
         if (!ObjectUtil.equals(treasureFile.getStatus(), TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode())
                 &&!ObjectUtil.equals(treasureFile.getStatus(),TreasureFileStatusEnum.FILE_CONTENT_EMPTY.getCode())){
-            caffeineUtils.put(fileId+CaffeineConstants.FILE_STATUS, 60);
+            caffeineUtils.put(fileId+CaffeineConstants.FILE_STATUS, ProgressConstants.SIXTY);
         }
         if (ObjectUtil.isNotNull(treasureTransactionDto)){
             return treasureTransactionDto;
@@ -522,25 +520,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
 
-                            // 补全字段
-//                            transactionEntities.forEach(treasureTransactionEntity -> {
-//                                treasureTransactionEntity.setSourceId(fileId);
-//                                treasureTransactionEntity.setCaseId(caseId);
-//                                treasureTransactionEntity.setCreateTime1(localDateTime).setId(snowflakeGenerator.next().toString());
-////                                treasureTransactionEntity.setCodeStr(treasureTransactionEntity.getHashHf()+"_"+treasureTransactionEntity.getHashMix());
-////                                // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
-////                                treasureTransactionEntity.buildGroupName();
-////                                // ⚠️新增 添加ac自动机对数据进行匹配
-////                                if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName())){
-////                                    // 如果规则多了要判断可以改成在set方法中先获取这个值在修改这个值
-////                                    treasureTransactionEntity.setRuleCodeStr("1");
-////                                }else{
-////                                    treasureTransactionEntity.setRuleCodeStr("0");
-////                                }
-//                            });
-                            // 补全名称无效数据
-//                            transactionEntities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, transactionEntities);
-
                             if (ObjectUtil.isNull(transactionEntities)){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
                             }
@@ -594,7 +573,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             return ;
         }
         if (CollUtil.isNotEmpty(infoList)) {
-            //补全重点日期 todo
+            //补全重点日期
             //setFestivalDate(infoList);
             int total = infoList.size();
             int batchSize = TreasureTransformRuleConstants.BATCH_INSERT_NUM;
@@ -625,26 +604,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
 
 
-
-//    @SuppressWarnings("unchecked")
-//    private void updateGlobalTimeCache(String fileId) {
-//        Map<String, TimeDto> map = caffeineUtils.get(CaffeineConstants.FILE_STATUS, Map.class);
-//        if (map != null && map.containsKey(fileId)) {
-//            TimeDto timeDto = map.get(fileId);
-//            if (timeDto != null) {
-//                timeDto.setSuccess(true);
-//                caffeineUtils.put(CaffeineConstants.TABLE_TIME, map);
-//            }
-//        }
-//    }
-//    @SuppressWarnings("unchecked")
-//    private void removeFileFromTimeCache(String fileId) {
-//        Map<String, TimeDto> map = caffeineUtils.get(CaffeineConstants.TABLE_TIME, Map.class);
-//        if (map != null) {
-//            map.remove(fileId);
-//            caffeineUtils.put(CaffeineConstants.TABLE_TIME, map);
-//        }
-//    }
 
     public void postProcessing(String caseId) {
         caffeineUtils.delete(CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId);
@@ -690,45 +649,5 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
     }
 
 
-//    /**
-//     * 重点日期（节假日）判断
-//     * @param infoList 数据集
-//     */
-//    @SuppressWarnings("unchecked")
-//    public void setFestivalDate(List<TreasureTransactionEntity> infoList) {
-//
-//        List<KeyDatesEntity> keyDatesEntities = (List<KeyDatesEntity>) caffeineUtils.get(CaffeineConstants.VACATION);
-//
-//        if (CollectionUtil.isEmpty(keyDatesEntities)) {
-//            lock.lock();
-//            try {
-//                // 再次检查缓存是否被其他线程加载
-//                keyDatesEntities = (List<KeyDatesEntity>) caffeineUtils.get(CaffeineConstants.VACATION);
-//                if (CollectionUtil.isEmpty(keyDatesEntities)) {
-//                    keyDatesEntities = keyDatesService.list();
-//                    if (CollectionUtil.isNotEmpty(keyDatesEntities)) {
-//                        caffeineUtils.put(CaffeineConstants.VACATION, keyDatesEntities);
-//                    }
-//                }
-//            } finally {
-//                lock.unlock();
-//            }
-//        }
-//        for (TreasureTransactionEntity entity : infoList) {
-//            if (entity.getTradingTime() == null) {
-//                continue;
-//            }
-//
-//            LocalDate tradeDate = entity.getTradingTime().toLocalDate();
-//
-//            // 使用 stream 过滤出包含该日期的节日，并拼接名称
-//            String importantDates = keyDatesEntities.stream()
-//                    .filter(item -> !tradeDate.isBefore(item.getStartDate()) && !tradeDate.isAfter(item.getEndDate()))
-//                    .map(KeyDatesEntity::getFestivalName)
-//                    .collect(Collectors.joining(","));
-//
-//            entity.setImportantDate(importantDates);
-//        }
-//    }
 
 }

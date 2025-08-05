@@ -131,6 +131,7 @@ public class QueryConditionUtils {
      * @param value       值
      * @param whereBuffer 构造的字符串
      */
+    @SuppressWarnings("unchecked")
     private Boolean buildBaseQueryStatement(String tableName, String field, Object fieldType, String symbol, Object value, StringBuffer whereBuffer) {
         if (ObjectUtil.isNull(fieldType)) {
             return  Boolean.FALSE;

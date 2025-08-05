@@ -67,11 +67,11 @@ public class FilterRuleStrategy {
             }
         }
 
-        if(TreasureFilterTypeEnum.SHIELD.getCode().equals(filterType)){
-            // 全局过滤规则添加账号长度过滤语句
-            whereBuffer.append("AND trading_counterparty_count IS NOT NULL\n" +
-                    "  AND LENGTH(TRIM(trading_counterparty_count)) NOT IN (9, 10)");
-        }
+//        if(TreasureFilterTypeEnum.SHIELD.getCode().equals(filterType)){
+//            // 全局过滤规则添加账号长度过滤语句
+//            whereBuffer.append("AND trading_counterparty_count IS NOT NULL\n" +
+//                    "  AND LENGTH(TRIM(trading_counterparty_count)) NOT IN (9, 10)");
+//        }
         whereBuffer.append(" )");
     }
 }
