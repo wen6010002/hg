@@ -164,7 +164,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
      */
     @Override
     public TreasureTransactionDto postProcessAfterDataRead(TreasureTransactionDto repeatDto) {
-        if (ObjectUtil.isEmpty(repeatDto)) {
+        if (ObjectUtil.isEmpty(repeatDto) || CollectionUtil.isEmpty(repeatDto.getInfoList())) {
             return null;
         }
         String fileId = repeatDto.getFileId();
@@ -481,16 +481,11 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
     @SuppressWarnings("unchecked")
     private TreasureTransactionDto getDataList(TreasureFileEntity treasureFile){
         String fileId = treasureFile.getId();
-        //LocalDateTime localDateTime = FilePathUtil.getUniqueLocalDateTime();
-
         TreasureTransactionDto treasureTransactionDto = new TreasureTransactionDto();
-
-
         // 表头
         Map<String, Integer> excelHeadMap;
         // 规则
         Map<String, String> ruleMap;
-
 
         // 映射
         Map<String, List<Integer>> reflectMap;
@@ -519,7 +514,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             treasureTransactionDto.setFileId(fileId);
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
-
                             if (ObjectUtil.isNull(transactionEntities)){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
                             }
