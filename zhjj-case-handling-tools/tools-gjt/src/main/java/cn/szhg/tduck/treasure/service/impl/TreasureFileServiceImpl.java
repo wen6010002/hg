@@ -107,8 +107,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         fileEntityPage.setRecords(newRecords);
 
         // 7. 设置总条数（保持不变）
-        fileEntityPage.setTotal(page.getTotal());
-
+        LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>().eq(TreasureFileEntity::getCaseId, treasureFile.getCaseId()).select(TreasureFileEntity::getFileId);
+        long count = this.list(select).stream().map(TreasureFileEntity::getFileId).distinct().count();
+        fileEntityPage.setTotal(count);
         return fileEntityPage;
     }
     private List<TreasureFileEntity> groupFileEntities(List<TreasureFileEntity> records) {
