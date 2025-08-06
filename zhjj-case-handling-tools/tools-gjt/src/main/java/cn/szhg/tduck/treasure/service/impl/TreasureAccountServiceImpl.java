@@ -278,7 +278,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
         }
 
         // 条件3：全0或空账号，不生成匿名名
-        if (StrUtil.isBlank(accountNum) || isAllZeros(accountNum)) {
+        if ((StrUtil.isBlank(accountNum) || isAllZeros(accountNum)) && StrUtil.isBlank(cardNum)) {
             return null; // 跳过
         }
 
