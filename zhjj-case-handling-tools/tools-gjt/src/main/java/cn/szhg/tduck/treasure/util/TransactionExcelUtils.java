@@ -15,8 +15,7 @@ import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.util.IOUtils;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -605,14 +604,14 @@ public class TransactionExcelUtils {
      * @param reflectMap 映射后的map
      * @return 银行流水交易信息对象集合
      */
+
     public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(
-            InputStream in, TreasureFileEntity treasureFile,
-            Map<String, List<Integer>> reflectMap, Map<String, Integer> excelHeadMap) throws Exception {
-
-        log.info("==> getTransactionInfoListByReadExcelMultiple");
-
+            InputStream in,
+            TreasureFileEntity treasureFile,
+            Map<String, List<Integer>> reflectMap,
+            Map<String, Integer> excelHeadMap) throws Exception {
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
-
+        //new ReadableWorkbook(in)
         try (Workbook workbook = getWorkbook(in, treasureFile.getFileName())) {
             if (workbook == null) {
                 log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
@@ -637,21 +636,22 @@ public class TransactionExcelUtils {
                     headerSkipped = true;
                     continue;
                 }
-
                 // 处理当前行
                 try {
                     extracted(reflectMap, infoList, row, excelHeadMap);
                 } catch (Exception e) {
+                    System.out.println("解析Excel行失败，行号: "+row.getRowNum()+", 错误: "+ e.getMessage());
                     log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
                 }
             }
 
         } catch (Exception e) {
+            System.out.println("读取Excel文件时发生错误，文件名: " + treasureFile.getFileName());
             log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
             throw e;
         }
 
-        log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
+        System.out.println("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据"+ infoList.size());
         return infoList;
     }
 //    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(InputStream in, TreasureFileEntity treasureFile, Map<String, List<Integer>> reflectMap,Map<String, Integer> excelHeadMap) throws Exception{
@@ -706,7 +706,9 @@ public class TransactionExcelUtils {
      * @return 银行流水交易信息对象集合
      */
     public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple1(
-            InputStream in, String fileName, Map<String, List<Integer>> reflectMap,
+            InputStream in,
+            String fileName,
+            Map<String, List<Integer>> reflectMap,
             Integer startRow, Integer endRow) {
 
         log.info("==> getTransactionInfoListByReadExcelMultiple");

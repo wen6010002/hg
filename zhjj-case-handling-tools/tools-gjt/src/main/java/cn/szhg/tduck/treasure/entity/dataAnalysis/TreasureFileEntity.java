@@ -109,11 +109,11 @@ public class TreasureFileEntity extends TreasureBaseEntity<TreasureFileEntity> {
     @Schema(description = "所属专案id")
     private String caseId;
 
-//    /**
-//     * 文件file_id
-//     */
-//    @Schema(description = "文件file_id")
-//    private String fileId;
+    /**
+     * 文件file_id
+     */
+    @Schema(description = "文件file_id")
+    private String fileId;
 
     /**
      * sheetNum

@@ -2,6 +2,7 @@ package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
@@ -9,7 +10,6 @@ import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.common.util.QueryWrapperUtils;
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.handle.BankStreamHandle;
-import cn.szhg.tduck.handle.ExcelStreamHandle;
 import cn.szhg.tduck.handle.RepeatListener;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
@@ -73,6 +73,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     private final TreasureTransactionService transactionInfoService;
 
+    private final SnowflakeGenerator snowflakeGenerator;
+
     private final TreasureRuleTransformService treasureRuleTransformService;
 
 
@@ -115,7 +117,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         }
 
         Map<String, List<TreasureFileEntity>> grouped = records.stream()
-                .collect(Collectors.groupingBy(TreasureFileEntity::getId));
+                .collect(Collectors.groupingBy(TreasureFileEntity::getFileId));
 
         List<TreasureFileEntity> newRecords = new ArrayList<>();
 
@@ -188,9 +190,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         uploadWrapper.eq(TreasureFileEntity::getCaseId, caseId)
                 .isNotNull(TreasureFileEntity::getCaseId)
                 .ne(TreasureFileEntity::getCaseId, "")
-                .select(TreasureFileEntity::getId);
+                .select(TreasureFileEntity::getFileId);
 
-        long uploadNum = this.baseMapper.selectCount(uploadWrapper);
+        long uploadNum = this.baseMapper.selectList(uploadWrapper).stream().distinct().count();
 
         // 2. 查询重复文件数量：fileStatus 或 status 是重复状态
         LambdaQueryWrapper<TreasureFileEntity> repeatWrapper = new LambdaQueryWrapper<>();
@@ -199,9 +201,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         .eq(TreasureFileEntity::getFileStatus, duplicateFileStatus)
                         .or()
                         .eq(TreasureFileEntity::getStatus, duplicateStatus))
-                .select(TreasureFileEntity::getId);
+                .select(TreasureFileEntity::getFileId);
 
-        long repeatNum = this.baseMapper.selectCount(repeatWrapper);
+        long repeatNum = this.baseMapper.selectList(repeatWrapper).stream().distinct().count();
 
         // 3. 查询每个 fileId 分组，用于判断是否全部 sheet 都提取成功
         LambdaQueryWrapper<TreasureFileEntity> extractGroupWrapper = new LambdaQueryWrapper<>();
@@ -465,10 +467,12 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             //获取其有几个sheet
             int numberOfSheets = workbook.getNumberOfSheets();
             //利用雪花算法生成file_id
+            String fileId = snowflakeGenerator.next().toString();
             for (int i = 0; i < numberOfSheets; i++) {
                 TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
                 BeanUtil.copyProperties(treasureFile,treasureFileEntity);
                 treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileId);
                 treasureFileEntity.setSheetName(workbook.getSheetName(i));
                 save(treasureFileEntity);
                 treasureFileEntities.add(treasureFileEntity);
