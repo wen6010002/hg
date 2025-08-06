@@ -493,49 +493,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
-        String caseId = fileList.getFirst().getCaseId();
-        // 1.文件数据入库
-        //String uuid = IdUtil.simpleUUID();
-        // 一个文件开启一个 线程进行 处理
-        List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
-
-        for (TreasureFileEntity treasureFileEntity : fileList) {
-            String fileId = treasureFileEntity.getId();
-            CompletableFuture<Void> future = CompletableFuture
-                    // 1.匹配表头
-                    .runAsync(() -> bankStreamHandle.queryExcelHeadRule(treasureFileEntity), executor)
-                    // 2.读取数据
-                    .thenApplyAsync(res -> bankStreamHandle.readExcel(treasureFileEntity), executor)
-                    // 3. 后置处理（调用 postProcessAfterDataRead）
-                    .thenApplyAsync(bankStreamHandle::postProcessAfterDataRead, executor)
-                    // 4.保存数据
-                    .thenAccept(bankStreamHandle::saveBatchExcelData)
-                    .exceptionally(ex -> {
-                        System.out.println(Thread.currentThread().getName());
-                        System.out.println(ex.getMessage());
-                        log.error("文件处理异常，fileId: {}", fileId, ex);
-                        // 修改文件状态为提取失败
-                        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
-                                .in(TreasureFileEntity::getId, fileId)
-                                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
-                                .set(TreasureFileEntity::getRemarks, "提取失败3");
-                        this.update(updateWrapper);
-                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
-                        return null;
-                    });
-            completableFutures.add(future);
-        }
-//        }
-        // 等待所有任务完成并执行后续处理
-        CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
-                .thenRunAsync(()->repeatListener.duplicateWithSql(caseId,null))
-                .thenRunAsync(()->bankStreamHandle.postProcessing(caseId))
-                .exceptionally(ex -> {
-                    log.error("所有任务完成后的处理出现异常", ex);
-                    return null;
-                });
-
-        return new HashMap<>();
+        return bankStreamHandle.saveAllExcelData(fileList);
     }
 
     @Override

@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 @Component
 public class HeaderGlobalFilter implements GlobalFilter, Ordered {
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {//exchange存储变量，chain放行
         ServerHttpRequest request = exchange.getRequest();
 
         String requestURI =request.getURI().toString();

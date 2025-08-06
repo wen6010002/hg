@@ -26,6 +26,8 @@ import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -34,12 +36,14 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
+import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -68,6 +72,66 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
     private final TreasureRuleTransformService treasureRuleTransformService;
 
+    private final RepeatListener repeatListener;
+
+    @Resource(name="asyncExecutor")
+    private Executor executor;
+
+    @Override
+    public Map<String, Object> saveAllExcelData(List<TreasureFileEntity> fileList) {
+        String caseId = fileList.getFirst().getCaseId();
+        // 1.文件数据入库
+        //String uuid = IdUtil.simpleUUID();
+        // 一个文件开启一个 线程进行 处理
+        List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
+
+        for (TreasureFileEntity treasureFileEntity : fileList) {
+            String fileId = treasureFileEntity.getId();
+            CompletableFuture<Void> future = CompletableFuture
+                    // 1.匹配表头
+                    .runAsync(() -> this.queryExcelHeadRule(treasureFileEntity), executor)
+                    // 2.读取数据
+                    .thenApplyAsync(res -> this.readExcel(treasureFileEntity), executor)
+                    // 3. 后置处理（调用 postProcessAfterDataRead）
+                    .thenApplyAsync(this::postProcessAfterDataRead, executor)
+                    // 4.保存数据
+                    .thenAccept(this::saveBatchExcelData)
+                    .exceptionally(ex -> {
+                        System.out.println(Thread.currentThread().getName());
+                        System.out.println(ex.getMessage());
+                        log.error("文件处理异常，fileId: {}", fileId, ex);
+                        // 修改文件状态为提取失败
+                        LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
+                                .in(TreasureFileEntity::getId, fileId)
+                                .set(TreasureFileEntity::getStatus, TreasureFileStatusEnum.FILE_DUPLICATE.getCode())
+                                .set(TreasureFileEntity::getRemarks, "提取失败3");
+                        treasureFileService.update(updateWrapper);
+                        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
+                        return null;
+                    });
+            completableFutures.add(future);
+        }
+//        }
+        // 等待所有任务完成并执行后续处理
+        CompletableFuture.allOf(completableFutures.toArray(new CompletableFuture[0]))
+                .thenRunAsync(()->repeatListener.duplicateWithSql(caseId,null))
+                .thenRunAsync(()->this.postProcessing(caseId))
+                .exceptionally(ex -> {
+                    log.error("所有任务完成后的处理出现异常", ex);
+                    return null;
+                });
+        return new HashMap<>();
+    }
+
+    private boolean isWriteMethod(String methodName){
+        try{
+            Method method=this.getClass().getMethod(methodName, TreasureTransactionDto.class);
+            return method.getDeclaringClass()==this.getClass();
+        }catch (NoSuchMethodException e){
+            log.warn("方法不存在：{}",methodName);
+            return false;
+        }
+    }
 
 
 
@@ -514,6 +578,19 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             treasureTransactionDto.setFileId(fileId);
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
+                            int size=transactionEntities.size();
+                            for(int i=0;i<size;i++){
+                                TreasureTransactionEntity entity=transactionEntities.get(i);
+                                if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
+                                        ObjectUtil.isEmpty(entity.getAmount()) ||
+                                        ObjectUtil.isEmpty(entity.getTradingTime()) ||
+                                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount())){
+                                    transactionEntities.remove(i);
+                                    size--;
+                                }
+                            }
+                            System.out.println(transactionEntities.size()+"提取数据中");
+
                             if (ObjectUtil.isNull(transactionEntities)){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
                             }

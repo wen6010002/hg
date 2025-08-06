@@ -94,7 +94,7 @@ knife4j:
 #
 # license:
 #   locaion: D:\\\\license\\\\licenst.txt
-# mybatis-plus:
+#mybatis-plus:
 #  configuration:
 #    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 

@@ -105,9 +105,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             List<TreasureTransactionEntity> finalList = new ArrayList<>(processedList.size());
             processCounterpartyNameField(processedList, accountNameMap, cardNameMap, accountCardMap, "ANONYMOUS_COUNTERPARTY_MAP", finalList);
 
+
             // Step 5: 更新原列表并保存新账户
             infoLists.clear();
             infoLists.addAll(finalList);
+
             if (!validAndDistinctAccountSet.isEmpty()) {
                 saveBatch(validAndDistinctAccountSet);
             }
@@ -223,11 +225,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
         for (TreasureTransactionEntity t : invalidList) {
             String name = resolveName(
-                    t.getTradingCounterpartyCount(),
-                    t.getTradingCounterpartyCard(),
-                    accountNameMap,
-                    cardNameMap,
-                    accountCardMap,
+                    t.getTradingCounterpartyCount(),//交易对方账号
+                    t.getTradingCounterpartyCard(),//交易对方卡号
+                    accountNameMap,// 用于存储账号 -> 姓名的映射
+                    cardNameMap,//用于存储卡号 -> 姓名的映射
+                    accountCardMap,// 用于卡号 -> 账号的映射（辅助匿名命名）
                     cacheKey
             );
             if (name != null) {
@@ -257,11 +259,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
 
     private String resolveName(
-            String accountNum,
-            String cardNum,
-            Map<String, String> accountNameMap,
-            Map<String, String> cardNameMap,
-            Map<String, String> accountCardMap,
+            String accountNum,//账户
+            String cardNum,//卡号
+            Map<String, String> accountNameMap,//账户->姓名的映射
+            Map<String, String> cardNameMap,//卡号->姓名的映射
+            Map<String, String> accountCardMap,//账户->卡号的银蛇
             String cacheKey
     ) {
         // 条件1：空账号/卡号 -> 直接可更新（标记为已处理）

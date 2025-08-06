@@ -5,17 +5,22 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.github.pjfanning.xlsx.StreamingReader;
 import com.github.pjfanning.xlsx.impl.StreamingSheet;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.util.IOUtils;
-import org.dhatim.fastexcel.reader.ReadableWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.springframework.beans.factory.annotation.Autowired;
+
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -34,6 +39,7 @@ import java.util.stream.Collectors;
  * @link com.tduck.cloud.excel.util.ExcelUtils *
  */
 @Slf4j
+@RequiredArgsConstructor
 public class TransactionExcelUtils {
     /**
      * 2003- 版本的excel
@@ -623,11 +629,10 @@ public class TransactionExcelUtils {
                 log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
                 return infoList;
             }
-
             boolean headerSkipped = false;
             for (Row row : sheet) {
                 // 跳过空行或内容太少的行
-                if (countNonEmptyCells(row) < 5) {
+                if (countNonEmptyCells(row) < 7) {
                     continue;
                 }
 
@@ -638,8 +643,10 @@ public class TransactionExcelUtils {
                 }
                 // 处理当前行
                 try {
-                    extracted(reflectMap, infoList, row, excelHeadMap);
+                    TreasureTransactionEntity extracted = extracted(reflectMap, infoList, row, excelHeadMap);
+                    infoList.add(extracted);
                 } catch (Exception e) {
+                    System.out.println("解析Excel行失败，行号:"+row.getRowNum()+"错误"+e.getMessage());
                     System.out.println("解析Excel行失败，行号: "+row.getRowNum()+", 错误: "+ e.getMessage());
                     log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
                 }
@@ -651,7 +658,8 @@ public class TransactionExcelUtils {
             throw e;
         }
 
-        System.out.println("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据"+ infoList.size());
+        log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
+
         return infoList;
     }
 //    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(InputStream in, TreasureFileEntity treasureFile, Map<String, List<Integer>> reflectMap,Map<String, Integer> excelHeadMap) throws Exception{
@@ -774,7 +782,8 @@ public class TransactionExcelUtils {
         for (int i = startRow + 1; i < realEndRow; i++) {
             Row row = sheet.getRow(i);
             if (row != null) {
-                extracted(reflectMap, result, row, null);
+                TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
+                result.add(entity);
             }
         }
     }
@@ -795,7 +804,15 @@ public class TransactionExcelUtils {
                 break; // 到达结束行则停止
             }
             if (row != null) {
-                extracted(reflectMap, result, row, null);
+                TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
+                if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
+                        ObjectUtil.isEmpty(entity.getAmount()) ||
+                        ObjectUtil.isEmpty(entity.getTradingTime()) ||
+                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()) ||
+                        ObjectUtil.isEmpty(entity.getRemarks())){
+                    continue;
+                }
+                result.add(entity);
             }
         }
     }
@@ -807,7 +824,7 @@ public class TransactionExcelUtils {
      * @param infoList 存储excel行对象集合
      * @param rowOne 读取的行
      */
-    public static void extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, Row rowOne, Map<String, Integer> excelHeadMap) {
+    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, Row rowOne, Map<String, Integer> excelHeadMap) {
         // 创建对象用来存行数据
         TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
 
@@ -885,17 +902,14 @@ public class TransactionExcelUtils {
                 .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
                 .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
                 .setCompanyName(companyName).setRemarks(remarks);
-        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
-                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
-                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
-                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
-                ObjectUtil.isEmpty(infoEntity.getRemarks())){
-            return;
-        }
-        if (ObjectUtil.isNotNull(infoEntity)) {
-            // 把对象放到集合里
-            infoList.add(infoEntity);
-        }
+//        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
+//                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
+//                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
+//                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
+//                ObjectUtil.isEmpty(infoEntity.getRemarks())){
+//            return null;
+//        }
+        return infoEntity;
     }
 
 

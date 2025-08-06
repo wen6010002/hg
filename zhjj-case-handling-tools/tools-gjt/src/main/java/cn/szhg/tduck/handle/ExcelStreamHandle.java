@@ -3,8 +3,14 @@ package cn.szhg.tduck.handle;
 import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 
+import java.util.List;
+import java.util.Map;
+
 
 public interface ExcelStreamHandle {
+
+
+    Map<String, Object> saveAllExcelData(List<TreasureFileEntity> fileList);
 
     /**
      * 获取规则信息
