@@ -121,7 +121,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                         }
 
                         caffeineUtils.put("head" + treasureFileParent.getId(), excelHeadMap1.keySet());
-                        if(number+3==needHeader.size()||number==needHeader.size()){
+                        if(number+2==needHeader.size()||number==needHeader.size()){
                             excelHeadDto.setExcelHeadMap(excelHeadMap);
                             excelHeadDto.setConstantHeadMap(constants);
                             excelHeadDto.setStartCell(startCell);
