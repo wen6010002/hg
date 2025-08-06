@@ -94,17 +94,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     .thenApplyAsync(res -> this.readExcel(treasureFileEntity), executor)
                     // 3. 后置处理（调用 postProcessAfterDataRead）
                     .thenApplyAsync(this::postProcessAfterDataRead, executor)
-                    // 4.保存数据 - 修改部分
-                    .thenCompose(result -> {
-                        CompletableFuture<Void> saveFuture = new CompletableFuture<>();
-                        try {
-                            saveBatchExcelData(result);
-                            saveFuture.complete(null);
-                        } catch (Exception e) {
-                            saveFuture.completeExceptionally(e);
-                        }
-                        return saveFuture;
-                    })
+                    // 4.保存数据
+                    .thenAccept(this::saveBatchExcelData)
                     .exceptionally(ex -> {
                         System.out.println(Thread.currentThread().getName());
                         System.out.println(ex.getMessage());
@@ -118,7 +109,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED); // 标记失败
                         return null;
                     });
-
             completableFutures.add(future);
         }
 //        }
@@ -588,7 +578,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             treasureTransactionDto.setFileId(fileId);
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
-                            int size=transactionEntities.size();
+                            int size = transactionEntities.size();
                             for(int i=0;i<size;i++){
                                 TreasureTransactionEntity entity=transactionEntities.get(i);
                                 if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
@@ -599,7 +589,11 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                                     size--;
                                 }
                             }
-                            System.out.println(transactionEntities.size()+"提取数据中");
+                            if (size == 0 ){
+                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "常量");
+                            }
+
+                            //System.out.println(transactionEntities.size()+"提取数据中");
 
                             if (ObjectUtil.isNull(transactionEntities)){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
@@ -633,16 +627,15 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
 
 
-        try {
-            saveData(treasureFile, infoList);
-            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.SEVENTY);
-            log.info("【{}】开始执行数据重复处理", fileId);
-            updateFileStatus(treasureFile);
-            caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.EIGHTY_FIVE);
-        } catch (Exception e) {
-            log.error("保存批量数据失败，fileId: {}", fileId, e);
-            throw new RuntimeException("保存数据失败", e); // 可选：包装异常或记录日志后静默处理
-        }
+        saveData(treasureFile, infoList);
+        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.SEVENTY);
+        //updateGlobalTimeCache(fileId);
+
+
+        log.info("【{}】开始执行数据重复处理", fileId);
+        //removeFileFromTimeCache(fileId);
+        updateFileStatus(treasureFile);
+        caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.EIGHTY_FIVE);
     }
 
     /**
@@ -650,7 +643,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
      * @param treasureFile 文件对象
      * @param infoList 数据集
      */
-    private void saveData(TreasureFileEntity treasureFile, List<TreasureTransactionEntity> infoList) throws Exception{
+    private void saveData(TreasureFileEntity treasureFile, List<TreasureTransactionEntity> infoList) {
         if(ObjectUtil.isEmpty(treasureFile) ){
             return ;
         }
@@ -679,7 +672,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             );
         } else {
             treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "可提取的数据条数为0！");
-            throw new Exception("可提取条数为0");
         }
 
     }
