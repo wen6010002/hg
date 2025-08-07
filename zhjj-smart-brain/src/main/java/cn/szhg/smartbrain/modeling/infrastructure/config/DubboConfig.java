@@ -21,7 +21,6 @@ public class DubboConfig {
     private SysMenuFacadeService sysMenuFacadeService;
     @DubboReference(version = "1.0.0")
     private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
-
     @DubboReference(version = "1.0.0")
     private CheckFacadeService checkFacadeService;
 
@@ -37,18 +36,6 @@ public class DubboConfig {
     @DubboReference(version = "1.0.0")
     private AnimalPlantFacadeService animalPlantFacadeService;
 
-
-    @Bean
-    @ConditionalOnMissingBean(name = "sysMenuFacadeService")
-    public SysMenuFacadeService sysMenuFacadeService() {
-        return sysMenuFacadeService;
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(name = "sysUserModelCustomsFacadeService")
-    public SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService() {
-        return sysUserModelCustomsFacadeService;
-    }
     @DubboReference(version = "1.0.0")
     private CompanyFacadeService companyFacadeService;
 
@@ -57,21 +44,28 @@ public class DubboConfig {
     public CheckFacadeService checkFacadeService() {
         return checkFacadeService;
     }
+
+
     @Bean
     @ConditionalOnMissingBean(name = "travelFacadeService")
     public TravelFacadeService travelFacadeService() {
         return travelFacadeService;
     }
+
+
     @Bean
     @ConditionalOnMissingBean(name = "mailFacadeService")
     public MailFacadeService mailFacadeService() {
         return mailFacadeService;
     }
+
     @Bean
     @ConditionalOnMissingBean(name = "crossFacadeService")
     public CrossFacadeService crossFacadeService() {
         return crossFacadeService;
     }
+
+
     @Bean
     @ConditionalOnMissingBean(name = "animalPlantFacadeService")
     public AnimalPlantFacadeService animalPlantFacadeService() {
@@ -85,9 +79,9 @@ public class DubboConfig {
     }
 
     @Bean
-    @ConditionalOnMissingBean(name = "sysUserModelCustomFacadeService")
-    public SysUserModelCustomFacadeService sysUserModelCustomFacadeService() {
-        return sysUserModelCustomFacadeService;
+    @ConditionalOnMissingBean(name = "sysUserModelCustomsFacadeService")
+    public SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService() {
+        return sysUserModelCustomsFacadeService;
     }
 
     @Bean
