@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.cross;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 电商查验时效分析模型入参
+ */
 @Data
 public class CrossPrescriptionRequestDto extends ModelHomeDto {
 

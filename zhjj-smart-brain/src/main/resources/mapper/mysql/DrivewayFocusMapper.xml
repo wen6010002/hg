@@ -32,18 +32,21 @@
         from zhjj_analysis_result.travel_vehicle_focus_clue
     </sql>
 
-
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.travel_vehicle_focus_clue where active = 1
-    </select>
-
     <select id="selectDrivewayFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo" resultMap="DrivewayFocusVoResultMap">
         <include refid="selectDrivewayFocusVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -83,6 +86,12 @@
         <include refid="selectDrivewayFocusVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -118,7 +127,7 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(*) from (
                                  select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
                                  where (dept_all_path like '%皇岗海关%旅检_科%'

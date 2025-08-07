@@ -1,12 +1,15 @@
 package cn.szhg.smartbrain.modeling.vo.image;
 
 
-import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 机检连续直放模型详细回参
+ */
 @Data
-public class MachineReleaseContinuouslyDetailVo{
+public class MachineReleaseContinuouslyDetailVo implements Serializable {
 
 
 

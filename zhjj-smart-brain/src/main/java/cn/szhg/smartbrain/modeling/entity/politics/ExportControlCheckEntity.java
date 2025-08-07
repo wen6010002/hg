@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 出口管制查验监督详情页实体
+ */
 @Data
 @TableName("export_control_check_clue")
 public class ExportControlCheckEntity extends BaseEntity {

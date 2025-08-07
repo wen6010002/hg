@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.LicenceSupervisionMapper">
+
+    <resultMap id="LicenceSupervisionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.politics.LicenceSupervisionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="goodsName" column="g_name" jdbcType="VARCHAR"/>
+        <result property="tradeName" column="trade_name" jdbcType="VARCHAR"/>
+        <result property="checkMark" column="check_mark" jdbcType="VARCHAR"/>
+        <result property="tradeCountryCn" column="trade_country_cn" jdbcType="VARCHAR"/>
+        <result property="licenseNoClean" column="license_no_clean" jdbcType="VARCHAR"/>
+        <result property="iEDate" column="i_e_date" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectLicenceSupervisionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            entry_id,g_name,trade_country_cn,trade_name,i_e_date,check_mark,license_no_clean
+        from zhjj_analysis_result.licence_supervision_clue
+    </sql>
+
+
+
+    <select id="queryLicenceSupervisionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.LicenceSupervisionVo" resultMap="LicenceSupervisionVoResultMap">
+        <include refid="selectLicenceSupervisionVo"/>
+        <where>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like '%${dto.goodsName}%'
+            </if>
+            <if test="dto.licenseNoClean != null and dto.licenseNoClean != ''">
+                and license_no_clean like concat('%', #{dto.licenseNoClean}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and i_e_date <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and i_e_date <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryLicenceSupervision"
+            resultType="cn.szhg.smartbrain.modeling.vo.politics.LicenceSupervisionVo" resultMap="LicenceSupervisionVoResultMap">
+        <include refid="selectLicenceSupervisionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.tradeCountryCn != null and dto.tradeCountryCn != ''">
+                and trade_country_cn like concat('%', #{dto.tradeCountryCn}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and g_name like '%${dto.goodsName}%'
+            </if>
+            <if test="dto.licenseNoClean != null and dto.licenseNoClean != ''">
+                and license_no_clean like concat('%', #{dto.licenseNoClean}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and i_e_date <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and i_e_date <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.licence_supervision_clue
+    </select>
+
+</mapper>

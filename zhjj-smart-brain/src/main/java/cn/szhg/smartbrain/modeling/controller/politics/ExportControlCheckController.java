@@ -9,11 +9,11 @@ import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.ExportControlCheckVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 
 /**
@@ -21,15 +21,15 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class ExportControlCheckController {
 
-    @Autowired
-    private ExportControlCheckService exportControlCheckService;
+    private final ExportControlCheckService exportControlCheckService;
 
 
     /**
      * 出口管制查验监督列表页
-     * @return
+     * @return 出口管制查验监督详情页出参
      */
     @PostMapping ("/queryExportControlCheck")
     public ResponseEntity<Page<ExportControlCheckVo>> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Validated @RequestBody ExportControlCheckRequestDto ExportControlCheckRequestDto) {
@@ -39,7 +39,7 @@ public class ExportControlCheckController {
 
     /**
      *出口管制查验监督顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getExportControlCheckTop")
     public ResponseEntity<DataTopVo> getExportControlCheckTop() {
@@ -48,7 +48,7 @@ public class ExportControlCheckController {
 
     /**
      * 出口管制查验监督详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryExportControlCheckDetail")
     public ResponseEntity<CheckDetailResponseVo> queryExportControlCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

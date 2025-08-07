@@ -28,11 +28,20 @@
         <result column="cover_customs" property="coverCustoms"/>
     </resultMap>
 
-    <!-- 通用查询结果列 -->
-    <sql id="Base_Column_List">
-        id, model_code, model_name, type, status, explanation, build_time, supervision_field,
-        supervision_data, classic_case, img, build_dept, model_table_name, create_time,
-        update_time, update_by, create_by, del_flag, version, rule_img, expected_minutes, cover_customs
-    </sql>
+    <select id="queryAppointModelInfo" resultType="cn.szhg.smartbrain.modeling.entity.ModelInfo">
+        select * from model_info
+        <where>
+            status = 1
+            <if test="dto.modelFiled != null and dto.modelFiled != ''">
+                and type = #{dto.modelFiled}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode != ''">
+                <foreach item="item" index="index" collection="dto.modelCode"
+                         open="model_code in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
 
 </mapper>

@@ -2,12 +2,16 @@ package cn.szhg.smartbrain.modeling.vo;
 
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 模型指引回参
+ */
 @Data
-public class ModelReferenceVo {
+public class ModelReferenceVo implements Serializable {
 
     /** 指引标题*/
     @TableField(value = "title")

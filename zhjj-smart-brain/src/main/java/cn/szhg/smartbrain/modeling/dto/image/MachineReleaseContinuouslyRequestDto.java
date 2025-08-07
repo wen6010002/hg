@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.image;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 机检连续直放模型入参
+ */
 @Data
 public class MachineReleaseContinuouslyRequestDto extends ModelHomeDto {
 

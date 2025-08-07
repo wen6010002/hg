@@ -4,8 +4,13 @@ package cn.szhg.smartbrain.modeling.dto.tariff;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 同名异归类模型入参
+ */
 @Data
-public class GoodDiffCodeRequestDto {
+public class GoodDiffCodeRequestDto implements Serializable {
 
     /** 报关单号*/
     private String entryId;

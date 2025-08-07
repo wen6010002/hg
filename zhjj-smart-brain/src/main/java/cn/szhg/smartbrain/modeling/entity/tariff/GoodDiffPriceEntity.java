@@ -1,17 +1,19 @@
 package cn.szhg.smartbrain.modeling.entity.tariff;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
+
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
 
-
+/**
+ * 商品低报价模型实体
+ */
 @Data
 @TableName("goods_lowprice_clue")
-public class GoodDiffPriceEntity {
+public class GoodDiffPriceEntity implements Serializable {
 
     /** 报关单号*/
     @TableField(value = "entry_id")

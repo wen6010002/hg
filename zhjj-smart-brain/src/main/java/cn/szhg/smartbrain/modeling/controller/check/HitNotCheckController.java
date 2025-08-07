@@ -12,7 +12,8 @@ import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,15 +25,15 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class HitNotCheckController {
 
-    @Autowired
-    private HitNotCheckService hitNotCheckService;
+    private final HitNotCheckService hitNotCheckService;
 
 
     /**
      * 中控未查验列表页
-     * @return
+     * @return 中控未查验模型出参
      */
     @PostMapping ("/queryHitNotCheck")
     public ResponseEntity<Page<HitNotCheckVo>> queryHitNotCheck(Page<HitNotCheckRequestDto> page, @Validated @RequestBody HitNotCheckRequestDto hitNotCheckRequestDto) {
@@ -42,7 +43,7 @@ public class HitNotCheckController {
 
     /**
      * 中控未查验顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getHitNotCheckTop")
     public ResponseEntity<DataTopVo> getHitNotCheckTop() {
@@ -52,7 +53,7 @@ public class HitNotCheckController {
 
     /**
      * 中控未查验详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryHitNotCheckDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryHitNotCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -62,7 +63,7 @@ public class HitNotCheckController {
 
     /**
      * 中控未查验总览页-查验分布散点
-     * @return
+     * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryHitNotCheckSplashed")
     public ResponseEntity<CheckSplashedVo> queryHitNotCheckSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -72,7 +73,7 @@ public class HitNotCheckController {
 
     /**
      * 中控未查验总览页-基础信息统计
-     * @return
+     * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryHitNotCheckCustomInformation")
     public ResponseEntity<CheckCustomInformationVo> queryHitNotCheckCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -82,7 +83,7 @@ public class HitNotCheckController {
 
     /**
      * 中控未查验总览页-查验记录详情
-     * @return
+     * @return 中控未查验总览页查验记录详情回参
      */
     @PostMapping ("/queryHitNotCheckCheckInformation")
     public ResponseEntity<List<HitNotCheckInformationVo>> queryHitNotCheckCheckInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

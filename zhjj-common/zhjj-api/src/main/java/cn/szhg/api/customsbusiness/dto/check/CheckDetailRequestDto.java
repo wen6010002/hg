@@ -1,7 +1,6 @@
 package cn.szhg.api.customsbusiness.dto.check;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -59,7 +58,8 @@ public class CheckDetailRequestDto implements Serializable {
     /** 模型代码 */
     private String modelCode;
 
-
+    /** 许可证编号 */
+    private String licenseNoClean;
 
 }
 

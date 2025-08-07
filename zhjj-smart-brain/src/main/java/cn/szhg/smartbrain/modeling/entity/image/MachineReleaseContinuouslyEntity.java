@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDate;
 
-
+/**
+ * 机检连续直放模型实体
+ */
 @Data
 @TableName("machine_release_continuously_clue")
 public class MachineReleaseContinuouslyEntity extends BaseEntity {

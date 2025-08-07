@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 通关时效模型实体
+ */
 @Data
 @TableName("time_efficiency_clue")
 public class PassValidityEntity extends BaseEntity {

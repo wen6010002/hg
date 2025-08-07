@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 围标风险模型实体
+ */
 @Data
 @TableName("benchmarking_risk_model_clue")
 public class BenchmarkingRiskEntity extends BaseEntity {

@@ -11,7 +11,8 @@ import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,15 +24,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class TravelDrivewayController {
 
-    @Autowired
-    private TravelDrivewayService travelDrivewayService;
+
+    private final TravelDrivewayService travelDrivewayService;
 
 
     /**
      * 小车道连续跟科列表页
-     * @return
+     * @return 小车道跟科模型出参
      */
     @PostMapping ("/queryTravelDriveway")
     public ResponseEntity<Page<TravelDrivewayVo>> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Validated @RequestBody TravelDrivewayRequestDto travelDrivewayRequestDto) {
@@ -41,7 +43,7 @@ public class TravelDrivewayController {
 
     /**
      * 小车道连续跟科顶部数量统计
-     * @return
+     * @return  模型顶部数量统计
      */
     @GetMapping ("/getTravelDrivewayTop")
     public ResponseEntity<DataTopVo> getTravelDrivewayTop() {
@@ -52,7 +54,7 @@ public class TravelDrivewayController {
 
     /**
      * 小车道连续跟科详情页
-     * @return
+     * @return  小车道跟科模型详细回参
      */
     @PostMapping ("/queryTravelDrivewayDetail")
     public ResponseEntity<TravelDrivewayDetailVo> queryTravelDrivewayDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
@@ -62,7 +64,7 @@ public class TravelDrivewayController {
 
     /**
      * 小车道跟科总览页-通关分布散点
-     * @return
+     * @return 旅检模型散点回参
      */
     @PostMapping ("/queryTravelDrivewaySplashed")
     public ResponseEntity<TravelSplashedVo> queryTravelDrivewaySplashed(@RequestBody TravelDetailRequestDto travelDetailRequestDto) {
@@ -72,7 +74,7 @@ public class TravelDrivewayController {
 
     /**
      * 小车道跟科总览页-进出境情况
-     * @return
+     * @return 旅检模型散点回参
      */
     @PostMapping ("/queryTravelDrivewayPassOut")
     public ResponseEntity<List<TravelPassOutVo>> queryTravelDrivewayPassOut(@RequestBody TravelDetailRequestDto travelDetailRequestDto) {

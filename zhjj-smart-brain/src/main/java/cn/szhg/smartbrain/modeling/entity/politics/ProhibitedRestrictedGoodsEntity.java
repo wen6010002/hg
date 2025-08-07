@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 出口管制商品监督模型实体
+ */
 @Data
 @TableName("prohibit_restrict_goods_clue")
 public class ProhibitedRestrictedGoodsEntity extends BaseEntity {

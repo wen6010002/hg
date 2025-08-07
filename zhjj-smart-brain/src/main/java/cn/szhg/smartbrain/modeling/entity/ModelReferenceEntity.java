@@ -5,12 +5,15 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
 
 
+/**
+ * 模型指引实体
+ */
 @Data
 @TableName("model_reference")
-public class ModelReferenceEntity {
+public class ModelReferenceEntity implements Serializable {
 
     /** 主键*/
     @TableField(value = "id")

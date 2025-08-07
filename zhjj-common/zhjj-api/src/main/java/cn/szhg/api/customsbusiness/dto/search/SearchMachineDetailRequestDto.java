@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+/**
+ * 机检查验入参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

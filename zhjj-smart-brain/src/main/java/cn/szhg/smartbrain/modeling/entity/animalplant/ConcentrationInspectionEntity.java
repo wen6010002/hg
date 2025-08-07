@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 动植物连续跟科实体
+ */
 @Data
 @TableName("animal_plant_concentration_clue")
 public class ConcentrationInspectionEntity extends BaseEntity {

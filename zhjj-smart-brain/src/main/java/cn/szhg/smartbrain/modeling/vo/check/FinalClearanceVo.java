@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 报告未出结关放行模型出参
+ */
 @Data
 public class FinalClearanceVo extends ModelHomeVo {
 

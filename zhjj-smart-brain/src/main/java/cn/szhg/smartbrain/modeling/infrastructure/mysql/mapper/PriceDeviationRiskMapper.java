@@ -13,13 +13,10 @@ import java.util.List;
 @Mapper
 public interface PriceDeviationRiskMapper extends BaseMapper<PriceDeviationRiskEntity> {
 
-    Page<PriceDeviationRiskVo> queryPriceDeviationRiskOther(Page<PriceDeviationRiskRequestDto> page, @Param("dto") PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto, @Param("activeList") List<String> activeList);
+    Page<PriceDeviationRiskVo> queryPriceDeviationRiskOther(Page<PriceDeviationRiskRequestDto> page, @Param("dto") PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, @Param("dto") PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto);
-
-    Integer selectHandleNum();
+    Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, @Param("dto") PriceDeviationRiskRequestDto PriceDeviationRiskRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

@@ -13,13 +13,10 @@ import java.util.List;
 @Mapper
 public interface ProhibitedRestrictedGoodsMapper extends BaseMapper<ProhibitedRestrictedGoodsEntity> {
 
-    Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoodsOther(Page<ProhibitedRestrictedGoodsRequestDto> page, @Param("dto") ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto, @Param("activeList") List<String> activeList);
+    Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoodsOther(Page<ProhibitedRestrictedGoodsRequestDto> page, @Param("dto") ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, @Param("dto") ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto);
-
-    Integer selectHandleNum();
+    Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, @Param("dto") ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

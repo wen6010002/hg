@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.travel;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 车道集中模型请求参数
+ */
 @Data
 public class DrivewayFocusRequestDto extends ModelHomeDto {
 

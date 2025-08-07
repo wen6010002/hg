@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 邮件查验集中度模型实体
+ */
 @Data
 @TableName("mail_chk_focus_clue")
 public class MailCrossBorderFocusEntity extends BaseEntity {

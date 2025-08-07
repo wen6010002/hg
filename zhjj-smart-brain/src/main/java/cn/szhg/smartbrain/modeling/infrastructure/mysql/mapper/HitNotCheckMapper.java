@@ -13,11 +13,9 @@ import java.util.List;
 @Mapper
 public interface HitNotCheckMapper extends BaseMapper<HitNotCheckEntity> {
 
-    Page<HitNotCheckVo> queryHitNotCheckOther(Page<HitNotCheckRequestDto> page, @Param("dto") HitNotCheckRequestDto hitNotCheckRequestDto, @Param("activeList") List<String> activeList);
+    Page<HitNotCheckVo> queryHitNotCheckOther(Page<HitNotCheckRequestDto> page, @Param("dto") HitNotCheckRequestDto hitNotCheckRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, @Param("dto") HitNotCheckRequestDto hitNotCheckRequestDto);
-
-    Integer selectHandleNum();
+    Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, @Param("dto") HitNotCheckRequestDto hitNotCheckRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

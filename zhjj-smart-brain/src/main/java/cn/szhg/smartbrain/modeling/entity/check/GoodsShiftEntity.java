@@ -6,9 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 通关漂移模型实体
+ */
 @Data
 @TableName("goods_shift_clue")
 public class GoodsShiftEntity extends BaseEntity {

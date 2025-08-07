@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 小车道跟科模型实体
+ */
 @Data
 @TableName("travel_vehicle_follow_clue")
 public class TravelDrivewayEntity extends BaseEntity {

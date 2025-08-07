@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 动植检查验时效分析模型出参
+ */
 @Data
 public class PrescriptionInspectionVo extends ModelHomeVo {
 

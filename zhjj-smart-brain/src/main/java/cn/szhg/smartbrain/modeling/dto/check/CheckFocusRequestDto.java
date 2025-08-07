@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
 
-
+/**
+ * 查验集中模型入参
+ */
 @Data
 public class CheckFocusRequestDto  extends ModelHomeDto {
 

@@ -3,11 +3,13 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 货运查验审批分布统计
  * */
 @Data
-public class CheckInsApprovalVo {
+public class CheckInsApprovalVo implements Serializable {
 
     /** 科室 */
     private String deptName;

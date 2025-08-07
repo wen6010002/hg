@@ -5,32 +5,37 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
+/**
+ * 企业信息入参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CompanyRequestDto {
+public class CompanyRequestDto implements Serializable {
     /**
      * 企业名称
      */
-    private String QYMC;
+    private String companyName;
 
     /**
      * 法定代表人
      */
-    private String FDDBR;
+    private String legalPerson;
 
     /**
      * 身份证号
      */
-    private String SWZH;
+    private String idNumber;
 
     /**
      * 经营场所
      */
-    private String ADDR;
+    private String businessPlace;
 
     /**
      * 经营范围
      */
-    private String JYFW;
+    private String businessNature;
 }

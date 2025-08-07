@@ -4,9 +4,13 @@ package cn.szhg.smartbrain.modeling.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 模型流程
+ */
 @Data
-public class ModelProcessVo {
+public class ModelProcessVo implements Serializable {
 
     /** 模型原理标题*/
     @TableField(value = "title")

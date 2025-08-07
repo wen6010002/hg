@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 拆包风险分析模型出参
+ */
 @Data
 public class UnpackingRiskAnalysisVo extends ModelHomeVo {
 

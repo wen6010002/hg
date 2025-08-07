@@ -16,17 +16,56 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface HitNotCheckService {
+    /**
+     *中控未查验列表页
+     * @param page 分页参数
+     * @param hitNotCheckRequestDto 中控未查验模型入参
+     * @return 中控未查验模型出参
+     */
     Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, HitNotCheckRequestDto hitNotCheckRequestDto);
 
+    /**
+     * 中控未查验顶部数量统计
+     * @return 模型顶部数量统计
+     */
     DataTopVo getHitNotCheckTop();
 
+    /**
+     *获取中控未查验模型的具体实体，添加到总记录表中
+     * @param modelCode 模型代码
+     * @param problemId 问题ID
+     * @param operateReason 操作原因
+     * @param handleTime 处理时间
+     * @param handlePerson 处理人
+     * @return 模型实体
+     */
     AllCluesEntity createHitEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime,String handlePerson);
 
+    /**
+     * 中控未查验详情页
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
+     */
     List<CheckDetailResponseVo> queryHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 中控未查验总览页-查验分布散点
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验模型散点回参
+     */
     CheckSplashedVo queryHitNotCheckSplashed(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 中控未查验总览页-基础信息统计
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验基础信息统计
+     */
     CheckCustomInformationVo queryHitNotCheckCustomInformation(CheckDetailRequestDto checkDetailRequestDto);
 
+    /**
+     * 中控未查验总览页-查验记录详情
+     * @param checkDetailRequestDto  货运查验监督统一入参
+     * @return 中控未查验总览页查验记录详情回参
+     */
     List<HitNotCheckInformationVo> queryHitNotCheckCheckInformation(CheckDetailRequestDto checkDetailRequestDto);
 }

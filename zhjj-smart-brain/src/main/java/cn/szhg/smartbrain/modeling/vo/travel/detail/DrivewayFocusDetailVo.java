@@ -5,8 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 车道集中模型细节回参
+ */
 @Data
-public class DrivewayFocusDetailVo {
+public class DrivewayFocusDetailVo implements Serializable {
 
     /** 旅检查验科室*/
     private String deptName;

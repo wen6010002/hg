@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 查验记录异常模型实体
+ */
 @Data
 @TableName("check_record_abnormal_clue")
 public class CheckRecordAbnormalEntity extends BaseEntity {

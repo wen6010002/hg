@@ -5,9 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 商品低报价模型出参
+ */
 @Data
-public class GoodDiffPriceVo {
+public class GoodDiffPriceVo implements Serializable {
 
     /** 报关单号*/
     @TableField(value = "entry_id")

@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 出口管制实验室检测详情回参
+ */
 @Data
 public class LaboratoryDetectionVo extends ModelHomeVo {
 

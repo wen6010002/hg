@@ -5,9 +5,11 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 动植检连续跟科模型回参
+ */
 @Data
 public class ConcentrationInspectionVo extends ModelHomeVo {
 

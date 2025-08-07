@@ -1,14 +1,18 @@
 package cn.szhg.smartbrain.modeling.entity;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 关员拥有模型实体
+ */
 @Data
 @TableName("sys_user_model_custom")
-public class UserModelCustomEntity {
+public class UserModelCustomEntity implements Serializable {
 
     /** 关员用户*/
     private String userId;

@@ -4,10 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
+/**
+ * 旅客轨迹回参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchTrajectoryDetailVo {
+public class SearchTrajectoryDetailVo implements Serializable {
 
     /**通关口岸*/
     private String customsName;

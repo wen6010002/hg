@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.check;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 报告未出结关放行模型入参
+ */
 @Data
 public class FinalClearanceRequestDto extends ModelHomeDto {
 

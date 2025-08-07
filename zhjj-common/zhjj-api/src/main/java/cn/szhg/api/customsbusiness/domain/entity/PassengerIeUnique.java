@@ -6,13 +6,17 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 
+/**
+ * todo
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("passenger_ie_unique")
-public class PassengerIeUnique {
+public class PassengerIeUnique implements Serializable {
 
   @TableField("id")
   private String id;

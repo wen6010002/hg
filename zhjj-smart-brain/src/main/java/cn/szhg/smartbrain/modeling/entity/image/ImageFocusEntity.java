@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 审像查验集中度列表页实体
+ */
 @Data
 @TableName("machine_check_focus_clue")
 public class ImageFocusEntity extends BaseEntity {

@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.animalplant;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 动植检查验时效分析模型入参
+ */
 @Data
 public class PrescriptionInspectionRequestDto extends ModelHomeDto {
 

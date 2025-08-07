@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.vo.image;
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import lombok.Data;
 
+/**
+ * 审像查验集中度列表页回参
+ */
 @Data
 public class ImageFocusVo extends ModelHomeVo {
 

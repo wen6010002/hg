@@ -1,19 +1,19 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.hutool.core.lang.UUID;
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.inspect.CheckExceptionOperateRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.inspect.CheckExceptionOperateEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckExceptionOperateMapper;
 import cn.szhg.smartbrain.modeling.service.CheckExceptionOperateService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -22,23 +22,22 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
+
 public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateService {
 
-    @Autowired
-    private CheckExceptionOperateMapper checkExceptionOperateMapper;
+    private final CheckExceptionOperateMapper checkExceptionOperateMapper;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
 
     @Override
-    public Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, CheckExceptionOperateRequestDto CheckExceptionOperateRequestDto) {
-        if (CheckExceptionOperateRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,CheckExceptionOperateRequestDto,activeList);
-        } else if (CheckExceptionOperateRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,CheckExceptionOperateRequestDto,activeList);
+    public Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, CheckExceptionOperateRequestDto checkExceptionOperateRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkExceptionOperateRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,checkExceptionOperateRequestDto,activeList,customsCodeList);
         }else {
-            return checkExceptionOperateMapper.queryCheckExceptionOperate(page, CheckExceptionOperateRequestDto);
+            return checkExceptionOperateMapper.queryCheckExceptionOperate(page, checkExceptionOperateRequestDto,customsCodeList);
         }
     }
 
@@ -46,10 +45,13 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
     public DataTopVo getCheckExceptionOperateTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(checkExceptionOperateMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(checkExceptionOperateMapper.selectCount(
+                    new LambdaQueryWrapper<CheckExceptionOperateEntity>()
+                            .eq(CheckExceptionOperateEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(checkExceptionOperateMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(checkExceptionOperateMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(checkExceptionOperateMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -60,25 +62,15 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
 
     @Override
     public AllCluesEntity createExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         CheckExceptionOperateEntity checkExceptionOperateEntity = checkExceptionOperateMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(checkExceptionOperateEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(checkExceptionOperateEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(checkExceptionOperateEntity.getCustomsCode(),checkExceptionOperateEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(checkExceptionOperateEntity.getEnterpriseName());
-        allCluesEntityNew.setEntityType("稽查企业");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(checkExceptionOperateEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.INSPECT_ENTERPRISES.getCode());
         allCluesEntityNew.setAscription(checkExceptionOperateEntity.getHandlePersonNo()+ " "+ checkExceptionOperateEntity.getHandleName());
         allCluesEntityNew.setStartTime(checkExceptionOperateEntity.getBeginJobTime().toString());
         allCluesEntityNew.setEndTime(checkExceptionOperateEntity.getFinishJobTime().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 }

@@ -9,11 +9,11 @@ import cn.szhg.smartbrain.modeling.service.ProhibitedRestrictedGoodsService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 
 /**
@@ -21,15 +21,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class ProhibitedRestrictedGoodsController {
 
-    @Autowired
-    private ProhibitedRestrictedGoodsService prohibitedRestrictedGoodsService;
+
+    private  final ProhibitedRestrictedGoodsService prohibitedRestrictedGoodsService;
 
 
     /**
      * 出口管制商品监督列表页
-     * @return
+     * @return 出口管制商品监督模型出参
      */
     @PostMapping ("/queryProhibitedRestrictedGoods")
     public ResponseEntity<Page<ProhibitedRestrictedGoodsVo>> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, @Validated @RequestBody ProhibitedRestrictedGoodsRequestDto ProhibitedRestrictedGoodsRequestDto) {
@@ -39,7 +40,7 @@ public class ProhibitedRestrictedGoodsController {
 
     /**
      *出口管制商品监督顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getProhibitedRestrictedGoodsTop")
     public ResponseEntity<DataTopVo> getProhibitedRestrictedGoodsTop() {
@@ -49,7 +50,7 @@ public class ProhibitedRestrictedGoodsController {
 
     /**
      * 出口管制商品监督详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryProhibitedRestrictedGoodsDetail")
     public ResponseEntity<CheckDetailResponseVo> queryProhibitedRestrictedGoodsDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

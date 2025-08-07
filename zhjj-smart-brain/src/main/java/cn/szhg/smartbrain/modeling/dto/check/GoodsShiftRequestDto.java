@@ -1,13 +1,17 @@
 package cn.szhg.smartbrain.modeling.dto.check;
 
 
-import com.baomidou.mybatisplus.annotation.TableField;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 通关漂移模型入参
+ */
 @Data
-public class GoodsShiftRequestDto {
+public class GoodsShiftRequestDto implements Serializable {
 
 
     /** 线索号 */

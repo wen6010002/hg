@@ -12,7 +12,7 @@ import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,14 +23,15 @@ import java.util.List;
  */
 @RequestMapping("ModelAnalysis")
 @RestController
+@RequiredArgsConstructor
 public class ModelPublicController {
 
-    @Autowired
-    private ModelPublicService modelPublicService;
+
+    private final ModelPublicService modelPublicService;
 
     /**
      * 线索处理查看历史记录
-     * @return
+     * @return 线索处理回参
      */
     @PostMapping("/getHistoryResult")
     public ResponseEntity<List<OperateRecordVo>> getHistoryResult(@Validated @RequestBody OperateRecordRequestDto operateRecordRequestDto) {
@@ -45,7 +46,7 @@ public class ModelPublicController {
      * 3  转核实
      * 4  重点关注
      * 5  暂存
-     * @return
+     * @return 是否处理
      */
     @PostMapping("/HandlingClues")
     public ResponseEntity<Boolean> HandlingClues(@Validated @RequestBody HandlingCluesRequestDto handlingCluesRequestDto) {
@@ -54,7 +55,7 @@ public class ModelPublicController {
 
     /**
      * 模型版本
-     * @return
+     * @return 模型版本实体
      */
     @GetMapping("/getModelVersion")
     public ResponseEntity<List<ModelVersionEntity>> getModelVersion(@RequestParam("modelCode") String modelCode ) {
@@ -64,7 +65,7 @@ public class ModelPublicController {
 
     /**
      * 模型原理
-     * @return
+     * @return 模型流程
      */
     @GetMapping("/getModelProcess")
     public ResponseEntity<List<ModelProcessVo>> getModelProcess(@RequestParam("modelCode") String modelCode) {
@@ -81,7 +82,7 @@ public class ModelPublicController {
      * DrivewayFocus（车道集中模型）
      * GoodsHandle（物品处置模型）
      * DisclosureWork（主动披露稽查分析模型）
-     * @return
+     * @return 模型指引回参
      */
     @GetMapping("/getModelReference")
     public ResponseEntity<List<ModelReferenceVo>> getModelReference(@RequestParam("modelCode") String modelCode) {
@@ -90,7 +91,7 @@ public class ModelPublicController {
 
     /**
      * 模型线索撤回
-     * @return
+     * @return 是否撤回
      */
 
     @PostMapping("/withDrawClue")
@@ -100,7 +101,7 @@ public class ModelPublicController {
 
     /**
      * 查验流程日志数据
-     * @return
+     * @return 查验流程日志统一回参
      */
     @PostMapping ("/getDetailWorkflow")
     public ResponseEntity<Page<CheckDetailWorkFlowVo>> queryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -110,7 +111,7 @@ public class ModelPublicController {
 
     /**
      * 报关单流程日志数据
-     * @return
+     * @return 报关单流程日志统一回参
      */
     @PostMapping ("/getDetailEntryWorkflow")
     public ResponseEntity<Page<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -120,7 +121,7 @@ public class ModelPublicController {
 
     /**
      * 申报商品数据
-     * @return
+     * @return 申报统一回参
      */
     @PostMapping ("/getDetailGoods")
     public ResponseEntity<Page<CheckDetailGoodsVo>> queryGoodsDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -130,7 +131,7 @@ public class ModelPublicController {
 
     /**
      * 实验室数据
-     * @return
+     * @return 实验室信息统一回参
      */
     @PostMapping ("/getDetailLab")
     public ResponseEntity<Page<CheckDetailLabVo>> queryLabDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -139,8 +140,8 @@ public class ModelPublicController {
 
     /**
      * 报关单表头
-     * @param checkRequestDto
-     * @return
+     * @param checkRequestDto 报关单请求入参
+     * @return  货运查验统一回参
      */
     @PostMapping("/getDeclarationHead")
     public ResponseEntity<List<CheckDetailResponseVo>> getDeclarationHead(@RequestBody CheckSplashedRequestDto checkRequestDto){
@@ -151,9 +152,9 @@ public class ModelPublicController {
 
     /**
      * 报关单表体
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     @PostMapping("/getDeclarationBody")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
@@ -162,9 +163,9 @@ public class ModelPublicController {
 
     /**
      * 报关单流程
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto  报关单请求入参
+     * @return 流程日志回参
      */
     @PostMapping("/getWorkFlow")
     public ResponseEntity<Page<CheckSplashedFlowVo>> getWorkFlow(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
@@ -173,9 +174,9 @@ public class ModelPublicController {
 
     /**
      * 布控基本情况表
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return  货运查验统一回参
      */
     @PostMapping("/getDeclarationInstr")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationInstr(Page<CheckSplashedRequestDto>page,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
@@ -184,9 +185,9 @@ public class ModelPublicController {
 
     /**
      * 查验记录单表头
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     @PostMapping("/getDeclarationExam")
     public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationExam(Page<CheckSplashedRequestDto>page,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
@@ -195,8 +196,8 @@ public class ModelPublicController {
 
     /**
      * 改派单记录
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     @PostMapping("/getChangPending")
    public ResponseEntity<List<CheckDetailResponseVo>> getChangPending(@RequestBody CheckSplashedRequestDto checkDetailRequestDto){

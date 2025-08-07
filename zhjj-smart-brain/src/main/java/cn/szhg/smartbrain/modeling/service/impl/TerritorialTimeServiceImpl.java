@@ -1,24 +1,23 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.hutool.core.lang.UUID;
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.TerritorialTimeRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.TerritorialTimeEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TerritorialTimeMapper;
 import cn.szhg.smartbrain.modeling.service.TerritorialTimeService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,25 +25,23 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
-    @Autowired
-    private TerritorialTimeMapper TerritorialTimeMapper;
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+    private final TerritorialTimeMapper territorialTimeMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
 
     @Override
-    public Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, TerritorialTimeRequestDto TerritorialTimeRequestDto) {
-        if (TerritorialTimeRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return TerritorialTimeMapper.queryTerritorialTimeOther(page,TerritorialTimeRequestDto,activeList);
-        } else if (TerritorialTimeRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return TerritorialTimeMapper.queryTerritorialTimeOther(page,TerritorialTimeRequestDto,activeList);
+    public Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, TerritorialTimeRequestDto territorialTimeRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(territorialTimeRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return territorialTimeMapper.queryTerritorialTimeOther(page,territorialTimeRequestDto,activeList,customsCodeList);
         }else {
-            return TerritorialTimeMapper.queryTerritorialTime(page, TerritorialTimeRequestDto);
+            return territorialTimeMapper.queryTerritorialTime(page, territorialTimeRequestDto,customsCodeList);
         }
     }
 
@@ -52,10 +49,13 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
     public DataTopVo getTerritorialTimeTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(TerritorialTimeMapper.selectHandleNum());
-            dataTopVoNew.setCustomsNum(TerritorialTimeMapper.selectCustomsNum());
+            dataTopVoNew.setHandleNum(territorialTimeMapper.selectCount(
+                    new LambdaQueryWrapper<TerritorialTimeEntity>()
+                            .eq(TerritorialTimeEntity::getActive, 1)
+            ));
+            dataTopVoNew.setCustomsNum(territorialTimeMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(TerritorialTimeMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(territorialTimeMapper.selectPersonNum());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -66,24 +66,16 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     @Override
     public AllCluesEntity createTerritorEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+        TerritorialTimeEntity territorialTimeEntity = territorialTimeMapper.selectById(problemId);
 
-        TerritorialTimeEntity territorialTimeEntity = TerritorialTimeMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(territorialTimeEntity.getId());
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(territorialTimeEntity.getCustomsCode(),territorialTimeEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(territorialTimeEntity.getIEFlag());
-        allCluesEntityNew.setStatus(territorialTimeEntity.getActive());
         allCluesEntityNew.setEntityName(territorialTimeEntity.getRecordNo());
-        allCluesEntityNew.setEntityType("查验任务单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(territorialTimeEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.INSPECTION_RECORD.getCode());
         allCluesEntityNew.setAscription(territorialTimeEntity.getAssignPersonCode() + " " + territorialTimeEntity.getAssignPersonName());
         allCluesEntityNew.setStartTime(territorialTimeEntity.getManChkTimeEnd().toString());
         allCluesEntityNew.setEndTime(territorialTimeEntity.getMaxCompleteOn().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

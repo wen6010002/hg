@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.mail;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 邮件查验集中度模型入参
+ */
 @Data
 public class MailCrossBorderFocusRequestDto extends ModelHomeDto {
 

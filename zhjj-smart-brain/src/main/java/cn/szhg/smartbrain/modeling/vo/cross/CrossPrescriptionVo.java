@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 电商查验时效分析模型回参
+ */
 @Data
 public class CrossPrescriptionVo extends ModelHomeVo {
 

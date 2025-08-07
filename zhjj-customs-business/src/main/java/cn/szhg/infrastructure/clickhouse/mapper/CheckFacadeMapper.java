@@ -1,8 +1,5 @@
 package cn.szhg.infrastructure.clickhouse.mapper;
 
-
-
-
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -10,9 +7,6 @@ import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-
-import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
-import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
@@ -24,9 +18,8 @@ import java.util.List;
 @Mapper
 public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
-    Integer selectPersonName();
+    Long selectPersonName();
 
-    // TODO: 2025/6/12 进出境需要添加
     List<HeadManifestExam> selectGoodsFollowDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("recordNo") String recordNo);
@@ -94,4 +87,6 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<CheckDetailResponseVo> selectCheckFocusInsApproval(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<HeadManifestExam> selectFreightImage(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+
+    List<LicenceSupervisionDataVo> selectLicenceSupervisionData(@Param("licenseNoClean") String licenseNoClean);
 }

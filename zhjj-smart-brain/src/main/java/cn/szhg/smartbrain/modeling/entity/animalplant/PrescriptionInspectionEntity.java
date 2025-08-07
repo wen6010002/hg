@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 动植检查验时效分析模型实体
+ */
 @Data
 @TableName("animal_plant_prescription_clue")
 public class PrescriptionInspectionEntity extends BaseEntity {
