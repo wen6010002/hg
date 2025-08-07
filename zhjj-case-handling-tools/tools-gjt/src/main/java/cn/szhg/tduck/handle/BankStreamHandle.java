@@ -687,12 +687,14 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 删除文件进度缓存
         LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>()
                 .eq(TreasureFileEntity::getCaseId, caseId)
-                .select(TreasureFileEntity::getId);
+                .select(TreasureFileEntity::getId).select(TreasureFileEntity::getStatus);
         List<TreasureFileEntity> fileEntities = treasureFileService.list(select);
         fileEntities.forEach(fileEntity -> {
             String id = fileEntity.getId();
             caffeineUtils.delete(id + CaffeineConstants.FILE_STATUS);
-            caffeineUtils.delete(CaffeineConstants.TABLE_HEAD + id );
+            if (!TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode().equals(fileEntity.getStatus())){
+                caffeineUtils.delete(CaffeineConstants.TABLE_HEAD + id );
+            }
             caffeineUtils.delete(CaffeineConstants.TRANSFORM+ id);
         });
 
