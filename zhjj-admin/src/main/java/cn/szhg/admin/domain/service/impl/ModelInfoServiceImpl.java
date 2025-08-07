@@ -4,7 +4,6 @@ import cn.szhg.admin.domain.entity.ModelInfo;
 import cn.szhg.admin.infrastructure.mysql.mapper.ModelInfoMapper;
 import cn.szhg.admin.domain.service.ModelInfoService;
 import cn.szhg.api.admin.response.data.ModelInfoWithMenuId;
-import cn.szhg.base.response.MultiResponse;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
