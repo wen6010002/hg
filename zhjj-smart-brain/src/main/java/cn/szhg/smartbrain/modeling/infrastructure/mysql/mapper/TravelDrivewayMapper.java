@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface TravelDrivewayMapper extends BaseMapper<TravelDrivewayEntity> {
 
-    Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Param("dto") TravelDrivewayRequestDto TravelDrivewayRequestDto);
+    Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, @Param("dto") TravelDrivewayRequestDto TravelDrivewayRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<TravelDrivewayVo> queryTravelDrivewayOther(Page<TravelDrivewayRequestDto> page, @Param("dto") TravelDrivewayRequestDto TravelDrivewayRequestDto, @Param("activeList") List<String> activeList);
+    Page<TravelDrivewayVo> queryTravelDrivewayOther(Page<TravelDrivewayRequestDto> page, @Param("dto") TravelDrivewayRequestDto TravelDrivewayRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
     Long selectPersonNum();
 

@@ -33,11 +33,12 @@ public class MachineRevertServiceImpl implements MachineRevertService {
 
     @Override
     public Page<MachineRevertVo> queryMachineRevert(Page<MachineRevertRequestDto> page, MachineRevertRequestDto machineRevertRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(machineRevertRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return machineRevertMapper.selectMachineRevertOther(page,machineRevertRequestDto,activeList);
+            return machineRevertMapper.selectMachineRevertOther(page,machineRevertRequestDto,activeList,customsCodeList);
         }else {
-            return machineRevertMapper.selectMachineRevert(page,machineRevertRequestDto);
+            return machineRevertMapper.selectMachineRevert(page,machineRevertRequestDto,customsCodeList);
         }
     }
 

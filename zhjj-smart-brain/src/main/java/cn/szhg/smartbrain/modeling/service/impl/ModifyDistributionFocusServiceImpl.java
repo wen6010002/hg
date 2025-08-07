@@ -50,11 +50,12 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
     @Override
     public Page<ModifyDistributionFocusVo> queryModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(modifyDistributionFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return modifyDistributionFocusMapper.selectModifyDistributionFocusOther(page,modifyDistributionFocusRequestDto,activeList);
+            return modifyDistributionFocusMapper.selectModifyDistributionFocusOther(page,modifyDistributionFocusRequestDto,activeList,customsCodeList);
         }else {
-            return modifyDistributionFocusMapper.selectModifyDistributionFocus(page,modifyDistributionFocusRequestDto);
+            return modifyDistributionFocusMapper.selectModifyDistributionFocus(page,modifyDistributionFocusRequestDto,customsCodeList);
         }
     }
 

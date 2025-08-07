@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface LicenceSupervisionMapper extends BaseMapper<LicenceSupervisionEntity> {
 
-    Page<LicenceSupervisionVo> queryLicenceSupervisionOther(Page<LicenceSupervisionRequestDto> page, @Param("dto") LicenceSupervisionRequestDto licenceSupervisionRequestDto, @Param("activeList") List<String> activeList);
+    Page<LicenceSupervisionVo> queryLicenceSupervisionOther(Page<LicenceSupervisionRequestDto> page, @Param("dto") LicenceSupervisionRequestDto licenceSupervisionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<LicenceSupervisionVo> queryLicenceSupervision(Page<LicenceSupervisionRequestDto> page, @Param("dto") LicenceSupervisionRequestDto licenceSupervisionRequestDto);
+    Page<LicenceSupervisionVo> queryLicenceSupervision(Page<LicenceSupervisionRequestDto> page, @Param("dto") LicenceSupervisionRequestDto licenceSupervisionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }

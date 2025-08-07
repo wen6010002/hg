@@ -33,11 +33,12 @@ public class PassValidityServiceImpl implements PassValidityService {
 
     @Override
     public Page<PassValidityVo> queryPassValidity(Page<PassValidityRequestDto> page, PassValidityRequestDto passValidityRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(passValidityRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return passValidityMapper.selectPassValidityOther(page,passValidityRequestDto,activeList);
+            return passValidityMapper.selectPassValidityOther(page,passValidityRequestDto,activeList,customsCodeList);
         }else {
-            return passValidityMapper.selectPassValidity(page,passValidityRequestDto);
+            return passValidityMapper.selectPassValidity(page,passValidityRequestDto,customsCodeList);
         }
     }
 

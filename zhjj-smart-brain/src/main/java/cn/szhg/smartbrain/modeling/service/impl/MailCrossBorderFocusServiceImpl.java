@@ -40,11 +40,12 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
 
     @Override
     public Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, MailCrossBorderFocusRequestDto mailCrossBorderFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(mailCrossBorderFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return mailCrossBorderFocusMapper.queryMailCrossBorderFocusOther(page,mailCrossBorderFocusRequestDto,activeList);
+            return mailCrossBorderFocusMapper.queryMailCrossBorderFocusOther(page,mailCrossBorderFocusRequestDto,activeList,customsCodeList);
         }else {
-            return mailCrossBorderFocusMapper.queryMailCrossBorderFocus(page, mailCrossBorderFocusRequestDto);
+            return mailCrossBorderFocusMapper.queryMailCrossBorderFocus(page, mailCrossBorderFocusRequestDto,customsCodeList);
         }
     }
 

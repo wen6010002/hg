@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface PrescriptionInspectionMapper extends BaseMapper<PrescriptionInspectionEntity> {
 
-    Page<PrescriptionInspectionVo> queryPrescriptionInspectionOther(Page<PrescriptionInspectionRequestDto> page, @Param("dto") PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto, @Param("activeList") List<String> activeList);
+    Page<PrescriptionInspectionVo> queryPrescriptionInspectionOther(Page<PrescriptionInspectionRequestDto> page, @Param("dto") PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, @Param("dto") PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto);
+    Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, @Param("dto") PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

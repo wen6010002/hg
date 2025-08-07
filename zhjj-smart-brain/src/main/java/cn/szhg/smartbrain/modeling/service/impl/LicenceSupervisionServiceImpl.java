@@ -37,11 +37,12 @@ public class LicenceSupervisionServiceImpl implements LicenceSupervisionService 
 
     @Override
     public Page<LicenceSupervisionVo> queryLicenceSupervision(Page<LicenceSupervisionRequestDto> page, LicenceSupervisionRequestDto LicenceSupervisionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(LicenceSupervisionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return LicenceSupervisionMapper.queryLicenceSupervisionOther(page,LicenceSupervisionRequestDto,activeList);
+            return LicenceSupervisionMapper.queryLicenceSupervisionOther(page,LicenceSupervisionRequestDto,activeList,customsCodeList);
         }else {
-            return LicenceSupervisionMapper.queryLicenceSupervision(page, LicenceSupervisionRequestDto);
+            return LicenceSupervisionMapper.queryLicenceSupervision(page, LicenceSupervisionRequestDto,customsCodeList);
         }
     }
 

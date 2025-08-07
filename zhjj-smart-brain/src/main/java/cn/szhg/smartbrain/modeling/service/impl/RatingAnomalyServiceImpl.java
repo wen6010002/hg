@@ -30,11 +30,12 @@ public class RatingAnomalyServiceImpl implements RatingAnomalyService {
 
     @Override
     public Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, RatingAnomalyRequestDto ratingAnomalyRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(ratingAnomalyRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return ratingAnomalyMapper.queryRatingAnomalyOther(page,ratingAnomalyRequestDto,activeList);
+            return ratingAnomalyMapper.queryRatingAnomalyOther(page,ratingAnomalyRequestDto,activeList,customsCodeList);
         }else {
-            return ratingAnomalyMapper.queryRatingAnomaly(page, ratingAnomalyRequestDto);
+            return ratingAnomalyMapper.queryRatingAnomaly(page, ratingAnomalyRequestDto,customsCodeList);
         }
     }
 

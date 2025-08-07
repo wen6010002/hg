@@ -36,11 +36,12 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     @Override
     public Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, TerritorialTimeRequestDto territorialTimeRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(territorialTimeRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return territorialTimeMapper.queryTerritorialTimeOther(page,territorialTimeRequestDto,activeList);
+            return territorialTimeMapper.queryTerritorialTimeOther(page,territorialTimeRequestDto,activeList,customsCodeList);
         }else {
-            return territorialTimeMapper.queryTerritorialTime(page, territorialTimeRequestDto);
+            return territorialTimeMapper.queryTerritorialTime(page, territorialTimeRequestDto,customsCodeList);
         }
     }
 

@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface LaboratoryDetectionMapper extends BaseMapper<LaboratoryDetectionEntity> {
 
-    Page<LaboratoryDetectionVo> queryLaboratoryDetectionOther(Page<LaboratoryDetectionRequestDto> page, @Param("dto") LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto, @Param("activeList") List<String> activeList);
+    Page<LaboratoryDetectionVo> queryLaboratoryDetectionOther(Page<LaboratoryDetectionRequestDto> page, @Param("dto") LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Param("dto") LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto);
+    Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Param("dto") LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }

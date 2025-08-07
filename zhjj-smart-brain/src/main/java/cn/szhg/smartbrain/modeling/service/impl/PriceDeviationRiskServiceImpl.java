@@ -31,11 +31,12 @@ public class PriceDeviationRiskServiceImpl implements PriceDeviationRiskService 
 
     @Override
     public Page<PriceDeviationRiskVo> queryPriceDeviationRisk(Page<PriceDeviationRiskRequestDto> page, PriceDeviationRiskRequestDto priceDeviationRiskRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(priceDeviationRiskRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return priceDeviationRiskMapper.queryPriceDeviationRiskOther(page,priceDeviationRiskRequestDto,activeList);
+            return priceDeviationRiskMapper.queryPriceDeviationRiskOther(page,priceDeviationRiskRequestDto,activeList,customsCodeList);
         }else {
-            return priceDeviationRiskMapper.queryPriceDeviationRisk(page, priceDeviationRiskRequestDto);
+            return priceDeviationRiskMapper.queryPriceDeviationRisk(page, priceDeviationRiskRequestDto,customsCodeList);
         }
     }
 

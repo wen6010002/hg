@@ -34,11 +34,12 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
 
     @Override
     public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto prescriptionInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(prescriptionInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,prescriptionInspectionRequestDto,activeList);
+            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,prescriptionInspectionRequestDto,activeList,customsCodeList);
         }else {
-            return prescriptionInspectionMapper.queryPrescriptionInspection(page, prescriptionInspectionRequestDto);
+            return prescriptionInspectionMapper.queryPrescriptionInspection(page, prescriptionInspectionRequestDto,customsCodeList);
         }
     }
 

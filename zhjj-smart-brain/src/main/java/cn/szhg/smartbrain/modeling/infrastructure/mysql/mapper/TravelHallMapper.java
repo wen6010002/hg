@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface TravelHallMapper extends BaseMapper<TravelHallEntity> {
 
-    Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, @Param("dto") TravelHallRequestDto TravelHallRequestDto);
+    Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, @Param("dto") TravelHallRequestDto TravelHallRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<TravelHallVo> queryTravelHallOther(Page<TravelHallRequestDto> page, @Param("dto") TravelHallRequestDto TravelHallRequestDto, @Param("activeList") List<String> activeList);
+    Page<TravelHallVo> queryTravelHallOther(Page<TravelHallRequestDto> page, @Param("dto") TravelHallRequestDto TravelHallRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
     Long selectPersonNum();
 

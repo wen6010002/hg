@@ -32,14 +32,18 @@
             resultType="cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo" resultMap="GoodDiffPriceVoResultMap">
         <include refid="selectGoodDiffPriceVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
-            <foreach item="item" index="index" collection="customsCodeList"
-                     open="customs_code in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.entryId != null and dto.entryId != ''">
                 and entry_id like concat('%', #{dto.entryId}, '%')
             </if>
@@ -63,10 +67,12 @@
         <include refid="selectGoodDiffPriceVo"/>
         <where>
             active = #{dto.active}
-            <foreach item="item" index="index" collection="customsCodeList"
-                     open="customs_code in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.entryId != null and dto.entryId != ''">
                 and entry_id like concat('%', #{dto.entryId}, '%')
             </if>

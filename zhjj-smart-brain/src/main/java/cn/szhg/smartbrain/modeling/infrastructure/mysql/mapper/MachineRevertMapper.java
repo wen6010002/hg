@@ -17,9 +17,9 @@ public interface MachineRevertMapper extends BaseMapper<MachineRevertEntity> {
 
     Integer selectCustomsNum();
 
-    Page<MachineRevertVo> selectMachineRevertOther(Page<MachineRevertRequestDto> page, @Param("dto") MachineRevertRequestDto MachineRevertRequestDto, @Param("activeList") List<String> activeList);
+    Page<MachineRevertVo> selectMachineRevertOther(Page<MachineRevertRequestDto> page, @Param("dto") MachineRevertRequestDto MachineRevertRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<MachineRevertVo> selectMachineRevert(Page<MachineRevertRequestDto> page, @Param("dto") MachineRevertRequestDto MachineRevertRequestDto);
+    Page<MachineRevertVo> selectMachineRevert(Page<MachineRevertRequestDto> page, @Param("dto") MachineRevertRequestDto MachineRevertRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     List<MachineRevertDetailVo> queryMachineRevertDetail(@Param("id") String id);
 }

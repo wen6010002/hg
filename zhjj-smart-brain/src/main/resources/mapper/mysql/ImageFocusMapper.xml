@@ -39,14 +39,18 @@
     <select id="selectImageFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo" resultMap="ImageFocusVoResultMap">
         <include refid="selectImageFocusVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
-            <foreach item="item" index="index" collection="customsCodeList"
-                     open="customs_code in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -79,10 +83,12 @@
         <include refid="selectImageFocusVo"/>
         <where>
             active = #{dto.active}
-            <foreach item="item" index="index" collection="customsCodeList"
-                     open="customs_code in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>

@@ -36,11 +36,12 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
 
     @Override
     public Page<ProhibitedRestrictedGoodsVo> queryProhibitedRestrictedGoods(Page<ProhibitedRestrictedGoodsRequestDto> page, ProhibitedRestrictedGoodsRequestDto prohibitedRestrictedGoodsRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(prohibitedRestrictedGoodsRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return prohibitedRestrictedGoodsMapper.queryProhibitedRestrictedGoodsOther(page,prohibitedRestrictedGoodsRequestDto,activeList);
+            return prohibitedRestrictedGoodsMapper.queryProhibitedRestrictedGoodsOther(page,prohibitedRestrictedGoodsRequestDto,activeList,customsCodeList);
         }else {
-            return prohibitedRestrictedGoodsMapper.queryProhibitedRestrictedGoods(page, prohibitedRestrictedGoodsRequestDto);
+            return prohibitedRestrictedGoodsMapper.queryProhibitedRestrictedGoods(page, prohibitedRestrictedGoodsRequestDto,customsCodeList);
         }
     }
 

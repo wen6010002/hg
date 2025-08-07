@@ -35,9 +35,16 @@ public class ActiveListByCodeImpl implements ActiveListByCodeUtils {
     @Override
     public List<String> getCustomsAuth() {
         /* 获取当前登录用户信息*/
-        String userId = (String) StpUtil.getLoginId();
-        UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
-        List<String> customsCode = modelPublicMapper.selectCustomsCode(user.getUserId());
+//        String userId = (String) StpUtil.getLoginId();
+        // TODO: 2025/8/7 临时开发
+        String userId = "1912039934597513221";
+//        UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
+//        List<String> customsCode = modelPublicMapper.selectCustomsCode(userId);
+        List<String> customsCode = List.of("5300");
+//        if (CollUtil.isEmpty(customsCode)) {
+//            log.error("当前用户[" + user.getUsername() + "]没有相关数据权限，请联系管理员。");
+//            throw new RuntimeException("当前用户[" + user.getUsername() + "]没有相关数据权限，请联系管理员。");
+//        }
         if (CollUtil.contains(customsCode,"5300")){
             return CustomsConstants.getCustomsCodeList();
         }

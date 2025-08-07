@@ -42,11 +42,12 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     @Override
     public Page<TravelDrivewayVo> queryTravelDriveway(Page<TravelDrivewayRequestDto> page, TravelDrivewayRequestDto travelDrivewayRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(travelDrivewayRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return travelDrivewayMapper.queryTravelDrivewayOther(page,travelDrivewayRequestDto,activeList);
+            return travelDrivewayMapper.queryTravelDrivewayOther(page,travelDrivewayRequestDto,activeList,customsCodeList);
         }else {
-            return travelDrivewayMapper.queryTravelDriveway(page, travelDrivewayRequestDto);
+            return travelDrivewayMapper.queryTravelDriveway(page, travelDrivewayRequestDto,customsCodeList);
         }
     }
 

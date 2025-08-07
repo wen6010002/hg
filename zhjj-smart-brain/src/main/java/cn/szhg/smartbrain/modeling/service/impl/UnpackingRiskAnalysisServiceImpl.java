@@ -31,11 +31,12 @@ public class UnpackingRiskAnalysisServiceImpl implements UnpackingRiskAnalysisSe
 
     @Override
     public Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, UnpackingRiskAnalysisRequestDto unpackingRiskAnalysisRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(unpackingRiskAnalysisRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return unpackingRiskAnalysisMapper.queryUnpackingRiskAnalysisOther(page,unpackingRiskAnalysisRequestDto,activeList);
+            return unpackingRiskAnalysisMapper.queryUnpackingRiskAnalysisOther(page,unpackingRiskAnalysisRequestDto,activeList,customsCodeList);
         }else {
-            return unpackingRiskAnalysisMapper.queryUnpackingRiskAnalysis(page, unpackingRiskAnalysisRequestDto);
+            return unpackingRiskAnalysisMapper.queryUnpackingRiskAnalysis(page, unpackingRiskAnalysisRequestDto,customsCodeList);
         }
     }
 

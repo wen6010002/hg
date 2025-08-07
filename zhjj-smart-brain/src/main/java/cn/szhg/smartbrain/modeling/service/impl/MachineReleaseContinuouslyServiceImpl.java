@@ -46,11 +46,12 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
 
     @Override
     public Page<MachineReleaseContinuouslyVo> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, MachineReleaseContinuouslyRequestDto machineReleaseContinuouslyRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(machineReleaseContinuouslyRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,machineReleaseContinuouslyRequestDto,activeList);
+            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuouslyOther(page,machineReleaseContinuouslyRequestDto,activeList,customsCodeList);
         }else {
-            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuously(page,machineReleaseContinuouslyRequestDto);
+            return machineReleaseContinuouslyMapper.selectMachineReleaseContinuously(page,machineReleaseContinuouslyRequestDto,customsCodeList);
         }
     }
 

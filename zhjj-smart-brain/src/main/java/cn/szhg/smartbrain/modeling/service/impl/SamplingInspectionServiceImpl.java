@@ -34,11 +34,12 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
 
     @Override
     public Page<SamplingInspectionVo> querySamplingInspection(Page<SamplingInspectionRequestDto> page, SamplingInspectionRequestDto samplingInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(samplingInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return samplingInspectionMapper.querySamplingInspectionOther(page,samplingInspectionRequestDto,activeList);
+            return samplingInspectionMapper.querySamplingInspectionOther(page,samplingInspectionRequestDto,activeList,customsCodeList);
         }else {
-            return samplingInspectionMapper.querySamplingInspection(page, samplingInspectionRequestDto);
+            return samplingInspectionMapper.querySamplingInspection(page, samplingInspectionRequestDto,customsCodeList);
         }
     }
 

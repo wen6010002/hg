@@ -36,11 +36,12 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
 
     @Override
     public Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, LaboratoryDetectionRequestDto laboratoryDetectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(laboratoryDetectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,laboratoryDetectionRequestDto,activeList);
+            return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,laboratoryDetectionRequestDto,activeList,customsCodeList);
         }else {
-            return laboratoryDetectionMapper.queryLaboratoryDetection(page, laboratoryDetectionRequestDto);
+            return laboratoryDetectionMapper.queryLaboratoryDetection(page, laboratoryDetectionRequestDto,customsCodeList);
         }
     }
 

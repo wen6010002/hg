@@ -35,11 +35,12 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     @Override
     public Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, TravelHallRequestDto travelHallRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(travelHallRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return travelHallMapper.queryTravelHallOther(page,travelHallRequestDto,activeList);
+            return travelHallMapper.queryTravelHallOther(page,travelHallRequestDto,activeList,customsCodeList);
         }else {
-            return travelHallMapper.queryTravelHall(page, travelHallRequestDto);
+            return travelHallMapper.queryTravelHall(page, travelHallRequestDto,customsCodeList);
         }
     }
 

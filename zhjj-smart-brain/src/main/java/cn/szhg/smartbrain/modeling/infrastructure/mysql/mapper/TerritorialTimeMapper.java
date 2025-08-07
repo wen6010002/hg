@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface TerritorialTimeMapper extends BaseMapper<TerritorialTimeEntity> {
 
-    Page<TerritorialTimeVo> queryTerritorialTimeOther(Page<TerritorialTimeRequestDto> page, @Param("dto") TerritorialTimeRequestDto TerritorialTimeRequestDto, @Param("activeList") List<String> activeList);
+    Page<TerritorialTimeVo> queryTerritorialTimeOther(Page<TerritorialTimeRequestDto> page, @Param("dto") TerritorialTimeRequestDto TerritorialTimeRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, @Param("dto") TerritorialTimeRequestDto TerritorialTimeRequestDto);
+    Page<TerritorialTimeVo> queryTerritorialTime(Page<TerritorialTimeRequestDto> page, @Param("dto") TerritorialTimeRequestDto TerritorialTimeRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

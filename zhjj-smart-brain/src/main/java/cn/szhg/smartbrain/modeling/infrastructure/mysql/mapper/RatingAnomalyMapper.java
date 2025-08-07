@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface RatingAnomalyMapper extends BaseMapper<RatingAnomalyEntity> {
 
-    Page<RatingAnomalyVo> queryRatingAnomalyOther(Page<RatingAnomalyRequestDto> page, @Param("dto") RatingAnomalyRequestDto RatingAnomalyRequestDto, @Param("activeList") List<String> activeList);
+    Page<RatingAnomalyVo> queryRatingAnomalyOther(Page<RatingAnomalyRequestDto> page, @Param("dto") RatingAnomalyRequestDto RatingAnomalyRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, @Param("dto") RatingAnomalyRequestDto RatingAnomalyRequestDto);
+    Page<RatingAnomalyVo> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, @Param("dto") RatingAnomalyRequestDto RatingAnomalyRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }
