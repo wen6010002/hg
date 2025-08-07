@@ -41,11 +41,12 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
 
     @Override
     public Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto concentrationInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(concentrationInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return concentrationInspectionMapper.queryConcentrationInspectionOther(page,concentrationInspectionRequestDto,activeList);
+            return concentrationInspectionMapper.queryConcentrationInspectionOther(page,concentrationInspectionRequestDto,activeList,customsCodeList);
         }else {
-            return concentrationInspectionMapper.queryConcentrationInspection(page, concentrationInspectionRequestDto);
+            return concentrationInspectionMapper.queryConcentrationInspection(page, concentrationInspectionRequestDto,customsCodeList);
         }
     }
 

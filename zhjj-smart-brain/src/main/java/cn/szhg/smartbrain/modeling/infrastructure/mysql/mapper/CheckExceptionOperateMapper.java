@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface CheckExceptionOperateMapper extends BaseMapper<CheckExceptionOperateEntity> {
 
-    Page<CheckExceptionOperateVo> queryCheckExceptionOperateOther(Page<CheckExceptionOperateRequestDto> page, @Param("dto") CheckExceptionOperateRequestDto checkExceptionOperateRequestDto, @Param("activeList") List<String> activeList);
+    Page<CheckExceptionOperateVo> queryCheckExceptionOperateOther(Page<CheckExceptionOperateRequestDto> page, @Param("dto") CheckExceptionOperateRequestDto checkExceptionOperateRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, @Param("dto") CheckExceptionOperateRequestDto checkExceptionOperateRequestDto);
+    Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, @Param("dto") CheckExceptionOperateRequestDto checkExceptionOperateRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

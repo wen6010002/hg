@@ -31,6 +31,10 @@
         <include refid="selectGoodsFollowDeptVo"/>
         <where>
             active = #{dto.active}
+            <foreach item="item" index="index" collection="customsCodeList"
+                     open="customs_code in (" separator="," close=")">
+                #{item}
+            </foreach>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -63,6 +67,10 @@
         <where>
             <foreach item="item" index="index" collection="activeList"
                      open="active in (" separator="," close=")">
+                #{item}
+            </foreach>
+            <foreach item="item" index="index" collection="customsCodeList"
+                     open="customs_code in (" separator="," close=")">
                 #{item}
             </foreach>
             <if test="dto.id != null and dto.id != ''">

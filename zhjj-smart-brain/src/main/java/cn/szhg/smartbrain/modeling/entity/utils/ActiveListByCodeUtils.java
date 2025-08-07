@@ -9,4 +9,12 @@ public interface ActiveListByCodeUtils {
      * @return 状态列表
      */
     List<String> getActiveListByCode(Integer activeCode);
+
+
+
+    /**
+     *根据用户id返回不同的关区数据权限
+     * @return 关区代码
+     */
+    List<String> getCustomsAuth();
 }

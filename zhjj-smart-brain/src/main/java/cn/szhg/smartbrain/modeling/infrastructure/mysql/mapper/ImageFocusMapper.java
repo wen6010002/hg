@@ -17,9 +17,9 @@ public interface ImageFocusMapper extends BaseMapper<ImageFocusEntity> {
 
     Integer selectCustomsNum();
 
-    Page<ImageFocusVo> selectImageFocusOther(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<ImageFocusVo> selectImageFocusOther(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ImageFocusVo> selectImageFocus(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto);
+    Page<ImageFocusVo> selectImageFocus(Page<ImageFocusRequestDto> page, @Param("dto") ImageFocusRequestDto ImageFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     List<UserInfoEntity> selectUserInfo();
 }

@@ -31,11 +31,12 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
 
     @Override
     public Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, BenchmarkingRiskRequestDto benchmarkingRiskRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(benchmarkingRiskRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return benchmarkingRiskMapper.queryBenchmarkingRiskOther(page,benchmarkingRiskRequestDto,activeList);
+            return benchmarkingRiskMapper.queryBenchmarkingRiskOther(page,benchmarkingRiskRequestDto,activeList,customsCodeList);
         }else {
-            return benchmarkingRiskMapper.queryBenchmarkingRisk(page, benchmarkingRiskRequestDto);
+            return benchmarkingRiskMapper.queryBenchmarkingRisk(page, benchmarkingRiskRequestDto,customsCodeList);
         }
     }
 

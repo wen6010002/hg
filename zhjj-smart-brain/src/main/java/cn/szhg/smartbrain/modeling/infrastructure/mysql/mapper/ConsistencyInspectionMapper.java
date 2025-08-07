@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface ConsistencyInspectionMapper extends BaseMapper<ConsistencyInspectionEntity> {
 
-    Page<ConsistencyInspectionVo> queryConsistencyInspectionOther(Page<ConsistencyInspectionRequestDto> page, @Param("dto") ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto, @Param("activeList") List<String> activeList);
+    Page<ConsistencyInspectionVo> queryConsistencyInspectionOther(Page<ConsistencyInspectionRequestDto> page, @Param("dto") ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, @Param("dto") ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto);
+    Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, @Param("dto") ConsistencyInspectionRequestDto ConsistencyInspectionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }

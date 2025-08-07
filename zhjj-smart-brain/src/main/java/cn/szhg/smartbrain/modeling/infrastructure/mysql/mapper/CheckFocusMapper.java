@@ -19,9 +19,9 @@ public interface CheckFocusMapper extends BaseMapper<CheckFocusEntity> {
 
     Integer selectCustomsNum();
 
-    Page<CheckFocusVo> selectCheckFocusOther(Page<CheckFocusRequestDto> page, @Param("dto") CheckFocusRequestDto checkFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<CheckFocusVo> selectCheckFocusOther(Page<CheckFocusRequestDto> page, @Param("dto") CheckFocusRequestDto checkFocusRequestDto, @Param("activeList") List<String> activeList, @Param("customsCodeList") List<String> customsCodeList);
 
-    Page<CheckFocusVo> selectCheckFocus(Page<CheckFocusRequestDto> page, @Param("dto") CheckFocusRequestDto checkFocusRequestDto);
+    Page<CheckFocusVo> selectCheckFocus(Page<CheckFocusRequestDto> page, @Param("dto") CheckFocusRequestDto checkFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     List<VirtualLocalVo> queryVirtual(@Param("source") List<String> source);
 

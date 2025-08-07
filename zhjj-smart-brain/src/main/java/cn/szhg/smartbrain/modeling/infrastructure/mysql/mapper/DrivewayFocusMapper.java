@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface DrivewayFocusMapper extends BaseMapper<DrivewayFocusEntity> {
 
-    Page<DrivewayFocusVo> selectDrivewayFocusOther(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<DrivewayFocusVo> selectDrivewayFocusOther(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<DrivewayFocusVo> selectDrivewayFocus(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto);
+    Page<DrivewayFocusVo> selectDrivewayFocus(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Long selectPersonNum();
 

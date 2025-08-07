@@ -18,7 +18,7 @@ public interface CrossPrescriptionMapper extends BaseMapper<CrossPrescriptionEnt
 
     Integer selectCustomsNum();
 
-    Page<CrossPrescriptionVo> selectCrossPrescriptionOther(Page<CrossPrescriptionRequestDto> page, @Param("dto") CrossPrescriptionRequestDto CrossPrescriptionRequestDto, @Param("activeList") List<String> activeList);
+    Page<CrossPrescriptionVo> selectCrossPrescriptionOther(Page<CrossPrescriptionRequestDto> page, @Param("dto") CrossPrescriptionRequestDto CrossPrescriptionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<CrossPrescriptionVo> selectCrossPrescription(Page<CrossPrescriptionRequestDto> page, @Param("dto") CrossPrescriptionRequestDto CrossPrescriptionRequestDto);
+    Page<CrossPrescriptionVo> selectCrossPrescription(Page<CrossPrescriptionRequestDto> page, @Param("dto") CrossPrescriptionRequestDto CrossPrescriptionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 }

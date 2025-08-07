@@ -40,11 +40,12 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
 
     @Override
     public Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, GoodsFollowDeptRequestDto goodsFollowDeptRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsFollowDeptRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList);
+            return goodsFollowDeptMapper.queryGoodsFollowDeptOther(page,goodsFollowDeptRequestDto,activeList,customsCodeList);
         }else {
-            return goodsFollowDeptMapper.queryGoodsFollowDept(page, goodsFollowDeptRequestDto);
+            return goodsFollowDeptMapper.queryGoodsFollowDept(page, goodsFollowDeptRequestDto,customsCodeList);
         }
     }
 

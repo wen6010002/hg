@@ -33,11 +33,12 @@ public class GoodDiffCodeServiceImpl implements GoodDiffCodeService {
 
     @Override
     public Page<GoodDiffCodeVo> queryGoodDiffCode(Page<GoodDiffCodeRequestDto> page, GoodDiffCodeRequestDto goodDiffCodeRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodDiffCodeRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return goodDiffCodeMapper.queryGoodDiffCodeOther(page,goodDiffCodeRequestDto,activeList);
+            return goodDiffCodeMapper.queryGoodDiffCodeOther(page,goodDiffCodeRequestDto,activeList,customsCodeList);
         }else {
-            return goodDiffCodeMapper.queryGoodDiffCode(page, goodDiffCodeRequestDto);
+            return goodDiffCodeMapper.queryGoodDiffCode(page, goodDiffCodeRequestDto,customsCodeList);
         }
     }
 

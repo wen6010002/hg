@@ -45,11 +45,12 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
     @Override
     public Page<ConsistencyInspectionVo> queryConsistencyInspection(Page<ConsistencyInspectionRequestDto> page, ConsistencyInspectionRequestDto consistencyInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(consistencyInspectionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return consistencyInspectionMapper.queryConsistencyInspectionOther(page,consistencyInspectionRequestDto,activeList);
+            return consistencyInspectionMapper.queryConsistencyInspectionOther(page,consistencyInspectionRequestDto,activeList,customsCodeList);
         }else {
-            return consistencyInspectionMapper.queryConsistencyInspection(page, consistencyInspectionRequestDto);
+            return consistencyInspectionMapper.queryConsistencyInspection(page, consistencyInspectionRequestDto,customsCodeList);
         }
     }
 

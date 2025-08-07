@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface GoodsShiftMapper extends BaseMapper<GoodsShiftEntity> {
 
-    Page<GoodsShiftVo> queryGoodsShiftOther(Page<GoodsShiftRequestDto> page, @Param("dto") GoodsShiftRequestDto GoodsShiftRequestDto, @Param("activeList") List<String> activeList);
+    Page<GoodsShiftVo> queryGoodsShiftOther(Page<GoodsShiftRequestDto> page, @Param("dto") GoodsShiftRequestDto GoodsShiftRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<GoodsShiftVo> queryGoodsShift(Page<GoodsShiftRequestDto> page, @Param("dto") GoodsShiftRequestDto GoodsShiftRequestDto);
+    Page<GoodsShiftVo> queryGoodsShift(Page<GoodsShiftRequestDto> page, @Param("dto") GoodsShiftRequestDto GoodsShiftRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

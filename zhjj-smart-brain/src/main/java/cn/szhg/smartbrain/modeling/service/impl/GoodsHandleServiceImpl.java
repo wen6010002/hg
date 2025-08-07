@@ -33,11 +33,12 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
 
     @Override
     public Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, GoodsHandleRequestDto goodsHandleRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsHandleRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return goodsHandleMapper.queryGoodsHandleOther(page,goodsHandleRequestDto,activeList);
+            return goodsHandleMapper.queryGoodsHandleOther(page,goodsHandleRequestDto,activeList,customsCodeList);
         }else {
-            return goodsHandleMapper.queryGoodsHandle(page, goodsHandleRequestDto);
+            return goodsHandleMapper.queryGoodsHandle(page, goodsHandleRequestDto,customsCodeList);
         }
     }
 

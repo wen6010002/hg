@@ -35,11 +35,12 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     @Override
     public Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, ExportControlCheckRequestDto exportControlCheckRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(exportControlCheckRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return exportControlCheckMapper.queryExportControlCheckOther(page,exportControlCheckRequestDto,activeList);
+            return exportControlCheckMapper.queryExportControlCheckOther(page,exportControlCheckRequestDto,activeList,customsCodeList);
         }else {
-            return exportControlCheckMapper.queryExportControlCheck(page, exportControlCheckRequestDto);
+            return exportControlCheckMapper.queryExportControlCheck(page, exportControlCheckRequestDto,customsCodeList);
         }
     }
 

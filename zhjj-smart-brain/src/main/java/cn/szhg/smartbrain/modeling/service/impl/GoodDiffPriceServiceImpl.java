@@ -32,11 +32,12 @@ public class GoodDiffPriceServiceImpl implements GoodDiffPriceService {
 
     @Override
     public Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, GoodDiffPriceRequestDto goodDiffPriceRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodDiffPriceRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return goodDiffPriceMapper.queryGoodDiffPriceOther(page,goodDiffPriceRequestDto,activeList);
+            return goodDiffPriceMapper.queryGoodDiffPriceOther(page,goodDiffPriceRequestDto,activeList,customsCodeList);
         }else {
-            return goodDiffPriceMapper.queryGoodDiffPrice(page, goodDiffPriceRequestDto);
+            return goodDiffPriceMapper.queryGoodDiffPrice(page, goodDiffPriceRequestDto,customsCodeList);
         }
     }
 

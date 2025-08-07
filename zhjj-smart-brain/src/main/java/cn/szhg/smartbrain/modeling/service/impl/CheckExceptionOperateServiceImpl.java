@@ -32,11 +32,12 @@ public class CheckExceptionOperateServiceImpl implements CheckExceptionOperateSe
 
     @Override
     public Page<CheckExceptionOperateVo> queryCheckExceptionOperate(Page<CheckExceptionOperateRequestDto> page, CheckExceptionOperateRequestDto checkExceptionOperateRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkExceptionOperateRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,checkExceptionOperateRequestDto,activeList);
+            return checkExceptionOperateMapper.queryCheckExceptionOperateOther(page,checkExceptionOperateRequestDto,activeList,customsCodeList);
         }else {
-            return checkExceptionOperateMapper.queryCheckExceptionOperate(page, checkExceptionOperateRequestDto);
+            return checkExceptionOperateMapper.queryCheckExceptionOperate(page, checkExceptionOperateRequestDto,customsCodeList);
         }
     }
 

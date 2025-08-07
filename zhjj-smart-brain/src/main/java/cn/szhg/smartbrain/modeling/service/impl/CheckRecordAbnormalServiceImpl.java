@@ -37,11 +37,12 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
 
     @Override
     public Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkRecordAbnormalRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,checkRecordAbnormalRequestDto,activeList);
+            return CheckRecordAbnormalMapper.queryCheckRecordAbnormalOther(page,checkRecordAbnormalRequestDto,activeList,customsCodeList);
         }else {
-            return CheckRecordAbnormalMapper.queryCheckRecordAbnormal(page, checkRecordAbnormalRequestDto);
+            return CheckRecordAbnormalMapper.queryCheckRecordAbnormal(page, checkRecordAbnormalRequestDto,customsCodeList);
         }
     }
 

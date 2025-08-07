@@ -49,11 +49,12 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
     @Override
     public Page<ImageFocusVo> queryImageFocus(Page<ImageFocusRequestDto> page, ImageFocusRequestDto imageFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(imageFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return imageFocusMapper.selectImageFocusOther(page,imageFocusRequestDto,activeList);
+            return imageFocusMapper.selectImageFocusOther(page,imageFocusRequestDto,activeList,customsCodeList );
         }else {
-            return imageFocusMapper.selectImageFocus(page,imageFocusRequestDto);
+            return imageFocusMapper.selectImageFocus(page,imageFocusRequestDto,customsCodeList);
         }
     }
 

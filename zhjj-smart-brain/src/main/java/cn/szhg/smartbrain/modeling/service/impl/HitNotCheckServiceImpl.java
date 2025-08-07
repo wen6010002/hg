@@ -43,11 +43,12 @@ public class HitNotCheckServiceImpl implements HitNotCheckService {
 
     @Override
     public Page<HitNotCheckVo> queryHitNotCheck(Page<HitNotCheckRequestDto> page, HitNotCheckRequestDto hitNotCheckRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(hitNotCheckRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return hitNotCheckMapper.queryHitNotCheckOther(page,hitNotCheckRequestDto,activeList);
+            return hitNotCheckMapper.queryHitNotCheckOther(page,hitNotCheckRequestDto,activeList,customsCodeList);
         }else {
-            return hitNotCheckMapper.queryHitNotCheck(page, hitNotCheckRequestDto);
+            return hitNotCheckMapper.queryHitNotCheck(page, hitNotCheckRequestDto,customsCodeList);
         }
     }
 

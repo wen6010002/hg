@@ -40,11 +40,12 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
     @Override
     public Page<CrossPrescriptionVo> queryCrossPrescription(Page<CrossPrescriptionRequestDto> page, CrossPrescriptionRequestDto crossPrescriptionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(crossPrescriptionRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return crossPrescriptionMapper.selectCrossPrescriptionOther(page,crossPrescriptionRequestDto,activeList);
+            return crossPrescriptionMapper.selectCrossPrescriptionOther(page,crossPrescriptionRequestDto,activeList,customsCodeList);
         }else {
-            return crossPrescriptionMapper.selectCrossPrescription(page,crossPrescriptionRequestDto);
+            return crossPrescriptionMapper.selectCrossPrescription(page,crossPrescriptionRequestDto,customsCodeList);
         }
     }
 

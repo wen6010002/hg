@@ -31,11 +31,12 @@ public class GoodsShiftServiceImpl implements GoodsShiftService {
 
     @Override
     public Page<GoodsShiftVo> queryGoodsShift(Page<GoodsShiftRequestDto> page, GoodsShiftRequestDto goodsShiftRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsShiftRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return goodsShiftMapper.queryGoodsShiftOther(page,goodsShiftRequestDto,activeList);
+            return goodsShiftMapper.queryGoodsShiftOther(page,goodsShiftRequestDto,activeList,customsCodeList);
         }else {
-            return goodsShiftMapper.queryGoodsShift(page, goodsShiftRequestDto);
+            return goodsShiftMapper.queryGoodsShift(page, goodsShiftRequestDto,customsCodeList);
         }
     }
 

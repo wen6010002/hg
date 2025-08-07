@@ -1,8 +1,12 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
+import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelPublicMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,6 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ActiveListByCodeImpl implements ActiveListByCodeUtils {
 
+    private final ModelPublicMapper modelPublicMapper;
 
     public List<String> getActiveListByCode(Integer activeCode) {
         if (HandelStatus.COMPLETELY_UNPROCESSED.getCode().equals(activeCode)) {
@@ -25,5 +30,17 @@ public class ActiveListByCodeImpl implements ActiveListByCodeUtils {
             return CustomsConstants.getReActiveList();
         }
         return Collections.emptyList();
+    }
+
+    @Override
+    public List<String> getCustomsAuth() {
+        /* 获取当前登录用户信息*/
+        String userId = (String) StpUtil.getLoginId();
+        UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
+        List<String> customsCode = modelPublicMapper.selectCustomsCode(user.getUserId());
+        if (CollUtil.contains(customsCode,"5300")){
+            return CustomsConstants.getCustomsCodeList();
+        }
+        return customsCode;
     }
 }

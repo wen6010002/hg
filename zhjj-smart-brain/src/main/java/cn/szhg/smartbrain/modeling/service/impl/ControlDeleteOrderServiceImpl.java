@@ -37,11 +37,12 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
 
     @Override
     public Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, ControlDeleteOrderRequestDto controlDeleteOrderRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(controlDeleteOrderRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return controlDeleteOrderMapper.queryControlDeleteOrderOther(page,controlDeleteOrderRequestDto,activeList);
+            return controlDeleteOrderMapper.queryControlDeleteOrderOther(page,controlDeleteOrderRequestDto,activeList,customsCodeList);
         }else {
-            return controlDeleteOrderMapper.queryControlDeleteOrder(page, controlDeleteOrderRequestDto);
+            return controlDeleteOrderMapper.queryControlDeleteOrder(page, controlDeleteOrderRequestDto,customsCodeList);
         }
     }
 

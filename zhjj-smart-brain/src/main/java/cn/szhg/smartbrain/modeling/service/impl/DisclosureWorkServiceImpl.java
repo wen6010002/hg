@@ -33,11 +33,12 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
 
     @Override
     public Page<DisclosureWorkVo> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, DisclosureWorkRequestDto disclosureWorkRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(disclosureWorkRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return disclosureWorkMapper.queryDisclosureWorkOther(page,disclosureWorkRequestDto,activeList);
+            return disclosureWorkMapper.queryDisclosureWorkOther(page,disclosureWorkRequestDto,activeList,customsCodeList);
         }else {
-            return disclosureWorkMapper.queryDisclosureWork(page, disclosureWorkRequestDto);
+            return disclosureWorkMapper.queryDisclosureWork(page, disclosureWorkRequestDto,customsCodeList);
         }
     }
 

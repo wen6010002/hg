@@ -41,11 +41,12 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
 
     @Override
     public Page<CrossBorderFocusVo> queryCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, CrossBorderFocusRequestDto crossBorderFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(crossBorderFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return crossBorderFocusMapper.selectCrossBorderFocusOther(page,crossBorderFocusRequestDto,activeList);
+            return crossBorderFocusMapper.selectCrossBorderFocusOther(page,crossBorderFocusRequestDto,activeList,customsCodeList);
         }else {
-            return crossBorderFocusMapper.selectCrossBorderFocus(page,crossBorderFocusRequestDto);
+            return crossBorderFocusMapper.selectCrossBorderFocus(page,crossBorderFocusRequestDto,customsCodeList);
         }
     }
 

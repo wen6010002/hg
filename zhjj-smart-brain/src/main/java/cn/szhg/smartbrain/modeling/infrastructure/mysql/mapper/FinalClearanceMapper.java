@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface FinalClearanceMapper extends BaseMapper<FinalClearanceEntity> {
 
-    Page<FinalClearanceVo> queryFinalClearanceOther(Page<FinalClearanceRequestDto> page, @Param("dto") FinalClearanceRequestDto FinalClearanceRequestDto, @Param("activeList") List<String> activeList);
+    Page<FinalClearanceVo> queryFinalClearanceOther(Page<FinalClearanceRequestDto> page, @Param("dto") FinalClearanceRequestDto FinalClearanceRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Param("dto") FinalClearanceRequestDto FinalClearanceRequestDto);
+    Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Param("dto") FinalClearanceRequestDto FinalClearanceRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

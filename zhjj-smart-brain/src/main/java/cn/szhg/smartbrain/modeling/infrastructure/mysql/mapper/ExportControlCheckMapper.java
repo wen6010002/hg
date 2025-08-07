@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface ExportControlCheckMapper extends BaseMapper<ExportControlCheckEntity> {
 
-    Page<ExportControlCheckVo> queryExportControlCheckOther(Page<ExportControlCheckRequestDto> page, @Param("dto") ExportControlCheckRequestDto ExportControlCheckRequestDto, @Param("activeList") List<String> activeList);
+    Page<ExportControlCheckVo> queryExportControlCheckOther(Page<ExportControlCheckRequestDto> page, @Param("dto") ExportControlCheckRequestDto ExportControlCheckRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Param("dto") ExportControlCheckRequestDto ExportControlCheckRequestDto);
+    Page<ExportControlCheckVo> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Param("dto") ExportControlCheckRequestDto ExportControlCheckRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }

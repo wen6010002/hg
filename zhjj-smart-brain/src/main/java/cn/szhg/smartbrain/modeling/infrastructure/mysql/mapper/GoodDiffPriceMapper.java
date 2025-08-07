@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface GoodDiffPriceMapper extends BaseMapper<GoodDiffPriceEntity> {
 
-    Page<GoodDiffPriceVo> queryGoodDiffPriceOther(Page<GoodDiffPriceRequestDto> page, @Param("dto") GoodDiffPriceRequestDto GoodDiffPriceRequestDto, @Param("activeList") List<String> activeList);
+    Page<GoodDiffPriceVo> queryGoodDiffPriceOther(Page<GoodDiffPriceRequestDto> page, @Param("dto") GoodDiffPriceRequestDto GoodDiffPriceRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, @Param("dto") GoodDiffPriceRequestDto GoodDiffPriceRequestDto);
+    Page<GoodDiffPriceVo> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, @Param("dto") GoodDiffPriceRequestDto GoodDiffPriceRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

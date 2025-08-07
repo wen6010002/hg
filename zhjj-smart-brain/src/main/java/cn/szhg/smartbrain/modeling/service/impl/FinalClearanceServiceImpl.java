@@ -36,11 +36,12 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Override
     public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto finalClearanceRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(finalClearanceRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return finalClearanceMapper.queryFinalClearanceOther(page,finalClearanceRequestDto,activeList);
+            return finalClearanceMapper.queryFinalClearanceOther(page,finalClearanceRequestDto,activeList,customsCodeList);
         }else {
-            return finalClearanceMapper.queryFinalClearance(page, finalClearanceRequestDto);
+            return finalClearanceMapper.queryFinalClearance(page, finalClearanceRequestDto,customsCodeList);
         }
     }
 

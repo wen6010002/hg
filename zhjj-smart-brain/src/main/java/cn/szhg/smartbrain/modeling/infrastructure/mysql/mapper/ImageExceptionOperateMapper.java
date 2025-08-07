@@ -16,7 +16,7 @@ public interface ImageExceptionOperateMapper extends BaseMapper<ImageExceptionOp
 
     Integer selectCustomsNum();
 
-    Page<ImageExceptionOperateVo> selectImageExceptionOperateOther(Page<ImageExceptionOperateRequestDto> page, @Param("dto") ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto, @Param("activeList") List<String> activeList);
+    Page<ImageExceptionOperateVo> selectImageExceptionOperateOther(Page<ImageExceptionOperateRequestDto> page, @Param("dto") ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ImageExceptionOperateVo> selectImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, @Param("dto") ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto);
+    Page<ImageExceptionOperateVo> selectImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, @Param("dto") ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 }

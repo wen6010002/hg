@@ -68,5 +68,8 @@
         where clue_id = #{dto.problemId} and t2.model_code = #{dto.modelCode}
         order by operate_time desc limit 1
     </select>
+    <select id="selectCustomsCode" resultType="java.lang.String">
+        select distinct customs_code from sys_auth.sys_user_model_customs where user_id = #{userId}
+    </select>
 
 </mapper>

@@ -48,11 +48,12 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList);
+            return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList,customsCodeList);
         } else {
-            return checkFocusMapper.selectCheckFocus(page, checkFocusRequestDto);
+            return checkFocusMapper.selectCheckFocus(page, checkFocusRequestDto,customsCodeList);
         }
     }
 
@@ -109,79 +110,73 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public List<CheckStatisticsVo> queryCheckStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        /* 筛选当前企业*/
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
-            if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
-            /* 筛选全部企业*/
-            checkDetailRequestDto.setEntityName("");
-            List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
 
-            /* 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-                /* 统一分组单位*/
-                for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                /* 统计当前企业的数据*/
-                Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
+        // 查询当前企业数据
+        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        if (CollUtil.isEmpty(currentList)) {
+            log.info("查询当前企业数据为空！");
+            return Collections.emptyList();
+        }
 
-                /* 将统计结果合并到一个列表中*/
-                List<CheckStatisticsVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckStatisticsVo vo = statisticsMap.get(key);
-                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
+        //查询全部企业数据（清空企业名称）
+        checkDetailRequestDto.setEntityName("");
+        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        if (CollUtil.isEmpty(allList)) {
+            log.info("查询全部企业数据为空！");
+            return Collections.emptyList();
+        }
 
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setCaughtAllCount(allVo.getCaughtCount());
-                    vo.setCaughtAllRate(allVo.getCaughtRate());
+        // 根据人员类型处理数据
+        List<CheckDetailResponseVo> currentDuplicates = processByPersonType(checkDetailRequestDto, currentList);
+        List<CheckDetailResponseVo> allDuplicates = processByPersonType(checkDetailRequestDto, allList);
 
-                    result.add(vo);
-                }
+        // 去重并设置唯一标识
+        processDuplicatesAndSetOnlyKey(checkDetailRequestDto, currentDuplicates, allDuplicates);
 
-                return result;
-            }
-            /* 当人员类型是查验人员*/
-            else {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyName(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
+        // 统计当前企业 & 全部企业数据
+        Map<String, CheckStatisticsVo> currentStats = groupAndCount(currentDuplicates);
+        Map<String, CheckStatisticsVo> allStats = groupAndCount(allDuplicates);
 
-                /* 统计当前企业的数据*/
-                Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
-
-                /* 将统计结果合并到一个列表中*/
-                List<CheckStatisticsVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckStatisticsVo vo = statisticsMap.get(key);
-                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
-
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setCaughtAllCount(allVo.getCaughtCount());
-                    vo.setCaughtAllRate(allVo.getCaughtRate());
-
-                    result.add(vo);
-                }
-
-                return result;
-            }
-        }else {
-                log.info("查询数据为空！");
-                return new ArrayList<>();
-            }
+        // 7. 合并结果
+        return mergeStatistics(currentStats, allStats);
     }
 
     @Override
     public CheckSplashedVo queryCheckFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
+
+//        // 1. 参数预处理
+//        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+//
+//        // 2. 查询数据
+//        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+//        if (CollUtil.isEmpty(rawList)) {
+//            log.info("查询数据为空！");
+//            return new CheckSplashedVo();
+//        }
+//
+//        // 3. 转换为 VO 列表
+//        List<CheckDetailResponseVo> voList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(rawList);
+//
+//        // 4. 根据人员类型处理数据
+//        List<CheckDetailResponseVo> processedList = processByPersonType(checkDetailRequestDto, voList);
+//
+//        // 5. 复制用于去重处理
+//        List<CheckDetailResponseVo> entryList = new ArrayList<>(voList);
+//
+//        // 6. 去重处理（按报关号）
+//        List<CheckDetailResponseVo> uniqueEntryList = dropDuplicatesByEntry(checkDetailRequestDto, entryList);
+//
+//        // 7. 设置散点图字段
+//        setScatterFields(processedList);
+//        setScatterFields(uniqueEntryList);
+//
+//        // 8. 数据聚合处理（时间轴分配）
+//        List<CheckDetailResponseVo> detailTimes = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(processedList);
+//        List<CheckDetailResponseVo> detailEntry = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList);
+//
+//        // 9. 构造返回结果
+//        return buildCheckSplashedVo(detailTimes, detailEntry, checkDetailRequestDto);
+
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
@@ -448,4 +443,89 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         return result;
     }
 
+    /**
+     * 根据人员类型处理数据（用于查验分布统计）
+     */
+    private List<CheckDetailResponseVo> processByPersonType(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            List<CheckDetailResponseVo> duplicates = new ArrayList<>(list);
+            duplicates.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
+            return duplicates;
+        } else {
+            return splitAndAddOnlyName(list);
+        }
+    }
+
+    /**
+     * 根据人员类型处理数据（用于散点统计）
+     */
+    private List<CheckDetailResponseVo> processByPersonTypeSplashed(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            processDuplicatesAndSetChief(dto, list);
+            list.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
+        } else {
+            list = splitAndAddOnlyName(list);
+            processDuplicatesAndSetCheckPerson(dto, list);
+        }
+        return list;
+    }
+
+    /**
+     * 去重处理，根据人员类型（用于散点统计）
+     */
+    private List<CheckDetailResponseVo> dropDuplicatesByEntry(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            return DropDuplicatesUtils.dropDuplicatesForEntry(list);
+        } else {
+            return DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(list);
+        }
+    }
+
+    /**
+     * 设置散点图字段
+     */
+    private void setScatterFields(List<CheckDetailResponseVo> list) {
+        for (CheckDetailResponseVo vo : list) {
+            vo.setScatterTime(vo.getManChkStartTime());
+            vo.setScatterYaxis(vo.getCmCheckCustomsCode() + "-" + vo.getManChkDeptName() + "-" + vo.getOnlyPerson());
+        }
+    }
+
+
+    /**
+     * 合并统计结果（用于查验分布统计）
+     */
+    private List<CheckStatisticsVo> mergeStatistics(Map<String, CheckStatisticsVo> currentMap, Map<String, CheckStatisticsVo> allMap) {
+        List<CheckStatisticsVo> result = new ArrayList<>();
+
+        for (String key : currentMap.keySet()) {
+            CheckStatisticsVo vo = currentMap.get(key);
+            CheckStatisticsVo allVo = allMap.get(key);
+
+            if (allVo != null) {
+                vo.setCheckAllCount(allVo.getCheckCount());
+                vo.setCaughtAllCount(allVo.getCaughtCount());
+                vo.setCaughtAllRate(allVo.getCaughtRate());
+            }
+
+            result.add(vo);
+        }
+
+        return result;
+    }
+
+    /**
+     * 合并统计结果（用于散点统计）
+     */
+    private CheckSplashedVo buildCheckSplashedVo(
+            List<CheckDetailResponseVo> detailTimes,
+            List<CheckDetailResponseVo> detailEntry,
+            CheckDetailRequestDto dto) {
+        CheckSplashedVo result = new CheckSplashedVo();
+        result.setDetailEntry(detailEntry);
+        result.setDetailTimes(detailTimes);
+        result.setStartTime(dto.getStartTime());
+        result.setEndTime(dto.getEndTime());
+        return result;
+    }
 }

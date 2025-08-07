@@ -33,11 +33,12 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
 
     @Override
     public Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto imageExceptionOperateRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(imageExceptionOperateRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return imageExceptionOperateMapper.selectImageExceptionOperateOther(page,imageExceptionOperateRequestDto,activeList);
+            return imageExceptionOperateMapper.selectImageExceptionOperateOther(page,imageExceptionOperateRequestDto,activeList,customsCodeList);
         }else {
-            return imageExceptionOperateMapper.selectImageExceptionOperate(page,imageExceptionOperateRequestDto);
+            return imageExceptionOperateMapper.selectImageExceptionOperate(page,imageExceptionOperateRequestDto,customsCodeList);
         }
     }
 

@@ -49,11 +49,12 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Override
     public Page<DrivewayFocusVo> queryDrivewayFocus(Page<DrivewayFocusRequestDto> page, DrivewayFocusRequestDto drivewayFocusRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(drivewayFocusRequestDto.getActive());
         if (CollUtil.isNotEmpty(activeList)){
-            return drivewayFocusMapper.selectDrivewayFocusOther(page,drivewayFocusRequestDto,activeList);
+            return drivewayFocusMapper.selectDrivewayFocusOther(page,drivewayFocusRequestDto,activeList,customsCodeList);
         }else {
-            return drivewayFocusMapper.selectDrivewayFocus(page,drivewayFocusRequestDto);
+            return drivewayFocusMapper.selectDrivewayFocus(page,drivewayFocusRequestDto,customsCodeList);
         }
     }
 
