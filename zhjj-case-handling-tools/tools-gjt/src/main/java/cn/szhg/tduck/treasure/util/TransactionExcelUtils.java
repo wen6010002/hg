@@ -5,26 +5,28 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.util.CaffeineUtils;
+
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
-import com.github.pjfanning.xlsx.StreamingReader;
-import com.github.pjfanning.xlsx.impl.StreamingSheet;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.HSSFSheet;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.dhatim.fastexcel.reader.*;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+
+
 
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -44,11 +46,11 @@ public class TransactionExcelUtils {
     /**
      * 2003- 版本的excel
      */
-    private final static String EXCEL_2003L = ".xls";
+    public final static String EXCEL_2003L = ".xls";
     /**
      * 2007- 版本的excel
      */
-    private final static String EXCEL_2007U = ".xlsx";
+    public final static String EXCEL_2007U = ".xlsx";
 //    /**
 //     * 数字 0*
 //     */
@@ -81,6 +83,9 @@ public class TransactionExcelUtils {
     private final static String BORROW_FLAG_DEFAULT_EXPENSE_STR = "出";
 
     private static final DataFormatter FORMATTER = new DataFormatter();
+
+    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.00");
+
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
 
@@ -130,8 +135,16 @@ public class TransactionExcelUtils {
             excelHeadMap = new HashMap<>();
         }
 
-        int firstCellNum = rowHead.getFirstCellNum();
-        int lastCellNum = rowHead.getLastCellNum();
+        int firstCellNum = rowHead.iterator().hasNext() ? rowHead.iterator().next().getColumnIndex() : 0;
+        int lastCellNum = 0;
+        Iterator<Cell> cellIterator = rowHead.iterator();
+        while (cellIterator.hasNext()) {
+            Cell cell = cellIterator.next();
+            if (cell.getColumnIndex() >= lastCellNum) {
+                lastCellNum = cell.getColumnIndex() + 1;
+            }
+        }
+
 
         for (int j = firstCellNum; j < lastCellNum; j++) {
             Cell cell = rowHead.getCell(j);
@@ -146,11 +159,65 @@ public class TransactionExcelUtils {
 
         return excelHeadMap;
     }
+
+    public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, org.apache.poi.ss.usermodel.Row rowHead) {
+        if (rowHead == null) {
+            return null;
+        }
+
+        // 自动创建 map
+        if (excelHeadMap == null) {
+            excelHeadMap = new HashMap<>();
+        }
+
+        int firstCellNum = rowHead.getFirstCellNum();
+        int lastCellNum = rowHead.getLastCellNum();
+
+        for (int j = firstCellNum; j < lastCellNum; j++) {
+            org.apache.poi.ss.usermodel.Cell cell = rowHead.getCell(j);
+            if (cell != null) {
+                String cellValue = getCellValueAsString(cell);
+                if (StrUtil.isNotBlank(cellValue)) {
+                    String cleanValue = cellValue.replaceAll("\\s+", ""); // 去除所有空白字符
+                    excelHeadMap.put(cleanValue, j);
+                }
+            }
+        }
+
+        return excelHeadMap;
+    }
+
+
     /**
      * 安全获取单元格字符串值
      */
     private static String getCellValueAsString(Cell cell) {
         if (cell == null) {
+            return "";
+        }
+
+        switch (cell.getType()) {
+            case STRING:
+                return cell.asString();
+            case NUMBER:
+                try{
+                    LocalDateTime date=cell.asDate();
+                    return DATE_FORMAT.format(date);
+                }catch (Exception e){
+                    return String.valueOf(cell.asNumber());
+                }
+            case BOOLEAN:
+                return String.valueOf(cell.asBoolean());
+            case FORMULA:
+                return cell.getFormula();
+            case EMPTY:
+            default:
+                return "";
+        }
+    }
+
+    private static String getCellValueAsString(org.apache.poi.ss.usermodel.Cell cell){
+        if(cell==null){
             return "";
         }
 
@@ -186,25 +253,22 @@ public class TransactionExcelUtils {
      * @return 自适应上传文件的版本 Workbook
      * @throws IOException 异常
      */
-    public static Workbook getWorkbook(InputStream inStr, String fileName) throws IOException {
+   /* public static Object getWorkbook(InputStream inStr, String fileName) throws IOException {
         IOUtils.setByteArrayMaxOverride(500000000);
-        Workbook wb = null;
+        Object wb = null;
         String fileType = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         if (EXCEL_2003L.equals(fileType)) {
             // 2003-
             wb = new HSSFWorkbook(inStr);
         } else if (EXCEL_2007U.equals(fileType)) {
-            wb = StreamingReader.builder()
-                    .rowCacheSize(10000)
-                    .bufferSize(2048)
-                    .open(inStr);
+            wb = new ReadableWorkbook(inStr);
         } else {
             log.warn("解析的文件格式有误！不是excel文件");
             throw new RuntimeException("解析的文件格式有误！不是excel文件");
 
         }
         return wb;
-    }
+    }*/
 
     /**
      * 解决excel类型问题，对表格中数值进行格式化,获得数值*
@@ -213,6 +277,43 @@ public class TransactionExcelUtils {
      * @return 数值
      */
     public static String getCellValueStr(Cell cell) {
+        String value = "";
+        if (null == cell) {
+            return value;
+        }
+        switch (cell.getType()) {
+            //数值型
+            case NUMBER:
+                try{
+                    LocalDateTime date=cell.asDate();
+                    value = DATE_FORMAT.format(date);
+                }catch (Exception e){
+                    value = DECIMAL_FORMAT.format(cell.asNumber());
+                }
+                break;
+
+            // 布尔类型
+            case BOOLEAN:
+                value = " " + cell.asBoolean();
+                break;
+            //字符串类型
+            case STRING:
+                //todo 定义多种匹配规则数组，遍历一下属于那种规则并将其进行格式化对应的日期格式
+                value = cell.asString();
+                break;
+            default:
+                value = cell.asString();
+        }
+        if (ObjectUtil.isNotNull(value)) {
+            value = value.trim();
+            if (OBJECT_NULL.endsWith(value)) {
+                value = "";
+            }
+        }
+        return value;
+    }
+
+    public static String getCellValueStr(org.apache.poi.ss.usermodel.Cell cell){
         String value = "";
         if (null == cell) {
             return value;
@@ -253,7 +354,7 @@ public class TransactionExcelUtils {
 
 
 
-    /**
+                                          /**
      * 获取Excel的表头map
      *
      * @param in       文件流
@@ -265,38 +366,83 @@ public class TransactionExcelUtils {
         Map<String, Integer> excelHeadMap = new ConcurrentHashMap<>(64);
 
         // 1.创建Excel工作薄
-        Workbook work = getWorkbook(in, treasureFile.getFileName());
-        if (ObjectUtil.isNull(work)) {
-            log.error("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
-            return excelHeadMap;
-        }
-        // 2.读取treasureFile中指定的sheet
-        Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
-        if (ObjectUtil.isNotNull(sheet)) {
-            // 表头字段可能不在第一行中，怎么判断该行有几列
-            // 表头列
-            Row rowHead = null;
-            Iterator<Row> rowIterator = sheet.rowIterator();
-            while(rowIterator.hasNext()){
-                Row row = rowIterator.next();
-                if (row == null){
-                    continue;
+        //ReadableWorkbook work = getWorkbook(in, treasureFile.getFileName());
+        // try-with-resources
+        IOUtils.setByteArrayMaxOverride(500000000);
+        String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+        if(EXCEL_2003L.equals(fileType)){
+            try(Workbook work = new HSSFWorkbook(in)) {
+                if (ObjectUtil.isNull(work)) {
+                    log.error("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
+                    return excelHeadMap;
                 }
-                // 非空单元格大至少要有7个
-                if (countNonEmptyCells(row) >= 7){
-                    rowHead = row;
-                    // 进行匹配
-                    excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
-                    if(ObjectUtil.isNotNull(excelHeadMap)){
-                        List<String> lists = excelHeadMap.keySet().stream().toList();
-                        if (lists.getFirst().contains(":")){
+                // 2.读取treasureFile中指定的sheet
+                org.apache.poi.ss.usermodel.Sheet sheet = work.getSheetAt(treasureFile.getSheetNum());
+                if (ObjectUtil.isNotNull(sheet)) {
+                    // 表头字段可能不在第一行中，怎么判断该行有几列
+                    // 表头列
+                    org.apache.poi.ss.usermodel.Row rowHead = null;
+                    Iterator<org.apache.poi.ss.usermodel.Row> rowIterator = sheet.rowIterator();
+                    while(rowIterator.hasNext()){
+                        org.apache.poi.ss.usermodel.Row row = rowIterator.next();
+                        if (row == null){
                             continue;
                         }
+                        // 非空单元格大至少要有7个
+                        if (countNonEmptyCells(row) >= 7){
+                            rowHead = row;
+                            // 进行匹配
+                            excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
+                            if(ObjectUtil.isNotNull(excelHeadMap)){
+                                List<String> lists = excelHeadMap.keySet().stream().toList();
+                                if (lists.getFirst().contains(":")){
+                                    continue;
+                                }
+                            }
+                            if (excelHeadMap != null) return excelHeadMap;
+                            break;
+                        }
                     }
-                    if (excelHeadMap != null) return excelHeadMap;
-                    break;
                 }
             }
+        }
+        else if(EXCEL_2007U.equals(fileType)){
+            try(ReadableWorkbook work=new ReadableWorkbook(in)){
+                if (ObjectUtil.isNull(work)) {
+                    log.error("getExcelHeadMap {}的Excel工作薄为空！", treasureFile.getFileName());
+                    return excelHeadMap;
+                }
+                // 2.读取treasureFile中指定的sheet
+                Sheet sheet = work.getSheet(treasureFile.getSheetNum()).orElse(null);
+                if (ObjectUtil.isNotNull(sheet)) {
+                    // 表头字段可能不在第一行中，怎么判断该行有几列
+                    // 表头列
+                    Row rowHead = null;
+                    Iterator<Row> rowIterator = sheet.read().iterator();
+                    while(rowIterator.hasNext()){
+                        Row row = rowIterator.next();
+                        if (row == null){
+                            continue;
+                        }
+                        // 非空单元格大至少要有7个
+                        if (countNonEmptyCells(row) >= 7){
+                            rowHead = row;
+                            // 进行匹配
+                            excelHeadMap = getStringIntegerMap(excelHeadMap, rowHead);
+                            if(ObjectUtil.isNotNull(excelHeadMap)){
+                                List<String> lists = excelHeadMap.keySet().stream().toList();
+                                if (lists.getFirst().contains(":")){
+                                    continue;
+                                }
+                            }
+                            if (excelHeadMap != null) return excelHeadMap;
+                            break;
+                        }
+                    }
+                }
+            }
+        }else{
+            log.error("解析的格式有误！", treasureFile.getFileName());
         }
         return null;
     }
@@ -370,8 +516,8 @@ public class TransactionExcelUtils {
         return reflectMap;
     }
 
-/*
-    */
+    /*
+     */
 ///**
 //     * 读取excel获取银行流水交易信息对象集合*
 //     *
@@ -616,50 +762,101 @@ public class TransactionExcelUtils {
             TreasureFileEntity treasureFile,
             Map<String, List<Integer>> reflectMap,
             Map<String, Integer> excelHeadMap) throws Exception {
+        log.info("==> getTransactionInfoListByReadExcelMultiple");
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
         //new ReadableWorkbook(in)
-        try (Workbook workbook = getWorkbook(in, treasureFile.getFileName())) {
-            if (workbook == null) {
-                log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
-                return infoList;
-            }
 
-            Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
-            if (sheet == null) {
-                log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
-                return infoList;
-            }
-            boolean headerSkipped = false;
-            for (Row row : sheet) {
-                // 跳过空行或内容太少的行
-                if (countNonEmptyCells(row) < 7) {
-                    continue;
+        IOUtils.setByteArrayMaxOverride(500000000);
+        String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+        if(EXCEL_2003L.equals(fileType)){
+
+            try(Workbook workbook=new HSSFWorkbook(in)){
+                if (workbook == null) {
+                    log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
+                    return infoList;
                 }
 
-                // 跳过表头
-                if (!headerSkipped) {
-                    headerSkipped = true;
-                    continue;
+                org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+                if (sheet == null) {
+                    log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                    return infoList;
                 }
-                // 处理当前行
-                try {
-                    TreasureTransactionEntity extracted = extracted(reflectMap, infoList, row, excelHeadMap);
-                    infoList.add(extracted);
-                } catch (Exception e) {
-                    System.out.println("解析Excel行失败，行号:"+row.getRowNum()+"错误"+e.getMessage());
-                    System.out.println("解析Excel行失败，行号: "+row.getRowNum()+", 错误: "+ e.getMessage());
-                    log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                boolean headerSkipped = false;
+                for (org.apache.poi.ss.usermodel.Row row : sheet) {
+                    // 跳过空行或内容太少的行
+                    if (countNonEmptyCells(row) < 7) {
+                        continue;
+                    }
+
+                    // 跳过表头
+                    if (!headerSkipped) {
+                        headerSkipped = true;
+                        continue;
+                    }
+                    // 处理当前行
+                    try {
+                        TreasureTransactionEntity extracted = extracted(reflectMap, infoList,row, excelHeadMap);
+                        infoList.add(extracted);
+                    } catch (Exception e) {
+                        System.out.println("解析Excel行失败，行号:"+row.getRowNum()+"错误"+e.getMessage());
+                        System.out.println("解析Excel行失败，行号: "+row.getRowNum()+", 错误: "+ e.getMessage());
+                        log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                    }
                 }
+            }catch (Exception e) {
+                System.out.println("读取Excel文件时发生错误，文件名: " + treasureFile.getFileName());
+                log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+                throw e;
             }
 
-        } catch (Exception e) {
-            System.out.println("读取Excel文件时发生错误，文件名: " + treasureFile.getFileName());
-            log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
-            throw e;
+            log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
         }
+        else if(EXCEL_2007U.equals(fileType)){
+            try (ReadableWorkbook workbook =new ReadableWorkbook(in)) {
+                if (workbook == null) {
+                    log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
+                    return infoList;
+                }
 
-        log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
+                Sheet sheet = workbook.getSheet(treasureFile.getSheetNum()).orElse(null);
+                if (sheet == null) {
+                    log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                    return infoList;
+                }
+                boolean headerSkipped = false;
+                List<Row> rows=sheet.read();
+                for (Row row : rows) {
+                    // 跳过空行或内容太少的行
+                    if (countNonEmptyCells(row) < 7) {
+                        continue;
+                    }
 
+                    // 跳过表头
+                    if (!headerSkipped) {
+                        headerSkipped = true;
+                        continue;
+                    }
+                    // 处理当前行
+                    try {
+                        TreasureTransactionEntity extracted = extracted(reflectMap, infoList, row, excelHeadMap);
+                        infoList.add(extracted);
+                    } catch (Exception e) {
+                        System.out.println("解析Excel行失败，行号:"+row.getRowNum()+"错误"+e.getMessage());
+                        System.out.println("解析Excel行失败，行号: "+row.getRowNum()+", 错误: "+ e.getMessage());
+                        log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                    }
+                }
+
+            } catch (Exception e) {
+                System.out.println("读取Excel文件时发生错误，文件名: " + treasureFile.getFileName());
+                log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+                throw e;
+            }
+
+            log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
+        }else{
+            log.warn("不支持的文件类型: {}", fileType);
+        }
         return infoList;
     }
 //    public static List<TreasureTransactionEntity> getTransactionInfoListByReadExcelMultiple(InputStream in, TreasureFileEntity treasureFile, Map<String, List<Integer>> reflectMap,Map<String, Integer> excelHeadMap) throws Exception{
@@ -727,31 +924,62 @@ public class TransactionExcelUtils {
         }
 
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
-
-        try (InputStream is = in;
-             Workbook workbook = getWorkbook(is, fileName)) {
-
-            if (workbook == null) {
-                log.warn("Excel workbook is null for file: {}", fileName);
-                return Collections.emptyList();
-            }
-
-            int sheetCount = workbook.getNumberOfSheets();
-
-            for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
-                Sheet sheet = workbook.getSheetAt(sheetIndex);
-                if (sheet == null) {
-                    continue;
+        IOUtils.setByteArrayMaxOverride(500000000);
+        String fileType = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+        if(EXCEL_2003L.equals(fileType)){
+            try (InputStream is = in;
+                 Workbook workbook = new HSSFWorkbook(is)) {
+                if (workbook == null) {
+                    log.warn("Excel workbook is null for file: {}", fileName);
+                    return Collections.emptyList();
                 }
 
-                List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
-                infoList.addAll(sheetData);
-            }
+                int sheetCount = workbook.getNumberOfSheets();
 
-        } catch (IOException | IllegalArgumentException e) {
-            log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
-            throw new RuntimeException("Failed to read Excel file.", e);
+                for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
+                    org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(sheetIndex);
+                    if (sheet == null) {
+                        continue;
+                    }
+
+                    List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
+                    infoList.addAll(sheetData);
+                }
+
+            }catch (IOException | IllegalArgumentException e) {
+                log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
+                throw new RuntimeException("Failed to read Excel file.", e);
+            }
         }
+        else if(EXCEL_2007U.equals(fileType)){
+            try (InputStream is = in;
+                 ReadableWorkbook workbook = new ReadableWorkbook(is)) {
+
+                if (workbook == null) {
+                    log.warn("Excel workbook is null for file: {}", fileName);
+                    return Collections.emptyList();
+                }
+
+                int sheetCount = Math.toIntExact(workbook.getSheets().count());
+
+
+                for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
+                    Sheet sheet = workbook.getSheet(sheetIndex).orElse( null);
+                    if (sheet == null) {
+                        continue;
+                    }
+
+                    List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
+                    infoList.addAll(sheetData);
+                }
+
+            } catch (IOException | IllegalArgumentException e) {
+                log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
+                throw new RuntimeException("Failed to read Excel file.", e);
+            }
+        }
+
+
 
         log.info("==> getTransactionInfoListByReadExcelMultiple finish transfer, infoList.size = {}", infoList.size());
         return infoList;
@@ -761,32 +989,33 @@ public class TransactionExcelUtils {
                                                                 Integer startRow, Integer endRow) {
 
         List<TreasureTransactionEntity> result = new ArrayList<>();
-
-        if (sheet instanceof HSSFSheet) {
-            processHSSF(sheet, result, reflectMap, startRow, endRow);
-        } else if (sheet instanceof StreamingSheet) {
-            processXSSF(sheet, result, reflectMap, startRow, endRow);
-        } else {
-            log.warn("Unsupported sheet type: {}", sheet.getClass().getSimpleName());
-        }
-
+        processXSSF(sheet, result, reflectMap, startRow, endRow);
         return result;
     }
 
-    private static void processHSSF(Sheet sheet, List<TreasureTransactionEntity> result,
+    private static List<TreasureTransactionEntity> processSheet(org.apache.poi.ss.usermodel.Sheet sheet, Map<String, List<Integer>> reflectMap,
+                                                                Integer startRow, Integer endRow){
+        List<TreasureTransactionEntity> result = new ArrayList<>();
+        processHSSF(sheet, result, reflectMap, startRow, endRow);
+        return result;
+    }
+
+    private static void processHSSF(org.apache.poi.ss.usermodel.Sheet sheet, List<TreasureTransactionEntity> result,
                                     Map<String, List<Integer>> reflectMap, Integer startRow, Integer endRow) {
 
+        // 修复点：兼容ReadableWorkbook的Sheet接口，不再调用getPhysicalNumberOfRows()
         int physicalNumberOfRows = sheet.getPhysicalNumberOfRows();
         int realEndRow = endRow != null ? Math.min(physicalNumberOfRows, endRow) : physicalNumberOfRows;
 
         for (int i = startRow + 1; i < realEndRow; i++) {
-            Row row = sheet.getRow(i);
+            org.apache.poi.ss.usermodel.Row row = sheet.getRow(i);
             if (row != null) {
                 TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
                 result.add(entity);
             }
         }
     }
+
 
     private static void processXSSF(Sheet sheet,
                                     List<TreasureTransactionEntity> result,
@@ -795,7 +1024,14 @@ public class TransactionExcelUtils {
                                     Integer endRow) {
 
         int i = -1;
-        for (Row row : sheet) {
+        List<Row> rows;
+        try {
+            rows = sheet.read();
+        } catch (IOException e) {
+            log.error("读取Sheet数据失败: {}", e.getMessage(), e);
+            throw new RuntimeException("读取Sheet数据失败", e);
+        }
+        for (Row row : rows) {
             i++;
             if (i < startRow + 1) {
                 continue; // 跳过起始行之前的行（如表头）
@@ -829,7 +1065,95 @@ public class TransactionExcelUtils {
         TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
 
         // 定义变量来存储是否需要跳过该行
-       // boolean skipRow = true;
+        // boolean skipRow = true;
+
+        // 使用通用方法提取字段
+        String feedbackUnit = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.FEEDBACK_UNIT);
+        String name = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.NAME);
+        String idCard = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.ID_CARD);
+        String queryCardNumber = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.QUERY_CARD_NUMBER);
+        String currentCount = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.CURRENT_COUNT);
+        String currentCard = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.CURRENT_CARD);
+        String currencyType = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.CURRENCY_TYPE);
+        String serialNumber = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.SERIAL_NUMBER);
+        String tradingCounterpartyName = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_NAME);
+        String tradingCounterpartyCount = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_COUNT);
+        String tradingCounterpartyCard = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_CARD);
+        String tradingCounterpartyIdCard = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_ID_CARD);
+        String tradingCounterpartyBank = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BANK);
+        String transactionProxyName = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME);
+        String transactionAddress = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.TRANSACTION_ADDRESS);
+        String companyName = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.COMPANY_NAME);
+        String remarks = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.REMARKS);
+
+        // 处理 borrowFlag 特殊逻辑
+        String borrowFlag = "";
+        if (reflectMap.containsKey(TreasureTransformRuleConstants.BORROW_FLAG)) {
+            try {
+                List<Integer> colList = reflectMap.get(TreasureTransformRuleConstants.BORROW_FLAG);
+                if (!colList.isEmpty()) {
+                    if (ObjectUtil.equals(colList.size(), 2)) {
+                        BigDecimal incomeTmpValue = BigDecimal.ZERO;
+                        String incomeTmpStr = getCellValueStrSafe(rowOne.getCell(colList.get(0)));
+                        if (StrUtil.isNotBlank(incomeTmpStr)) {
+                            incomeTmpValue = getExcelCellNumberValue(incomeTmpStr);
+                        }
+                        if (incomeTmpValue.signum() == 1) {
+                            borrowFlag = BORROW_FLAG_DEFAULT_REVENUE_STR;
+                        } else {
+                            borrowFlag = BORROW_FLAG_DEFAULT_EXPENSE_STR;
+                        }
+                    } else {
+                        List<String> strList = new ArrayList<>();
+                        for (Integer col : colList) {
+                            strList.add(getCellValueStrSafe(rowOne.getCell(col)));
+                        }
+                        borrowFlag = transferBorrowFlag(strList.stream()
+                                .map(String::valueOf).filter(StrUtil::isNotBlank)
+                                .collect(Collectors.joining(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR)));
+                    }
+                }
+            } catch (Exception e) {
+                borrowFlag = "";
+            }
+        }
+
+        // 使用通用方法提取 BigDecimal 类型字段
+        BigDecimal amount = extractBigDecimal(reflectMap, rowOne, TreasureTransformRuleConstants.AMOUNT, excelHeadMap);
+        BigDecimal balance = extractBigDecimal(reflectMap, rowOne, TreasureTransformRuleConstants.BALANCE, excelHeadMap);
+        BigDecimal tradingCounterpartyBalance = extractBigDecimal(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_COUNTERPARTY_BALANCE, excelHeadMap);
+
+        // 使用通用方法提取 LocalDateTime 类型字段
+        LocalDateTime tradingTime = extractLocalDateTime(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_TIME);
+
+        // 获取目标单元格的值并存进对象中
+        infoEntity.setFeedbackUnit(feedbackUnit).setName(name)
+                .setIdCard(idCard).setQueryCardNumber(queryCardNumber)
+                .setCurrentCount(currentCount).setCurrentCard(currentCard)
+                .setBorrowFlag(borrowFlag).setCurrencyType(currencyType)
+                .setAmount(amount).setBalance(balance)
+                .setTradingTime(tradingTime).setSerialNumber(serialNumber)
+                .setTradingCounterpartyName(tradingCounterpartyName).setTradingCounterpartyCount(tradingCounterpartyCount)
+                .setTradingCounterpartyCard(tradingCounterpartyCard).setTradingCounterpartyIdCard(tradingCounterpartyIdCard)
+                .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
+                .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
+                .setCompanyName(companyName).setRemarks(remarks);
+//        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
+//                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
+//                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
+//                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
+//                ObjectUtil.isEmpty(infoEntity.getRemarks())){
+//            return null;
+//        }
+        return infoEntity;
+    }
+
+
+    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, org.apache.poi.ss.usermodel.Row rowOne, Map<String, Integer> excelHeadMap){
+        TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
+
+        // 定义变量来存储是否需要跳过该行
+        // boolean skipRow = true;
 
         // 使用通用方法提取字段
         String feedbackUnit = extractField(reflectMap, rowOne, TreasureTransformRuleConstants.FEEDBACK_UNIT);
@@ -1052,7 +1376,36 @@ public class TransactionExcelUtils {
         return nonEmptyCount;
     }
 
+    private static int countNonEmptyCells(org.apache.poi.ss.usermodel.Row row){
+        int nonEmptyCount = 0;
+        for (org.apache.poi.ss.usermodel.Cell cell : row) {
+            if (cell == null) continue;
+            if (isCellNonEmpty(cell)) {
+                nonEmptyCount++;
+            }
+        }
+        return nonEmptyCount;
+    }
+
     private static boolean isCellNonEmpty(Cell cell) {
+        if (cell == null) return false;
+        switch (cell.getType()) {
+            case STRING:
+                return !cell.asString().trim().isEmpty();
+            case NUMBER:
+                return true; // 数值型单元格视为非空
+            case BOOLEAN:
+                return true; // 布尔型单元格视为非空
+            case FORMULA:
+                return !cell.getFormula().trim().isEmpty();
+            case EMPTY:
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isCellNonEmpty(org.apache.poi.ss.usermodel.Cell cell) {
         if (cell == null) return false;
         switch (cell.getCellType()) {
             case STRING:
@@ -1069,12 +1422,30 @@ public class TransactionExcelUtils {
                 return false;
         }
     }
+
+
+
     public static boolean isRowEmpty(Row row) {
         if (row == null) {
             return true;
         }
-        for (int c = 0; c < row.getLastCellNum(); c++) {
+        int lastCellNum = row.stream().mapToInt(cell -> cell.getColumnIndex() + 1).max().orElse(0);
+        for (int c = 0; c <lastCellNum; c++) {
             Cell cell = row.getCell(c);
+            if (cell != null && !"".equals(cell.asString())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean isRowEmpty(org.apache.poi.ss.usermodel.Row  row){
+        if (row == null) {
+            return true;
+        }
+
+        for (int c = 0; c <row.getLastCellNum(); c++) {
+            org.apache.poi.ss.usermodel.Cell cell=row.getCell(c);
             if (cell != null && !"".equals(cell.getStringCellValue())) {
                 return false;
             }
@@ -1087,8 +1458,24 @@ public class TransactionExcelUtils {
             return 0;
         }
         int count=0;
-        for (int c = 0; c < row.getLastCellNum(); c++) {
+        int lastCellNum = row.stream().mapToInt(cell -> cell.getColumnIndex() + 1).max().orElse(0);
+        for (int c = 0; c <lastCellNum; c++) {
             Cell cell = row.getCell(c);
+            if (cell != null && !"".equals(cell.asString())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int countRow(org.apache.poi.ss.usermodel.Row  row) {
+        if (row == null) {
+            return 0;
+        }
+        int count=0;
+
+        for (int c = 0; c <row.getLastCellNum(); c++) {
+            org.apache.poi.ss.usermodel.Cell cell=row.getCell(c);
             if (cell != null && !"".equals(cell.getStringCellValue())) {
                 count++;
             }
@@ -1117,7 +1504,61 @@ public class TransactionExcelUtils {
         }
     }
 
+    private static String extractField(Map<String, List<Integer>> reflectMap, org.apache.poi.ss.usermodel.Row rowOne, String fieldKey){
+        if (!reflectMap.containsKey(fieldKey)) {
+            return "";
+        }
+        try {
+            List<Integer> colList = reflectMap.get(fieldKey);
+            if (colList.isEmpty()) {
+                return "";
+            }
+            List<String> strList = new ArrayList<>();
+            for (Integer col : colList) {
+                strList.add(getCellValueStrSafe(rowOne.getCell(col)));
+            }
+            return strList.stream()
+                    .map(String::valueOf).filter(StrUtil::isNotBlank)
+                    .collect(Collectors.joining(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static BigDecimal extractBigDecimal(Map<String, List<Integer>> reflectMap, Row rowOne, String fieldKey, Map<String, Integer> excelHeadMap) {
+        if (!reflectMap.containsKey(fieldKey)) {
+            return null;
+        }
+        List<Integer> colList = reflectMap.get(fieldKey);
+        if (colList.isEmpty()) {
+            return null;
+        }
+        BigDecimal result = BigDecimal.ZERO;
+        for (Integer col : colList) {
+            String tmpStr = getCellValueStrSafe(rowOne.getCell(col));
+            if (ObjectUtil.isNotNull(tmpStr) && tmpStr.contains("额")) {
+                return null; // 设置 skipRow
+            }
+            String tmpStr1 = tmpStr.replace(",", "");
+            if (StrUtil.isNotBlank(tmpStr1)) {
+                BigDecimal excelCellNumberValue = getExcelCellNumberValue(tmpStr1);
+                if (ObjectUtil.isNotNull(excelHeadMap)) {
+                    for (Map.Entry<String, Integer> entry : excelHeadMap.entrySet()) {
+                        if (ObjectUtil.equals(entry.getValue(), col)) {
+                            String key = entry.getKey();
+                            if (StrUtil.isNotBlank(key) && key.contains("分")) {
+                                excelCellNumberValue = excelCellNumberValue.divide(new BigDecimal(100));
+                            }
+                        }
+                    }
+                }
+                result = result.add(excelCellNumberValue);
+            }
+        }
+        return result;
+    }
+
+    private static BigDecimal extractBigDecimal(Map<String, List<Integer>> reflectMap, org.apache.poi.ss.usermodel.Row rowOne, String fieldKey, Map<String, Integer> excelHeadMap) {
         if (!reflectMap.containsKey(fieldKey)) {
             return null;
         }
@@ -1176,6 +1617,33 @@ public class TransactionExcelUtils {
         return getExcelCellLocalDateTimeValue(tradingTimeStr);
     }
 
+
+    private static LocalDateTime extractLocalDateTime(Map<String, List<Integer>> reflectMap, org.apache.poi.ss.usermodel.Row rowOne, String fieldKey) {
+        if (!reflectMap.containsKey(fieldKey)) {
+            return null;
+        }
+        List<Integer> colList = reflectMap.get(fieldKey);
+        if (colList.isEmpty()) {
+            return null;
+        }
+        String tradingTimeStr = "";
+        if (colList.size() == 1) {
+            tradingTimeStr = getCellValueStrSafe(rowOne.getCell(colList.get(0)));
+        } else if (colList.size() == 2) {
+            String tmpDateStr = getCellValueStrSafe(rowOne.getCell(colList.get(0)));
+            String tmpTimeStr = replaceCharLimited(getCellValueStrSafe(rowOne.getCell(colList.get(1))), '.', ':', 3);
+            if (StrUtil.isNumeric(tmpDateStr) && StrUtil.isNumeric(tmpTimeStr)) {
+                if (tmpTimeStr.length() != 6) {
+                    tmpTimeStr = StrUtil.padAfter(tmpTimeStr, 6, '0');
+                }
+                tradingTimeStr = tmpDateStr + tmpTimeStr;
+            } else {
+                tradingTimeStr = tmpDateStr + " " + tmpTimeStr;
+            }
+        }
+        return getExcelCellLocalDateTimeValue(tradingTimeStr);
+    }
+
     private static String getCellValueStrSafe(Cell cell) {
         try {
             return getCellValueStr(cell);
@@ -1184,48 +1652,101 @@ public class TransactionExcelUtils {
         }
     }
 
+    private static String getCellValueStrSafe(org.apache.poi.ss.usermodel.Cell cell){
+        try {
+            return getCellValueStr(cell);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+
 
     public static <T> List<T> getTreasureRelationListByReadExcel(
             InputStream in, TreasureFileEntity treasureFile,
             Map<String, List<Integer>> reflectMap, Map<String, Integer> excelHeadMap,Class<T> clazz) throws Exception {
         log.info("==> getTransactionInfoListByReadExcel");
         List<T> infoList = new ArrayList<>();
-        try {
-            Workbook workbook = TransactionExcelUtils.getWorkbook(in, treasureFile.getFileName());
-            if(workbook==null){
-                log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", treasureFile.getFileName());
-                return infoList;
-            }
-            Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
-            if (sheet == null) {
-                log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
-                return infoList;
-            }
-
-            boolean headerSkipped = false;
-            for (Row row : sheet) {
-                // 跳过空行或内容太少的行
-                if (countNonEmptyCells(row) < 4) {
-                    continue;
+        IOUtils.setByteArrayMaxOverride(500000000);
+        String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+        if(EXCEL_2003L.equals(fileType)){
+            try(Workbook workbook=new HSSFWorkbook(in)){
+                if(workbook==null){
+                    log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", treasureFile.getFileName());
+                    return infoList;
+                }
+                org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+                if (sheet == null) {
+                    log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                    return infoList;
                 }
 
-                // 跳过表头
-                if (!headerSkipped) {
-                    headerSkipped = true;
-                    continue;
-                }
+                boolean headerSkipped = false;
+                for (org.apache.poi.ss.usermodel.Row row : sheet) {
+                    // 跳过空行或内容太少的行
+                    if (countNonEmptyCells(row) < 4) {
+                        continue;
+                    }
 
-                // 处理当前行
-                try {
-                    extracted2(reflectMap, infoList, row, excelHeadMap,clazz);
-                } catch (Exception e) {
-                    log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                    // 跳过表头
+                    if (!headerSkipped) {
+                        headerSkipped = true;
+                        continue;
+                    }
+
+                    // 处理当前行
+                    try {
+                        extracted2(reflectMap, infoList, row, excelHeadMap,clazz);
+                    } catch (Exception e) {
+                        log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                    }
                 }
+            }catch (Exception e) {
+                log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+                throw e;
             }
-        } catch (Exception e) {
-            log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
-            throw e;
         }
+        else if(EXCEL_2007U.equals(fileType)){
+            try(ReadableWorkbook workbook=new ReadableWorkbook(in)){
+                if(workbook==null){
+                    log.warn("getTransactionInfoListByReadExcel {}的Excel工作薄为空！", treasureFile.getFileName());
+                    return infoList;
+                }
+
+               Sheet sheet = workbook.getSheet(treasureFile.getSheetNum()).orElse(null);
+
+                if (sheet == null) {
+                    log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
+                    return infoList;
+                }
+
+                boolean headerSkipped = false;
+                List<Row> rows=sheet.read();
+                for (Row row : rows) {
+                    // 跳过空行或内容太少的行
+                    if (countNonEmptyCells(row) < 4) {
+                        continue;
+                    }
+
+                    // 跳过表头
+                    if (!headerSkipped) {
+                        headerSkipped = true;
+                        continue;
+                    }
+
+                    // 处理当前行
+                    try {
+                        extracted2(reflectMap, infoList, row, excelHeadMap,clazz);
+                    } catch (Exception e) {
+                        log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
+                    }
+                }
+            }catch (Exception e) {
+                log.error("读取Excel文件时发生错误，文件名: {}", treasureFile.getFileName(), e);
+                throw e;
+            }
+        }
+
         log.info("==> getTransactionInfoListByReadExcelMultiple 完成，共解析 {} 条数据", infoList.size());
         return infoList;
     }
@@ -1250,6 +1771,27 @@ public class TransactionExcelUtils {
         infoList.add(infoEntity);
     }
 
+    private static <T> void extracted2(Map<String, List<Integer>> reflectMap, List<T> infoList, org.apache.poi.ss.usermodel.Row row, Map<String, Integer> excelHeadMap, Class<T> clazz) throws Exception {
+        T infoEntity=clazz.getConstructor().newInstance();
+        Field[]fields=clazz.getDeclaredFields();
+        for(Field field:fields){
+            if(field.getType().equals(String.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractField(reflectMap,row,field.getName()));
+            }
+            if(field.getType().equals(Long.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractLong(reflectMap,row,field.getName()));
+            }
+            if(field.getType().equals(LocalDateTime.class)){
+                field.setAccessible(true);
+                field.set(infoEntity,extractLocalDateTime(reflectMap,row,field.getName()));
+            }
+        }
+        infoList.add(infoEntity);
+    }
+
+
     private static Long extractLong(Map<String, List<Integer>> reflectMap, Row row, String name) {
         if (!reflectMap.containsKey(name)) {
             return null;
@@ -1262,6 +1804,29 @@ public class TransactionExcelUtils {
             Long strList=null;
             for (Integer col : colList) {
                 Cell cell = row.getCell(col);
+                String cellValue = getCellValueStr(cell); // 假设已有此工具方法
+                if (StrUtil.isNotBlank(cellValue)) {
+                    strList = Long.parseLong(cellValue.trim());
+                }
+            }
+            return strList;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Long extractLong(Map<String, List<Integer>> reflectMap, org.apache.poi.ss.usermodel.Row row, String name) {
+        if (!reflectMap.containsKey(name)) {
+            return null;
+        }
+        try {
+            List<Integer> colList = reflectMap.get(name);
+            if (colList.isEmpty()) {
+                return null;
+            }
+            Long strList=null;
+            for (Integer col : colList) {
+                org.apache.poi.ss.usermodel.Cell cell = row.getCell(col);
                 String cellValue = getCellValueStr(cell); // 假设已有此工具方法
                 if (StrUtil.isNotBlank(cellValue)) {
                     strList = Long.parseLong(cellValue.trim());
