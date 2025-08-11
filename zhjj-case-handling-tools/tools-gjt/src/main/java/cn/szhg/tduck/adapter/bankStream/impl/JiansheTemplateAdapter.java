@@ -22,12 +22,16 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2003L;
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2007U;
 
 /**
  * 建设银行模板
@@ -43,87 +47,229 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
      @Resource
      private CaffeineUtils caffeineUtils;
 
+
+     private ExcelHeadDto sniffing2003L(InputStream inputStream,TreasureFileEntity treasureFile){
+         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+         try(Workbook workbook = new HSSFWorkbook(inputStream)) {
+             Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+
+             // 获取匹配的规则列表
+             List<TreasureRuleTransformEntity> fileTransformList = treasureRuleTransformService.list().stream()
+                     .filter(item -> item.getName().contains("地方-建设"))
+                     .toList();
+
+             for (TreasureRuleTransformEntity transformEntity : fileTransformList) {
+                 Map<String, String> ruleDict = transformEntity.getRuleDict();
+
+                 Map<String, Integer> excelHeadMap = new HashMap<>();
+                 List<String> needHeader = ruleDict.values().stream()
+                         .filter(item -> !item.isEmpty())
+                         .collect(Collectors.toList());
+                 List<Map<String, String>> constantsList = new ArrayList<>();
+                 int startCell = -1;
+                 int number = 0;
+                 List<Integer> startCellList = new ArrayList<>();
+
+                 if (!(workbook instanceof HSSFWorkbook || workbook instanceof XSSFWorkbook)) {
+                     continue; // 不支持的文件类型
+                 }
+
+                 Iterator<Row> iterator = sheet.iterator();
+                 while (iterator.hasNext()) {
+                     Row row = iterator.next();
+                     if (TransactionExcelUtils.isRowEmpty(row) || TransactionExcelUtils.countRow(row) != 1) {
+                         continue; // 跳过空行或非单单元格行
+                     }
+
+                     Map<String, String> constants = processRowForConstants(row, needHeader);
+                     if (constants.isEmpty()) {
+                         continue; // 没有匹配的头部
+                     }
+
+                     number += constants.size();
+
+                     boolean flag = false;
+                     while (iterator.hasNext()) {
+                         row = iterator.next();
+                         if (TransactionExcelUtils.countRow(row) <= 1) {
+                             continue; // 跳过空行或非单单元格行
+                         }
+
+                         List<String> rowList = getRowValues(row);
+                         if (!flag) {
+                             List<String> difference = rowList.stream()
+                                     .filter(needHeader::contains)
+                                     .toList();
+                             number += difference.size();
+                             flag = true;
+                         }
+
+                         if (number + 4 == needHeader.size()) {
+                             startCell = row.getRowNum();
+                             excelHeadMap = TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
+
+                             updateExcelHeadMapWithConstants(excelHeadMap, constants);
+
+                             caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
+                             excelHeadDto.setExcelHeadMap(excelHeadMap);
+                             constantsList.add(constants);
+                             startCellList.add(startCell);
+                             excelHeadDto.setConstantHeadList(constantsList);
+                             excelHeadDto.setStartCellList(startCellList);
+                             excelHeadDto.setIsMatch(true);
+                             excelHeadDto.setRuleName(transformEntity.getName());
+                             return excelHeadDto;
+                         } else {
+                             return null; // 匹配失败
+                         }
+                     }
+                 }
+             }
+         }catch (Exception e){
+             e.printStackTrace();
+         }
+         return null;
+     }
+
+     private ExcelHeadDto sniffing2007L(InputStream inputStream,TreasureFileEntity treasureFile){
+         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+         try(ReadableWorkbook workbook=new ReadableWorkbook(inputStream)){
+             org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(treasureFile.getSheetNum()).orElse(null);
+
+             // 获取匹配的规则列表
+             List<TreasureRuleTransformEntity> fileTransformList = treasureRuleTransformService.list().stream()
+                     .filter(item -> item.getName().contains("地方-建设"))
+                     .toList();
+
+             for (TreasureRuleTransformEntity transformEntity : fileTransformList) {
+                 Map<String, String> ruleDict = transformEntity.getRuleDict();
+
+                 Map<String, Integer> excelHeadMap = new HashMap<>();
+                 List<String> needHeader = ruleDict.values().stream()
+                         .filter(item -> !item.isEmpty())
+                         .collect(Collectors.toList());
+                 List<Map<String, String>> constantsList = new ArrayList<>();
+                 int startCell = -1;
+                 int number = 0;
+                 List<Integer> startCellList = new ArrayList<>();
+
+                 if(!(workbook instanceof ReadableWorkbook)){
+                     continue;
+                 }
+
+
+
+                 Iterator<org.dhatim.fastexcel.reader.Row> iterator = sheet.read().iterator();
+                 while (iterator.hasNext()) {
+                     org.dhatim.fastexcel.reader.Row row = iterator.next();
+                     if (TransactionExcelUtils.isRowEmpty(row) || TransactionExcelUtils.countRow(row) != 1) {
+                         continue; // 跳过空行或非单单元格行
+                     }
+
+                     Map<String, String> constants = processRowForConstants(row, needHeader);
+                     if (constants.isEmpty()) {
+                         continue; // 没有匹配的头部
+                     }
+
+                     number += constants.size();
+
+                     boolean flag = false;
+                     while (iterator.hasNext()) {
+                         row = iterator.next();
+                         if (TransactionExcelUtils.countRow(row) <= 1) {
+                             continue; // 跳过空行或非单单元格行
+                         }
+
+                         List<String> rowList = getRowValues(row);
+                         if (!flag) {
+                             List<String> difference = rowList.stream()
+                                     .filter(needHeader::contains)
+                                     .toList();
+                             number += difference.size();
+                             flag = true;
+                         }
+
+                         if (number + 4 == needHeader.size()) {
+                             startCell = row.getRowNum();
+                             excelHeadMap = TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
+
+                             updateExcelHeadMapWithConstants(excelHeadMap, constants);
+
+                             caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
+                             excelHeadDto.setExcelHeadMap(excelHeadMap);
+                             constantsList.add(constants);
+                             startCellList.add(startCell);
+                             excelHeadDto.setConstantHeadList(constantsList);
+                             excelHeadDto.setStartCellList(startCellList);
+                             excelHeadDto.setIsMatch(true);
+                             excelHeadDto.setRuleName(transformEntity.getName());
+                             return excelHeadDto;
+                         } else {
+                             return null; // 匹配失败
+                         }
+                     }
+                 }
+             }
+         }catch (Exception e){
+             e.printStackTrace();
+         }
+         return null;
+     }
+
     public ExcelHeadDto sniffing(TreasureFileEntity treasureFile) throws IOException {
         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
 
         // 1. 读取到 excel表格
         InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-        Workbook workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
-        Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
+        String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+        if(EXCEL_2003L.equals(fileType)){
+            excelHeadDto=sniffing2003L(inputStream,treasureFile);
+        }else if(EXCEL_2007U.equals(fileType)){
+            excelHeadDto=sniffing2007L(inputStream,treasureFile);
+        }
+        inputStream.close();
+        return excelHeadDto;
+    }
 
-        // 获取匹配的规则列表
-        List<TreasureRuleTransformEntity> fileTransformList = treasureRuleTransformService.list().stream()
-                .filter(item -> item.getName().contains("地方-建设"))
+    private Map<String, String> processRowForConstants(org.dhatim.fastexcel.reader.Row row, List<String> needHeader) {
+        // 1. 初始化常量Map和获取单元格值
+        // 从第一列获取字符串值，用于后续解析
+        Map<String, String> constants = new HashMap<>();
+        String str = row.getCell(0).asString();
+        if (!str.contains(":") || (str.contains(":") && str.split(":").length < 4)) {
+            return constants; // 跳过不符合条件的字符串
+        }
+
+        // 2. 拆分字符串并转换为列表
+        // 将字符串按中文逗号和冒号分隔，转换为字符串列表
+        List<String> constantsLists = new ArrayList<>();
+        String[] split1 = str.split("，");
+        for (String s : split1) {
+            String[] split2 = s.split(":");
+            constantsLists.addAll(Arrays.asList(split2));
+        }
+
+        // 3. 过滤出需要的头部信息
+        // 从列表中筛选出在needHeader中存在的项
+        List<String> difference = constantsLists.stream()
+                .filter(needHeader::contains)
                 .toList();
+        if (difference.isEmpty()) {
+            return constants; // 没有匹配的头部
+        }
 
-        for (TreasureRuleTransformEntity transformEntity : fileTransformList) {
-            Map<String, String> ruleDict = transformEntity.getRuleDict();
-
-            Map<String, Integer> excelHeadMap = new HashMap<>();
-            List<String> needHeader = ruleDict.values().stream()
-                    .filter(item -> !item.isEmpty())
-                    .collect(Collectors.toList());
-            List<Map<String, String>> constantsList = new ArrayList<>();
-            int startCell = -1;
-            int number = 0;
-            List<Integer> startCellList = new ArrayList<>();
-
-            if (!(workbook instanceof HSSFWorkbook || workbook instanceof XSSFWorkbook)) {
-                continue; // 不支持的文件类型
-            }
-
-            Iterator<Row> iterator = sheet.iterator();
-            while (iterator.hasNext()) {
-                Row row = iterator.next();
-                if (TransactionExcelUtils.isRowEmpty(row) || TransactionExcelUtils.countRow(row) != 1) {
-                    continue; // 跳过空行或非单单元格行
-                }
-
-                Map<String, String> constants = processRowForConstants(row, needHeader);
-                if (constants.isEmpty()) {
-                    continue; // 没有匹配的头部
-                }
-
-                number += constants.size();
-
-                boolean flag = false;
-                while (iterator.hasNext()) {
-                    row = iterator.next();
-                    if (TransactionExcelUtils.countRow(row) <= 1) {
-                        continue; // 跳过空行或非单单元格行
-                    }
-
-                    List<String> rowList = getRowValues(row);
-                    if (!flag) {
-                        List<String> difference = rowList.stream()
-                                .filter(needHeader::contains)
-                                .toList();
-                        number += difference.size();
-                        flag = true;
-                    }
-
-                    if (number + 4 == needHeader.size()) {
-                        startCell = row.getRowNum();
-                        excelHeadMap = TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
-
-                        updateExcelHeadMapWithConstants(excelHeadMap, constants);
-
-                        caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
-                        excelHeadDto.setExcelHeadMap(excelHeadMap);
-                        constantsList.add(constants);
-                        startCellList.add(startCell);
-                        excelHeadDto.setConstantHeadList(constantsList);
-                        excelHeadDto.setStartCellList(startCellList);
-                        excelHeadDto.setIsMatch(true);
-                        excelHeadDto.setRuleName(transformEntity.getName());
-                        return excelHeadDto;
-                    } else {
-                        return null; // 匹配失败
-                    }
+        // 4. 构建最终的常量Map
+        // 根据匹配的头部和后续值构建键值对
+        for (String constant : difference) {
+            for (int j = 0; j < constantsLists.size() - 1; j++) {
+                if (constant.equals(constantsLists.get(j))) {
+                    constants.put(constant, constantsLists.get(j + 1));
+                    break;
                 }
             }
         }
-        return null; // 没有找到匹配的规则
+
+        return constants;
     }
 
     /**
@@ -187,6 +333,17 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
             Cell cell = row.getCell(cellNum);
             if (cell != null) {
                 rowList.add(cell.getStringCellValue());
+            }
+        }
+        return rowList;
+    }
+
+    private List<String> getRowValues(org.dhatim.fastexcel.reader.Row row) {
+        List<String> rowList = new ArrayList<>();
+        for (int cellNum = 0; cellNum < row.getCellCount(); cellNum++) {
+            org.dhatim.fastexcel.reader.Cell cell = row.getCell(cellNum);
+            if (cell != null) {
+                rowList.add(cell.asString());
             }
         }
         return rowList;
