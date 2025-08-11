@@ -46,11 +46,11 @@ public class TransactionExcelUtils {
     /**
      * 2003- 版本的excel
      */
-    private final static String EXCEL_2003L = ".xls";
+    public final static String EXCEL_2003L = ".xls";
     /**
      * 2007- 版本的excel
      */
-    private final static String EXCEL_2007U = ".xlsx";
+   public final static String EXCEL_2007U = ".xlsx";
 //    /**
 //     * 数字 0*
 //     */
@@ -1199,6 +1199,20 @@ public class TransactionExcelUtils {
         return true;
     }
 
+    public static boolean isRowEmpty(org.dhatim.fastexcel.reader.Row row) {
+        if (row == null) {
+            return true;
+        }
+        int lastCellNum = row.getCellCount();
+        for (int c = 0; c <lastCellNum ; c++) {
+            org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
+            if (cell != null && !"".equals(cell.asString())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static int countRow(Row row) {
         if (row == null) {
             return 0;
@@ -1207,6 +1221,21 @@ public class TransactionExcelUtils {
         for (int c = 0; c < row.getLastCellNum(); c++) {
             Cell cell = row.getCell(c);
             if (cell != null && !"".equals(cell.getStringCellValue())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int countRow(org.dhatim.fastexcel.reader.Row row) {
+        if (row == null) {
+            return 0;
+        }
+        int count=0;
+        int lastCount=row.getCellCount();
+        for (int c = 0; c < lastCount; c++) {
+            org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
+            if (cell != null && !"".equals(cell.asString())) {
                 count++;
             }
         }
