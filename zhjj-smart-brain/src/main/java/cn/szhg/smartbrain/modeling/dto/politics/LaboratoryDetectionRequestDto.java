@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.politics;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 出口管制实验室检测详情入参
+ */
 @Data
 public class LaboratoryDetectionRequestDto extends ModelHomeDto {
 

@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 动植物取样送检模型回参
+ */
 @Data
 public class SamplingInspectionVo extends ModelHomeVo {
 

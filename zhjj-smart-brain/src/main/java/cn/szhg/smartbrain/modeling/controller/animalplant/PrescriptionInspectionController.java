@@ -9,7 +9,8 @@ import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,15 +22,15 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class PrescriptionInspectionController {
 
-    @Autowired
-    private PrescriptionInspectionService prescriptionInspectionService;
+    private final PrescriptionInspectionService prescriptionInspectionService;
 
 
     /**
      * 动植检查验时效列表页
-     * @return
+     * @return 动植检查验时效分析模型出参
      */
     @PostMapping ("/queryPrescriptionInspection")
     public ResponseEntity<Page<PrescriptionInspectionVo>> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, @Validated @RequestBody PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto) {
@@ -39,7 +40,7 @@ public class PrescriptionInspectionController {
 
     /**
      * 动植检查验时效部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getPrescriptionInspectionTop")
     public ResponseEntity<DataTopVo> getPrescriptionInspectionTop() {
@@ -48,7 +49,7 @@ public class PrescriptionInspectionController {
 
     /**
      * 动植检取样送检详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryPrescriptionInspectionDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryPrescriptionInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {

@@ -4,10 +4,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
+/**
+ * 人工查验回参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchManDetailVo {
+public class SearchManDetailVo implements Serializable {
 
     /** 报关单号 */
     private String entryId;

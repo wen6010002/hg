@@ -8,13 +8,14 @@ import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+
 import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
-import cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,15 +27,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class MachineReleaseContinuouslyController {
 
-    @Autowired
-    private MachineReleaseContinuouslyService machineReleaseContinuouslyService;
+
+    private final MachineReleaseContinuouslyService machineReleaseContinuouslyService;
 
 
     /**
      * 审像退改列表页
-     * @return
+     * @return 机检连续直放模型回参
      */
     @PostMapping ("/queryMachineReleaseContinuously")
     public ResponseEntity<Page<MachineReleaseContinuouslyVo>> queryMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, @Validated @RequestBody MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto) {
@@ -44,7 +46,7 @@ public class MachineReleaseContinuouslyController {
 
     /**
      * 审像退改顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getMachineReleaseContinuouslyTop")
     public ResponseEntity<DataTopVo> getMachineReleaseContinuouslyTop() {
@@ -53,7 +55,7 @@ public class MachineReleaseContinuouslyController {
 
     /**
      * 机检连续直放详情页
-     * @return
+     * @return 机检连续直放模型详细回参
      */
     @PostMapping ("/queryMachineReleaseContinuouslyDetail")
     public ResponseEntity<List<MachineReleaseContinuouslyDetailVo>> queryMachineReleaseContinuouslyDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -63,7 +65,7 @@ public class MachineReleaseContinuouslyController {
 
     /**
      * 机检连续直放总览页-查验/审批统计
-     * @return
+     * @return 机检连续直放查验审批信息统计
      */
     @PostMapping ("/queryMacReleaseStatistics")
     public ResponseEntity<List<MachineReleaseStatisticsVo>> queryMacReleaseStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -73,7 +75,7 @@ public class MachineReleaseContinuouslyController {
 
     /**
      * 机检连续直放总览页-查验分布散点
-     * @return
+     * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryMacReleaseSplashed")
     public ResponseEntity<CheckSplashedVo> queryMacReleaseSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -83,7 +85,7 @@ public class MachineReleaseContinuouslyController {
 
     /**
      * 机检连续直放总览页-基础信息统计
-     * @return
+     * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryMacReleaseCustomInformation")
     public ResponseEntity<CheckCustomInformationVo> queryMacReleaseCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

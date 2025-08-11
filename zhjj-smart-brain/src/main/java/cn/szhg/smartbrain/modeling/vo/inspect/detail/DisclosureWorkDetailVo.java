@@ -5,8 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 主动披露稽查分析模型
+ */
 @Data
-public class DisclosureWorkDetailVo {
+public class DisclosureWorkDetailVo implements Serializable {
 
 
     /** 所属关区代码 */

@@ -1,22 +1,21 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.hutool.core.lang.UUID;
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.PrescriptionInspectionEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PrescriptionInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.PrescriptionInspectionVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,26 +24,22 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class PrescriptionInspectionServiceImpl implements PrescriptionInspectionService {
 
-    @Autowired
-    private PrescriptionInspectionMapper prescriptionInspectionMapper;
+    private final PrescriptionInspectionMapper prescriptionInspectionMapper;
+    private final AnimalPlantFacadeService animalPlantFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
-    @Autowired
-    private AnimalPlantFacadeService animalPlantFacadeService;
 
     @Override
-    public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto PrescriptionInspectionRequestDto) {
-        if (PrescriptionInspectionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,PrescriptionInspectionRequestDto,activeList);
-        } else if (PrescriptionInspectionRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,PrescriptionInspectionRequestDto,activeList);
+    public Page<PrescriptionInspectionVo> queryPrescriptionInspection(Page<PrescriptionInspectionRequestDto> page, PrescriptionInspectionRequestDto prescriptionInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(prescriptionInspectionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return prescriptionInspectionMapper.queryPrescriptionInspectionOther(page,prescriptionInspectionRequestDto,activeList,customsCodeList);
         }else {
-            return prescriptionInspectionMapper.queryPrescriptionInspection(page, PrescriptionInspectionRequestDto);
+            return prescriptionInspectionMapper.queryPrescriptionInspection(page, prescriptionInspectionRequestDto,customsCodeList);
         }
     }
 
@@ -52,10 +47,13 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
     public DataTopVo getPrescriptionInspectionTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(prescriptionInspectionMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(prescriptionInspectionMapper.selectCount(
+                    new LambdaQueryWrapper<PrescriptionInspectionEntity>()
+                            .eq(PrescriptionInspectionEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(prescriptionInspectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(prescriptionInspectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(prescriptionInspectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -66,25 +64,13 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
 
     @Override
     public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         PrescriptionInspectionEntity prescriptionInspectionEntity = prescriptionInspectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(prescriptionInspectionEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(prescriptionInspectionEntity.getActive());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(prescriptionInspectionEntity.getCustomsCode(),prescriptionInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(prescriptionInspectionEntity.getEntityName());
         allCluesEntityNew.setEntityType(prescriptionInspectionEntity.getEntityType());
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(prescriptionInspectionEntity.getCustomsCode());
         allCluesEntityNew.setAscription(prescriptionInspectionEntity.getCheckDeptName()+" "+prescriptionInspectionEntity.getCheckPerson());
-        allCluesEntityNew.setStartTime(" ");
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
-
         return allCluesEntityNew;
     }
 

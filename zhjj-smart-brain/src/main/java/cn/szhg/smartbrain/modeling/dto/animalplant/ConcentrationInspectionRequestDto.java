@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.animalplant;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 动植物连续跟科请求参数
+ */
 @Data
 public class ConcentrationInspectionRequestDto extends ModelHomeDto {
 

@@ -9,7 +9,8 @@ import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,15 +22,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class FinalClearanceController {
 
-    @Autowired
-    private FinalClearanceService finalClearanceService;
+
+    private final FinalClearanceService finalClearanceService;
 
 
     /**
      * 结关放行列表页
-     * @return
+     * @return 报告未出结关放行模型出参
      */
     @PostMapping ("/queryFinalClearance")
     public ResponseEntity<Page<FinalClearanceVo>> queryFinalClearance(Page<FinalClearanceRequestDto> page, @Validated @RequestBody FinalClearanceRequestDto FinalClearanceRequestDto) {
@@ -39,7 +41,7 @@ public class FinalClearanceController {
 
     /**
      * 结关放行顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getFinalClearanceTop")
     public ResponseEntity<DataTopVo> getFinalClearanceTop() {
@@ -48,7 +50,7 @@ public class FinalClearanceController {
 
     /**
      * 结关放行详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryFinalClearanceDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryFinalClearanceDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

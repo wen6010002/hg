@@ -10,7 +10,7 @@ spring:
     password: test
     hikari:
       minimum-idle: 20
-      maximum-pool-size: 220
+      maximum-pool-size: 250
       auto-commit: true
       idle-timeout: 60000
       pool-name: DatebookHikariCP
@@ -54,6 +54,6 @@ async:
   pool:
     core-pool-size: 20
     max-pool-size: 200
-    queue-capacity: 30
+    queue-capacity: 100
     thread-name-prefix: data-treasure-sys-async-
 

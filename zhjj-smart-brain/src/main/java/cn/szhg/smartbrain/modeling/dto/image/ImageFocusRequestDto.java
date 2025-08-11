@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.image;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 审像查验集中度列表页入参
+ */
 @Data
 public class ImageFocusRequestDto extends ModelHomeDto {
 

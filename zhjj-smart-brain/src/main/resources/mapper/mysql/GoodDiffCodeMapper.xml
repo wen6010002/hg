@@ -32,10 +32,18 @@
             resultType="cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffCodeVo" resultMap="GoodDiffCodeVoResultMap">
         <include refid="selectGoodDiffCodeVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.entryId != null and dto.entryId != ''">
                 and entry_id like concat('%', #{dto.entryId}, '%')
             </if>
@@ -59,6 +67,12 @@
         <include refid="selectGoodDiffCodeVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.entryId != null and dto.entryId != ''">
                 and entry_id like concat('%', #{dto.entryId}, '%')
             </if>
@@ -77,13 +91,10 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.same_good_diffcode_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.same_good_diffcode_clue
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(distinct entry_id) from zhjj_analysis_result.same_good_diffcode_clue
     </select>
 

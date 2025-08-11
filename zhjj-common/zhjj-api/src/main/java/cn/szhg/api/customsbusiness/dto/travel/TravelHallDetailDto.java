@@ -6,6 +6,9 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+/**
+ * 旅检大厅模型详情请求参数
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

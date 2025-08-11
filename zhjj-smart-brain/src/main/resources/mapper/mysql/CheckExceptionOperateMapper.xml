@@ -30,10 +30,18 @@
             resultType="cn.szhg.smartbrain.modeling.vo.inspect.CheckExceptionOperateVo" resultMap="CheckExceptionOperateVoResultMap">
         <include refid="selectCheckExceptionOperateVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -60,6 +68,12 @@
         <include refid="selectCheckExceptionOperateVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
@@ -81,14 +95,8 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.jc_job_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.jc_job_clue
-    </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
-        select count(distinct id) from zhjj_analysis_result.jc_job_clue
     </select>
 
 

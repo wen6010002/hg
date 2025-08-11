@@ -8,11 +8,16 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+
+/**
+ * todo
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("list")
-public class List {
+public class List implements Serializable {
 
   @TableId(value = "ENTRY_ID", type = IdType.INPUT)
   private String entryId;

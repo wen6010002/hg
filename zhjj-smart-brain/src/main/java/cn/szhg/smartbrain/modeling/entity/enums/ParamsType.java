@@ -1,5 +1,8 @@
 package cn.szhg.smartbrain.modeling.entity.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ParamsType {
 
     CHIEF("科长", "人员类型"),
@@ -7,15 +10,19 @@ public enum ParamsType {
     CHECK_PERSON("查验人员", "人员类型"),
     ROAD_TRANSPORT("公路运输", "运输方式"),
     WATER_TRANSPORT("水路运输", "运输方式"),
-
-    TAI_YI("太一", "单位类型"),
-    MENG_DE("孟德", "单位类型"),
-    CAI_YV("才裕", "单位类型"),
-
     DISCOVERY_ANOMALIES("发现异常", "查验结果"),
+    LEADING_ENTERPRISES("先行企业", "实体类型"),
+    HANDLING_ENTERPRISE("经办企业", "实体类型"),
+    INSPECT_ENTERPRISES("稽查企业", "实体类型"),
+    BID_WINNING_ENTERPRISE("中标企业", "实体类型"),
+    CUSTOMS_DECLARATION_NUMBER("报关单号", "实体类型"),
+    DELIVERY_NUMBERS("提运单号", "实体类型"),
+    INSPECTION_RECORD("查验任务单号", "实体类型"),
+    TIME_DESCRIPTION("时效描述", "实体类型"),
+    PASSENGER_GANG("旅客团伙", "实体类型"),
+    MAIL("邮件", "实体类型"),
+    EXIT("E", "出境"),
     ;
-
-
     private final String code;
     private final String info;
 
@@ -25,28 +32,4 @@ public enum ParamsType {
         this.info = info;
     }
 
-    public String getCode()
-    {
-        return code;
-    }
-
-    public String getInfo()
-    {
-        return info;
-    }
-
-
-    /**
-     * 根据代码值获取对应的枚举实例
-     * @param code 代码值
-     * @return 对应的枚举实例，如果未找到则返回null
-     */
-    public static ParamsType fromCode(Integer code) {
-        for (ParamsType status : ParamsType.values()) {
-            if (status.getCode().equals(code)) {
-                return status;
-            }
-        }
-        return null;
-    }
 }

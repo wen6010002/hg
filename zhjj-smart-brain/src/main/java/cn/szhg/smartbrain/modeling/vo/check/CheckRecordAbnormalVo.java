@@ -4,7 +4,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 查验记录异常模型回参
+ */
 @Data
 public class CheckRecordAbnormalVo extends ModelHomeVo {
 

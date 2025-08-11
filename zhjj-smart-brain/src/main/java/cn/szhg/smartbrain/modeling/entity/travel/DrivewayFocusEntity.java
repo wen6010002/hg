@@ -7,9 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 车道集中模型请求实体
+ */
 @Data
 @TableName("travel_vehicle_focus_clue")
 public class DrivewayFocusEntity extends BaseEntity {

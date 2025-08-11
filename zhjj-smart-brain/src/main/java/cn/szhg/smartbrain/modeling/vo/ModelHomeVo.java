@@ -3,12 +3,14 @@ package cn.szhg.smartbrain.modeling.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
+
 
 /**
 * 模型列表页通用vo
 * */
 @Data
-public class ModelHomeVo {
+public class ModelHomeVo implements Serializable {
 
 
     /** 线索号 */

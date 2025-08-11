@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 动植物取样送检模型实体
+ */
 @Data
 @TableName("animal_plant_sampling_clue")
 public class SamplingInspectionEntity extends BaseEntity {

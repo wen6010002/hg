@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 价格偏离风险模型实体
+ */
 @Data
 @TableName("price_deviation_risk_model_clue")
 public class PriceDeviationRiskEntity extends BaseEntity {

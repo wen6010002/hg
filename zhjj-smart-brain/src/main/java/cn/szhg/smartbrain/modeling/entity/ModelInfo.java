@@ -4,13 +4,16 @@ import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.sql.Date;
-import java.sql.Timestamp;
+import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
+/**
+ * 模型实体
+ */
 @Data
 @TableName("model_info")
-public class ModelInfo {
+public class ModelInfo implements Serializable {
     private Long id;
     private String modelCode;
     private String modelName;
@@ -33,4 +36,5 @@ public class ModelInfo {
     private Integer version;
     private Integer expectedMinutes;
     private String coverCustoms;
+    private String ruleImg;
 }

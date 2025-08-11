@@ -10,6 +10,7 @@ import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 
 import cn.szhg.api.customsbusiness.vo.check.*;
+import cn.szhg.constants.EntityTypeConstants;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 
 
@@ -17,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
 
 
@@ -32,16 +33,16 @@ import java.util.List;
 @DubboService(version = "1.0.0")
 public class CheckFacadeServiceImpl implements CheckFacadeService {
 
-    @Autowired
-    private  CheckFacadeMapper checkFacadeMapper;
+
+    private  final CheckFacadeMapper checkFacadeMapper;
     @Override
-    public Integer selectPersonName() {
+    public Long selectPersonName() {
         return checkFacadeMapper.selectPersonName();
     }
 
     @Override
     public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto);
         }
         else{
@@ -56,7 +57,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto);
         }
         else{
@@ -82,7 +83,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     @Override
     public List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        if(checkDetailRequestDto.getEntityName().equals("太一")|| checkDetailRequestDto.getEntityName().equals("孟德")|| checkDetailRequestDto.getEntityName().equals("才裕")){
+        if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectCheckFocusDetail5316(checkDetailRequestDto);
         }
         else{
@@ -138,6 +139,11 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     @Override
     public Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectDetailLab(page,checkDetailRequestDto.getEntryId());
+    }
+
+    @Override
+    public List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeMapper.selectLicenceSupervisionData(checkDetailRequestDto.getLicenseNoClean());
     }
 
     @Override

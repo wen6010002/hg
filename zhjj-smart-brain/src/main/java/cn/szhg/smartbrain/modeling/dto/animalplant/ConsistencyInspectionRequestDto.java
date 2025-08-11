@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.animalplant;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 动植物查验能力一致性入参
+ */
 @Data
 public class ConsistencyInspectionRequestDto extends ModelHomeDto {
 

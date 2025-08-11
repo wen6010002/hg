@@ -13,13 +13,11 @@ import java.util.List;
 @Mapper
 public interface MailCrossBorderFocusMapper extends BaseMapper<MailCrossBorderFocusEntity> {
 
-    Page<MailCrossBorderFocusVo> queryMailCrossBorderFocusOther(Page<MailCrossBorderFocusRequestDto> page, @Param("dto") MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<MailCrossBorderFocusVo> queryMailCrossBorderFocusOther(Page<MailCrossBorderFocusRequestDto> page, @Param("dto") MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, @Param("dto") MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto);
-
-    Integer selectHandleNum();
+    Page<MailCrossBorderFocusVo> queryMailCrossBorderFocus(Page<MailCrossBorderFocusRequestDto> page, @Param("dto") MailCrossBorderFocusRequestDto MailCrossBorderFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

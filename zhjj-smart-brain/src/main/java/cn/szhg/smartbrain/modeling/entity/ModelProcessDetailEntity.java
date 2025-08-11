@@ -5,12 +5,15 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.io.Serializable;
 
 
+/**
+ * 模型原理实体
+ */
 @Data
 @TableName("model_process_detail")
-public class ModelProcessDetailEntity {
+public class ModelProcessDetailEntity implements Serializable {
 
     /** 主键*/
     @TableField(value = "id")

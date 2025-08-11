@@ -4,8 +4,13 @@ package cn.szhg.smartbrain.modeling.dto.inspect;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 主动披露入参
+ */
 @Data
-public class DisclosureWorkRequestDto  {
+public class DisclosureWorkRequestDto  implements Serializable {
 
     /** 企业名称*/
     private String companyName;

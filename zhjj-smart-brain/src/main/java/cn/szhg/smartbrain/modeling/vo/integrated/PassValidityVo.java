@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 通关时效模型回参
+ */
 @Data
 public class PassValidityVo extends ModelHomeVo {
 

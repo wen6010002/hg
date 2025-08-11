@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.vo.image;
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import lombok.Data;
 
+/**
+ * 审像退改回参
+ */
 @Data
 public class MachineRevertVo extends ModelHomeVo {
 

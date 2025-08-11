@@ -15,13 +15,11 @@ import java.util.List;
 public interface MachineReleaseContinuouslyMapper extends BaseMapper<MachineReleaseContinuouslyEntity> {
 
 
-    Integer selectHandleNum();
-
     Integer selectCustomsNum();
 
-    Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuouslyOther(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto, @Param("activeList") List<String> activeList);
+    Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuouslyOther(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto);
+    Page<MachineReleaseContinuouslyVo> selectMachineReleaseContinuously(Page<MachineReleaseContinuouslyRequestDto> page, @Param("dto") MachineReleaseContinuouslyRequestDto MachineReleaseContinuouslyRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     List<MachineReleaseContinuouslyDetailVo> queryMachineReleaseContinuouslyDetail(@Param("id") String id);
 }

@@ -6,6 +6,9 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+/**
+ * 流程日志回参
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

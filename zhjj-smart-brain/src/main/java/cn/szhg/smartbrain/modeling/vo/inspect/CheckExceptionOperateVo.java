@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.vo.inspect;
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import lombok.Data;
 
-
+/**
+ * 稽查异常操作模型回参
+ */
 @Data
 public class CheckExceptionOperateVo extends ModelHomeVo {
 

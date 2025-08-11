@@ -1,6 +1,6 @@
 package cn.szhg.api.customsbusiness.service;
 
-import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+
 import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;

@@ -3,14 +3,15 @@ package cn.szhg.smartbrain.modeling.vo.check.overview;
 
 import lombok.Data;
 
-import java.util.List;
+import java.io.Serializable;
+
 
 /**
  * 查验集中度总览页-查验改派返回list
  * */
 
 @Data
-public class CheckReassignmentListVo {
+public class CheckReassignmentListVo implements Serializable {
 
     /** 报关单号 */
     private String entryId;

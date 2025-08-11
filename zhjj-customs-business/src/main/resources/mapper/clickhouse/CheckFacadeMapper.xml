@@ -209,8 +209,8 @@
     </sql>
 
 
-    <select id="selectPersonName" resultType="java.lang.Integer">
-        select count(distinct ENTRY_ID) from gbase.head_manifest_exam
+    <select id="selectPersonName" resultType="java.lang.Long">
+        select count(distinct person) from (select distinct WF_MODIFIER_ID as person from exam where person is not null and person like '53%' UNION ALL select distinct MAN_CHK_PERSON1_CODE as person from exam where person is not null and person like '53%' UNION ALL select distinct MAN_CHK_PERSON2_CODE as person from exam where person is not null and person like '53%'
     </select>
     <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
@@ -232,6 +232,7 @@
         I_E_PORT AS iEport
         FROM gbase.head_manifest_exam
         WHERE I_E_PORT = #{dto.customsCode}
+          AND I_E_FLAG = #{dto.flag}
           AND ${dto.entityType} = #{dto.entityName}
           AND TRAF_MODE_CN = '公路运输'
           AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
@@ -1396,6 +1397,16 @@
             </if>
         </where>)
         <include refid="selectFreightInspectionListVo"/>
+    </select>
+    <select id="selectLicenceSupervisionData"
+            resultType="cn.szhg.api.customsbusiness.vo.check.LicenceSupervisionDataVo">
+        SELECT
+            LICENSE_NO as LicenseNo, TRADE_NAME as tradeName,OWNER_NAME as ownerName,LIC_ALLOW_DATE as licAllowDate,LIC_SIGN_DATE as licSignDate, COUN_C_NAME as tradeCountryCn,
+            TRADE_MODE_NAME as tradeModeName,G_NAME as goodsName,LIC_USD_PRICE_TOTAL as licPrice,CHECK_MARK as checkMark, NOTE_S as notes,
+            concat(LIC_QTY_TOTAL, ' ', UNIT_NAME) AS licQty
+        FROM ex_ele_head t1
+        GLOBAL LEFT JOIN country t2 ON t1.TRADE_COUNTRY = t2.COUNTRY_CODE
+        WHERE LICENSE_NO = #{licenseNoClean}
     </select>
 
 </mapper>

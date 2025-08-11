@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 稽查异常操作模型实体
+ */
 @Data
 @TableName("jc_job_clue")
 public class CheckExceptionOperateEntity extends BaseEntity {

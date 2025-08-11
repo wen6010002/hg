@@ -16,9 +16,9 @@ import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
 import cn.szhg.smartbrain.modeling.vo.MenuVO;
 import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -30,32 +30,21 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MenuNavigationServiceImpl implements MenuNavigationService {
 
-//    @Autowired
-//    private UserEntity userEntity;
 
-    @Autowired
-    private MenuNavigationMapper menuNavigationMapper;
-
-    @Autowired
-    private ModelInfoMapper modelInfoMapper;
-
-
-    @Autowired
-    private SysMenuFacadeService sysMenuFacadeService;
-
-
-    @Autowired
-    private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
+    private final MenuNavigationMapper menuNavigationMapper;
+    private final ModelInfoMapper modelInfoMapper;
+    private final SysMenuFacadeService sysMenuFacadeService;
+    private final SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
 
     @Override
     public List<MenuVO> getSysMenus() {
-
-
-        /** 获取当前用户id*/
-        String userId = (String) StpUtil.getLoginId();
-
+        /* 获取当前用户id*/
+//        String userId = (String) StpUtil.getLoginId();
+        // TODO: 2025/8/7 临时开发
+        String userId = "1912039934597513221";
         // 获取当前用户的菜单信息
         MultiResponse<MenuInfo> menuInfosResponse = sysMenuFacadeService.getMenuInfosByUserId(userId, MenuTypeEnum.MODEL.getValue());
         if (!menuInfosResponse.getSuccess()) {
@@ -65,10 +54,14 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
         List<MenuInfo> menuInfos = menuInfosResponse.getDatas();
 
         //  使用 rpc 来调用 查询 sys_user_model_custom 得到权限关区号码
-       Set<String> customsCodeSet = RemoteCallWrapper.call(sysUserModelCustomsFacadeService::getUserModelCustomInfosByUserId, userId, true)
-                .getData();
+        List<UserModelCustomInfo> userModelCustomInfos = RemoteCallWrapper.call(sysUserModelCustomsFacadeService::getUserModelCustomsInfosByUserId, userId, true)
+                .getDatas();
 
-        List<String> customsCodeList = customsCodeSet.stream().toList();
+        List<String> customsCodeList = userModelCustomInfos.stream().
+                map(UserModelCustomInfo::getCustomsCode)
+                .filter(code -> code != null && !code.isEmpty())
+                .distinct()
+                .collect(Collectors.toList());
         if (customsCodeList.contains("5300")) {
             customsCodeList.addAll(CustomsConstants.CUSTOMS_CODE_LIST);
             customsCodeList = customsCodeList.stream().distinct().toList();

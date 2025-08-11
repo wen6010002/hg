@@ -1,22 +1,22 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.hutool.core.lang.UUID;
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.politics.LaboratoryDetectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.politics.LaboratoryDetectionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.LaboratoryDetectionMapper;
 import cn.szhg.smartbrain.modeling.service.LaboratoryDetectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,26 +25,23 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionService {
 
-    @Autowired
-    private LaboratoryDetectionMapper laboratoryDetectionMapper;
+    private final LaboratoryDetectionMapper laboratoryDetectionMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
+
 
     @Override
-    public Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto) {
-        if (LaboratoryDetectionRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,LaboratoryDetectionRequestDto,activeList);
-        } else if (LaboratoryDetectionRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,LaboratoryDetectionRequestDto,activeList);
+    public Page<LaboratoryDetectionVo> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, LaboratoryDetectionRequestDto laboratoryDetectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(laboratoryDetectionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return laboratoryDetectionMapper.queryLaboratoryDetectionOther(page,laboratoryDetectionRequestDto,activeList,customsCodeList);
         }else {
-            return laboratoryDetectionMapper.queryLaboratoryDetection(page, LaboratoryDetectionRequestDto);
+            return laboratoryDetectionMapper.queryLaboratoryDetection(page, laboratoryDetectionRequestDto,customsCodeList);
         }
     }
 
@@ -52,10 +49,13 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
     public DataTopVo getLaboratoryDetectionTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(laboratoryDetectionMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(laboratoryDetectionMapper.selectCount(
+                    new LambdaQueryWrapper<LaboratoryDetectionEntity>()
+                            .eq(LaboratoryDetectionEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(laboratoryDetectionMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(laboratoryDetectionMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(laboratoryDetectionMapper.selectCount(null));
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -66,24 +66,15 @@ public class LaboratoryDetectionServiceImpl implements LaboratoryDetectionServic
 
     @Override
     public AllCluesEntity createLabDeteEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
-
         LaboratoryDetectionEntity laboratoryDetectionEntity = laboratoryDetectionMapper.selectById(problemId);
-        allCluesEntityNew.setClueId(laboratoryDetectionEntity.getId());
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(laboratoryDetectionEntity.getCustomsCode(),laboratoryDetectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setIEFlag(laboratoryDetectionEntity.getIEFlag());
-        allCluesEntityNew.setStatus(laboratoryDetectionEntity.getActive());
         allCluesEntityNew.setEntityName(laboratoryDetectionEntity.getEntryId());
-        allCluesEntityNew.setEntityType("报关单号");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(laboratoryDetectionEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
         allCluesEntityNew.setAscription(laboratoryDetectionEntity.getInspectDeptName());
         allCluesEntityNew.setStartTime(laboratoryDetectionEntity.getDDate());
-        allCluesEntityNew.setEndTime(" ");
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(UUID.randomUUID().toString().replace("-", ""));
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
     }

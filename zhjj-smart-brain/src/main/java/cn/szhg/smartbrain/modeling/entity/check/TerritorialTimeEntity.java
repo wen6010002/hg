@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 属地查检处置时效分析模型实体
+ */
 @Data
 @TableName("territorial_work_clue")
 public class TerritorialTimeEntity extends BaseEntity {

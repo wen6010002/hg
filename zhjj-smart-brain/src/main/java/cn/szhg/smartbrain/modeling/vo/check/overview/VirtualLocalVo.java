@@ -5,13 +5,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * 虚拟实体统一回参
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class VirtualLocalVo{
+public class VirtualLocalVo implements Serializable {
 
     /** 法人 */
     private String legalPerson;

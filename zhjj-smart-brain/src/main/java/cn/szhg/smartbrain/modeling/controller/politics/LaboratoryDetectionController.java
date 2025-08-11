@@ -9,11 +9,12 @@ import cn.szhg.smartbrain.modeling.service.LaboratoryDetectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+
 
 
 /**
@@ -21,15 +22,16 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class LaboratoryDetectionController {
 
-    @Autowired
-    private LaboratoryDetectionService laboratoryDetectionService;
+
+    private final LaboratoryDetectionService laboratoryDetectionService;
 
 
     /**
      * 出口管制实验室检测列表页
-     * @return
+     * @return 出口管制实验室检测详情回参
      */
     @PostMapping ("/queryLaboratoryDetection")
     public ResponseEntity<Page<LaboratoryDetectionVo>> queryLaboratoryDetection(Page<LaboratoryDetectionRequestDto> page, @Validated @RequestBody LaboratoryDetectionRequestDto LaboratoryDetectionRequestDto) {
@@ -39,7 +41,7 @@ public class LaboratoryDetectionController {
 
     /**
      *出口管制实验室检测顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getLaboratoryDetectionTop")
     public ResponseEntity<DataTopVo> getLaboratoryDetectionTop() {
@@ -48,7 +50,7 @@ public class LaboratoryDetectionController {
 
     /**
      * 出口管制实验室检测详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryLaboratoryDetectionDetail")
     public ResponseEntity<CheckDetailResponseVo> queryLaboratoryDetectionDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

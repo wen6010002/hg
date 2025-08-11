@@ -6,13 +6,17 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 
+/**
+ * todo
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @TableName("head_list")
-public class HeadList {
+public class HeadList implements Serializable {
 
   @TableField("ENTRY_ID")
   private String entryId;

@@ -31,4 +31,6 @@ public interface ModelPublicMapper {
     String selectRecentOperator(@Param("dto") OperateRecordRequestDto operateRecordRequestDto);
 
     void addAllClue(@Param("dto") AllCluesEntity allCluesEntityNew);
+
+    List<String> selectCustomsCode(@Param("userId") String userId);
 }

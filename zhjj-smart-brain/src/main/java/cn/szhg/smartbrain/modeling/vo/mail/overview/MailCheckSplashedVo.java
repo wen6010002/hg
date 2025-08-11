@@ -1,11 +1,12 @@
 package cn.szhg.smartbrain.modeling.vo.mail.overview;
 
 
-import cn.szhg.api.customsbusiness.vo.check.FreightInspectionVo;
+
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 
@@ -14,7 +15,7 @@ import java.util.List;
  * */
 
 @Data
-public class MailCheckSplashedVo  {
+public class MailCheckSplashedVo  implements Serializable {
 
     /** 散点数据 */
     private List<MailDetailResponseLocalVo> detailTimes;

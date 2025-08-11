@@ -1,5 +1,6 @@
 package cn.szhg.smartbrain.searching.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.CompanyRel;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
@@ -18,28 +19,31 @@ import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.smartbrain.searching.service.SearchService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class SearchServiceImpl implements SearchService {
 
 
 
-    @Autowired
-    private CheckFacadeService checkFacadeService;
 
-    @Autowired
-    private TravelFacadeService travelFacadeService;
+    private final CheckFacadeService checkFacadeService;
 
-    @Autowired
-    private CompanyFacadeService companyFacadeService;
+
+    private final TravelFacadeService travelFacadeService;
+
+
+    private final CompanyFacadeService companyFacadeService;
 
     @Override
     public Page<SearchManDetailVo> searchMan(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto) {
-        if(searchManDetailRequestDto.getCodeTs()!=null||searchManDetailRequestDto.getGoodsName()!=null){
+        if (ObjectUtil.isNotNull(searchManDetailRequestDto.getCodeTs())
+                || ObjectUtil.isNotNull(searchManDetailRequestDto.getGoodsName())){
             Page<HeadManifestExam> page1=checkFacadeService.manCheckDataList(page,searchManDetailRequestDto);
             return CheckDetailConvertor.INSTANCE.mapCheckSearchDetailToVo(page1);
         }

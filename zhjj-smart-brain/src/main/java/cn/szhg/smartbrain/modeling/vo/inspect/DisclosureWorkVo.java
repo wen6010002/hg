@@ -4,8 +4,13 @@ package cn.szhg.smartbrain.modeling.vo.inspect;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
+
+/**
+ * 主动披露回参
+ */
 @Data
-public class DisclosureWorkVo  {
+public class DisclosureWorkVo  implements Serializable {
 
      /** 线索号 */
     @TableField(value = "id")

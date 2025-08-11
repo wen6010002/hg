@@ -14,13 +14,11 @@ import java.util.List;
 @Mapper
 public interface GoodsHandleMapper extends BaseMapper<GoodsHandleEntity> {
 
-    Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, @Param("dto") GoodsHandleRequestDto GoodsHandleRequestDto);
+    Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, @Param("dto") GoodsHandleRequestDto GoodsHandleRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<GoodsHandleVo> queryGoodsHandleOther(Page<GoodsHandleRequestDto> page, @Param("dto") GoodsHandleRequestDto GoodsHandleRequestDto, @Param("activeList") List<String> activeList);
+    Page<GoodsHandleVo> queryGoodsHandleOther(Page<GoodsHandleRequestDto> page, @Param("dto") GoodsHandleRequestDto GoodsHandleRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Integer selectHandleNum();
-
-    Integer selectPersonNum();
+    Long selectPersonNum();
 
     Integer selectCustomsNum();
 

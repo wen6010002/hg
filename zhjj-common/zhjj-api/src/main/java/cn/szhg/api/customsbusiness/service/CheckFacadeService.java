@@ -24,18 +24,18 @@ public interface CheckFacadeService {
      *固定查询模型监管人数
      * @return 人数
      */
-    Integer selectPersonName();
+    Long selectPersonName();
 
 
     /**
      * 货运散点查询
-     * @return
+     * @return 散点详情数据
      */
     List<HeadManifestExam>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 审像散点查询
-     * @return
+     * @return 散点详情数据
      */
     List<HeadManifestExam>selectFreightImage(CheckDetailRequestDto checkDetailRequestDto);
 
@@ -47,7 +47,6 @@ public interface CheckFacadeService {
 
     /**
      * 连续跟科详情页
-     * @return
      */
      List<HeadManifestExam>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
 
@@ -79,119 +78,127 @@ public interface CheckFacadeService {
 
     /**
      * 获取查验改派集中度模型详情数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取解控前删单模型详情数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验流程日志数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 查验流程日志统一回参
      */
     Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单流程日志数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 报关单流程日志统一回参
      */
     Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
     /**
      * 获取查验记录异常模型详情数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取结关放行模型详情数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取申报商品数据，要分页
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 申报统一回参
      */
     Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取实验室报告数据，要分页
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 实验室信息统一回参
      */
     Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
 
+
+    /**
+     * 获取许可证详情数据
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 许可证信息统一回参
+     */
+    List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto);
+
     /**
      * 获取属地查检时效模型详情数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 货运查验监督统一入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单表头详细数据
-     * @param checkRequestDto
-     * @return
+     * @param checkRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto);
 
     /**
      * 获取报关单表体详细数据
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单流程详细数据
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 流程日志回参
      */
     Page<CheckSplashedFlowVo> selectWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 布控基本情况表
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto  报关单请求入参
+     * @return 货运查验统一回参
      */
     Page<CheckDetailResponseVo> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 查验记录单
-     * @param page
-     * @param checkDetailRequestDto
-     * @return
+     * @param page 分页参数
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 改派单
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 货运查验统一回参
      */
     List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
 
 
     /**
      * 虚拟实体数据
-     * @param checkDetailRequestDto
-     * @return
+     * @param checkDetailRequestDto 报关单请求入参
+     * @return 虚拟实体统一回参
      */
     VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto);
 
@@ -200,14 +207,31 @@ public interface CheckFacadeService {
      * 查验改派详情（查验集中度总览页）
      * @param manifestIdList 舱单list
      * @param entryIdList 报关单list
-     * @return
+     * @return 查验改派详情（查验集中度总览页）
      */
     List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList);
 
-
+    /**
+     * 人工查验
+     * @param page 分页参数
+     * @param searchManDetailRequestDto 人工查验入参
+     * @return 人工查验回参（带商品）
+     */
     Page<HeadManifestExam> manCheckDataList(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
 
+    /**
+     *   人工查验
+     * @param page 分页参数
+     * @param searchManDetailRequestDto 人工查验入参
+     * @return 人工查验回参（不带商品）
+     */
     Page<HeadManifestExam> manCheckData(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
 
+    /**
+     * 机检查验
+     * @param page 分页参数
+     * @param searchManDetailRequestDto 机检查验入参
+     * @return 机检查验回参
+     */
     Page<HeadManifestExam> machineCode(Page<SearchMachineDetailRequestDto> page, SearchMachineDetailRequestDto searchManDetailRequestDto);
 }

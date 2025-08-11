@@ -10,7 +10,7 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,15 +22,15 @@ import java.util.List;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class CheckFocusController {
 
-    @Autowired
-    private CheckFocusService checkFocusService;
+    private final CheckFocusService checkFocusService;
 
 
     /**
      * 查验集中度列表页
-     * @return
+     * @return 查验集中模型回参
      */
     @PostMapping ("/queryCheckFocus")
     public ResponseEntity<Page<CheckFocusVo>> queryCheckFocus(Page<CheckFocusRequestDto> page, @Validated @RequestBody CheckFocusRequestDto checkFocusRequestDto) {
@@ -40,7 +40,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getCheckFocusTop")
     public ResponseEntity<DataTopVo> getCheckFocusTop() {
@@ -49,7 +49,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度详情页
-     * @return
+     * @return 货运查验统一回参
      */
     @PostMapping ("/queryCheckFocusDetail")
     public ResponseEntity<List<CheckDetailResponseVo>> queryCheckFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -58,7 +58,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-虚拟实体信息（若存在）
-     * @return
+     * @return 虚拟实体统一回参
      */
     @PostMapping ("/queryCheckFocusVirtual")
     public ResponseEntity<List<VirtualLocalVo>> queryCheckFocusVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -68,7 +68,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-查验/审批统计
-     * @return
+     * @return 虚拟实体统一回参
      */
     @PostMapping ("/queryCheckStatistics")
     public ResponseEntity<List<CheckStatisticsVo>> queryCheckStatistics(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -78,7 +78,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-查验分布散点
-     * @return
+     * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryCheckFocusSplashed")
     public ResponseEntity<CheckSplashedVo> queryCheckFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -87,7 +87,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-查验改派详情
-     * @return
+     * @return 查验集中度总览页-查验改派返回
      */
     @PostMapping ("/queryReassignment")
     public ResponseEntity<CheckReassignmentVo> queryReassignment(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -97,7 +97,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-基础信息统计
-     * @return
+     * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryCheckFocusCustomInformation")
     public ResponseEntity<CheckCustomInformationVo> queryCheckFocusCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
@@ -107,7 +107,7 @@ public class CheckFocusController {
 
     /**
      * 查验集中度总览页-查验审批分布
-     * @return
+     * @return 货运查验审批分布统计
      */
     @PostMapping ("/queryCheckFocusInsApproval")
     public ResponseEntity<List<CheckInsApprovalVo> > queryCheckFocusInsApproval(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {

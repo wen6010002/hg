@@ -1,10 +1,11 @@
 package cn.szhg.smartbrain.modeling.vo.cross.overview;
 
 
+
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 
@@ -13,7 +14,7 @@ import java.util.List;
  * */
 
 @Data
-public class CrossCheckSplashedVo {
+public class CrossCheckSplashedVo implements Serializable {
 
     /** 散点数据 */
     private List<CrossFocusDetailResponseVo> detailTimes;

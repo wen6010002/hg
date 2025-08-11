@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 出口管制商品监督模型出参
+ */
 @Data
 public class ProhibitedRestrictedGoodsVo extends ModelHomeVo {
 

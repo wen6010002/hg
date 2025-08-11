@@ -1,16 +1,9 @@
 package cn.szhg.api.customsbusiness.domain.entity.convertor;
 
-import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
-import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
+
 import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
-import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
-import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
@@ -42,7 +35,7 @@ public interface TravelDetailConvertor {
      * 转换为VO
      *
      * @param request
-     * @return
+     * @return todo
      */
     public List<TravelResponseDetailVo> mapTravelDetailToVo(List<PassengerVehicle> request);
 

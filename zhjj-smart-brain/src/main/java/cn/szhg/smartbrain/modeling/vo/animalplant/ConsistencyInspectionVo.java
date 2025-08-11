@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 动植检查验能力一致性模型回参
+ */
 @Data
 public class ConsistencyInspectionVo extends ModelHomeVo {
 

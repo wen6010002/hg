@@ -5,9 +5,11 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 查验改派集中度模型出参
+ */
 @Data
 public class ModifyDistributionFocusVo extends ModelHomeVo {
 

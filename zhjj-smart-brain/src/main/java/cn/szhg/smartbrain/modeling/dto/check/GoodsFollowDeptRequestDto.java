@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.check;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 连续跟科模型入参
+ */
 @Data
 public class GoodsFollowDeptRequestDto extends ModelHomeDto {
 

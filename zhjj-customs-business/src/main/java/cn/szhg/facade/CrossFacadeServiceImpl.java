@@ -12,7 +12,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,8 +26,8 @@ import java.util.List;
 @DubboService(version = "1.0.0")
 public class CrossFacadeServiceImpl implements CrossFacadeService {
 
-    @Autowired
-    private CrossFacadeMapper crossFacadeMapper;
+
+    private final CrossFacadeMapper crossFacadeMapper;
 
     @Override
     public List<CrossFocusDetailResponseVo> selectCrossFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {

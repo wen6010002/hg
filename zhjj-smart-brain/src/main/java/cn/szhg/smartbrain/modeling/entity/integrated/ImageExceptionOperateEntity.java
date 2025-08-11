@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 审单异常操作模型实体
+ */
 @Data
 @TableName("abnormal_document_clue")
 public class ImageExceptionOperateEntity extends BaseEntity {

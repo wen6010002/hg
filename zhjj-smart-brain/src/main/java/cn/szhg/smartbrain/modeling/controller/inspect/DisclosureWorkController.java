@@ -9,7 +9,8 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,15 +20,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class DisclosureWorkController {
 
-    @Autowired
-    private DisclosureWorkService disclosureWorkService;
+
+    private final DisclosureWorkService disclosureWorkService;
 
 
     /**
      * 主动披露稽查列表页
-     * @return
+     * @return 主动披露回参
      */
     @PostMapping ("/queryDisclosureWork")
     public ResponseEntity<Page<DisclosureWorkVo>> queryDisclosureWork(Page<DisclosureWorkRequestDto> page, @Validated @RequestBody DisclosureWorkRequestDto DisclosureWorkRequestDto) {
@@ -37,7 +39,7 @@ public class DisclosureWorkController {
 
     /**
      * 主动披露稽查顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getDisclosureWorkTop")
     public ResponseEntity<DataTopVo> getDisclosureWorkTop() {
@@ -46,7 +48,7 @@ public class DisclosureWorkController {
 
     /**
      * 主动披露稽查详情页
-     * @return
+     * @return 主动披露稽查分析模型
      */
     @PostMapping ("/queryDisclosureWorkDetail")
     public ResponseEntity<DisclosureWorkDetailVo> queryDisclosureWorkDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {

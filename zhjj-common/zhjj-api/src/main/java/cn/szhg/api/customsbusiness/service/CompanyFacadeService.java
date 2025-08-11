@@ -7,6 +7,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 public interface CompanyFacadeService {
 
-
+    /**
+     *企业信息
+     * @param page 分页参数
+     * @param companyRequestDto 企业信息入参
+     * @return 企业信息出参
+     */
     Page<CompanyRel> getCompanyInfos(Page<CompanyRequestDto> page, CompanyRequestDto companyRequestDto);
 }

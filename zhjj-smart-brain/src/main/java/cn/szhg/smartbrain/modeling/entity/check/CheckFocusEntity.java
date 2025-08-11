@@ -7,9 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 查验集中模型实体
+ */
 @Data
 @TableName("check_focus_clue")
 public class CheckFocusEntity extends BaseEntity {

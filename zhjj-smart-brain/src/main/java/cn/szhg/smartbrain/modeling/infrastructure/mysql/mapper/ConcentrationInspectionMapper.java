@@ -13,13 +13,10 @@ import java.util.List;
 @Mapper
 public interface ConcentrationInspectionMapper extends BaseMapper<ConcentrationInspectionEntity> {
 
-    Page<ConcentrationInspectionVo> queryConcentrationInspectionOther(Page<ConcentrationInspectionRequestDto> page, @Param("dto") ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto, @Param("activeList") List<String> activeList);
+    Page<ConcentrationInspectionVo> queryConcentrationInspectionOther(Page<ConcentrationInspectionRequestDto> page, @Param("dto") ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, @Param("dto") ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto);
-
-    Integer selectHandleNum();
+    Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, @Param("dto") ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
 }

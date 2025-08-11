@@ -9,7 +9,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 电商查验集中度模型回参
+ */
 @Data
 public class CrossBorderFocusVo extends ModelHomeVo {
 
