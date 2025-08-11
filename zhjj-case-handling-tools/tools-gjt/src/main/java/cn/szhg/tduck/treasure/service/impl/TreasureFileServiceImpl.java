@@ -41,6 +41,7 @@ import org.apache.poi.util.IOUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -447,8 +448,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
 
     @Override
-    public synchronized List<TreasureFileEntity> getUploadTreasureInfo(MultipartFile file) throws IOException {
-        String url = OssStorageFactory.getStorageService().upload(file.getInputStream(), FilePathUtil.generatePath(file.getOriginalFilename()));
+    public synchronized List<TreasureFileEntity> getUploadTreasureInfo(MultipartFile file,String caseId) throws IOException {
+        String filePath=caseId+ File.separator+FilePathUtil.generatePath(file.getOriginalFilename());
+        String url = OssStorageFactory.getStorageService().upload(file.getInputStream(), filePath);
         TreasureFileEntity treasureFile = new TreasureFileEntity();
         treasureFile
                 .setFileName(file.getOriginalFilename())
@@ -462,7 +464,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<TreasureFileEntity> treasureFileEntities = new ArrayList<>();
         try{
             inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-            IOUtils.setByteArrayMaxOverride(271676592);
             workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
             int numberOfSheets = workbook.getNumberOfSheets();
@@ -524,10 +525,13 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         LambdaQueryWrapper<TreasureFileEntity>  wrappers = new LambdaQueryWrapper<TreasureFileEntity>()
                 .eq(TreasureFileEntity::getCaseId,caseId);
         // 查询所有的 文件路径
-        List<String> filePaths = this.list(wrappers).stream().map(TreasureFileEntity::getUrl).toList();
+
+       /* List<String> filePaths = this.list(wrappers).stream().map(TreasureFileEntity::getUrl).toList();
         filePaths.forEach(filePath ->
             OssStorageFactory.getStorageService().delete(filePath)
-        );
+        );*/
+
+        OssStorageFactory.getStorageService().delete(caseId);
         remove(wrappers);
         // 清空 账号信息 treasure_account
         LambdaQueryWrapper<TreasureAccountEntity> treasureAccountEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();

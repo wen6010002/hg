@@ -104,10 +104,10 @@ public class TreasureFileController {
      */
     @Operation(summary = "上传文件")
     @PostMapping("/upload")
-    public Result<?> commonUpload(@RequestParam("file") MultipartFile file) throws IOException {
+    public Result<?> commonUpload(@RequestParam("file") MultipartFile file,@RequestParam("caseId") String caseId) throws IOException {
         if (!file.isEmpty()) {
             //上传整个文件实体类
-            return Result.success(treasureFileService.getUploadTreasureInfo(file));
+            return Result.success(treasureFileService.getUploadTreasureInfo(file,caseId));
         }
         return Result.failed("上传文件异常，请联系管理员");
     }

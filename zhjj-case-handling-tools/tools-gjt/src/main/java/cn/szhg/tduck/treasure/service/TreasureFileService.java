@@ -88,7 +88,7 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param file
      * 获取所有的文件上传的列表
      */
-    List<TreasureFileEntity> getUploadTreasureInfo(MultipartFile file) throws IOException;
+    List<TreasureFileEntity> getUploadTreasureInfo(MultipartFile file,String caseId) throws IOException;
 
 
 
