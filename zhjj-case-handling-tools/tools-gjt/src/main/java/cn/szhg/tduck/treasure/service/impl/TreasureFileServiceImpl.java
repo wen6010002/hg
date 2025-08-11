@@ -31,7 +31,6 @@ import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.treasure.vo.PageVo;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
@@ -494,7 +493,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
-        return bankStreamHandle.saveAllExcelData(fileList);
+        bankStreamHandle.saveAllExcelData(fileList)
+                .thenAccept(result ->
+                    System.out.println("最终结果: " + result)
+                );
+        return new HashMap<>();
     }
 
     @Override
@@ -522,9 +525,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .eq(TreasureFileEntity::getCaseId,caseId);
         // 查询所有的 文件路径
         List<String> filePaths = this.list(wrappers).stream().map(TreasureFileEntity::getUrl).toList();
-        filePaths.forEach(filePath -> {
-            OssStorageFactory.getStorageService().delete(filePath);
-        });
+        filePaths.forEach(filePath ->
+            OssStorageFactory.getStorageService().delete(filePath)
+        );
         remove(wrappers);
         // 清空 账号信息 treasure_account
         LambdaQueryWrapper<TreasureAccountEntity> treasureAccountEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
@@ -580,8 +583,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .toList();
 
         // 返回结果
-        PageVo<TreasureFileEntity> pageVo = new PageVo<>((int) filePage.getTotal(), newRecords);
-        return pageVo;
+        return new PageVo<>((int) filePage.getTotal(), newRecords);
     }
 
     @Override
