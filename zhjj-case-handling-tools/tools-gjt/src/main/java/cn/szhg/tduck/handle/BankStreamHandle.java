@@ -616,8 +616,11 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 //                                    size--;
 //                                }
 //                            }
-                            if (size == 0 ){
+
+                            if(caffeineUtils.get("model"+treasureFile.getId())!=null&&transactionEntities.isEmpty()){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "常量");
+                            }else if(transactionEntities.isEmpty()){
+                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "可提取条数为0");
                             }
 
                             //System.out.println(transactionEntities.size()+"提取数据中");

@@ -101,6 +101,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                         for(int j=0;j<rowList.size();j++){
                             constants.put(excelHeader.get(j), rowList.get(j));
                         }
+                        caffeineUtils.put("model"+treasureFileParent.getId(),treasureFileParent.getFileName());
                         isStart=false;
                     }
 
