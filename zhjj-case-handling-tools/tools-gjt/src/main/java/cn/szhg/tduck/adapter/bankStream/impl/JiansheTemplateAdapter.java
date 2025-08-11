@@ -108,7 +108,7 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
 
                         updateExcelHeadMapWithConstants(excelHeadMap, constants);
 
-                        caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap.keySet());
+                        caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
                         excelHeadDto.setExcelHeadMap(excelHeadMap);
                         constantsList.add(constants);
                         startCellList.add(startCell);

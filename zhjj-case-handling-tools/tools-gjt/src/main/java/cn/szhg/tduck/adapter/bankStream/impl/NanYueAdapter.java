@@ -85,7 +85,7 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
 
                 updateExcelHeadMapWithConstants(excelHeadMap, constants);
 
-                caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap.keySet());
+                caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
 
                 if (number + 3 == needHeader.size()) {
                     excelHeadDto.setExcelHeadMap(excelHeadMap);

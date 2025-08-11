@@ -101,7 +101,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                         for(int j=0;j<rowList.size();j++){
                             constants.put(excelHeader.get(j), rowList.get(j));
                         }
-                        caffeineUtils.put("model"+treasureFileParent.getId(),treasureFileParent.getFileName());
+                        caffeineUtils.put("model"+treasureFileParent.getId(), treasureFileParent.getFileName());
                         isStart=false;
                     }
 
@@ -121,7 +121,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadMap1.put(entry.getKey(), j++);
                         }
 
-                        caffeineUtils.put("head" + treasureFileParent.getId(), excelHeadMap1.keySet());
+                        caffeineUtils.put("head" + treasureFileParent.getId(), excelHeadMap1);
                         if(number+2==needHeader.size()||number==needHeader.size()){
                             excelHeadDto.setExcelHeadMap(excelHeadMap);
                             excelHeadDto.setConstantHeadMap(constants);

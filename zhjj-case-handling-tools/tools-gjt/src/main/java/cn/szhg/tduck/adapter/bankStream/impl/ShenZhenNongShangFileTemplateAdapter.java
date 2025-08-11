@@ -94,7 +94,7 @@ public class ShenZhenNongShangFileTemplateAdapter extends BankStreamTemplateAdap
                     excelHeadMap1.put(stringStringEntry.getKey(),j++);
                 }
                 //存到本地缓存里面
-                caffeineUtils.put("head"+treasureFile.getId(),excelHeadMap1.keySet());
+                caffeineUtils.put("head"+treasureFile.getId(),excelHeadMap1);
                 if (number+1==needHeader.size()){
                     excelHeadDto.setExcelHeadMap(excelHeadMap);
                     excelHeadDto.setConstantHeadMap(constants);

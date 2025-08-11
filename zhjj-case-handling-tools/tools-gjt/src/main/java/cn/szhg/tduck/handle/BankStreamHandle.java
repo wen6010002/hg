@@ -97,6 +97,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 使用递归或流式串行执行所有批次
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
+        long startTime=System.currentTimeMillis();
 
         for (List<TreasureFileEntity> batch : batches) {
             // 每个批次基于前一个批次完成后再开始
@@ -108,6 +109,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
                 .thenApply(unused -> {
+                    long endTime = System.currentTimeMillis();
+                    long duration = endTime - startTime;
+                    long durationInSeconds = duration / 1000; // 转换为秒
+                    System.out.println("文件处理完成，caseId:"+caseId+", 耗时:"+duration+"ms ("+durationInSeconds+"秒)");
                     Map<String, Object> result = new HashMap<>();
                     result.put("caseId", caseId);
                     result.put("status", "success");
@@ -117,6 +122,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     return result;
                 })
                 .exceptionally(ex -> {
+                    long endTime = System.currentTimeMillis();
+                    long duration = endTime - startTime;
+                    long durationInSeconds = duration / 1000; // 转换为秒
+                    System.out.println("文件处理完成出现异常，caseId:"+caseId+", 耗时:"+duration+"ms ("+durationInSeconds+"秒)");
                     log.error("分批处理过程中发生异常", ex);
                     Map<String, Object> result = new HashMap<>();
                     result.put("caseId", caseId);
@@ -195,6 +204,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             return ;
         }
 
+
         // 3. 匹配固定转换规则
         TreasureRuleTransformEntity matchedRule = matchTransformRule(excelHeadMap, transformList);
         if (matchedRule != null) {
@@ -204,6 +214,9 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.THIRTY);
             return ;
         }
+
+
+
 
         // 4. 执行动态规则过滤器
         boolean success = executeDynamicFilters(treasureFile);
@@ -464,7 +477,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                         }
                     }
                 }
-                caffeineUtils.put(CaffeineConstants.TABLE_HEAD + treasureFile.getId(), excelHeadMap);
+             /*   caffeineUtils.put(CaffeineConstants.TABLE_HEAD + treasureFile.getId(), excelHeadMap);*/
                 caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.THIRTY);
                 treasureFileService.updateById(treasureFile);
             }
@@ -588,6 +601,9 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 TreasureRuleTransformEntity treasureTransform = treasureRuleTransformService.getById(treasureFile.getTransformId());
                 if (ObjectUtil.isNotNull(treasureTransform) && StrUtil.isNotBlank(treasureTransform.getRule())) {
                     ruleMap = treasureTransform.getRuleDict();
+                   /* if(rulename.equals("地方-江苏银行")){
+                        excelHeadMap=(Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + treasureTransform.getName());
+                    }*/
                     if (CollUtil.isNotEmpty(ruleMap)) {
                         //AsyncRunProcessUtils.setProcess(processKey, TreasureTransformRuleConstants.BEFORE_COMPLETE_NAME_PROCESS_RATE * (fileIndex + TreasureTransformRuleConstants.PROCESS_START) / fileLen, "对第" + (fileIndex + 1) + "个文件【" + treasureFile.getFileName() + "】进行数据读取");
                         // 获取一一对应的映射关系
@@ -601,28 +617,15 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             treasureTransactionDto.setFileId(fileId);
                             // 获取数据集
                             List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
-                            int size = transactionEntities.size();
                             transactionEntities.removeIf(entity -> ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
                                     ObjectUtil.isEmpty(entity.getAmount()) ||
                                     ObjectUtil.isEmpty(entity.getTradingTime()) ||
                                     ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()));
-//                            for(int i=0;i<size;i++){
-//                                TreasureTransactionEntity entity=transactionEntities.get(i);
-//                                if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
-//                                        ObjectUtil.isEmpty(entity.getAmount()) ||
-//                                        ObjectUtil.isEmpty(entity.getTradingTime()) ||
-//                                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount())){
-//                                    transactionEntities.remove(i);
-//                                    size--;
-//                                }
-//                            }
-
-                            if(caffeineUtils.get("model"+treasureFile.getId())!=null&&transactionEntities.isEmpty()){
+                            if(transactionEntities.isEmpty()&&caffeineUtils.get("model"+treasureFile.getId())!=null){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "常量");
                             }else if(transactionEntities.isEmpty()){
-                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "可提取条数为0");
+                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "可提取条数为0！");
                             }
-
                             //System.out.println(transactionEntities.size()+"提取数据中");
 
                             if (ObjectUtil.isNull(transactionEntities)){

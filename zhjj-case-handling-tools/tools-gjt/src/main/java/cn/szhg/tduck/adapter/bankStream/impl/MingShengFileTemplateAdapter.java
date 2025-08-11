@@ -81,7 +81,7 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
 
                     updateExcelHeadMapWithConstants(excelHeadMap, constants);
 
-                    caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap.keySet());
+                    caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap);
 
                     if (number == needHeader.size() || number + 1 == needHeader.size()) {
                         excelHeadDto.setExcelHeadMap(excelHeadMap);
