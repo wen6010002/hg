@@ -7,6 +7,7 @@ import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -49,6 +50,7 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
 
     public ExcelHeadDto sniffing2003L(TreasureFileEntity treasureFile,InputStream inputStream){
         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+        excelHeadDto.setSheetNum(-1);
         try(Workbook workbook = new HSSFWorkbook(inputStream)){
             Sheet sheet=workbook.getSheetAt(treasureFile.getSheetNum());
 
@@ -119,6 +121,7 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
                                 excelHeadDto.setStartCellList(startCellList);
                                 excelHeadDto.setIsMatch(true);
                                 excelHeadDto.setRuleName(transformEntity.getName());
+                                caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.JIANGSHE);
                                 return excelHeadDto;
                             } else {
                                 return null; // 匹配失败
@@ -164,7 +167,9 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
                     while (iterator.hasNext()) {
                         org.dhatim.fastexcel.reader.Row row = iterator.next();
                         if(!iterator.hasNext()&&excelHeadDto!=null&&excelHeadDto.getSheetNum()!=-1){
-                            caffeineUtils.put("head" + treasureFile.getId(), "jianshe");
+                            caffeineUtils.put("head" + treasureFile.getId(),excelHeadMap);
+                            caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.JIANGSHE);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             return excelHeadDto;
                         }
                         if (TransactionExcelUtils.isRowEmpty(row) || TransactionExcelUtils.countRow(row) != 1) {
@@ -652,7 +657,11 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
         ExcelHeadDto excelHeadDto = sniffing(treasureFile);
 //        System.out.println(excelHeadDto);
 //        System.out.println(1);
+        if(excelHeadDto!=null){
+            System.out.println(excelHeadDto);
+        }
         if (excelHeadDto == null) {
+            System.out.println("匹配模版失败");
             return false;
         }
         return true;

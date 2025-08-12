@@ -7,6 +7,7 @@ import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -91,6 +92,8 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(transformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.MINGSHENG);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             return excelHeadDto;
                         } else {
                             return null;
@@ -155,6 +158,8 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(transformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.MINGSHENG);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             return excelHeadDto;
                         } else {
                             return null;
@@ -306,7 +311,6 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
                         excelHeadDto.setStartCell(startCell);
                         excelHeadDto.setIsMatch(true);
                         excelHeadDto.setRuleName(fileTransformList.get(k).getName());
-                        caffeineUtils.put("adapter");
                         return excelHeadDto;
 
                     }

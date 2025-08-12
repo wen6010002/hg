@@ -348,6 +348,8 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),CaffeineConstants.JIANGSU);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             inputStream.close(); // 手动关闭资源
                             return excelHeadDto;
                         }
@@ -452,7 +454,8 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
-                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),"Jiangsu");
+                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),CaffeineConstants.JIANGSU);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             inputStream.close(); // 手动关闭资源
                             return excelHeadDto;
                         }

@@ -70,6 +70,7 @@ public class FilterManager {
                 boolean matchExcelHead = BankStreamTemplateAdapter.matchTemplate(treasureFile);
                 if (matchExcelHead== true) {
                     log.info("匹配成功，使用过滤器: {}", BankStreamTemplateAdapter.getClass().getSimpleName());
+                    System.out.println("匹配成功,使用过滤器"+ BankStreamTemplateAdapter.getClass().getSimpleName()+"文件名字"+treasureFile.getSheetName());
 //                    //补全字段
 //                    infoList.forEach(item -> {
 //                        item.setSourceId(treasureFile.getId());
@@ -79,10 +80,11 @@ public class FilterManager {
                     return false;
                 }
             } catch (Exception e) {
+                System.out.println("执行过滤器出错: " + BankStreamTemplateAdapter.getClass().getSimpleName());
                 log.error("执行过滤器出错: {}", BankStreamTemplateAdapter.getClass().getSimpleName(), e);
             }
         }
-
+        System.out.println("未找到匹配的过滤器规则，文件ID: " + treasureFile.getId());
         log.warn("未找到匹配的过滤器规则，文件ID: {}", treasureFile.getId());
         return true;
     }

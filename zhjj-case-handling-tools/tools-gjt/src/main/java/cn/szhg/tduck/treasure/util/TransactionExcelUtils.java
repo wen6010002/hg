@@ -622,7 +622,6 @@ public class TransactionExcelUtils {
             Map<String, List<Integer>> reflectMap,
             Map<String, Integer> excelHeadMap) throws Exception {
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
-        //new ReadableWorkbook(in)
         String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
         if(EXCEL_2003L.equals(fileType)){
             getTransactionInfoListByReadExcel2003L(in, treasureFile, reflectMap, excelHeadMap, infoList);
@@ -632,7 +631,6 @@ public class TransactionExcelUtils {
         }else{
             log.warn("不支持的文件类型: {}", fileType);
         }
-
 
         return infoList;
     }
@@ -671,7 +669,7 @@ public class TransactionExcelUtils {
                                                                 String fileName,
                                                                 Map<String, List<Integer>> reflectMap,
                                                                 Integer startRow, Integer endRow,
-                                                              List<TreasureTransactionEntity> infoList) throws Exception {
+                                                                List<TreasureTransactionEntity> infoList) throws Exception {
 
         try (InputStream is = in;
              ReadableWorkbook workbook = new ReadableWorkbook(is)) {
@@ -799,12 +797,6 @@ public class TransactionExcelUtils {
             }
             if (row != null) {
                 TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
-                if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
-                        ObjectUtil.isEmpty(entity.getAmount()) ||
-                        ObjectUtil.isEmpty(entity.getTradingTime()) ||
-                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount())){
-                    continue;
-                }
                 result.add(entity);
 
             }

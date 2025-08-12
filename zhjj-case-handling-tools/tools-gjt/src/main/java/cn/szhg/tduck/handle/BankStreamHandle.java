@@ -73,6 +73,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
     private final TreasureRuleTransformService treasureRuleTransformService;
 
+    private final AdapterBankStreamHandle adapterBankStreamHandle;
+
 
 
 
@@ -218,9 +220,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
 
 
-        // 4. 执行动态规则过滤器
+        // 4. 执行动态规则过滤器z
         boolean success = executeDynamicFilters(treasureFile);
         if (success) {
+            System.out.println("匹配失败");
             treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_FAILED, "表头匹配失败，请检查该文件是否正确！");
             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.HUNDRED);
             return ;
@@ -603,6 +606,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 if (ObjectUtil.isNotNull(treasureTransform) && StrUtil.isNotBlank(treasureTransform.getRule())) {
                     ruleMap = treasureTransform.getRuleDict();
 
+
                    /* if(rulename.equals("地方-江苏银行")){
                         excelHeadMap=(Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + treasureTransform.getName());
                     }*/
@@ -617,22 +621,28 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             String caseId = treasureFile.getCaseId();
                             treasureTransactionDto.setCaseId(caseId);
                             treasureTransactionDto.setFileId(fileId);
+                            List<TreasureTransactionEntity> transactionEntities=new ArrayList<>();
                             // 获取数据集
-                            List<TreasureTransactionEntity> transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
+                            if(caffeineUtils.get(CaffeineConstants.ADAPTER+treasureFile.getId())!=null){
+                                transactionEntities=adapterBankStreamHandle.getDataList(treasureFile, treasureTransform);
+                            }else{
+                                transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
+                            }
                             transactionEntities.removeIf(entity -> ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
                                     ObjectUtil.isEmpty(entity.getAmount()) ||
                                     ObjectUtil.isEmpty(entity.getTradingTime()) ||
                                     ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()));
-                            if(transactionEntities.isEmpty()&&caffeineUtils.get("model"+treasureFile.getId())!=null){
+                            if(caffeineUtils.get("model"+treasureFile.getId())!=null){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "常量");
-                            }else if(transactionEntities.isEmpty()){
+                            }
+                            if(transactionEntities.isEmpty()&&caffeineUtils.get("model"+treasureFile.getId())==null){
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "可提取条数为0！");
                             }
                             //System.out.println(transactionEntities.size()+"提取数据中");
 
-                            if (ObjectUtil.isNull(transactionEntities)){
-                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
-                            }
+//                            if (ObjectUtil.isNull(transactionEntities)){
+//                                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "文件内容为空");
+//                            }
 
                             //将每个表格的时间插入到 caffeine 中
                             //repeatListener.setFileTime(fileId,localDateTime);

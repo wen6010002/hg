@@ -6,6 +6,7 @@ import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -102,7 +103,9 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                             for(int j=0;j<rowList.size();j++){
                                 constants.put(excelHeader.get(j), rowList.get(j));
                             }
-                            caffeineUtils.put("model"+treasureFile.getId(), treasureFile.getFileName());
+                            if(treasureFile.getSheetName().equals(sheet.getSheetName())){
+                                caffeineUtils.put(CaffeineConstants.MODEL+treasureFile.getId(), treasureFile.getFileName());
+                            }
                             isStart=false;
                         }
 
@@ -129,6 +132,10 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                                 excelHeadDto.setStartCell(startCell);
                                 excelHeadDto.setIsMatch(true);
                                 excelHeadDto.setRuleName(transformEntity.getName());
+                                if(treasureFile.getSheetName().equals(sheet.getSheetName())){
+                                    caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.NINGBO);
+                                    caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
+                                }
                                 inputStream.close();
                                 return excelHeadDto;
                             }
@@ -168,6 +175,8 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                 int number = 0;
                 Map<String, String> constants = new HashMap<>();
 
+
+
                 for(int k=0;k<num;k++){
 
                     org.dhatim.fastexcel.reader.Sheet sheet=workbook.getSheet(k).orElse(null);
@@ -196,7 +205,9 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                             for(int j=0;j<rowList.size();j++){
                                 constants.put(excelHeader.get(j), rowList.get(j));
                             }
-                            caffeineUtils.put("model"+treasureFile.getId(), treasureFile.getFileName());
+                            if(treasureFile.getSheetName().equals(sheet.getName())){
+                                caffeineUtils.put(CaffeineConstants.MODEL+treasureFile.getId(), treasureFile.getFileName());
+                            }
                             isStart=false;
                         }
 
@@ -223,6 +234,10 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                                 excelHeadDto.setStartCell(startCell);
                                 excelHeadDto.setIsMatch(true);
                                 excelHeadDto.setRuleName(transformEntity.getName());
+                                if(treasureFile.getSheetName().equals(sheet.getName())){
+                                    caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.NINGBO);
+                                    caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
+                                }
                                 inputStream.close();
                                 return excelHeadDto;
                             }

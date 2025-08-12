@@ -6,6 +6,7 @@ import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -111,6 +112,8 @@ public class PingAnFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.PINGAN);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO,excelHeadDto);
                             return excelHeadDto;
 
                         }
@@ -204,8 +207,9 @@ public class PingAnFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.PINGAN);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             return excelHeadDto;
-
                         }
                         return null;
                     }

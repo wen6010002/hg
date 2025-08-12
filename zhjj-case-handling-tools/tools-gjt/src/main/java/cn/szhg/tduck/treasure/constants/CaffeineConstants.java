@@ -21,4 +21,20 @@ public interface CaffeineConstants {
 
     String ADAPTER = "adapter";
 
+    String EXCEL_HEAD_DTO="excelHeadDto";
+
+    String JIANGSU="JiangSu";
+
+    String SHENZHEN_NONGSHANG="ShenZhenNongShang";
+
+    String PINGAN="PingAn";
+
+    String MINGSHENG="MingSheng";
+
+    String NINGBO="NingBo";
+
+    String NANYUE="Nanyue";
+
+    String JIANGSHE="JiangShe";
+
 }
