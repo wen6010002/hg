@@ -3,9 +3,11 @@ package cn.szhg.tduck.adapter.bankStream.impl;
 import cn.hutool.core.util.ObjectUtil;
 
 import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -450,7 +452,7 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
-                            caffeineUtils.put("adapter"+treasureFile.getId(),"Jiangsu");
+                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),"Jiangsu");
                             inputStream.close(); // 手动关闭资源
                             return excelHeadDto;
                         }
