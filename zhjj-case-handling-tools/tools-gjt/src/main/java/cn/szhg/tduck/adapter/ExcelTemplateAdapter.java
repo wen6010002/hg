@@ -6,5 +6,5 @@ import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import java.util.List;
 
 public interface ExcelTemplateAdapter extends FileTemplateAdapter{
-    List<TreasureTransactionEntity> matchTemplate(TreasureFileEntity treasureFile) throws Exception;
+    boolean matchTemplate(TreasureFileEntity treasureFile) throws Exception;
 }

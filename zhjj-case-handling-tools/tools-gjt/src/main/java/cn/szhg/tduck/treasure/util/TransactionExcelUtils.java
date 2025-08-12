@@ -88,6 +88,8 @@ public class TransactionExcelUtils {
 
 
 
+
+
 //    /**
 //     * 已知表头行读取表头
 //     * @param excelHeadMap 映射字典
@@ -800,11 +802,11 @@ public class TransactionExcelUtils {
                 if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
                         ObjectUtil.isEmpty(entity.getAmount()) ||
                         ObjectUtil.isEmpty(entity.getTradingTime()) ||
-                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()) ||
-                        ObjectUtil.isEmpty(entity.getRemarks())){
+                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount())){
                     continue;
                 }
                 result.add(entity);
+
             }
         }
     }
@@ -1206,7 +1208,7 @@ public class TransactionExcelUtils {
         int lastCellNum = row.getCellCount();
         for (int c = 0; c <lastCellNum ; c++) {
             org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
-            if (cell != null && !"".equals(cell.asString())) {
+            if (cell != null && !"".equals(cell.getText())) {
                 return false;
             }
         }
@@ -1235,7 +1237,7 @@ public class TransactionExcelUtils {
         int lastCount=row.getCellCount();
         for (int c = 0; c < lastCount; c++) {
             org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
-            if (cell != null && !"".equals(cell.asString())) {
+            if (cell != null && !"".equals(cell.getText())) {
                 count++;
             }
         }

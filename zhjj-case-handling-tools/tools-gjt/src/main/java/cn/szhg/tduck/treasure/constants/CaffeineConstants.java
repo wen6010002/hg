@@ -17,4 +17,8 @@ public interface CaffeineConstants {
     // 节假日
     String VACATION = "vacation";
 
+    String MODEL = "model";
+
+    String ADAPTER = "adapter";
+
 }

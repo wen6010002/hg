@@ -598,9 +598,11 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 excelHeadMap = (Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + fileId);
                 //2.读取数据
                 // 获取转化规则
+
                 TreasureRuleTransformEntity treasureTransform = treasureRuleTransformService.getById(treasureFile.getTransformId());
                 if (ObjectUtil.isNotNull(treasureTransform) && StrUtil.isNotBlank(treasureTransform.getRule())) {
                     ruleMap = treasureTransform.getRuleDict();
+
                    /* if(rulename.equals("地方-江苏银行")){
                         excelHeadMap=(Map<String, Integer>)caffeineUtils.get(CaffeineConstants.TABLE_HEAD + treasureTransform.getName());
                     }*/

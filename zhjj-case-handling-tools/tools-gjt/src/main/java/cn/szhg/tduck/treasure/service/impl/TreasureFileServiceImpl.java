@@ -36,8 +36,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -50,6 +52,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
+
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2003L;
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2007U;
 
 
 /**
@@ -443,6 +448,44 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     }
 
+    private synchronized void getUpload2003L(InputStream inputStream,TreasureFileEntity treasureFile,List<TreasureFileEntity> treasureFileEntities){
+        try(Workbook workbook=new HSSFWorkbook(inputStream)){
+            int numberOfSheets = workbook.getNumberOfSheets();
+            //利用雪花算法生成file_id
+            String fileId = snowflakeGenerator.next().toString();
+            for (int i = 0; i < numberOfSheets; i++) {
+                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
+                treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileId);
+                treasureFileEntity.setSheetName(workbook.getSheetName(i));
+                save(treasureFileEntity);
+                treasureFileEntities.add(treasureFileEntity);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
+    private synchronized void getUpload2007L(InputStream inputStream,TreasureFileEntity treasureFile,List<TreasureFileEntity> treasureFileEntities){
+        try(ReadableWorkbook workbook=new ReadableWorkbook(inputStream)){
+            int numberOfSheets = workbook.getSheets().collect(Collectors.toList()).size();
+            //利用雪花算法生成file_id
+            String fileId = snowflakeGenerator.next().toString();
+            for (int i = 0; i < numberOfSheets; i++) {
+                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
+                treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileId);
+                treasureFileEntity.setSheetName(workbook.getSheets().collect(Collectors.toList()).get(i).getName());
+                save(treasureFileEntity);
+                treasureFileEntities.add(treasureFileEntity);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
 
 
 
@@ -459,32 +502,21 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
                 .setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
         //获取文件的信息:
-        Workbook workbook = null;
         InputStream inputStream = null;
         List<TreasureFileEntity> treasureFileEntities = new ArrayList<>();
         try{
             inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-            workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
-            int numberOfSheets = workbook.getNumberOfSheets();
-            //利用雪花算法生成file_id
-            String fileId = snowflakeGenerator.next().toString();
-            for (int i = 0; i < numberOfSheets; i++) {
-                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
-                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
-                treasureFileEntity.setSheetNum(i);
-                treasureFileEntity.setFileId(fileId);
-                treasureFileEntity.setSheetName(workbook.getSheetName(i));
-                save(treasureFileEntity);
-                treasureFileEntities.add(treasureFileEntity);
+            String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+            if(EXCEL_2003L.equals(fileType)){
+                getUpload2003L(inputStream, treasureFile, treasureFileEntities);
+            }else if(EXCEL_2007U.equals(fileType)){
+                getUpload2007L(inputStream, treasureFile, treasureFileEntities);
             }
 
         } finally {
             if (inputStream != null) {
                 inputStream.close();
-            }
-            if(ObjectUtil.isNotNull(workbook)){
-                workbook.close();
             }
         }
         return treasureFileEntities;

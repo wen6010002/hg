@@ -67,15 +67,15 @@ public class FilterManager {
 
         for (BankStreamTemplateAdapter BankStreamTemplateAdapter : filters) {
             try {
-                List<TreasureTransactionEntity> infoList = BankStreamTemplateAdapter.matchTemplate(treasureFile);
-                if (infoList != null && !infoList.isEmpty()) {
+                boolean matchExcelHead = BankStreamTemplateAdapter.matchTemplate(treasureFile);
+                if (matchExcelHead== true) {
                     log.info("匹配成功，使用过滤器: {}", BankStreamTemplateAdapter.getClass().getSimpleName());
-                    //补全字段
-                    infoList.forEach(item -> {
-                        item.setSourceId(treasureFile.getId());
-                        item.setCaseId(treasureFile.getCaseId());
-                        item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
-                    });
+//                    //补全字段
+//                    infoList.forEach(item -> {
+//                        item.setSourceId(treasureFile.getId());
+//                        item.setCaseId(treasureFile.getCaseId());
+//                        item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
+//                    });
                     return false;
                 }
             } catch (Exception e) {

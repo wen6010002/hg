@@ -19,11 +19,16 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2003L;
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2007U;
 
 @Order(8)
 @Component
@@ -35,34 +40,32 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
     @Resource
     private CaffeineUtils caffeineUtils;
 
-    public ExcelHeadDto sniffing(TreasureFileEntity treasureFileParent) throws IOException {
-        ExcelHeadDto excelHeadDto=new ExcelHeadDto();
-        InputStream inputStream=OssStorageFactory.getStorageService().downloadInputStream(treasureFileParent.getUrl());
-        Workbook workbook=TransactionExcelUtils.getWorkbook(inputStream,treasureFileParent.getFileName());
-        int num=workbook.getNumberOfSheets();
-        List<TreasureRuleTransformEntity> fileTransformList =treasureRuleTransformService.list().stream()
-                .filter(item -> item.getName().contains("地方-宁波"))
-                .toList();
-        for(TreasureRuleTransformEntity transformEntity : fileTransformList){
-            Map<String, String> ruleDict = transformEntity.getRuleDict();
-            Map<String, Integer> excelHeadMap = new HashMap<>();
-            List<String> needHeader = ruleDict.values().stream()
-                    .filter(item -> !item.isEmpty())
+
+    public ExcelHeadDto sniffing2003L(TreasureFileEntity treasureFile,InputStream inputStream){
+        ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+        try(Workbook workbook = new HSSFWorkbook(inputStream)){
+            int num=workbook.getNumberOfSheets();
+            List<TreasureRuleTransformEntity> fileTransformList =treasureRuleTransformService.list().stream()
+                    .filter(item -> item.getName().contains("地方-宁波"))
                     .toList();
-            List<String> excelHeader = new ArrayList<>();
-            int startCell = -1;
-            boolean isStart = false;
-            int number = 0;
-            Map<String, String> constants = new HashMap<>();
+            for(TreasureRuleTransformEntity transformEntity : fileTransformList){
+                Map<String, String> ruleDict = transformEntity.getRuleDict();
+                Map<String, Integer> excelHeadMap = new HashMap<>();
+                List<String> needHeader = ruleDict.values().stream()
+                        .filter(item -> !item.isEmpty())
+                        .toList();
+                List<String> excelHeader = new ArrayList<>();
+                int startCell = -1;
+                boolean isStart = false;
+                int number = 0;
+                Map<String, String> constants = new HashMap<>();
 
-            for(int k=0;k<num;k++){
+                for(int k=0;k<num;k++){
 
-                Sheet sheet=workbook.getSheetAt(k);
+                    Sheet sheet=workbook.getSheetAt(k);
 
-                Iterator<Row> rowIterator;
-                if (workbook instanceof HSSFWorkbook) {
                     int physicalNumberOfRows = sheet.getPhysicalNumberOfRows();
-                    rowIterator = new Iterator<Row>() {
+                    Iterator<Row> rowIterator = new Iterator<Row>() {
                         private int currentIndex = 0;
 
                         @Override
@@ -75,109 +78,220 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                             return sheet.getRow(currentIndex++);
                         }
                     };
-                } else {
-                    rowIterator = sheet.iterator();
+
+
+                    while(rowIterator.hasNext()){
+                        Row row = rowIterator.next();
+                        int i=row.getRowNum();
+
+                        if(TransactionExcelUtils.isRowEmpty(row)){
+                            continue;
+                        }
+                        List<String> rowList = new ArrayList<>();
+                        for(int cellNum=0;cellNum<row.getLastCellNum();cellNum++){
+                            Cell cell = row.getCell(cellNum);
+                            if(cell != null){
+                                rowList.add(cell.getStringCellValue());
+                            }
+                        }
+                        rowList=rowList.stream().filter(item->!item.isEmpty()).toList();
+                        if(isStart){
+                            if(excelHeader.size() != rowList.size()){
+                                break;//跳出循环，重新匹配规则
+                            }
+                            for(int j=0;j<rowList.size();j++){
+                                constants.put(excelHeader.get(j), rowList.get(j));
+                            }
+                            caffeineUtils.put("model"+treasureFile.getId(), treasureFile.getFileName());
+                            isStart=false;
+                        }
+
+                        List<String> difference = rowList.stream()
+                                .filter(needHeader::contains)
+                                .toList();
+
+                        number += difference.size();
+                        double matchingDegree = (double) difference.size() / needHeader.size();
+                        if(startCell > -1 && matchingDegree > 0){
+                            startCell = i;
+                            excelHeadMap=TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
+
+                            Map<String, Integer> excelHeadMap1 = excelHeadMap;
+                            int j = 100;
+                            for (Map.Entry<String, String> entry : constants.entrySet()) {
+                                excelHeadMap1.put(entry.getKey(), j++);
+                            }
+
+                            caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1);
+                            if(number+2==needHeader.size()||number==needHeader.size()){
+                                excelHeadDto.setExcelHeadMap(excelHeadMap);
+                                excelHeadDto.setConstantHeadMap(constants);
+                                excelHeadDto.setStartCell(startCell);
+                                excelHeadDto.setIsMatch(true);
+                                excelHeadDto.setRuleName(transformEntity.getName());
+                                inputStream.close();
+                                return excelHeadDto;
+                            }
+                        }
+
+                        if(startCell==-1&&matchingDegree>0){
+                            startCell=i;
+                            excelHeader=rowList;
+                            isStart=true;
+                        }
+                    }
+
                 }
-
-                while(rowIterator.hasNext()){
-                    Row row = rowIterator.next();
-                    int i=row.getRowNum();
-
-                    if(TransactionExcelUtils.isRowEmpty(row)){
-                        continue;
-                    }
-                    List<String> rowList = new ArrayList<>();
-                    for(int cellNum=0;cellNum<row.getLastCellNum();cellNum++){
-                        Cell cell = row.getCell(cellNum);
-                        if(cell != null){
-                            rowList.add(cell.getStringCellValue());
-                        }
-                    }
-                    rowList=rowList.stream().filter(item->!item.isEmpty()).toList();
-                    if(isStart){
-                        if(excelHeader.size() != rowList.size()){
-                            break;//跳出循环，重新匹配规则
-                        }
-                        for(int j=0;j<rowList.size();j++){
-                            constants.put(excelHeader.get(j), rowList.get(j));
-                        }
-                        caffeineUtils.put("model"+treasureFileParent.getId(), treasureFileParent.getFileName());
-                        isStart=false;
-                    }
-
-                    List<String> difference = rowList.stream()
-                            .filter(needHeader::contains)
-                            .toList();
-
-                    number += difference.size();
-                    double matchingDegree = (double) difference.size() / needHeader.size();
-                    if(startCell > -1 && matchingDegree > 0){
-                        startCell = i;
-                        excelHeadMap=TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
-
-                        Map<String, Integer> excelHeadMap1 = excelHeadMap;
-                        int j = 100;
-                        for (Map.Entry<String, String> entry : constants.entrySet()) {
-                            excelHeadMap1.put(entry.getKey(), j++);
-                        }
-
-                        caffeineUtils.put("head" + treasureFileParent.getId(), excelHeadMap1);
-                        if(number+2==needHeader.size()||number==needHeader.size()){
-                            excelHeadDto.setExcelHeadMap(excelHeadMap);
-                            excelHeadDto.setConstantHeadMap(constants);
-                            excelHeadDto.setStartCell(startCell);
-                            excelHeadDto.setIsMatch(true);
-                            excelHeadDto.setRuleName(transformEntity.getName());
-                            inputStream.close();
-                            return excelHeadDto;
-                        }
-                    }
-
-                    if(startCell==-1&&matchingDegree>0){
-                        startCell=i;
-                        excelHeader=rowList;
-                        isStart=true;
-                    }
-                }
-
             }
+        }catch (Exception e){
+            e.printStackTrace();
         }
-        inputStream.close();
+        return excelHeadDto;
+    }
+
+    public ExcelHeadDto sniffing2007U(TreasureFileEntity treasureFile,InputStream inputStream){
+        ExcelHeadDto excelHeadDto=new ExcelHeadDto();
+        try(ReadableWorkbook workbook=new ReadableWorkbook(inputStream)){
+            int num=workbook.getSheets().collect(Collectors.toList()).size();
+            List<TreasureRuleTransformEntity> fileTransformList =treasureRuleTransformService.list().stream()
+                    .filter(item -> item.getName().contains("地方-宁波"))
+                    .toList();
+            for(TreasureRuleTransformEntity transformEntity : fileTransformList){
+                Map<String, String> ruleDict = transformEntity.getRuleDict();
+                Map<String, Integer> excelHeadMap = new HashMap<>();
+                List<String> needHeader = ruleDict.values().stream()
+                        .filter(item -> !item.isEmpty())
+                        .toList();
+                List<String> excelHeader = new ArrayList<>();
+                int startCell = -1;
+                boolean isStart = false;
+                int number = 0;
+                Map<String, String> constants = new HashMap<>();
+
+                for(int k=0;k<num;k++){
+
+                    org.dhatim.fastexcel.reader.Sheet sheet=workbook.getSheet(k).orElse(null);
+
+                    Iterator<org.dhatim.fastexcel.reader.Row> rowIterator=sheet.read().iterator();
+
+                    while(rowIterator.hasNext()){
+                        org.dhatim.fastexcel.reader.Row row = rowIterator.next();
+                        int i=row.getRowNum();
+
+                        if(TransactionExcelUtils.isRowEmpty(row)){
+                            continue;
+                        }
+                        List<String> rowList = new ArrayList<>();
+                        for(int cellNum=0;cellNum<row.getCellCount();cellNum++){
+                            org.dhatim.fastexcel.reader.Cell cell = row.getCell(cellNum);
+                            if(cell != null){
+                                rowList.add(cell.getText());
+                            }
+                        }
+                        rowList=rowList.stream().filter(item->!item.isEmpty()).toList();
+                        if(isStart){
+                            if(excelHeader.size() != rowList.size()){
+                                break;//跳出循环，重新匹配规则
+                            }
+                            for(int j=0;j<rowList.size();j++){
+                                constants.put(excelHeader.get(j), rowList.get(j));
+                            }
+                            caffeineUtils.put("model"+treasureFile.getId(), treasureFile.getFileName());
+                            isStart=false;
+                        }
+
+                        List<String> difference = rowList.stream()
+                                .filter(needHeader::contains)
+                                .toList();
+
+                        number += difference.size();
+                        double matchingDegree = (double) difference.size() / needHeader.size();
+                        if(startCell > -1 && matchingDegree > 0){
+                            startCell = i;
+                            excelHeadMap=TransactionExcelUtils.getStringIntegerMap(excelHeadMap, row);
+
+                            Map<String, Integer> excelHeadMap1 = excelHeadMap;
+                            int j = 100;
+                            for (Map.Entry<String, String> entry : constants.entrySet()) {
+                                excelHeadMap1.put(entry.getKey(), j++);
+                            }
+
+                            caffeineUtils.put("head" + treasureFile.getId(), excelHeadMap1);
+                            if(number+2==needHeader.size()||number==needHeader.size()){
+                                excelHeadDto.setExcelHeadMap(excelHeadMap);
+                                excelHeadDto.setConstantHeadMap(constants);
+                                excelHeadDto.setStartCell(startCell);
+                                excelHeadDto.setIsMatch(true);
+                                excelHeadDto.setRuleName(transformEntity.getName());
+                                inputStream.close();
+                                return excelHeadDto;
+                            }
+                        }
+
+                        if(startCell==-1&&matchingDegree>0){
+                            startCell=i;
+                            excelHeader=rowList;
+                            isStart=true;
+                        }
+                    }
+
+                }
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
         return null;
+    }
+
+    public ExcelHeadDto sniffing(TreasureFileEntity treasureFileParent) throws IOException {
+        ExcelHeadDto excelHeadDto = new ExcelHeadDto();
+        // 1. 读取Excel文件
+        InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFileParent.getFilePath());
+        String fileType = treasureFileParent.getFileName().substring(treasureFileParent.getFileName().lastIndexOf(".")).toLowerCase();
+
+        if(EXCEL_2003L.equals(fileType)){
+            excelHeadDto=sniffing2003L(treasureFileParent,inputStream);
+        }else if(EXCEL_2007U.equals(fileType)){
+            excelHeadDto=sniffing2007U(treasureFileParent,inputStream);
+        }
+        inputStream.close(); // 确保资源释放
+        return excelHeadDto;
     }
 
 
     @Override
-    public List<TreasureTransactionEntity> matchTemplate(TreasureFileEntity treasureFile) throws Exception {
+    public boolean matchTemplate(TreasureFileEntity treasureFile) throws Exception {
         ExcelHeadDto excelHeadDto=sniffing(treasureFile);
+//        System.out.println(excelHeadDto);
         if(ObjectUtil.isNull(excelHeadDto)){
-            return null;
+            return false;
         }
+        return true;
 
-        TreasureRuleTransformEntity matchedRule=getMatchedRule(treasureFile, excelHeadDto);
-        if(matchedRule==null){
-            return null;
-        }
-
-        Map<String, String> ruleMap=matchedRule.getRuleDict();
-        Map<String, List<Integer>> dictReflectMap=TransactionExcelUtils.getDictReflectMap(
-                ruleMap,
-                excelHeadDto.getExcelHeadMap()
-        );
-
-        try(InputStream inputStream=OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())){
-            List<TreasureTransactionEntity> transactionList=TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(
-                    inputStream,
-                    treasureFile.getFileName(),
-                    dictReflectMap,
-                    excelHeadDto.getStartCell(),
-                    null
-            );
-
-            fillAcountInfo(transactionList,ruleMap,excelHeadDto.getConstantHeadMap());
-
-            return transactionList;
-        }
+//        TreasureRuleTransformEntity matchedRule=getMatchedRule(treasureFile, excelHeadDto);
+//        if(matchedRule==null){
+//            return null;
+//        }
+//
+//        Map<String, String> ruleMap=matchedRule.getRuleDict();
+//        Map<String, List<Integer>> dictReflectMap=TransactionExcelUtils.getDictReflectMap(
+//                ruleMap,
+//                excelHeadDto.getExcelHeadMap()
+//        );
+//
+//        try(InputStream inputStream=OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())){
+//            List<TreasureTransactionEntity> transactionList=TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(
+//                    inputStream,
+//                    treasureFile.getFileName(),
+//                    dictReflectMap,
+//                    excelHeadDto.getStartCell(),
+//                    null
+//            );
+//
+//            fillAcountInfo(transactionList,ruleMap,excelHeadDto.getConstantHeadMap());
+//
+//            return transactionList;
+//        }
     }
 
     private void fillAcountInfo(List<TreasureTransactionEntity> transactionList, Map<String, String> ruleMap, Map<String, String> constantHeadMap) {
