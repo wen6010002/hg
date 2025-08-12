@@ -210,7 +210,12 @@
 
 
     <select id="selectPersonName" resultType="java.lang.Long">
-        select count(distinct person) from (select distinct WF_MODIFIER_ID as person from exam where person is not null and person like '53%' UNION ALL select distinct MAN_CHK_PERSON1_CODE as person from exam where person is not null and person like '53%' UNION ALL select distinct MAN_CHK_PERSON2_CODE as person from exam where person is not null and person like '53%'
+        select count(distinct person) from
+        (select distinct WF_MODIFIER_ID as person from exam
+         where person is not null and person like '53%'
+         UNION ALL select distinct MAN_CHK_PERSON1_CODE as person from exam
+           where person is not null and person like '53%'
+           UNION ALL select distinct MAN_CHK_PERSON2_CODE as person from exam where person is not null and person like '53%')
     </select>
     <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
