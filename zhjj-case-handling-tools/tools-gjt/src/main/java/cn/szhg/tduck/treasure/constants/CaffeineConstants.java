@@ -37,4 +37,6 @@ public interface CaffeineConstants {
 
     String JIANGSHE="JiangShe";
 
+    String PANDUAN="Panduan";
+
 }

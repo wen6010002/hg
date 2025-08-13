@@ -657,11 +657,7 @@ public class JiansheTemplateAdapter extends BankStreamTemplateAdapter {
         ExcelHeadDto excelHeadDto = sniffing(treasureFile);
 //        System.out.println(excelHeadDto);
 //        System.out.println(1);
-        if(excelHeadDto!=null){
-            System.out.println(excelHeadDto);
-        }
         if (excelHeadDto == null) {
-            System.out.println("匹配模版失败");
             return false;
         }
         return true;

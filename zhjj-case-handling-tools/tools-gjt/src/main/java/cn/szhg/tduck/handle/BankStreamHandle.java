@@ -268,6 +268,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
      */
     @Override
     public TreasureTransactionDto postProcessAfterDataRead(TreasureTransactionDto repeatDto) {
+
         if (ObjectUtil.isEmpty(repeatDto) || CollectionUtil.isEmpty(repeatDto.getInfoList())) {
             return null;
         }
@@ -304,6 +305,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 补全名称无效数据
         entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
         repeatDto.setInfoList(entities);
+
         return repeatDto;
     }
 
@@ -628,11 +630,14 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                             }else{
                                 transactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple(inputStream, treasureFile, reflectMap, excelHeadMap);
                             }
-                            transactionEntities.removeIf(entity -> ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
-                                    ObjectUtil.isEmpty(entity.getAmount()) ||
-                                    ObjectUtil.isEmpty(entity.getTradingTime()) ||
-                                    ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()));
+
+//                            transactionEntities.removeIf(entity->ObjectUtil.isEmpty(entity.getCurrentCount()));
+//                            transactionEntities.removeIf(entity -> ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
+//                                    ObjectUtil.isEmpty(entity.getAmount()) ||
+//                                    ObjectUtil.isEmpty(entity.getTradingTime()) ||
+//                                    ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()));
                             if(caffeineUtils.get("model"+treasureFile.getId())!=null){
+                                transactionEntities.clear();
                                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, "常量");
                             }
                             if(transactionEntities.isEmpty()&&caffeineUtils.get("model"+treasureFile.getId())==null){
@@ -671,8 +676,12 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         TreasureFileEntity treasureFile = treasureFileService.getById(fileId);
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
 
+        try{
+            saveData(treasureFile, infoList);
+        }catch (Exception e){
+            e.printStackTrace();
+        }
 
-        saveData(treasureFile, infoList);
         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.SEVENTY);
         //updateGlobalTimeCache(fileId);
 
@@ -701,7 +710,13 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             for (int i = 0; i < total; i += batchSize) {
                 int end = Math.min(i + batchSize, total);
                 List<TreasureTransactionEntity> subList = new ArrayList<>(infoList.subList(i, end));
-                boolean result = transactionInfoService.saveBatch(subList);
+                boolean result=false;
+                try{
+                     result = transactionInfoService.saveBatch(subList);
+                }catch (Exception e){
+                    e.printStackTrace();
+                }
+
                 if (result) {
                     successCount += subList.size();
                 } else {

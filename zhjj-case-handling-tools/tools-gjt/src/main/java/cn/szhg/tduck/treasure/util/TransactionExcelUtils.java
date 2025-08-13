@@ -639,7 +639,7 @@ public class TransactionExcelUtils {
                                                                 String fileName,
                                                                 Map<String, List<Integer>> reflectMap,
                                                                 Integer startRow, Integer endRow,
-                                                              List<TreasureTransactionEntity> infoList) throws Exception {
+                                                              List<TreasureTransactionEntity> infoList,Integer sheetIndex) throws Exception {
         try (InputStream is = in;
              Workbook workbook = new HSSFWorkbook(is)) {
             if (workbook == null) {
@@ -647,17 +647,14 @@ public class TransactionExcelUtils {
                 return;
             }
 
-            int sheetCount = workbook.getNumberOfSheets();
 
-            for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
+
                 org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(sheetIndex);
-                if (sheet == null) {
-                    continue;
-                }
+
 
                 List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
                 infoList.addAll(sheetData);
-            }
+
 
         }catch (IOException | IllegalArgumentException e) {
             log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
@@ -669,7 +666,7 @@ public class TransactionExcelUtils {
                                                                 String fileName,
                                                                 Map<String, List<Integer>> reflectMap,
                                                                 Integer startRow, Integer endRow,
-                                                                List<TreasureTransactionEntity> infoList) throws Exception {
+                                                                List<TreasureTransactionEntity> infoList,Integer index) throws Exception {
 
         try (InputStream is = in;
              ReadableWorkbook workbook = new ReadableWorkbook(is)) {
@@ -679,18 +676,16 @@ public class TransactionExcelUtils {
                 return;
             }
 
-            int sheetCount = Math.toIntExact(workbook.getSheets().count());
 
 
-            for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
-                org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(sheetIndex).orElse( null);
-                if (sheet == null) {
-                    continue;
-                }
+
+
+                org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(index).orElse( null);
+
 
                 List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
                 infoList.addAll(sheetData);
-            }
+
 
         } catch (IOException | IllegalArgumentException e) {
             log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
@@ -712,7 +707,7 @@ public class TransactionExcelUtils {
             InputStream in,
             String fileName,
             Map<String, List<Integer>> reflectMap,
-            Integer startRow, Integer endRow) {
+            Integer startRow, Integer endRow,Integer sheetIndex) {
 
         log.info("==> getTransactionInfoListByReadExcelMultiple");
 
@@ -725,7 +720,7 @@ public class TransactionExcelUtils {
         String fileType = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         if(EXCEL_2003L.equals(fileType)){
             try {
-                getTransactionInfoListByReadExcel2003L1(in, fileName, reflectMap, startRow,endRow, infoList);
+                getTransactionInfoListByReadExcel2003L1(in, fileName, reflectMap, startRow,endRow, infoList,sheetIndex);
             } catch (Exception e) {
                 log.error("读取 Excel 2003 文件失败: {}", e.getMessage(), e);
                 throw new RuntimeException("Excel 2003 文件读取失败", e);
@@ -733,7 +728,7 @@ public class TransactionExcelUtils {
         }
         else if(EXCEL_2007U.equals(fileType)){
             try {
-                getTransactionInfoListByReadExcel2007U1(in, fileName, reflectMap, startRow,endRow, infoList);
+                getTransactionInfoListByReadExcel2007U1(in, fileName, reflectMap, startRow,endRow, infoList,sheetIndex);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -798,7 +793,6 @@ public class TransactionExcelUtils {
             if (row != null) {
                 TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
                 result.add(entity);
-
             }
         }
     }

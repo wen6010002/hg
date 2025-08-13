@@ -68,9 +68,23 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
             int number = 0;
             Map<String, String> constants = new HashMap<>();
 
-            Iterator<Row> iterator = sheet.iterator();
-            while (iterator.hasNext()) {
-                Row row = iterator.next();
+            Iterator<Row> rowIterator;
+
+            int physicalNumberOfRows = sheet.getPhysicalNumberOfRows();
+            rowIterator = new Iterator<Row>() {
+                private int currentIndex = 0;
+
+                @Override
+                public boolean hasNext() {
+                    return currentIndex < physicalNumberOfRows;
+                }
+                @Override
+                public Row next() {
+                    return sheet.getRow(currentIndex++);
+                }
+            };
+            while (rowIterator.hasNext()) {
+                Row row = rowIterator.next();
                 if (TransactionExcelUtils.isRowEmpty(row)) {
                     continue; // 跳过空行
                 }
@@ -95,7 +109,7 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
                         excelHeadDto.setStartCell(startCell);
                         excelHeadDto.setIsMatch(true);
                         caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.NANYUE);
-                        caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO,excelHeadDto);
+                        caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                         return excelHeadDto;
                     } else {
                         return null;
@@ -375,10 +389,10 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
         return fileTransformList.get(0).getRuleDict();
     }
 
-    private List<TreasureTransactionEntity> readTransactionInfoList(InputStream inputStream, String fileName, Map<String, List<Integer>> dictReflectMap, int startCell) throws IOException {
-        return TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream, fileName, dictReflectMap, startCell, null);
+   /* private List<TreasureTransactionEntity> readTransactionInfoList(InputStream inputStream, String fileName, Map<String, List<Integer>> dictReflectMap, int startCell) throws IOException {
+        return TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream, fileName, dictReflectMap, startCell, null,);
     }
-
+*/
     private void populateTransactionInfo(List<TreasureTransactionEntity> transactionInfoList, String name, String currentCount) {
         transactionInfoList.forEach(item -> {
             item.setName(name);

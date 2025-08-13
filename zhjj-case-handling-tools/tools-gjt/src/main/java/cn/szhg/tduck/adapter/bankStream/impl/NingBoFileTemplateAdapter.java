@@ -33,7 +33,8 @@ import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2007U;
 
 @Order(8)
 @Component
-public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
+public class
+NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
 
     @Resource
     private TreasureRuleTransformService treasureRuleTransformService;
@@ -206,6 +207,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                                 constants.put(excelHeader.get(j), rowList.get(j));
                             }
                             if(treasureFile.getSheetName().equals(sheet.getName())){
+                                caffeineUtils.put(CaffeineConstants.PANDUAN+treasureFile.getId(),true);
                                 caffeineUtils.put(CaffeineConstants.MODEL+treasureFile.getId(), treasureFile.getFileName());
                             }
                             isStart=false;
@@ -235,6 +237,7 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
                                 excelHeadDto.setIsMatch(true);
                                 excelHeadDto.setRuleName(transformEntity.getName());
                                 if(treasureFile.getSheetName().equals(sheet.getName())){
+                                    caffeineUtils.put(CaffeineConstants.PANDUAN+treasureFile.getId(),true);
                                     caffeineUtils.put(CaffeineConstants.ADAPTER+treasureFile.getId(),CaffeineConstants.NINGBO);
                                     caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                                 }
@@ -278,8 +281,11 @@ public class NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
     public boolean matchTemplate(TreasureFileEntity treasureFile) throws Exception {
         ExcelHeadDto excelHeadDto=sniffing(treasureFile);
 //        System.out.println(excelHeadDto);
-        if(ObjectUtil.isNull(excelHeadDto)){
+//        System.out.println(excelHeadDto);
+        if(ObjectUtil.isNull(excelHeadDto)||caffeineUtils.get(CaffeineConstants.PANDUAN+treasureFile.getId())==null){
             return false;
+        }else{
+            System.out.println(excelHeadDto);
         }
         return true;
 

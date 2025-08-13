@@ -19,6 +19,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -66,44 +67,41 @@ public class AdapterBankStreamHandle {
     private List<TreasureTransactionEntity> HandleJianshe(TreasureFileEntity treasureFile, ExcelHeadDto excelHeadDto, Map<String, String> ruleMap) {
         Map<String,List<Integer>> dictReflectMap = TransactionExcelUtils.getDictReflectMap(ruleMap, excelHeadDto.getExcelHeadMap());
         List<TreasureTransactionEntity> transactionInfoList = new ArrayList<>();
-        try(InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())){
-            for(int i = 0; i < excelHeadDto.getStartCellList().size(); i++){
-                try{
-                    Integer startCell = excelHeadDto.getStartCellList().get(i);
-                    Integer endCell = (i < excelHeadDto.getStartCellList().size() - 1) ? excelHeadDto.getStartCellList().get(i + 1) : transactionInfoList.size();
-                    List<TreasureTransactionEntity> treasureTransactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream,
-                            treasureFile.getFileName(),
-                            dictReflectMap,
-                            startCell,
-                            endCell);
-                    int currentIndex = excelHeadDto.getStartCellList().get(i); // 当前处理的交易记录索引
-                    List<Map<String, String>> constantHeads = excelHeadDto.getConstantHeadList();
 
-                    String name = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.NAME);
-                    String currentCount = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.CURRENT_COUNT);
-                    String currentCard = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.CURRENT_CARD);
-                    currentCard = currentCard.length() < 5 ? "" : currentCard;
+        for(int i = 0; i < excelHeadDto.getStartCellList().size(); i++){
+            try(InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())) {
+                Integer startCell = excelHeadDto.getStartCellList().get(i);
+                Integer endCell = (i < excelHeadDto.getStartCellList().size() - 1) ? excelHeadDto.getStartCellList().get(i + 1) : null;
 
-                    for (int j = currentIndex; j < currentIndex + (endCell - startCell); j++) {
-                        TreasureTransactionEntity entity = transactionInfoList.get(j);
-                        if (entity.getAmount() == null) {
-                            continue; // 跳过金额为空的记录
-                        }
-                        entity.setName(name);
-                        entity.setCurrentCount(currentCount);
-                        entity.setCurrentCard(currentCard);
-                        treasureTransactionEntities.add(entity);
+
+                List<TreasureTransactionEntity> treasureTransactionEntities = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream,
+                        treasureFile.getFileName(),
+                        dictReflectMap,
+                        startCell-1,
+                        endCell!=null?endCell-2:null,treasureFile.getSheetNum());
+
+                List<Map<String, String>> constantHeads = excelHeadDto.getConstantHeadList();
+
+                String name = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.NAME);
+                String currentCount = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.CURRENT_COUNT);
+                String currentCard = getSafeValue(constantHeads.get(i), ruleMap, TreasureTransformRuleConstants.CURRENT_CARD);
+                currentCard = currentCard.length() < 5 ? "" : currentCard;
+
+                for(TreasureTransactionEntity entity: treasureTransactionEntities){
+                    if (entity.getAmount() == null) {
+                        continue; // 跳过金额为空的记录
                     }
-                    transactionInfoList.addAll(treasureTransactionEntities);
-                } catch (Exception e) {
-                    // 记录异常并继续处理下一个循环
-                    System.out.println("处理第" + i + "个数据块时发生异常: " + e.getMessage());
-
-                    continue; // 继续处理下一个数据块
+                    entity.setName(name);
+                    entity.setCurrentCount(currentCount);
+                    entity.setCurrentCard(currentCard);
                 }
+
+                transactionInfoList.addAll(treasureTransactionEntities);
+            } catch (Exception e) {
+                // 记录异常并继续处理下一个循环
+                log.error("处理第{}个数据块时发生异常: {}", i, e.getMessage(), e);
+                continue; // 继续处理下一个数据块
             }
-        } catch (Exception e) {
-            System.out.println("导出模板失败，文件路径" + treasureFile.getFilePath() + e);
         }
         return transactionInfoList;
     }
@@ -134,18 +132,19 @@ public class AdapterBankStreamHandle {
 
     private List<TreasureTransactionEntity> HandleNanYue(TreasureFileEntity treasureFile, ExcelHeadDto excelHeadDto, Map<String, String> ruleMap) {
        List<TreasureTransactionEntity> transactionInfoList = CommonExtractData(treasureFile, excelHeadDto, ruleMap);
-
        String name=excelHeadDto.getConstantHeadMap().get(ruleMap.get(TreasureTransformRuleConstants.NAME));
        String currentCount=excelHeadDto.getConstantHeadMap().get(ruleMap.get(TreasureTransformRuleConstants.CURRENT_COUNT));
        transactionInfoList.forEach(item->{
            item.setName(name);
            item.setCurrentCount(currentCount);
        });
+
        return transactionInfoList;
     }
 
     private List<TreasureTransactionEntity> HandleNingBo(TreasureFileEntity treasureFile, ExcelHeadDto excelHeadDto, Map<String, String> ruleMap) {
         List<TreasureTransactionEntity> transactionList = CommonExtractData(treasureFile, excelHeadDto, ruleMap);
+        transactionList=transactionList.stream().filter(item->ObjectUtil.isNotEmpty(item.getTradingTime())).collect(Collectors.toList());
         String currentCount=ruleMap.get(TreasureTransformRuleConstants.CURRENT_COUNT);
         String currentCard=ruleMap.get(TreasureTransformRuleConstants.CURRENT_CARD);
         String transactionProxyName=ruleMap.get(TreasureTransformRuleConstants.TRANSACTION_PROXY_NAME);
@@ -171,7 +170,7 @@ public class AdapterBankStreamHandle {
     public List<TreasureTransactionEntity> CommonExtractData(TreasureFileEntity treasureFile,ExcelHeadDto excelHeadDto, Map<String,String> ruleMap){
         Map<String, List<Integer>> dictReflectMap= TransactionExcelUtils.getDictReflectMap(ruleMap,excelHeadDto.getExcelHeadMap());
         InputStream inputStream= OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-        List<TreasureTransactionEntity> transactionInfoList= TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream, treasureFile.getFileName(), dictReflectMap, excelHeadDto.getStartCell(),null);
+        List<TreasureTransactionEntity> transactionInfoList= TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(inputStream, treasureFile.getFileName(), dictReflectMap, excelHeadDto.getStartCell()-1,null,treasureFile.getSheetNum());
         return transactionInfoList;
     }
 
