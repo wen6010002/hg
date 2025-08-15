@@ -144,7 +144,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                     TreasureRelationEntity treasureRelation=new TreasureRelationEntity();
                     treasureRelation.setName(personnelInformationList.get(i).getName());
                     treasureRelation.setTradingCounterpartyName(personnelInformationList.get(j).getName());
-                    treasureRelation.setRelation(personnelInformationList.get(i).getRelationshipWithHouseholrHead()+"-"+personnelInformationList.get(j).getRelationshipWithHouseholrHead());
+                    treasureRelation.setRelation("同户籍");
                     treasureRelation.setRemarks("同住址关系");
                     treasureRelation.setCaseId(caseId);
                     infoList.add(treasureRelation);
