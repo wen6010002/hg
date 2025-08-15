@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -113,7 +114,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @param caseId          专案id
      * @return 分页查询结果
      */
-    List<CommonTraderObject> getTraderObject(String caseId);
+    List<CommonTraderObject> getTraderObject(String caseId, LocalDateTime start,LocalDateTime end);
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 

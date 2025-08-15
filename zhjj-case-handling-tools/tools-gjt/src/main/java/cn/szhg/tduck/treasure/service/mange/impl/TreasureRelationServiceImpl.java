@@ -144,7 +144,8 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                     TreasureRelationEntity treasureRelation=new TreasureRelationEntity();
                     treasureRelation.setName(personnelInformationList.get(i).getName());
                     treasureRelation.setTradingCounterpartyName(personnelInformationList.get(j).getName());
-                    treasureRelation.setRelation("同住址关系");
+                    treasureRelation.setRelation(personnelInformationList.get(i).getRelationshipWithHouseholrHead()+"-"+personnelInformationList.get(j).getRelationshipWithHouseholrHead());
+                    treasureRelation.setRemarks("同住址关系");
                     treasureRelation.setCaseId(caseId);
                     infoList.add(treasureRelation);
                 }
@@ -168,6 +169,79 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
         return infoList;
     }
 
+
+    /*@Override
+    public List<TreasureRelationEntity> readCenusByExcel(List<TreasureFileEntity> fileList) {
+        String caseId=fileList.getFirst().getCaseId();
+        List<TreasureRelationEntity> infoList=new ArrayList<>();
+        List<PersonnelInformation> personnelInformationList=new ArrayList<>();
+        for(TreasureFileEntity treasureFile:fileList){
+            if(treasureFile==null||!TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode().equals(treasureFile.getStatus())){
+                continue;
+            }
+
+
+            String fileId = treasureFile.getId();
+            String filePath = treasureFile.getFilePath();
+            if (StrUtil.isBlank(filePath)) {
+                treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "未获取到表头，请检查该文件是否正确！");
+                continue;
+            }
+            Map<String,Integer> headMap=null;
+            try(InputStream inputStream= OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())){
+                headMap = TransactionExcelUtils.getExcelHeadMap(inputStream, treasureFile);
+            }catch (Exception  e){
+                treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
+                treasureFile.setRemarks("提取失败1");
+                treasureFileService.updateById(treasureFile);
+                continue;
+            }
+            int index=matchRule(headMap);
+            Map<String,String> ruleDict= PersonnelInformationConstants.RULE_LIST.get(index-1).getRuleMap();
+
+
+            Map<String,List<Integer>> reflectMap=null;
+            if (CollUtil.isNotEmpty(ruleDict)) {
+                reflectMap =TransactionExcelUtils.getDictReflectMap(ruleDict, headMap);
+            }
+
+
+            InputStream inputStream=OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
+
+            try{
+                    List<PersonnelInformation> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,headMap,PersonnelInformation.class);
+                    temp.forEach(item->{
+                        item.setId(snowflakeGenerator.next().toString());
+                    });
+                    personnelInformationService.saveBatch(temp);
+                    personnelInformationList.addAll(temp);
+            }catch (Exception e){
+                treasureFile.setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_FAILED.getCode());
+                treasureFile.setRemarks("数据格式出现异常，请检查该文件是否正确！");
+                System.out.printf("文件%s，数据提取失败，异常信息%s%n", treasureFile, e.getMessage());
+                treasureFileService.updateById(treasureFile);
+            }
+        }
+
+
+        int size=personnelInformationList.size();
+        for(int i=0;i<size;i++){
+            for(int j=0;j<size&&j!=i&&!personnelInformationList.get(i).getIdCard().equals(personnelInformationList.get(j).getIdCard());j++){
+                if(personnelInformationList.get(i).getHashMix().equals(personnelInformationList.get(j).getHashMix())){
+                    TreasureRelationEntity treasureRelation=new TreasureRelationEntity();
+                    treasureRelation.setName(personnelInformationList.get(i).getName());
+                    treasureRelation.setTradingCounterpartyName(personnelInformationList.get(j).getName());
+                    treasureRelation.setRelation("同户籍关系");
+                    treasureRelation.setCaseId(caseId);
+                    infoList.add(treasureRelation);
+                }
+            }
+        }
+
+
+        saveBatch(infoList);
+        return infoList;
+    }*/
 
     private int matchRule(Map<String,Integer> headMap){
         List<PersonnelRuleEntity> ruleList = PersonnelInformationConstants.RULE_LIST;

@@ -92,6 +92,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (ObjectUtil.isNotEmpty(request.getConditionList()) && CollectionUtil.isNotEmpty(request.getConditionList().getConditionList())){
             // 获取全局规则(自定义过滤规则)
             wrapper = getQueryWrapper(request);
+//            System.out.println(wrapper);
             // 共享全局过滤规则
             caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
 
@@ -680,10 +681,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
 
-
-
     @Override
-    public List<CommonTraderObject> getTraderObject(String caseId) {
+    public List<CommonTraderObject> getTraderObject(String caseId, LocalDateTime start, LocalDateTime end) {
         if (StrUtil.isBlank(caseId)) {
             return Collections.emptyList();
         }
@@ -708,6 +707,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 .in(TreasureTransactionEntity::getTradingCounterpartyName, nameSet)
                 .eq(TreasureTransactionEntity::getCaseId, caseId)
                 .apply("name <> trading_counterparty_name")
+                .ge(ObjectUtil.isNotNull(start),TreasureTransactionEntity::getTradingTime,start)
+                .le(ObjectUtil.isNotNull(end),TreasureTransactionEntity::getTradingTime,end)
                 .select(TreasureTransactionEntity::getName, TreasureTransactionEntity::getTradingCounterpartyName));
 
         if (list2.isEmpty()) {
@@ -738,6 +739,11 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return result;
     }
 
+//    @Override
+//    public List<CommonTraderObject> getTraderObject(String caseId) {
+//
+//    }
+//
 
 
     /**
@@ -794,7 +800,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         // 构建 addressWrapper
         String addressWrapper = null;
         if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);//remark=getAddress
         }
         // 获取全局规则
         String globalWrapper = "";
@@ -893,7 +899,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         String addressWrapper = null;
         // 区域规则
         if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);//remark=所属区域名称
         }
         if (StrUtil.isBlank(cashWrapper)) {
             return null;

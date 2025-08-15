@@ -83,7 +83,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      * @return 规则wrapper
      */
     @Override
-    public String getFilterWrapper(String caseId, String remarks, String filterType, boolean equalsEnabled) {
+    public String getFilterWrapper(String caseId, String remarks, String filterType, boolean equalsEnabled) {//filterType="正当收入规则“
         StringBuffer shieldBufferParams = new StringBuffer();
         buildRuleFilterQueryStatement(caseId, remarks, filterType, shieldBufferParams, equalsEnabled);
         return shieldBufferParams.toString();
@@ -125,7 +125,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
      *
      * @param caseId        专案id 现在不需要caseId进行查询，构建成公共库
      * @param remarks       备注
-     * @param filterType    过滤类型
+     * @param filterType    过滤类型  正当收入规则/理财规则/大额消费规则/他人转账规则/共同交易规则/流水属性规则/屏蔽规则
      * @param financeBuffer 现金语句字符串
      * @param enabled       是否开启,true为 等于，模糊等于；false为不等于,模糊不匹配
      */
@@ -147,7 +147,7 @@ public class TreasureRuleFilterServiceImpl extends ServiceImpl<TreasureRuleFilte
     public void buildRuleFilterQueryStatement( String remarks,
                                                String filterType,
                                                StringBuffer financeBuffer,
-                                               Boolean enabled,
+                                               Boolean enabled,//是否开启
                                                String name) {
 
         if (financeBuffer == null) {

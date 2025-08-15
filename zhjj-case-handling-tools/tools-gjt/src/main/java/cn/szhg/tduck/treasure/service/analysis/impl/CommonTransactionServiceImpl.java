@@ -285,7 +285,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     private List<CommonTraderObject> getCommonTraderObjects(TransactionJointVO vo) {
         // 1.查询所有节点
         // 1.1 获取所有的本方交易集合
-        List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId());
+        List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId(),vo.getTradingTimeSlotStart(),vo.getTradingTimeSlotEnd());
         // 1.2 获取所有的共同交易对手交易集合
         Page<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
         List<CommonTraderObject>  list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {

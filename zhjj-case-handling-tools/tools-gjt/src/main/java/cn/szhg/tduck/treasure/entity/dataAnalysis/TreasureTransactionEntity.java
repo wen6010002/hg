@@ -57,7 +57,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
      * 是否符合各种规则1为命中规则、0为未命中(屏蔽规则为最后一位)
      */
     @Schema(description = "规则标志")
-    private String ruleCodeStr;
+    private String ruleCodeStr;//todo 这里改为Integer方便操作
 
 
 

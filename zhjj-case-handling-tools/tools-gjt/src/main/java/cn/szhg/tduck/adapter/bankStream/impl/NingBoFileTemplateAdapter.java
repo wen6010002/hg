@@ -284,9 +284,10 @@ NingBoFileTemplateAdapter extends BankStreamTemplateAdapter {
 //        System.out.println(excelHeadDto);
         if(ObjectUtil.isNull(excelHeadDto)||caffeineUtils.get(CaffeineConstants.PANDUAN+treasureFile.getId())==null){
             return false;
-        }else{
-            System.out.println(excelHeadDto);
         }
+//        else{
+//            System.out.println(excelHeadDto);
+//        }
         return true;
 
 //        TreasureRuleTransformEntity matchedRule=getMatchedRule(treasureFile, excelHeadDto);
