@@ -5,6 +5,8 @@ import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
 
+import java.util.List;
+
 /**
  * 部门服务接口
  *
@@ -39,4 +41,20 @@ public interface SysDeptFacadeService {
      * 获取派驻监督管理部门信息
      */
     MultiResponse<DeptInfo> getPaiZhuJianDuGuanLiDeptInfos();
+
+    /**
+     * 获取部门列表
+     * @param parentId 父级部门ID
+     * @return 部门列表
+     */
+    MultiResponse<DeptInfo> getDeptList(String parentId);
+
+
+
+    /**
+     * 根据部门ID获取sort字段
+     * @param deptIds 部门ID列表
+     * @return sort字段
+     */
+    MultiResponse<DeptInfo> getSortByIds(List<String> deptIds);
 }

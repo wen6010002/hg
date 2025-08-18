@@ -58,4 +58,18 @@ public class SysDeptFacadeServiceImpl implements SysDeptFacadeService {
     }
 
 
+    @Override
+    public MultiResponse<DeptInfo> getDeptList(String parentId) {
+        List<SysDept> sysDepts = sysDeptService.getDeptList(parentId);
+        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
+    }
+
+
+    @Override
+    public MultiResponse<DeptInfo> getSortByIds(List<String> deptIds) {
+        List<SysDept> sysDepts = sysDeptService.getSortByIds(deptIds);
+        return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
+    }
+
+
 }

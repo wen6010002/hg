@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.profile.personal.infrastructure.mysql.mapper.PersonalMapper">
+
+    <!--行政画像 + 入关时间-->
+    <select id="getBasicInfo" resultType="cn.szhg.profile.personal.vo.PersonBasicInfoVO">
+        select emp.code,
+               emp.name,
+               emp.gender,
+               emp.age,
+               concat(emp.full_graduation, "·", emp.full_degree) full_academic,
+               concat(syn.area, "-", syn.dept, "-", syn.section) dept,
+               (select post from document_submit where code = #{code}) post,
+               emp.level,
+               emp.join_work_time
+        from employee_info emp
+                 left join sys_user_syn syn on emp.code = syn.code
+        where emp.code = #{code}
+          and syn.del_flag = 0
+        group by emp.code
+    </select>
+
+    <!--职务变动信息-->
+    <select id="getWorkUpdateInfo" resultType="cn.szhg.profile.personal.vo.WorkUpdateVO">
+        select work_date, update_type, unit
+        from work_update
+        where code = #{code}
+        order by work_date desc
+            limit 3
+    </select>
+
+    <!--考核情况-->
+    <select id="getAssessment" resultType="cn.szhg.profile.personal.vo.AssessmentVO">
+        select assess_date, assess_result
+        from assessment
+        where code = #{code}
+        order by assess_date desc
+            limit 5
+    </select>
+
+    <!--诚信档案-->
+    <select id="getIntegrityInfo" resultType="cn.szhg.profile.personal.vo.IntegrityInfoVO">
+        select situation, specific_situation, approval_unit, approval_date
+        from integrity
+        where code = #{code}
+        order by str_to_date(approval_date, '%Y-%m-%d') desc
+    </select>
+
+    <!--荣誉情况-->
+    <select id="getRewardInfo" resultType="cn.szhg.profile.personal.vo.RewardInfoVO">
+        select reward_approve_date, reward_name, reward_approve_unit, reward_approve_no, reward_reason
+        from reward
+        where code = #{code}
+        order by str_to_date(reward_approve_date, '%Y-%m-%d') desc
+    </select>
+
+</mapper>

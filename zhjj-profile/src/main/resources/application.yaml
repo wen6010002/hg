@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: zhjj-profile
+  config:
+    import: classpath:mysql.yaml,classpath:cache.yml
+
+server:
+  port: 9001
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+  servlet:
+    context-path: /profile
+

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.profile.executiveAnalysis.infrastructure.mysql.mapper.ExecutiveAnalysisMapper">
+    <resultMap type="cn.szhg.profile.executiveAnalysis.domain.entity.Career" id="CareerResult">
+        <result property="month" column="MONTH"/>
+        <result property="role" column="ROLE"/>
+        <result property="result" column="RESULT"/>
+        <result property="careerNum" column="CAREER_NUM"/>
+    </resultMap>
+
+    <!--    获取个人履历-->
+    <select id="getResume" resultType="cn.szhg.profile.executiveAnalysis.domain.entity.Resume">
+        select start_date, ifnull(end_date, '至今') end_date, concat(work_unit_info, '-', work_duty) work_unit_info
+        from inner_work_info
+        where custom_number = #{code}
+        order by start_date desc
+    </select>
+
+    <!--获取行权痕迹柱状图数据-->
+    <select id="queryCareerBarChartData" parameterType="cn.szhg.profile.executiveAnalysis.domain.entity.TraceRequest"
+            resultMap="CareerResult">
+        select MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT,</when>
+            <when test="request.groupBy == 'ROLE'">ROLE,</when>
+            <otherwise>RESULT,</otherwise>
+        </choose>
+        ifnull(sum(WORKLOAD), 0) as CAREER_NUM
+        from career
+        where 1=1
+        <if test="request.code != null and request.code != ''">
+            and PERSON_CODE like concat('%', #{request.code}, '%')
+        </if>
+        <if test="request.startTime != null and request.startTime != ''">
+            and left(MONTH, 7) >= #{request.startTime}
+        </if>
+        <if test="request.endTime != null and request.endTime != ''">
+            and left(MONTH, 7) &lt;= #{request.endTime}
+        </if>
+        <if test="request.career != null and request.career != ''">
+            and CAREER = #{request.career}
+        </if>
+        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+            and CUSTOMS_CODE = #{request.custom}
+        </if>
+        group by
+        MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT</when>
+            <when test="request.groupBy == 'ROLE'">ROLE</when>
+            <otherwise>RESULT</otherwise>
+        </choose>
+        order by MONTH
+    </select>
+
+</mapper>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.profile.politicalportrait.infrastructure.mysql.mapper.CareerMapper">
+
+    <select id="getDeptNameByCustomName" resultType="cn.szhg.profile.politicalportrait.domain.entity.career.CareerEntity">
+        select CAREER career, ASSIGN_DEPT_NAME dept_name
+        from career
+        where CUSTOMS_CODE = #{customName}
+        group by CAREER, ASSIGN_DEPT_NAME
+    </select>
+
+    <!--获取行权痕迹柱状图数据-->
+    <select id="queryCareerBarChartData" resultType="cn.szhg.profile.politicalportrait.domain.entity.career.CareerEntity">
+        select MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT,</when>
+            <when test="request.groupBy == 'ROLE'">ROLE,</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME,</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE,</when>
+            <otherwise>RESULT,</otherwise>
+        </choose>
+        ifnull(sum(WORKLOAD), 0) as CAREER_NUM
+        from career
+        where 1=1
+        <if test="request.startTime != null and request.startTime != ''">
+            and left(MONTH, 7) >= #{request.startTime}
+        </if>
+        <if test="request.rangeTime != null and request.rangeTime != ''">
+            and left(MONTH,7) = #{request.rangeTime}
+        </if>
+        <if test="request.endTime != null and request.endTime != ''">
+            and left(MONTH, 7) &lt;= #{request.endTime}
+        </if>
+        <if test="request.career != null and request.career != ''">
+            and CAREER = #{request.career}
+        </if>
+        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+            and CUSTOMS_CODE = #{request.custom}
+        </if>
+        <if test="request.ieFlag != null and request.ieFlag != ''">
+            AND I_E_FLAG = #{request.ieFlag}
+        </if>
+        <if test="request.deptName != null and request.deptName != ''">
+            AND ASSIGN_DEPT_NAME = #{request.deptName}
+        </if>
+        group by
+        MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT</when>
+            <when test="request.groupBy == 'ROLE'">ROLE</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE</when>
+            <otherwise>RESULT</otherwise>
+        </choose>
+        order by MONTH
+        <if test="request.size != null and request.size != ''">
+            limit #{request.size}
+        </if>
+    </select>
+
+
+    <select id="getTraceUnitPersonBarChartOption" resultType="cn.szhg.profile.politicalportrait.domain.entity.career.CareerEntity">
+        select PERSON_CODE, IFNULL(sum(WORKLOAD),0) as CAREER_NUM
+        from career
+        where 1 = 1
+        <if test="request.rangeTime != null and request.rangeTime != ''">
+            and left(MONTH,7) = #{request.rangeTime}
+        </if>
+        <if test="request.career != null and request.career != ''">
+            and career.CAREER = #{request.career}
+        </if>
+        <if test="request.role != null and request.role != ''">
+            and career.ROLE = #{request.role}
+        </if>
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' ">
+            and career.CUSTOMS_CODE = #{request.custom}
+        </if>
+        <if test="request.ieFlag != null and request.ieFlag != ''">
+            and career.I_E_FLAG = #{request.ieFlag}
+        </if>
+        <if test="request.deptName != null and request.deptName != ''">
+            and career.ASSIGN_DEPT_NAME = #{request.deptName}
+        </if>
+        group by PERSON_CODE order by CAREER_NUM desc
+        <if test="request.size != null and request.size != ''">
+            limit #{request.size}
+        </if>
+    </select>
+
+    <!--    获取单位工作强度指标画像数据-->
+    <select id="queryWorkIndexBarChartData" resultType="cn.szhg.profile.politicalportrait.domain.entity.career.CareerEntity">
+        select MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT,</when>
+            <when test="request.groupBy == 'ROLE'">ROLE,</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME,</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE,</when>
+            <otherwise>RESULT,</otherwise>
+        </choose>
+        ifnull(sum(WORKLOAD)/count(distinct PERSON_CODE) ,0) as CAREER_NUM
+        from career
+        where 1 = 1
+        <if test="request.startTime != null and request.startTime != ''">
+            and left(MONTH, 7) >= #{request.startTime}
+        </if>
+        <if test="request.rangeTime != null and request.rangeTime != ''">
+            and left(MONTH,7) = #{request.rangeTime}
+        </if>
+        <if test="request.endTime != null and request.endTime != ''">
+            and left(MONTH, 7) &lt;= #{request.endTime}
+        </if>
+        <if test="request.career != null and request.career != ''">
+            and CAREER = #{request.career}
+        </if>
+        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+            and CUSTOMS_CODE = #{request.custom}
+        </if>
+        <if test="request.ieFlag != null and request.ieFlag != ''">
+            AND I_E_FLAG = #{request.ieFlag}
+        </if>
+        <if test="request.deptName != null and request.deptName != ''">
+            AND ASSIGN_DEPT_NAME = #{request.deptName}
+        </if>
+        <if test="request.role != null and request.role != ''">
+            and career.ROLE = #{request.role}
+        </if>
+        group by MONTH,
+        <choose>
+            <when test="request.groupBy == 'RESULT'">RESULT</when>
+            <when test="request.groupBy == 'ROLE'">ROLE</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE</when>
+            <otherwise>RESULT</otherwise>
+        </choose>
+        order by MONTH
+        <if test="request.size != null and request.size != ''">
+            limit #{request.size}
+        </if>
+    </select>
+</mapper>

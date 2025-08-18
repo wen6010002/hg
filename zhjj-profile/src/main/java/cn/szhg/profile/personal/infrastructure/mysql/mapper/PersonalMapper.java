@@ -1,0 +1,69 @@
+package cn.szhg.profile.personal.infrastructure.mysql.mapper;
+
+import cn.szhg.profile.personal.vo.*;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+/**
+ * 数字画像-Mapper接口
+ * 数据访问
+ *
+ * @author jinwuang
+ */
+@Mapper
+public interface PersonalMapper {
+
+    /**
+     * 数字画像-行政画像 + 入关时间
+     *
+     * @param code 关号
+     */
+    PersonBasicInfoVO getBasicInfo(@Param("code") String code);
+
+    /**
+     * 数字画像-职务变动信息
+     *
+     * @param code 关号
+     */
+    List<WorkUpdateVO> getWorkUpdateInfo(String code);
+
+    /**
+     * 数字画像-考核情况
+     *
+     * @param code 关号
+     */
+    List<AssessmentVO> getAssessment(String code);
+
+    /**
+     * 数字画像-信访举报数量
+     *
+     * @param code 关号
+     */
+    @Select("select count(*) from petition where code = #{code}")
+    Integer countPetition(String code);
+
+    /**
+     * 数字画像-咨询任务数量
+     *
+     * @param code 关号
+     */
+    @Select("select count(*) from ask_duty where code = #{code}")
+    Integer countAskDuty(String code);
+
+    /**
+     * 数字画像-诚信档案
+     *
+     * @param code 关号
+     */
+    List<IntegrityInfoVO> getIntegrityInfo(String code);
+
+    /**
+     * 数字画像-荣誉情况
+     *
+     * @param code 关号
+     */
+    List<RewardInfoVO> getRewardInfo(String code);
+}

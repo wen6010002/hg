@@ -39,6 +39,7 @@
        <module>zhjj-machine</module>
         <module>zhjj-customs-business</module>
         <module>zhjj-smart-brain</module>
+        <module>zhjj-profile</module>
     </modules>
 
     <dependencyManagement>

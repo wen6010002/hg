@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.profile.trace.infrastructure.mysql.mapper.TraceMapper">
+
+    <!--    获取个人履历-->
+    <select id="getResume" resultType="cn.szhg.profile.trace.vo.ResumeVO">
+        select begin_date start_date, ifnull(end_date, '至今') end_date, concat(unit, '-', level) work_unit_info
+        from resume
+        left join employee_info on resume.code = employee_info.code
+        where resume.code = #{code}
+        order by begin_date desc
+    </select>
+
+</mapper>

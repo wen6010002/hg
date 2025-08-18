@@ -61,6 +61,16 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
         return baseMapper.selectPaiZhuJianDuGuanLiDeptInfos();
     }
 
+    @Override
+    public List<SysDept> getDeptList(String parentId) {
+        return baseMapper.getDeptList(parentId);
+    }
+
+    @Override
+    public List<SysDept> getSortByIds(List<String> deptIds) {
+        return baseMapper.getSortByIds(deptIds);
+    }
+
 
 }
 
