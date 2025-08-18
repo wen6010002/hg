@@ -1,10 +1,10 @@
 package cn.szhg.profile.trace.service.impl;
 
-import cn.szhg.profile.politicalportrait.domain.dto.career.CareerRequestDTO;
-import cn.szhg.profile.politicalportrait.domain.entity.career.EchartOption;
-import cn.szhg.profile.politicalportrait.domain.entity.career.CareerEntity;
-import cn.szhg.profile.politicalportrait.domain.enums.career.CareerEnums;
-import cn.szhg.profile.politicalportrait.service.CareerService;
+import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
+import cn.szhg.profile.politicalPortrait.domain.entity.career.EchartOption;
+import cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity;
+import cn.szhg.profile.politicalPortrait.domain.enums.career.CareerEnums;
+import cn.szhg.profile.politicalPortrait.service.CareerService;
 import cn.szhg.profile.trace.vo.PunishSituationVO;
 import cn.szhg.profile.trace.vo.ResumeVO;
 import cn.szhg.profile.trace.infrastructure.mysql.mapper.TraceMapper;

@@ -1,7 +1,7 @@
 package cn.szhg.profile.trace.controller;
 
 import cn.szhg.base.result.ResponseEntity;
-import cn.szhg.profile.politicalportrait.domain.dto.career.CareerRequestDTO;
+import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
 import cn.szhg.profile.trace.service.TraceService;
 import cn.szhg.profile.personal.service.PersonalService;
 import lombok.RequiredArgsConstructor;

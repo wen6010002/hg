@@ -12,6 +12,8 @@ import java.util.List;
 @Data
 public class EchartOption<T> {
     List<String> legend;
+
     List<String> xaxisData;
+
     List<EchartSeries<T>> seriesData;
 }

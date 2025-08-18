@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.politicalportrait.infrastructure.mysql.mapper.PoliticalPortraitMapper">
+<mapper namespace="cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.PoliticalPortraitMapper">
 
-    <select id="selectZjscCount" resultType="cn.szhg.profile.politicalportrait.vo.politicalportrait.ResumeVO">
+    <select id="selectZjscCount" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.ResumeVO">
         select petition, clue, register, accountability, ysqtjjjcjg, cqqzcs
         from zjsc_count
         where years = #{years}
@@ -10,7 +10,7 @@
     </select>
 
     <!--    查询文件数量-->
-    <select id="countFiles" resultType="cn.szhg.profile.politicalportrait.domain.entity.politicalportrait.CollectionFile">
+    <select id="countFiles" resultType="cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile">
         select file_type, COUNT(id) as file_num
         from collection_file
         where 1 = 1
@@ -27,12 +27,12 @@
         group by file_type
     </select>
 
-    <select id="getAllCustomToGroup" resultType="cn.szhg.profile.politicalportrait.vo.politicalportrait.CustomInfoVO">
+    <select id="getAllCustomToGroup" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO">
         select custom_id, group_id, custom_name, group_name, custom_code, simple_group_name
         from sys_customs_to_group
     </select>
 
-    <select id="listFiles" resultType="cn.szhg.profile.politicalportrait.domain.entity.politicalportrait.CollectionFile">
+    <select id="listFiles" resultType="cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile">
         select id, custom_name, file_year, file_name
         from collection_file
         where 1 = 1

@@ -1,8 +1,8 @@
 package cn.szhg.profile.trace.service;
 
 
-import cn.szhg.profile.politicalportrait.domain.dto.career.CareerRequestDTO;
-import cn.szhg.profile.politicalportrait.domain.entity.career.EchartOption;
+import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
+import cn.szhg.profile.politicalPortrait.domain.entity.career.EchartOption;
 import cn.szhg.profile.trace.vo.PunishSituationVO;
 import cn.szhg.profile.trace.vo.ResumeVO;
 
