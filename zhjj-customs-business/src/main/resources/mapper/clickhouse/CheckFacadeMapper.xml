@@ -25,6 +25,7 @@
             CM_CONTA_ID AS contaId,
             D_DATE AS declDate,
             I_E_DATE AS iEDate,
+            I_E_PORT AS iEPort,
             if(HEAD_IS_DELETE=0,'否','是') as headDelete,
             DUTY_DEPT AS dutyDept,
             I_DATE AS approachDate,
@@ -128,15 +129,15 @@
     </sql>
     <sql id="selectFreightInspectionListVo">
         SELECT
-            t2.ENTRY_ID AS entryId,t2.manifestId,t2.inspectionRecordNo,
+            t2.entryId AS entryId,t2.manifestId,t2.inspectionRecordNo,
             t1.CODE_TS AS codeTs,t1.G_NAME AS goodsName,t2.trafModeCn,t2.tradeModeCn,
             t2.agentName,t2.tradeName,t2.ownerName,
             t2.driveName,t2.veLicense,t2.contaId,
             t2.declDate,t2.iEDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
             t2.checkResult,t2.checkNotes
-        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select ENTRY_ID FROM head_manifest_exam_selected ))t1
-            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.ENTRY_ID order by approachDate
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select entryId FROM head_manifest_exam_selected ))t1
+            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
 
     <sql id="selectReassignmentVo">
