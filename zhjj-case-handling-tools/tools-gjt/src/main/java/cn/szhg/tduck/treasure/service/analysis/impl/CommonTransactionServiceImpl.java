@@ -9,11 +9,14 @@ import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.treasure.constants.enums.commonTransaction.NameType;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
+import cn.szhg.tduck.treasure.service.mange.TreasureRelationService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import cn.szhg.tduck.util.GraphUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +24,7 @@ import org.graphstream.graph.Graph;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -33,6 +37,8 @@ import java.util.stream.Stream;
 public class CommonTransactionServiceImpl implements CommonTransactionService {
 
     private final TreasureTransactionService transactionInfoService;
+
+    private final TreasureRelationService treasureRelationService;
 
     private final CaffeineUtils caffeineUtils;
 
@@ -174,6 +180,10 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         List<TransactionJointVO> jointTransactionVoList = pageQueryJointTransactionSummary(null,vo).getRecords();
         ExcelUtils.exportExcel(jointTransactionVoList, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
     }
+
+
+
+    //todo 补充关系
     public List<TransactionJointVO> getTransactionJointVOS(TransactionJointVO vo) {
         List<TransactionJointVO> jointTransactionVoList;
         // 1. 获取屏蔽规则 & 查询交易数据
@@ -254,6 +264,18 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     dto.setTradingTimeSlotStart(earliest);
                     dto.setTradingTimeSlotEnd(latest);
                     dto.buildGroupName();
+                    String groupName=dto.getGroupName();
+                    if(groupName!=null||!groupName.isEmpty()){
+                        TreasureRelationEntity relationEntity=treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
+                                .eq(TreasureRelationEntity::getCaseId,vo.getCaseId())
+                                .eq(TreasureRelationEntity::getGroupName,dto.getGroupName()));
+                        if(relationEntity!=null&&!relationEntity.getRemarks().isEmpty()&&relationEntity.getRemarks()!=null){
+                            dto.setRelation(relationEntity.getRelation()+"-"+relationEntity.getRemarks());
+                        }
+                        if(relationEntity!=null&&relationEntity.getRemarks()==null&&relationEntity.getRemarks().isEmpty()){
+                            dto.setRelation(relationEntity.getRelation());
+                        }
+                    }
                     jointTransactionVoList.add(dto);
                 }
             }

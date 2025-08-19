@@ -25,9 +25,12 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 人员关系Service业务层处理
@@ -46,6 +49,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
     private final PersonnelInformationServiceImpl personnelInformationService;
 
     private final AccomdationServiceImpl accomdationService;
+
 
     private final SnowflakeGenerator snowflakeGenerator;
 
@@ -106,6 +110,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                     List<TreasureRelationEntity> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,headMap,TreasureRelationEntity.class);
                     temp.forEach(item->{
                         item.setCaseId(caseId);
+                        item.buildGroupName();
                     });
                     infoList.addAll(temp);
                 }
@@ -135,36 +140,60 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                 treasureFileService.updateById(treasureFile);
             }
         }
+        List<String> fileIds=fileList.stream().map(TreasureFileEntity::getId).collect(Collectors.toList());
+        treasureFileService.deleteFileByFileIds(fileIds,fileList.getFirst().getCaseId());
 
 
-        int size=personnelInformationList.size();
-        for(int i=0;i<size;i++){
-            for(int j=0;j<size&&j!=i&&!personnelInformationList.get(i).getIdCard().equals(personnelInformationList.get(j).getIdCard());j++){
-                if(personnelInformationList.get(i).getHashMix().equals(personnelInformationList.get(j).getHashMix())){
-                    TreasureRelationEntity treasureRelation=new TreasureRelationEntity();
-                    treasureRelation.setName(personnelInformationList.get(i).getName());
-                    treasureRelation.setTradingCounterpartyName(personnelInformationList.get(j).getName());
+        int size = personnelInformationList.size();
+        for (int i = 0; i < size; i++) {
+            for (int j = i + 1; j < size; j++) { // j从i+1开始，避免重复比较
+                if (personnelInformationList.get(i).getIdCard().equals(personnelInformationList.get(j).getIdCard())) {
+                    continue;
+                }
+                if (personnelInformationList.get(i).getHashMix().equals(personnelInformationList.get(j).getHashMix())) {
+                    // 获取两个姓名
+                    String name1 = personnelInformationList.get(i).getName();
+                    String name2 = personnelInformationList.get(j).getName();
+
+                    TreasureRelationEntity treasureRelation = new TreasureRelationEntity();
+                    treasureRelation.setName(name1);
+                    treasureRelation.setTradingCounterpartyName(name2);
+
                     treasureRelation.setRelation("同户籍");
                     treasureRelation.setRemarks("同住址关系");
                     treasureRelation.setCaseId(caseId);
+                    treasureRelation.buildGroupName();
                     infoList.add(treasureRelation);
                 }
             }
         }
 
-        int len=accommodationList.size();
-        for(int i=0;i<len;i++){
-            for(int j=0;j<len&&j!=i&&!accommodationList.get(i).getIdCard().equals(accommodationList.get(j).getIdCard());j++){
-                if(accommodationList.get(i).getHashMix().equals(accommodationList.get(j).getHashMix())&&accommodationList.get(i).hasTimeIntersection(accommodationList.get(j))){
-                    TreasureRelationEntity treasureRelationEntity=new TreasureRelationEntity();
-                    treasureRelationEntity.setName(accommodationList.get(i).getName());
-                    treasureRelationEntity.setTradingCounterpartyName(accommodationList.get(j).getName());
+
+        int len = accommodationList.size();
+        for (int i = 0; i < len; i++) {
+            for (int j = i + 1; j < len; j++) { // j从i+1开始，避免重复比较
+                if (accommodationList.get(i).getIdCard().equals(accommodationList.get(j).getIdCard())) {
+                    continue;
+                }
+                if (accommodationList.get(i).getHashMix().equals(accommodationList.get(j).getHashMix())
+                        && accommodationList.get(i).hasTimeIntersection(accommodationList.get(j))) {
+
+                    // 获取两个姓名
+                    String name1 = accommodationList.get(i).getName();
+                    String name2 = accommodationList.get(j).getName();
+
+                    TreasureRelationEntity treasureRelationEntity = new TreasureRelationEntity();
+                    treasureRelationEntity.setName(name1);
+                    treasureRelationEntity.setTradingCounterpartyName(name2);
+
                     treasureRelationEntity.setRelation("同住宿关系");
                     treasureRelationEntity.setCaseId(caseId);
+                    treasureRelationEntity.buildGroupName();
                     infoList.add(treasureRelationEntity);
                 }
             }
         }
+
         saveBatch(infoList);
         return infoList;
     }
