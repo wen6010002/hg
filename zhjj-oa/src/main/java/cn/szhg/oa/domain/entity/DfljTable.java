@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -15,8 +16,9 @@ import java.time.LocalDateTime;
  * 档案流转表
  * @TableName dflj_table
  */
-@TableName(value = "dflj_table")
 @Data
+@TableName(value = "dflj_table")
+@EqualsAndHashCode(callSuper = true)
 public class DfljTable extends BaseEntity implements Serializable {
 
     /**
