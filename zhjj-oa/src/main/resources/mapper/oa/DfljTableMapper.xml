@@ -77,23 +77,6 @@
         origin_audit_id, origin_audit_name, app_from_dept_name, is_or_not_limit_flag
     </sql>
 
-    <select id="selectById" resultMap="BaseResultMap">
-        SELECT
-        <include refid="Base_Column_List"/>
-        FROM dflj_table
-        WHERE id = #{id}
-    </select>
 
-    <select id="selectList" resultMap="BaseResultMap">
-        SELECT
-        <include refid="Base_Column_List"/>
-        FROM dflj_table
-        <where>
-            <if test="delFlag != null and delFlag != ''">
-                AND del_flag = #{delFlag}
-            </if>
-        </where>
-        ORDER BY create_date DESC
-    </select>
 
 </mapper>

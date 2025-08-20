@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.XfProblemMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.XfProblem">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="problemType" column="problem_type" jdbcType="VARCHAR"/>
+        <result property="handTime" column="hand_time" jdbcType="VARCHAR"/>
+        <result property="problemDesc" column="problem_desc" jdbcType="LONGVARCHAR"/>
+        <result property="handType" column="hand_type" jdbcType="LONGVARCHAR"/>
+        <result property="handDetail" column="hand_detail" jdbcType="LONGVARCHAR"/>
+        <result property="result" column="result" jdbcType="LONGVARCHAR"/>
+        <result property="attribute01" column="attribute01" jdbcType="LONGVARCHAR"/>
+        <result property="attribute02" column="attribute02" jdbcType="LONGVARCHAR"/>
+        <result property="attribute03" column="attribute03" jdbcType="LONGVARCHAR"/>
+        <result property="attribute04" column="attribute04" jdbcType="LONGVARCHAR"/>
+        <result property="attribute05" column="attribute05" jdbcType="LONGVARCHAR"/>
+        <result property="attribute06" column="attribute06" jdbcType="LONGVARCHAR"/>
+        <result property="attribute07" column="attribute07" jdbcType="LONGVARCHAR"/>
+        <result property="attribute08" column="attribute08" jdbcType="LONGVARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="createDept" column="create_dept" jdbcType="VARCHAR"/>
+        <result property="createDate" column="create_date" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="updateDate" column="update_date" jdbcType="VARCHAR"/>
+        <result property="remarks" column="remarks" jdbcType="LONGVARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, problem_type, hand_time, problem_desc, hand_type, hand_detail, result,
+        attribute01, attribute02, attribute03, attribute04, attribute05, attribute06,
+        attribute07, attribute08, create_by, create_dept, create_date, update_by,
+        update_date, remarks
+    </sql>
+
+
+
+</mapper>
