@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: zhjj-oa
+  config:
+    import: classpath:mysql.yaml,classpath:cache.yml
+
+server:
+  port: 9002
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+  servlet:
+    context-path: /oa

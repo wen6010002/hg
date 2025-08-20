@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.DfljTableMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.DfljTable">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="appDeptId" column="app_dept_id" jdbcType="VARCHAR"/>
+        <result property="number" column="number" jdbcType="VARCHAR"/>
+        <result property="customsNumber" column="customs_number" jdbcType="VARCHAR"/>
+        <result property="applicationDept" column="application_dept" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="DATE"/>
+        <result property="endTime" column="end_time" jdbcType="DATE"/>
+        <result property="applicationCause" column="application_cause" jdbcType="VARCHAR"/>
+        <result property="applicationBasis" column="application_basis" jdbcType="VARCHAR"/>
+        <result property="state" column="state" jdbcType="VARCHAR"/>
+        <result property="auditId" column="audit_id" jdbcType="VARCHAR"/>
+        <result property="auditName" column="audit_name" jdbcType="VARCHAR"/>
+        <result property="additDate" column="addit_date" jdbcType="TIMESTAMP"/>
+        <result property="appId" column="app_id" jdbcType="VARCHAR"/>
+        <result property="appName" column="app_name" jdbcType="VARCHAR"/>
+        <result property="outStatus" column="outStatus" jdbcType="VARCHAR"/>
+        <result property="checkResult" column="checkResult" jdbcType="VARCHAR"/>
+        <result property="numberTool" column="number_tool" jdbcType="DOUBLE"/>
+        <result property="belongFlag" column="belong_flag" jdbcType="DOUBLE"/>
+        <result property="comment" column="comment" jdbcType="VARCHAR"/>
+        <result property="filePath" column="filePath" jdbcType="VARCHAR"/>
+        <result property="profilePath" column="profile_path" jdbcType="VARCHAR"/>
+        <result property="deptId" column="dept_id" jdbcType="VARCHAR"/>
+        <result property="deptName" column="dept_name" jdbcType="VARCHAR"/>
+        <result property="orgId" column="org_id" jdbcType="VARCHAR"/>
+        <result property="orgName" column="org_name" jdbcType="VARCHAR"/>
+        <result property="createDept" column="create_dept" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="createDate" column="create_date" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="updateDate" column="update_date" jdbcType="TIMESTAMP"/>
+        <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
+        <result property="delFlag" column="del_flag" jdbcType="VARCHAR"/>
+        <result property="sync" column="sync" jdbcType="VARCHAR"/>
+        <result property="flag" column="flag" jdbcType="VARCHAR"/>
+        <result property="denyAdvice" column="denyAdvice" jdbcType="VARCHAR"/>
+        <result property="profileNumber" column="profile_number" jdbcType="VARCHAR"/>
+        <result property="profileFlow" column="profile_flow" jdbcType="VARCHAR"/>
+        <result property="handlerFlag" column="handler_flag" jdbcType="VARCHAR"/>
+        <result property="profileFromName" column="profile_from_name" jdbcType="VARCHAR"/>
+        <result property="profileFinishTime" column="profile_finish_time" jdbcType="TIMESTAMP"/>
+        <result property="personNumber" column="person_number" jdbcType="BIGINT"/>
+        <result property="profileDone" column="profile_done" jdbcType="VARCHAR"/>
+        <result property="message" column="message" jdbcType="VARCHAR"/>
+        <result property="profileHtml" column="profile_html" jdbcType="VARCHAR"/>
+        <result property="profilePdfPath" column="profile_pdf_path" jdbcType="VARCHAR"/>
+        <result property="profileReplyContent" column="profile_reply_content" jdbcType="VARCHAR"/>
+        <result property="personInfoDesc" column="person_info_desc" jdbcType="VARCHAR"/>
+        <result property="personRankFlag" column="person_rank_flag" jdbcType="VARCHAR"/>
+        <result property="profileFromId" column="profile_from_id" jdbcType="VARCHAR"/>
+        <result property="personInfoDetail" column="person_info_detail" jdbcType="VARCHAR"/>
+        <result property="profileGenerateFlag" column="profile_generate_flag" jdbcType="VARCHAR"/>
+        <result property="originComment" column="origin_comment" jdbcType="VARCHAR"/>
+        <result property="originAuditId" column="origin_audit_id" jdbcType="VARCHAR"/>
+        <result property="originAuditName" column="origin_audit_name" jdbcType="VARCHAR"/>
+        <result property="appFromDeptName" column="app_from_dept_name" jdbcType="VARCHAR"/>
+        <result property="isOrNotLimitFlag" column="is_or_not_limit_flag" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        app_dept_id, id, number, customs_number, application_dept, start_time, end_time,
+        application_cause, application_basis, state, audit_id, audit_name, addit_date,
+        app_id, app_name, outStatus, checkResult, number_tool, belong_flag, comment,
+        filePath, profile_path, dept_id, dept_name, org_id, org_name, create_dept,
+        create_by, create_date, update_by, update_date, remarks, del_flag, sync,
+        flag, denyAdvice, profile_number, profile_flow, handler_flag, profile_from_name,
+        profile_finish_time, person_number, profile_done, message, profile_html,
+        profile_pdf_path, profile_reply_content, person_info_desc, person_rank_flag,
+        profile_from_id, person_info_detail, profile_generate_flag, origin_comment,
+        origin_audit_id, origin_audit_name, app_from_dept_name, is_or_not_limit_flag
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dflj_table
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dflj_table
+        <where>
+            <if test="delFlag != null and delFlag != ''">
+                AND del_flag = #{delFlag}
+            </if>
+        </where>
+        ORDER BY create_date DESC
+    </select>
+
+</mapper>
