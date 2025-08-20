@@ -13,6 +13,7 @@ import cn.szhg.tduck.processor.ExcelStreamProcessor;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.ProgressConstants;
+import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatus1Enum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
@@ -21,6 +22,7 @@ import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
@@ -109,6 +111,24 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
+                .thenComposeAsync(unused -> {
+                    log.info("开始执行数据补全处理，caseId:{}",caseId);
+
+                    LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.and(nameCondition -> nameCondition.isNull(TreasureTransactionEntity::getName)
+                                    .or()
+                                    .eq(TreasureTransactionEntity::getName, ""))
+                                    .and(cardOrCountCondition -> cardOrCountCondition.isNotNull(TreasureTransactionEntity::getCurrentCard)
+                                    .or()
+                                    .isNotNull(TreasureTransactionEntity::getCurrentCount));
+                    List<TreasureTransactionEntity> emptyList=transactionInfoService.list(wrapper);
+
+                    if(CollectionUtil.isEmpty(emptyList)){
+                        return CompletableFuture.completedFuture(null);
+                    }
+
+
+                })
                 .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
                 .thenApply(unused -> {
                     long endTime = System.currentTimeMillis();
@@ -163,8 +183,27 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             futures.add(future);
         }
 
+        CompletableFuture<Void> allSaveComplete=CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+
+
+        return allSaveComplete.thenComposeAsync(unused->{
+//            LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+            List<TreasureTransactionEntity> infoLists=transactionInfoService.list();
+            CompletableFuture<Void> completableFuture=CompletableFuture.supplyAsync(()->treasureAccountService.handleCompleteInvalidNameDataByZzh(null,infoLists))
+                    .thenRun(()->{
+                        transactionInfoService.updateBatchById(infoLists);
+                    }).thenRun(()->{
+                        treasureAccountService.saveTreasureAccount(null);
+                    }).exceptionally(ex->{
+                        System.out.println("处理失败"+ex);
+                        return null;
+                    });
+            return CompletableFuture.allOf(completableFuture);
+        },asyncExecutor);
+
+
         // 返回一个 CompletableFuture，等该批次所有任务完成
-        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+//        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
     }
 
 
@@ -304,7 +343,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             }
         }
         // 补全名称无效数据
-        entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
+//        entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
         repeatDto.setInfoList(entities);
 
         return repeatDto;
