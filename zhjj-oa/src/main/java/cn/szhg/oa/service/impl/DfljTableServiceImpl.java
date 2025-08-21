@@ -2,8 +2,8 @@ package cn.szhg.oa.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.oa.domain.entity.DfljTable;
-import cn.szhg.oa.domain.entity.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.entity.dflj.DfljTable;
+import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
 import cn.szhg.oa.infrastructure.mysql.mapper.DfljTableMapper;
 import cn.szhg.oa.service.DfljTableService;
@@ -12,6 +12,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 /**
  * 档案流转表服务实现
@@ -54,5 +56,56 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         }
         // 执行删除操作
         return removeById(id);
+    }
+
+    @Override
+    public Boolean addDfljTable(DfljTable dfljTable) {
+        // 1.先存储 主表
+
+        // 2.存储人物信息从表
+
+        // 3.生成流程信息(添加流程)
+        return null;
+    }
+
+    @Override
+    public Boolean updateDfljTable(DfljTable dfljTable) {
+        return updateById(dfljTable);
+    }
+
+    @Override
+    public Boolean submitDfljTable(String id) {
+        // 1.修改数据状态
+
+        // 2.添加流程信息
+
+        return null;
+    }
+
+    @Override
+    public DfljTable previewDfljTable(String id) {
+        // 1.查询主表数据
+        DfljTable dfljTable = getById(id);
+        // 2.查询人物信息从表数据
+
+        // 3.查询流程信息
+
+        return dfljTable;
+    }
+
+    @Override
+    public Object statisticsDfljTable(LocalDate createTimeStart, LocalDate createTimeEnd) {
+        return null;
+    }
+
+    @Override
+    public void exportDataDfljTable(DfljTablePageQueryRequest request) {
+        // 查询数据然后导出
+    }
+
+    @Override
+    public void exportLetterDfljTable(DfljTablePageQueryRequest request) {
+        // 查询文件信息 然后打包成zip 然后导出
+
     }
 }

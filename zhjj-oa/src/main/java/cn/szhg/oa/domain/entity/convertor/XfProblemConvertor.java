@@ -1,7 +1,7 @@
 package cn.szhg.oa.domain.entity.convertor;
 
 import cn.szhg.api.oa.response.data.XfProblemInfo;
-import cn.szhg.oa.domain.entity.XfProblem;
+import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -13,9 +13,9 @@ import org.mapstruct.factory.Mappers;
  */
 @Mapper
 public interface XfProblemConvertor {
-    
+
     XfProblemConvertor INSTANCE = Mappers.getMapper(XfProblemConvertor.class);
-    
+
     /**
      * 实体转换为响应对象
      *

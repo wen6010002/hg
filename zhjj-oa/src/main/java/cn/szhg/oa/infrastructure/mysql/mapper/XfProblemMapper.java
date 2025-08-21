@@ -1,11 +1,8 @@
 package cn.szhg.oa.infrastructure.mysql.mapper;
 
-import cn.szhg.oa.domain.entity.XfProblem;
+import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 信访问题表Mapper接口

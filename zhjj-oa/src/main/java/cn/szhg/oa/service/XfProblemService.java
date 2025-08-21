@@ -1,7 +1,7 @@
 package cn.szhg.oa.service;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
-import cn.szhg.oa.domain.entity.XfProblem;
+import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;

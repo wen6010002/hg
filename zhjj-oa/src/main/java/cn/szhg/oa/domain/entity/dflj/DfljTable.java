@@ -1,4 +1,4 @@
-package cn.szhg.oa.domain.entity;
+package cn.szhg.oa.domain.entity.dflj;
 
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -10,6 +10,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 档案流转表
@@ -363,6 +364,14 @@ public class DfljTable extends BaseEntity implements Serializable {
      */
     @TableField(value = "is_or_not_limit_flag")
     private String isOrNotLimitFlag;
+
+    /**
+     * 人员信息
+     */
+    @TableField(exist = false)
+    private List<DfljTablePerson> personList;
+
+
 
     @Serial
     @TableField(exist = false)

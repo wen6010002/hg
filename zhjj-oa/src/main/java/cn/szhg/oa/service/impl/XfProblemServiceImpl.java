@@ -1,7 +1,7 @@
 package cn.szhg.oa.service.impl;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
-import cn.szhg.oa.domain.entity.XfProblem;
+import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import cn.szhg.oa.infrastructure.mysql.mapper.XfProblemMapper;
 import cn.szhg.oa.service.XfProblemService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

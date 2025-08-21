@@ -1,4 +1,4 @@
-package cn.szhg.oa.domain.entity.request;
+package cn.szhg.oa.domain.entity.dflj.request;
 
 import cn.szhg.base.request.PageRequest;
 import lombok.Data;

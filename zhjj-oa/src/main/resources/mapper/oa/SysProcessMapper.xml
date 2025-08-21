@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.SysProcessMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.SysProcess">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="mainId" column="main_id" jdbcType="VARCHAR"/>
+        <result property="currentObjId" column="current_obj_id" jdbcType="VARCHAR"/>
+        <result property="currentObjName" column="current_obj_name" jdbcType="VARCHAR"/>
+        <result property="expectObjId" column="expect_obj_id" jdbcType="VARCHAR"/>
+        <result property="expectObjName" column="expect_obj_name" jdbcType="VARCHAR"/>
+        <result property="expectObjDeptId" column="expect_obj_dept_id" jdbcType="VARCHAR"/>
+        <result property="mainType" column="main_type" jdbcType="VARCHAR"/>
+        <result property="checkType" column="check_type" jdbcType="INTEGER"/>
+        <result property="operateType" column="operate_type" jdbcType="VARCHAR"/>
+        <result property="operateOpinion" column="operate_opinion" jdbcType="LONGVARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="delFlag" column="del_flag" jdbcType="CHAR"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
+        <result property="preId" column="pre_id" jdbcType="VARCHAR"/>
+        <result property="nextId" column="next_id" jdbcType="VARCHAR"/>
+        <result property="operateBeforeMainStatus" column="operate_before_main_status" jdbcType="INTEGER"/>
+        <result property="operateAfterMainStatus" column="operate_after_main_status" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="fileName" column="file_name" jdbcType="VARCHAR"/>
+        <result property="url" column="url" jdbcType="VARCHAR"/>
+        <result property="minioFileName" column="minio_file_name" jdbcType="VARCHAR"/>
+        <result property="operateBeforeInfo" column="operate_before_info" jdbcType="LONGVARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, main_id, current_obj_id, current_obj_name, expect_obj_id, expect_obj_name,
+        expect_obj_dept_id, main_type, check_type, operate_type, operate_opinion,
+        create_time, update_time, create_by, update_by, del_flag, version, pre_id,
+        next_id, operate_before_main_status, operate_after_main_status, status,
+        file_name, url, minio_file_name, operate_before_info
+    </sql>
+
+</mapper>

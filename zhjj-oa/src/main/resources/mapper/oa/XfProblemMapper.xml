@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.XfProblemMapper">
 
-    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.XfProblem">
+    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.dflj.XfProblem">
         <id property="id" column="id" jdbcType="VARCHAR"/>
         <result property="problemType" column="problem_type" jdbcType="VARCHAR"/>
         <result property="handTime" column="hand_time" jdbcType="VARCHAR"/>

@@ -1,7 +1,7 @@
 package cn.szhg.oa.domain.entity.convertor;
 
 import cn.szhg.api.oa.response.data.DfljTableInfo;
-import cn.szhg.oa.domain.entity.DfljTable;
+import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -12,9 +12,9 @@ import org.mapstruct.factory.Mappers;
  */
 @Mapper
 public interface DfljTableConvertor {
-    
+
     DfljTableConvertor INSTANCE = Mappers.getMapper(DfljTableConvertor.class);
-    
+
     /**
      * 实体转换为响应对象
      *

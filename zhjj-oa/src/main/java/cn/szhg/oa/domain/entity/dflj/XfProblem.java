@@ -1,8 +1,7 @@
-package cn.szhg.oa.domain.entity;
+package cn.szhg.oa.domain.entity.dflj;
 
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
