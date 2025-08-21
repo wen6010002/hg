@@ -1,6 +1,6 @@
 package cn.szhg.oa.controller;
 
-import cn.szhg.api.oa.request.dflj.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.entity.request.DfljTablePageQueryRequest;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.oa.domain.entity.DfljTable;
 import cn.szhg.oa.service.DfljTableService;
