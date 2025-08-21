@@ -1,12 +1,14 @@
 package cn.szhg.base.result;
 
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 /**
  * @author wangtiefu
  * @description 数据返回体
  */
+@Getter
 public class ResponseEntity<T> {
 
     /**
@@ -53,15 +55,4 @@ public class ResponseEntity<T> {
         return responseEntity;
     }
 
-    public int getStatus() {
-        return status;
-    }
-
-    public Object getMessage() {
-        return message;
-    }
-
-    public T getBody() {
-        return body;
-    }
 }
