@@ -1,4 +1,4 @@
-package cn.szhg.oa.domain.constant.dflj.state;
+package cn.szhg.oa.domain.enums.dflj.state;
 
 /**
  * 信访问题类型枚举

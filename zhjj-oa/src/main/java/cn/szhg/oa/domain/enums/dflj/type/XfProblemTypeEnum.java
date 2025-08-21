@@ -1,4 +1,4 @@
-package cn.szhg.oa.domain.constant.dflj.type;
+package cn.szhg.oa.domain.enums.dflj.type;
 
 import lombok.Getter;
 

@@ -1,12 +1,14 @@
 package cn.szhg.oa.controller;
 
 import cn.szhg.oa.domain.entity.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.enums.dflj.type.DfljTypeEnum;
 import cn.szhg.oa.service.DfljTableService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 档案流转表控制器
@@ -28,5 +30,25 @@ public class DfljTableController {
     @GetMapping("/page")
     public Result<?> page(DfljTablePageQueryRequest request) {
         return Result.success(dfljTableService.queryPage(request));
+    }
+
+    /**
+     * 删除档案流转记录（仅草稿状态可删除）
+     * @param id 记录ID
+     * @return 删除结果
+     */
+    @DeleteMapping("/delete/{id}")
+    public Result<?> delete(@PathVariable Long id) {
+        return Result.success(dfljTableService.deleteById(id));
+    }
+
+    /**
+     * 查询所有调风链纪类型枚举
+     * @return 类型列表
+     */
+    @GetMapping("/types")
+    public Result<List<DfljTypeEnum>> getAllTypes() {
+        List<DfljTypeEnum> typeList = Arrays.asList(DfljTypeEnum.values());
+        return Result.success(typeList);
     }
 }

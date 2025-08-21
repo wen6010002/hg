@@ -1,8 +1,10 @@
 package cn.szhg.oa.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.oa.domain.entity.DfljTable;
 import cn.szhg.oa.domain.entity.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
 import cn.szhg.oa.infrastructure.mysql.mapper.DfljTableMapper;
 import cn.szhg.oa.service.DfljTableService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -32,13 +34,25 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         queryWrapper.like(StrUtil.isNotBlank(request.getProfileFromName()), DfljTable::getProfileFromName, request.getProfileFromName())
                 .like(StrUtil.isNotBlank(request.getPersonInfoDetail()), DfljTable::getPersonInfoDetail, request.getPersonInfoDetail())
                 .eq(StrUtil.isNotBlank(request.getState()), DfljTable::getState, request.getState())
-                .ge(request.getCallBackTimeStart() != null, DfljTable::getAdditDate, request.getCallBackTimeStart())
-                .le(request.getCallBackTimeEnd() != null, DfljTable::getAdditDate, request.getCallBackTimeEnd())
-                .ge(request.getCreateTimeStart() != null, DfljTable::getCreateTime, request.getCreateTimeStart())
-                .le(request.getCreateTimeEnd() != null, DfljTable::getCreateTime, request.getCreateTimeEnd())
+                .ge(ObjectUtil.isNotEmpty(request.getCallBackTimeStart() ), DfljTable::getAdditDate, request.getCallBackTimeStart())
+                .le(ObjectUtil.isNotEmpty(request.getCallBackTimeEnd()), DfljTable::getAdditDate, request.getCallBackTimeEnd())
+                .ge(ObjectUtil.isNotEmpty(request.getCreateTimeStart()), DfljTable::getCreateTime, request.getCreateTimeStart())
+                .le(ObjectUtil.isNotEmpty(request.getCreateTimeEnd()), DfljTable::getCreateTime, request.getCreateTimeEnd())
                 .orderByDesc(DfljTable::getCreateDate);
 
         // 执行分页查询
         return page(page, queryWrapper);
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        // 检查记录是否存在
+        DfljTable dfljTable = getById(id);
+        // 检查状态是否为草稿
+        if (dfljTable == null || !String.valueOf(DfljStateEnum.DRAFT.getCode()).equals(dfljTable.getState())) {
+            return Boolean.FALSE;
+        }
+        // 执行删除操作
+        return removeById(id);
     }
 }
