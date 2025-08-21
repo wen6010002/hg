@@ -1,6 +1,8 @@
 package cn.szhg.oa.service;
 
+import cn.szhg.oa.domain.entity.request.DfljTablePageQueryRequest;
 import cn.szhg.oa.domain.entity.DfljTable;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
@@ -11,4 +13,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface DfljTableService extends IService<DfljTable> {
 
 
+    IPage<DfljTable> queryPage(DfljTablePageQueryRequest request);
 }
