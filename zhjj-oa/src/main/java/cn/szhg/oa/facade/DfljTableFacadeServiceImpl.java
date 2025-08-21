@@ -9,7 +9,7 @@ import org.apache.dubbo.config.annotation.DubboService;
  * @since 2025-08-20
  */
 @DubboService(version = "1.0.0")
-public class OaFacadeServiceImpl implements DfljFacadeService {
+public class DfljTableFacadeServiceImpl implements DfljFacadeService {
 
 
 }

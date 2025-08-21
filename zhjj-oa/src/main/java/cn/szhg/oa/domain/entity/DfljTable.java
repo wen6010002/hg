@@ -2,7 +2,6 @@ package cn.szhg.oa.domain.entity;
 
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -58,11 +57,18 @@ public class DfljTable extends BaseEntity implements Serializable {
     @TableField(value = "end_time")
     private LocalDate endTime;
 
+//    /**
+//     * 申请原因（事由）
+//     */
+//    @TableField(value = "application_cause")
+//    private String applicationCause;
+
+
     /**
-     * 申请原因
+     * 申请元英 新增
      */
-    @TableField(value = "application_cause")
-    private String applicationCause;
+    @TableField(value = "cause")
+    private int cause;
 
     /**
      * 申请依据
@@ -89,7 +95,7 @@ public class DfljTable extends BaseEntity implements Serializable {
     private String auditName;
 
     /**
-     * 添加日期
+     * 来函时间
      */
     @TableField(value = "addit_date")
     private LocalDateTime additDate;
@@ -233,7 +239,7 @@ public class DfljTable extends BaseEntity implements Serializable {
     private String denyAdvice;
 
     /**
-     * 档案编号
+     * 档案编号(回复函号)
      */
     @TableField(value = "profile_number")
     private String profileNumber;
@@ -251,7 +257,7 @@ public class DfljTable extends BaseEntity implements Serializable {
     private String handlerFlag;
 
     /**
-     * 档案来源名称
+     * 来函单位
      */
     @TableField(value = "profile_from_name")
     private String profileFromName;
