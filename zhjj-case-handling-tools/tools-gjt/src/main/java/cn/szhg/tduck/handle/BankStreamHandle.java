@@ -29,6 +29,7 @@ import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
@@ -87,8 +89,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             return CompletableFuture.completedFuture(new HashMap<>());
         }
 
-
-
         String caseId = fileList.getFirst().getCaseId();
         int batchSize = 150; // 每批最多处理 150 个文件
         List<List<TreasureFileEntity>> batches = new ArrayList<>();
@@ -101,7 +101,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 使用递归或流式串行执行所有批次
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
-        long startTime=System.currentTimeMillis();
+        long startTime = System.currentTimeMillis();
 
         for (List<TreasureFileEntity> batch : batches) {
             // 每个批次基于前一个批次完成后再开始
@@ -110,31 +110,18 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
-                .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenComposeAsync(unused -> {
-                    log.info("开始执行数据补全处理，caseId:{}",caseId);
-
-                    LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.and(nameCondition -> nameCondition.isNull(TreasureTransactionEntity::getName)
-                                    .or()
-                                    .eq(TreasureTransactionEntity::getName, ""))
-                                    .and(cardOrCountCondition -> cardOrCountCondition.isNotNull(TreasureTransactionEntity::getCurrentCard)
-                                    .or()
-                                    .isNotNull(TreasureTransactionEntity::getCurrentCount));
-                    List<TreasureTransactionEntity> emptyList=transactionInfoService.list(wrapper);
-
-                    if(CollectionUtil.isEmpty(emptyList)){
-                        return CompletableFuture.completedFuture(null);
-                    }
-
-
-                })
+                    log.info("开始执行数据补全处理，caseId:{}", caseId);
+                    return performDataCompletion(caseId);
+                }, asyncExecutor)
+                .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
+                .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
                 .thenApply(unused -> {
                     long endTime = System.currentTimeMillis();
                     long duration = endTime - startTime;
                     long durationInSeconds = duration / 1000; // 转换为秒
-                    System.out.println("文件处理完成，caseId:"+caseId+", 耗时:"+duration+"ms ("+durationInSeconds+"秒)");
+                    System.out.println("文件处理完成，caseId:" + caseId + ", 耗时:" + duration + "ms (" + durationInSeconds + "秒)");
                     Map<String, Object> result = new HashMap<>();
                     result.put("caseId", caseId);
                     result.put("status", "success");
@@ -147,7 +134,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     long endTime = System.currentTimeMillis();
                     long duration = endTime - startTime;
                     long durationInSeconds = duration / 1000; // 转换为秒
-                    System.out.println("文件处理完成出现异常，caseId:"+caseId+", 耗时:"+duration+"ms ("+durationInSeconds+"秒)");
+                    System.out.println("文件处理完成出现异常，caseId:" + caseId + ", 耗时:" + duration + "ms (" + durationInSeconds + "秒)");
                     log.error("分批处理过程中发生异常", ex);
                     Map<String, Object> result = new HashMap<>();
                     result.put("caseId", caseId);
@@ -156,6 +143,508 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     return result;
                 });
     }
+
+
+
+    private CompletableFuture<Void> performDataCompletion(String caseId) {
+        return CompletableFuture.runAsync(() -> {
+            // 查询本方姓名为空但有账号信息的记录
+            List<TreasureTransactionEntity> selfEmptyNameList = querySelfEmptyNameWithAccountInfo(caseId);
+            // 查询交易对手方姓名为空但有账号信息的记录
+            List<TreasureTransactionEntity> counterpartyEmptyNameList = queryCounterpartyEmptyNameWithAccountInfo(caseId);
+            // 本方字段处理并行化
+            CompletableFuture<Void> selfFutures = CompletableFuture.allOf(
+                    CompletableFuture.runAsync(() -> processCurrentCountField(selfEmptyNameList, caseId), asyncExecutor),
+                    CompletableFuture.runAsync(() -> processCurrentCardField(selfEmptyNameList, caseId), asyncExecutor),
+                    CompletableFuture.runAsync(() -> processQueryCardNumberField(selfEmptyNameList, caseId), asyncExecutor)
+            );
+
+            // 交易对手方字段处理并行化
+            CompletableFuture<Void> counterpartyFutures = CompletableFuture.allOf(
+                    CompletableFuture.runAsync(() -> processTradingCounterpartyCountField(counterpartyEmptyNameList, caseId), asyncExecutor),
+                    CompletableFuture.runAsync(() -> processTradingCounterpartyCardField(counterpartyEmptyNameList, caseId), asyncExecutor)
+            );
+
+            // 等待所有任务完成
+            CompletableFuture.allOf(selfFutures, counterpartyFutures).join();
+
+
+
+            log.info("数据补全处理完成，caseId:{}", caseId);
+        }, asyncExecutor);
+    }
+
+
+    /**
+     * 查询本方姓名为空但有账号信息的记录
+     */
+    private List<TreasureTransactionEntity> querySelfEmptyNameWithAccountInfo(String caseId) {
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(TreasureTransactionEntity::getCaseId, caseId)
+                .and(nameCondition -> nameCondition.isNull(TreasureTransactionEntity::getName)
+                        .or()
+                        .eq(TreasureTransactionEntity::getName, ""))
+                .and(fieldCondition -> fieldCondition.isNotNull(TreasureTransactionEntity::getCurrentCount)
+                        .or()
+                        .isNotNull(TreasureTransactionEntity::getCurrentCard)
+                        .or()
+                        .isNotNull(TreasureTransactionEntity::getQueryCardNumber));
+
+        return transactionInfoService.list(wrapper);
+    }
+
+    /**
+     * 查询交易对手方姓名为空但有账号信息的记录
+     */
+    private List<TreasureTransactionEntity> queryCounterpartyEmptyNameWithAccountInfo(String caseId) {
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(TreasureTransactionEntity::getCaseId, caseId)
+                .and(nameCondition -> nameCondition.isNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                        .or()
+                        .eq(TreasureTransactionEntity::getTradingCounterpartyName, ""))
+                .and(fieldCondition -> fieldCondition.isNotNull(TreasureTransactionEntity::getTradingCounterpartyCount)
+                        .or()
+                        .isNotNull(TreasureTransactionEntity::getTradingCounterpartyCard));
+
+        return transactionInfoService.list(wrapper);
+    }
+
+    /**
+     * 处理 tradingCounterpartyCount 字段的数据补全
+     */
+    private void processTradingCounterpartyCountField(List<TreasureTransactionEntity> allList, String caseId) {
+        log.info("开始处理 tradingCounterpartyCount 字段的数据补全，caseId:{}", caseId);
+
+        // 筛选 tradingCounterpartyCount 非空但交易对手姓名为空的记录
+        List<TreasureTransactionEntity> counterpartyCountList = allList.stream()
+                .filter(entity -> StrUtil.isNotEmpty(entity.getTradingCounterpartyCount()) &&
+                        StrUtil.isBlank(entity.getTradingCounterpartyName()))
+                .collect(Collectors.toList());
+
+        // 按 tradingCounterpartyCount 分组处理
+        Map<String, List<TreasureTransactionEntity>> groupByCounterpartyCount = counterpartyCountList.stream()
+                .collect(Collectors.groupingBy(TreasureTransactionEntity::getTradingCounterpartyCount));
+
+        // 批量更新数据库 - 并行执行整个处理过程
+        List<CompletableFuture<Void>> processingFutures = new ArrayList<>();
+
+        for (Map.Entry<String, List<TreasureTransactionEntity>> entry : groupByCounterpartyCount.entrySet()) {
+            Map.Entry<String, List<TreasureTransactionEntity>> finalEntry = entry; // 需要final变量
+            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                List<TreasureTransactionEntity> groupList = finalEntry.getValue();
+                String validName = findValidNameByTradingCounterpartyCount(groupList);
+                if (StrUtil.isNotBlank(validName)) {
+                    synchronized (allList) { // 需要同步访问共享资源
+                        allList.removeAll(groupList);
+                    }
+                    List<TreasureTransactionEntity> localUpdateList = new ArrayList<>();
+                    fillEmptyCounterpartyNameInGroup(groupList, validName, localUpdateList, "tradingCounterpartyCount");
+
+                    // 并行执行数据库更新
+                    if (!localUpdateList.isEmpty()) {
+                        List<CompletableFuture<Void>> updateFutures = localUpdateList.stream()
+                                .map(entity -> CompletableFuture.runAsync(() -> {
+                                    LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                                    updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId())
+                                            .set(TreasureTransactionEntity::getTradingCounterpartyName, entity.getTradingCounterpartyName());
+                                    transactionInfoService.update(updateWrapper);
+                                }, asyncExecutor))
+                                .collect(Collectors.toList());
+
+                        // 等待该组内所有更新完成
+                        CompletableFuture.allOf(updateFutures.toArray(new CompletableFuture[0])).join();
+                    }
+                }
+            }, asyncExecutor);
+
+            processingFutures.add(future);
+        }
+
+        // 等待所有处理完成
+        CompletableFuture.allOf(processingFutures.toArray(new CompletableFuture[0])).join();
+
+        log.info("tradingCounterpartyCount 字段数据补全完成，caseId:{}", caseId);
+    }
+
+    /**
+     * 处理 tradingCounterpartyCard 字段的数据补全
+     */
+    private void processTradingCounterpartyCardField(List<TreasureTransactionEntity> allList, String caseId) {
+        log.info("开始处理 tradingCounterpartyCard 字段的数据补全，caseId:{}", caseId);
+
+        // 筛选 tradingCounterpartyCard 非空但交易对手姓名为空的记录
+        List<TreasureTransactionEntity> counterpartyCardList = allList.stream()
+                .filter(entity -> StrUtil.isNotEmpty(entity.getTradingCounterpartyCard()) &&
+                        StrUtil.isBlank(entity.getTradingCounterpartyName())&&StrUtil.isEmpty(entity.getTradingCounterpartyCard()))
+                .collect(Collectors.toList());
+
+        // 按 tradingCounterpartyCard 分组处理
+        Map<String, List<TreasureTransactionEntity>> groupByCounterpartyCard = counterpartyCardList.stream()
+                .collect(Collectors.groupingBy(TreasureTransactionEntity::getTradingCounterpartyCard));
+
+        List<TreasureTransactionEntity> updateList = new ArrayList<>();
+        for (Map.Entry<String, List<TreasureTransactionEntity>> entry : groupByCounterpartyCard.entrySet()) {
+            List<TreasureTransactionEntity> groupList = entry.getValue();
+            String validName = findValidNameByTradingCounterpartyCard(groupList);
+            if (StrUtil.isNotBlank(validName)) {
+                allList.removeAll(groupList);
+                fillEmptyCounterpartyNameInGroup(groupList, validName, updateList, "tradingCounterpartyCard");
+            }
+        }
+
+        // 批量更新数据库
+        if (!updateList.isEmpty()) {
+            for (TreasureTransactionEntity entity : updateList) {
+                LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId())
+                        .set(TreasureTransactionEntity::getTradingCounterpartyName, entity.getTradingCounterpartyName());
+                transactionInfoService.update(updateWrapper);
+            }
+            log.info("tradingCounterpartyCard 字段数据补全完成，更新 {} 条记录，caseId:{}", updateList.size(), caseId);
+            updateList.clear();
+        }
+    }
+
+    /**
+     * 根据 tradingCounterpartyCount 查找有效姓名
+     */
+    private String findValidNameByTradingCounterpartyCount(List<TreasureTransactionEntity> groupList) {
+        if (CollectionUtil.isEmpty(groupList)) {
+            return null;
+        }
+
+        String counterpartyCount = groupList.getFirst().getTradingCounterpartyCount();
+
+        // 查询tradingCounterpartyCount匹配且tradingCounterpartyName非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> nameQueryWrapper = new LambdaQueryWrapper<>();
+        nameQueryWrapper.eq(TreasureTransactionEntity::getTradingCounterpartyCount, counterpartyCount)
+                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity nameEntity = transactionInfoService.getOne(nameQueryWrapper);
+        if (nameEntity != null) {
+            return nameEntity.getTradingCounterpartyName();
+        }
+
+        // 如果没找到，查询currentCount匹配且name非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> selfQueryWrapper = new LambdaQueryWrapper<>();
+        selfQueryWrapper.eq(TreasureTransactionEntity::getCurrentCount, counterpartyCount)
+                .isNotNull(TreasureTransactionEntity::getName)
+                .ne(TreasureTransactionEntity::getName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity selfEntity = transactionInfoService.getOne(selfQueryWrapper);
+        if (selfEntity != null) {
+            return selfEntity.getName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 根据 tradingCounterpartyCard 查找有效姓名
+     */
+    private String findValidNameByTradingCounterpartyCard(List<TreasureTransactionEntity> groupList) {
+        if (CollectionUtil.isEmpty(groupList)) {
+            return null;
+        }
+
+        String counterpartyCard = groupList.getFirst().getTradingCounterpartyCard();
+
+        // 查询tradingCounterpartyCard匹配且tradingCounterpartyName非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> nameQueryWrapper = new LambdaQueryWrapper<>();
+        nameQueryWrapper.eq(TreasureTransactionEntity::getTradingCounterpartyCard, counterpartyCard)
+                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity nameEntity = transactionInfoService.getOne(nameQueryWrapper);
+        if (nameEntity != null) {
+            return nameEntity.getTradingCounterpartyName();
+        }
+
+        // 如果没找到，查询currentCard匹配且name非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> selfQueryWrapper = new LambdaQueryWrapper<>();
+        selfQueryWrapper.eq(TreasureTransactionEntity::getCurrentCard, counterpartyCard)
+                .isNotNull(TreasureTransactionEntity::getName)
+                .ne(TreasureTransactionEntity::getName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity selfEntity = transactionInfoService.getOne(selfQueryWrapper);
+        if (selfEntity != null) {
+            return selfEntity.getName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 为分组中的记录填充交易对手姓名
+     */
+    private void fillEmptyCounterpartyNameInGroup(List<TreasureTransactionEntity> groupList,
+                                                  String name,
+                                                  List<TreasureTransactionEntity> toUpdateList,
+                                                  String fieldName) {
+        for (TreasureTransactionEntity entity : groupList) {
+            if (StrUtil.isBlank(entity.getTradingCounterpartyName())) {
+                entity.setTradingCounterpartyName(name);
+                toUpdateList.add(entity);
+            }
+        }
+    }
+    /**
+     * 处理 currentCount 字段的数据补全
+     */
+    private void processCurrentCountField(List<TreasureTransactionEntity> allList, String caseId) {
+        log.info("开始处理 currentCount 字段的数据补全，caseId:{}", caseId);
+
+        // 筛选 currentCount 非空且非全零的记录
+        List<TreasureTransactionEntity> currentCountList = allList.stream()
+                .filter(entity -> StrUtil.isNotEmpty(entity.getCurrentCount()) &&
+                        !isAllZeros(entity.getCurrentCount()))
+                .collect(Collectors.toList());
+
+        // 按 currentCount 分组处理
+        Map<String, List<TreasureTransactionEntity>> groupByCurrentCount = currentCountList.stream()
+                .collect(Collectors.groupingBy(TreasureTransactionEntity::getCurrentCount));
+
+        List<TreasureTransactionEntity> updateList = new ArrayList<>();
+        for (Map.Entry<String, List<TreasureTransactionEntity>> entry : groupByCurrentCount.entrySet()) {
+            List<TreasureTransactionEntity> groupList = entry.getValue();
+            String validName = findValidNameByCurrentCount(groupList);
+            if (StrUtil.isNotBlank(validName)) {
+                allList.removeAll(groupList);
+                fillEmptyNameInGroup(groupList, validName, updateList);
+            }
+        }
+
+        // 批量更新数据库
+        if (!updateList.isEmpty()) {
+            for (TreasureTransactionEntity entity : updateList) {
+                LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId())
+                            .set(TreasureTransactionEntity::getName, entity.getTradingCounterpartyName());
+                transactionInfoService.update(updateWrapper);
+            }
+            log.info("currentCount 字段数据补全完成，更新 {} 条记录，caseId:{}", updateList.size(), caseId);
+        }
+    }
+
+    /**
+     * 处理 currentCard 字段的数据补全
+     */
+    private void processCurrentCardField(List<TreasureTransactionEntity> allList, String caseId) {
+        log.info("开始处理 currentCard 字段的数据补全，caseId:{}", caseId);
+
+        // 筛选 currentCard 非空但姓名为空的记录
+        List<TreasureTransactionEntity> currentCardList = allList.stream()
+                .filter(entity -> StrUtil.isNotEmpty(entity.getCurrentCard()) &&
+                        StrUtil.isBlank(entity.getName())&&StrUtil.isEmpty(entity.getCurrentCount()))
+                .collect(Collectors.toList());
+
+        // 按 currentCard 分组处理
+        Map<String, List<TreasureTransactionEntity>> groupByCurrentCard = currentCardList.stream()
+                .collect(Collectors.groupingBy(TreasureTransactionEntity::getCurrentCard));
+
+        List<TreasureTransactionEntity> updateList = new ArrayList<>();
+        for (Map.Entry<String, List<TreasureTransactionEntity>> entry : groupByCurrentCard.entrySet()) {
+            List<TreasureTransactionEntity> groupList = entry.getValue();
+            String validName = findValidNameByCurrentCard(groupList);
+            if (StrUtil.isNotBlank(validName)) {
+                allList.removeAll(groupList);
+                fillEmptyNameInGroup(groupList, validName, updateList);
+            }
+        }
+
+        // 批量更新数据库
+        if (!updateList.isEmpty()) {
+            for (TreasureTransactionEntity entity : updateList) {
+                LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId())
+                        .set(TreasureTransactionEntity::getName, entity.getTradingCounterpartyName());
+                transactionInfoService.update(updateWrapper);
+            }
+            log.info("currentCard 字段数据补全完成，更新 {} 条记录，caseId:{}", updateList.size(), caseId);
+        }
+    }
+
+    /**
+     * 处理 queryCardNumber 字段的数据补全
+     */
+    private void processQueryCardNumberField(List<TreasureTransactionEntity> allList, String caseId) {
+        log.info("开始处理 queryCardNumber 字段的数据补全，caseId:{}", caseId);
+
+        // 筛选 queryCardNumber 非空但姓名为空的记录
+        List<TreasureTransactionEntity> queryCardList = allList.stream()
+                .filter(entity -> StrUtil.isNotEmpty(entity.getQueryCardNumber()) &&
+                        StrUtil.isBlank(entity.getName())&&StrUtil.isEmpty(entity.getCurrentCount())&&StrUtil.isEmpty(entity.getCurrentCard()))
+                .collect(Collectors.toList());
+
+        // 按 queryCardNumber 分组处理
+        Map<String, List<TreasureTransactionEntity>> groupByQueryCardNumber = queryCardList.stream()
+                .collect(Collectors.groupingBy(TreasureTransactionEntity::getQueryCardNumber));
+
+        List<TreasureTransactionEntity> updateList = new ArrayList<>();
+        for (Map.Entry<String, List<TreasureTransactionEntity>> entry : groupByQueryCardNumber.entrySet()) {
+            List<TreasureTransactionEntity> groupList = entry.getValue();
+            String validName = findValidNameByQueryCardNumber(groupList);
+            if (StrUtil.isNotBlank(validName)) {
+                allList.removeAll(groupList);
+                fillEmptyNameInGroup(groupList, validName, updateList);
+            }
+        }
+
+        // 批量更新数据库
+        if (!updateList.isEmpty()) {
+            for (TreasureTransactionEntity entity : updateList) {
+                LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId())
+                        .set(TreasureTransactionEntity::getName, entity.getTradingCounterpartyName());
+                transactionInfoService.update(updateWrapper);
+            }
+            log.info("queryCardNumber 字段数据补全完成，更新 {} 条记录，caseId:{}", updateList.size(), caseId);
+        }
+    }
+
+    /**
+     * 根据 currentCount 查找有效姓名
+     */
+    private String findValidNameByCurrentCount(List<TreasureTransactionEntity> groupList) {
+        if (CollectionUtil.isEmpty(groupList)) {
+            return null;
+        }
+
+        String currentCount = groupList.getFirst().getCurrentCount();
+
+        // 查询currentCount匹配且name非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> nameQueryWrapper = new LambdaQueryWrapper<>();
+        nameQueryWrapper.eq(TreasureTransactionEntity::getCurrentCount, currentCount)
+                .isNotNull(TreasureTransactionEntity::getName)
+                .ne(TreasureTransactionEntity::getName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity nameEntity = transactionInfoService.getOne(nameQueryWrapper);
+        if (nameEntity != null) {
+            return nameEntity.getName();
+        }
+
+        // 如果没找到name，查询tradingCounterpartyCount匹配且tradingCounterpartyName非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> counterpartyQueryWrapper = new LambdaQueryWrapper<>();
+        counterpartyQueryWrapper.eq(TreasureTransactionEntity::getTradingCounterpartyCount, currentCount)
+                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity counterpartyEntity = transactionInfoService.getOne(counterpartyQueryWrapper);
+        if (counterpartyEntity != null) {
+            return counterpartyEntity.getTradingCounterpartyName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 根据 currentCard 查找有效姓名
+     */
+    private String findValidNameByCurrentCard(List<TreasureTransactionEntity> groupList) {
+        if (CollectionUtil.isEmpty(groupList)) {
+            return null;
+        }
+
+        String currentCard = groupList.getFirst().getCurrentCard();
+
+        // 查询currentCard匹配且name非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> nameQueryWrapper = new LambdaQueryWrapper<>();
+        nameQueryWrapper.eq(TreasureTransactionEntity::getCurrentCard, currentCard)
+                .isNotNull(TreasureTransactionEntity::getName)
+                .ne(TreasureTransactionEntity::getName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity nameEntity = transactionInfoService.getOne(nameQueryWrapper);
+        if (nameEntity != null) {
+            return nameEntity.getName();
+        }
+
+        // 如果没找到name，查询tradingCounterpartyCard匹配且tradingCounterpartyName非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> counterpartyQueryWrapper = new LambdaQueryWrapper<>();
+        counterpartyQueryWrapper.eq(TreasureTransactionEntity::getTradingCounterpartyCard, currentCard)
+                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity counterpartyEntity = transactionInfoService.getOne(counterpartyQueryWrapper);
+        if (counterpartyEntity != null) {
+            return counterpartyEntity.getTradingCounterpartyName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 根据 queryCardNumber 查找有效姓名
+     */
+    private String findValidNameByQueryCardNumber(List<TreasureTransactionEntity> groupList) {
+        if (CollectionUtil.isEmpty(groupList)) {
+            return null;
+        }
+
+        String queryCardNumber = groupList.getFirst().getQueryCardNumber();
+
+        // 查询queryCardNumber匹配且name非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> nameQueryWrapper = new LambdaQueryWrapper<>();
+        nameQueryWrapper.eq(TreasureTransactionEntity::getQueryCardNumber, queryCardNumber)
+                .isNotNull(TreasureTransactionEntity::getName)
+                .ne(TreasureTransactionEntity::getName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity nameEntity = transactionInfoService.getOne(nameQueryWrapper);
+        if (nameEntity != null) {
+            return nameEntity.getName();
+        }
+
+        // 如果没找到name，查询tradingCounterpartyCard匹配且tradingCounterpartyName非空的记录
+        LambdaQueryWrapper<TreasureTransactionEntity> counterpartyQueryWrapper = new LambdaQueryWrapper<>();
+        counterpartyQueryWrapper.eq(TreasureTransactionEntity::getTradingCounterpartyCard, queryCardNumber)
+                .isNotNull(TreasureTransactionEntity::getTradingCounterpartyName)
+                .ne(TreasureTransactionEntity::getTradingCounterpartyName, "")
+                .last("LIMIT 1");
+
+        TreasureTransactionEntity counterpartyEntity = transactionInfoService.getOne(counterpartyQueryWrapper);
+        if (counterpartyEntity != null) {
+            return counterpartyEntity.getTradingCounterpartyName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 为分组中的记录填充姓名
+     */
+    private void fillEmptyNameInGroup(List<TreasureTransactionEntity> groupList,
+                                      String name,
+                                      List<TreasureTransactionEntity> toUpdateList) {
+            for (TreasureTransactionEntity entity : groupList) {
+                if (StrUtil.isBlank(entity.getName())) {
+                    entity.setName(name);
+                    toUpdateList.add(entity);
+                }
+            }
+    }
+
+    /**
+     * 判断字符串是否全为0
+     */
+    private boolean isAllZeros(String str) {
+        if (StrUtil.isBlank(str)) return false;
+        return str.matches("^0+$"); // 匹配全0字符串，如 "0", "0000"
+    }
+
+
+//    6227007200380299216
+
+
+
 
     /**
      * 处理单个批次的文件（并行处理）
@@ -183,27 +672,27 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             futures.add(future);
         }
 
-        CompletableFuture<Void> allSaveComplete=CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
-
-
-        return allSaveComplete.thenComposeAsync(unused->{
-//            LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
-            List<TreasureTransactionEntity> infoLists=transactionInfoService.list();
-            CompletableFuture<Void> completableFuture=CompletableFuture.supplyAsync(()->treasureAccountService.handleCompleteInvalidNameDataByZzh(null,infoLists))
-                    .thenRun(()->{
-                        transactionInfoService.updateBatchById(infoLists);
-                    }).thenRun(()->{
-                        treasureAccountService.saveTreasureAccount(null);
-                    }).exceptionally(ex->{
-                        System.out.println("处理失败"+ex);
-                        return null;
-                    });
-            return CompletableFuture.allOf(completableFuture);
-        },asyncExecutor);
+//        CompletableFuture<Void> allSaveComplete=CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+//
+//
+//        return allSaveComplete.thenComposeAsync(unused->{
+////            LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+//            List<TreasureTransactionEntity> infoLists=transactionInfoService.list();
+//            CompletableFuture<Void> completableFuture=CompletableFuture.supplyAsync(()->treasureAccountService.handleCompleteInvalidNameDataByZzh(null,infoLists))
+//                    .thenRun(()->{
+//                        transactionInfoService.updateBatchById(infoLists);
+//                    }).thenRun(()->{
+//                        treasureAccountService.saveTreasureAccount(null);
+//                    }).exceptionally(ex->{
+//                        System.out.println("处理失败"+ex);
+//                        return null;
+//                    });
+//            return CompletableFuture.allOf(completableFuture);
+//        },asyncExecutor);
 
 
         // 返回一个 CompletableFuture，等该批次所有任务完成
-//        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
     }
 
 
@@ -807,8 +1296,4 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         }
         treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS, null);
     }
-
-
-
-
 }
