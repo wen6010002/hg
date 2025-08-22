@@ -2,8 +2,13 @@ package cn.szhg.profile.personal.vo;
 
 import lombok.Data;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 @Data
-public class PunishVO {
+public class PunishVO implements Serializable {
+    @Serial
+    private final static long serialVersionUID = 1L;
     /**
      * 类型
      */

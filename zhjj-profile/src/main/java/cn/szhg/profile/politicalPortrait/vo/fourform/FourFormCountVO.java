@@ -1,5 +1,6 @@
 package cn.szhg.profile.politicalPortrait.vo.fourform;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.io.Serial;
@@ -9,6 +10,7 @@ import java.io.Serializable;
  * 四种形态分析计数类
  */
 @Data
+@AllArgsConstructor
 public class FourFormCountVO implements Serializable {
 
     @Serial

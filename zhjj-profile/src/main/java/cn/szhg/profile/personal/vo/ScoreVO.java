@@ -3,12 +3,18 @@ package cn.szhg.profile.personal.vo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 /**
  * 中间得分
  */
 @Data
 @AllArgsConstructor
-public class ScoreVO {
+public class ScoreVO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /**
      * 报告责任类

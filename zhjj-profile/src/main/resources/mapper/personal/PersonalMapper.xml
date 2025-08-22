@@ -20,24 +20,6 @@
         group by emp.code
     </select>
 
-    <!--职务变动信息-->
-    <select id="getWorkUpdateInfo" resultType="cn.szhg.profile.personal.vo.WorkUpdateVO">
-        select work_date, update_type, unit
-        from work_update
-        where code = #{code}
-        order by work_date desc
-            limit 3
-    </select>
-
-    <!--考核情况-->
-    <select id="getAssessment" resultType="cn.szhg.profile.personal.vo.AssessmentVO">
-        select assess_date, assess_result
-        from assessment
-        where code = #{code}
-        order by assess_date desc
-            limit 5
-    </select>
-
     <!--诚信档案-->
     <select id="getIntegrityInfo" resultType="cn.szhg.profile.personal.vo.IntegrityInfoVO">
         select situation, specific_situation, approval_unit, approval_date

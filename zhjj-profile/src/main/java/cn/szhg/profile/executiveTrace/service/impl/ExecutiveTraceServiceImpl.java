@@ -1,18 +1,24 @@
-package cn.szhg.profile.executiveAnalysis.service.impl;
+package cn.szhg.profile.executiveTrace.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.admin.response.data.Integrity;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
-import cn.szhg.profile.executiveAnalysis.domain.entity.*;
-import cn.szhg.profile.executiveAnalysis.infrastructure.mysql.mapper.ExecutiveAnalysisMapper;
-import cn.szhg.profile.executiveAnalysis.service.ExecutiveAnalysisService;
+import cn.szhg.profile.executiveTrace.domain.entity.*;
+import cn.szhg.profile.executiveTrace.infrastructure.mysql.mapper.ExecutiveTraceMapper;
+import cn.szhg.profile.executiveTrace.service.ExecutiveTraceService;
+import cn.szhg.profile.politicalPortrait.service.FourFormService;
 import jodd.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.List;
-import static cn.szhg.profile.executiveAnalysis.domain.constant.ExecutiveAnalysisConstant.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import static cn.szhg.profile.executiveTrace.domain.constant.ExecutiveTraceConstant.ROLE_ONE;
 
 /**
  * 行权痕迹-业务实现
@@ -21,84 +27,62 @@ import static cn.szhg.profile.executiveAnalysis.domain.constant.ExecutiveAnalysi
  */
 @RequiredArgsConstructor
 @Service
-public class ExecutiveAnalysisServiceImpl implements ExecutiveAnalysisService {
+public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
 
+    private final ExecutorService executorService = Executors.newCachedThreadPool();
 
-    private final ExecutiveAnalysisMapper executiveAnalysisMapper;
+    private final ExecutiveTraceMapper executiveTraceMapper;
+
     private final XfProblemFacadeService xfProblemFacadeService;
 
-    /**
-     * 行权痕迹-惩戒情况
-     *
-     * @param code 关号
-     */
+    private final FourFormService fourFormService;
     @Override
     public PunishSituation getPunishStatus(String code) {
-        Integrity data = xfProblemFacadeService.countAllDisciplines(code).getData();
+        CompletableFuture<Integrity> rpcFuture = CompletableFuture.supplyAsync(
+                () -> xfProblemFacadeService.countAllDisciplines(code).getData(),
+                executorService
+        );
+        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(
+                () -> fourFormService.firstFormCountByCode(code), executorService
+        );
+        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(
+                () -> fourFormService.secondFormCountByCode(code), executorService
+        );
+        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(
+                () -> fourFormService.thirdFormCountByCode(code), executorService
+        );
+        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(
+                () -> fourFormService.fourthFormCountByCode(code), executorService
+        );
+        // 合并结果
+        CompletableFuture.allOf(rpcFuture, f1, f2, f3, f4).join();
+        Integrity data = rpcFuture.getNow(new Integrity());
         PunishSituation punishSituation = new PunishSituation();
         punishSituation.setParty(data.getParty());
         punishSituation.setPolitics(data.getPolitics());
-        punishSituation.setOrgHandle(0);
-        punishSituation.setFourForm(0);
-
+        punishSituation.setOrgHandle(data.getClue());
+        punishSituation.setFourForm(f1.getNow(0) + f2.getNow(0) +
+                f3.getNow(0) + f4.getNow(0));
         return punishSituation;
     }
 
-    /**
-     * 行权痕迹-获取个人履历
-     *
-     * @param code 关号
-     */
     @Override
     public List<Resume> getResume(String code) {
-        return executiveAnalysisMapper.getResume(code);
+        return executiveTraceMapper.getResume(code);
     }
 
-    /**
-     * 行权痕迹-获取该关员参与的口岸
-     *
-     * @param code 关号
-     */
     @Override
     public List<String> getPortDict(String code) {
-        return executiveAnalysisMapper.getPortDict(code);
+        return executiveTraceMapper.getPortDict(code);
     }
 
-    /**
-     * 根据结果获取行权痕迹柱状图数据
-     *
-     * @param request 请求参数
-     * @return 柱状图数据
-     */
     @Override
-    public EchartOption<Integer> queryCareerBarChartDataGroupByResult(TraceRequest request) {
-        //根据结果获取
-        request.setGroupBy(RESULT);
-        return getEchartOption(request);
-    }
-
-    /**
-     * 根据角色获取行权痕迹柱状图数据
-     *
-     * @param request   请求参数
-     * @return 柱状图数据
-     */
-    @Override
-    public EchartOption<Integer> queryCareerBarChartDataGroupByRole(TraceRequest request) {
-        //根据角色获取
-        request.setGroupBy(ROLE);
-        return getEchartOption(request);
-    }
-
-    /**
-     *  获取饼图
-     */
-    private EchartOption<Integer> getEchartOption(TraceRequest request){
+    public EchartOption<Integer> queryBarChartData(TraceRequest request) {
         EchartOption<Integer> echartOption = new EchartOption<>();
         List<String> legend = new ArrayList<>();
         List<String> xData = new ArrayList<>();
         List<EchartSeries<Integer>> series = new ArrayList<>();
-        List<Career> queryResult = executiveAnalysisMapper.queryCareerBarChartData(request);
+        List<Career> queryResult = executiveTraceMapper.queryCareerBarChartData(request);
 
         for (Career career : queryResult) {
             if (!xData.contains(career.getMonth())) {
@@ -143,5 +127,4 @@ public class ExecutiveAnalysisServiceImpl implements ExecutiveAnalysisService {
 
         return echartOption;
     }
-
 }

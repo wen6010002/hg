@@ -1,8 +1,8 @@
-package cn.szhg.profile.executiveAnalysis.infrastructure.mysql.mapper;
+package cn.szhg.profile.executiveTrace.infrastructure.mysql.mapper;
 
-import cn.szhg.profile.executiveAnalysis.domain.entity.Career;
-import cn.szhg.profile.executiveAnalysis.domain.entity.Resume;
-import cn.szhg.profile.executiveAnalysis.domain.entity.TraceRequest;
+import cn.szhg.profile.executiveTrace.domain.entity.Career;
+import cn.szhg.profile.executiveTrace.domain.entity.Resume;
+import cn.szhg.profile.executiveTrace.domain.entity.TraceRequest;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
 @Mapper
-public interface ExecutiveAnalysisMapper {
+public interface ExecutiveTraceMapper {
 
     /**
      * 行权痕迹-获取个人履历

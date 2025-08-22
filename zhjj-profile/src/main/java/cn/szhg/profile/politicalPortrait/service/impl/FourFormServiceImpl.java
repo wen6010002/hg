@@ -1,19 +1,16 @@
 package cn.szhg.profile.politicalPortrait.service.impl;
 
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
-import cn.szhg.profile.politicalPortrait.vo.fourform.FourFormCountVO;
-import cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO;
 import cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.FourFormMapper;
 import cn.szhg.profile.politicalPortrait.service.FourFormService;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
+import cn.szhg.profile.politicalPortrait.vo.fourform.FourFormCountVO;
+import cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 /**
  * 政治生态画像-四种形态分析
@@ -34,23 +31,24 @@ public class FourFormServiceImpl implements FourFormService {
     @Override
     public FourFormCountVO getCount(String unitName) {
         String finalUnitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
-        Future<Integer> first = executorService.submit(() -> fourFormMapper.firstFormInfo(finalUnitName).size());
-        Future<Integer> second = executorService.submit(() -> fourFormMapper.secondFormInfo(finalUnitName).size());
-        Future<Integer> third = executorService.submit(() -> fourFormMapper.thirdFormInfo(finalUnitName).size());
-        Future<Integer> fourth = executorService.submit(() -> fourFormMapper.fourthFormInfo(finalUnitName).size());
+        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(
+                () -> fourFormMapper.firstFormInfo(finalUnitName).size(), executorService
+        );
+        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(
+                () -> fourFormMapper.secondFormInfo(finalUnitName).size(), executorService
+        );
+        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(
+                () -> fourFormMapper.thirdFormInfo(finalUnitName).size(), executorService
+        );
+        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(
+                () -> fourFormMapper.fourthFormInfo(finalUnitName).size(), executorService
+        );
 
-        FourFormCountVO result = new FourFormCountVO();
+        // 合并结果
+        CompletableFuture.allOf(f1, f2, f3, f4).join();
 
-        try {
-            result.setFirst(first.get());
-            result.setSecond(second.get());
-            result.setThird(third.get());
-            result.setFourth(fourth.get());
-        } catch (InterruptedException | ExecutionException e) {
-            throw new RuntimeException(e);
-        }
-
-        return result;
+        return new FourFormCountVO(f1.getNow(0),f2.getNow(0),
+                f3.getNow(0),f4.getNow(0));
     }
 
     @Override
@@ -59,8 +57,18 @@ public class FourFormServiceImpl implements FourFormService {
     }
 
     @Override
+    public Integer firstFormCountByCode(String code) {
+        return fourFormMapper.firstFormCountByCode(code);
+    }
+
+    @Override
     public List<FourFormVO> secondFormInfo(String unitName) {
         return fourFormMapper.secondFormInfo(unitName);
+    }
+
+    @Override
+    public Integer secondFormCountByCode(String code) {
+        return fourFormMapper.secondFormCountByCode(code);
     }
 
     @Override
@@ -69,8 +77,18 @@ public class FourFormServiceImpl implements FourFormService {
     }
 
     @Override
+    public Integer thirdFormCountByCode(String code) {
+        return fourFormMapper.thirdFormCountByCode(code);
+    }
+
+    @Override
     public List<FourFormVO> fourthFormInfo(String unitName) {
         return fourFormMapper.fourthFormInfo(unitName);
+    }
+
+    @Override
+    public Integer fourthFormCountByCode(String code) {
+        return fourFormMapper.fourthFormCountByCode(code);
     }
 
 }

@@ -28,6 +28,7 @@ public interface PersonalMapper {
      *
      * @param code 关号
      */
+    @Select("select work_date, update_type, unit from work_update where code = #{code} order by work_date desc limit 3")
     List<WorkUpdateVO> getWorkUpdateInfo(String code);
 
     /**
@@ -35,6 +36,7 @@ public interface PersonalMapper {
      *
      * @param code 关号
      */
+    @Select("select assess_date, assess_result from assessment where code = #{code} order by assess_date desc limit 5")
     List<AssessmentVO> getAssessment(String code);
 
     /**

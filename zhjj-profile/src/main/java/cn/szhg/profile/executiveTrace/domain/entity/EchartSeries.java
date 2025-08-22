@@ -1,4 +1,4 @@
-package cn.szhg.profile.executiveAnalysis.domain.entity;
+package cn.szhg.profile.executiveTrace.domain.entity;
 
 
 import lombok.Data;

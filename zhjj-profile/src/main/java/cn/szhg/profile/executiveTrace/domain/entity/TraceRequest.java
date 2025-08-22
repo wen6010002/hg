@@ -1,4 +1,4 @@
-package cn.szhg.profile.executiveAnalysis.domain.entity;
+package cn.szhg.profile.executiveTrace.domain.entity;
 
 import lombok.Data;
 
@@ -26,7 +26,7 @@ public class TraceRequest {
     /**
      * 开始时间 格式（2020-02)
      */
-    private String startTime;
+    private String beginTime;
 
     /**
      * 结束时间 格式（2020-02)
@@ -46,5 +46,5 @@ public class TraceRequest {
     /**
      * 分组类型，值为 "RESULT" 或 "ROLE"
      */
-    private String groupBy;
+    private String queryType;
 }
