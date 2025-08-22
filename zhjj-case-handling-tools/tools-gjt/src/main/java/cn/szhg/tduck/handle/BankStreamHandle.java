@@ -173,6 +173,9 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 // 等待所有任务完成
                 CompletableFuture.allOf(selfFutures, counterpartyFutures).join();
 
+                // 对处理后仍然为空的姓名进行匿名化处理
+                processRemainingEmptyNames(caseId, selfEmptyNameList, counterpartyEmptyNameList);
+
                 long endTime = System.currentTimeMillis();
                 log.info("数据补全处理完成，caseId:{}，总耗时:{}ms", caseId, (endTime - startTime));
             } finally {
@@ -183,6 +186,258 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         }, asyncExecutor);
     }
 
+    /**
+     * 处理剩余的空姓名记录，进行匿名化处理
+     */
+    private void processRemainingEmptyNames(String caseId,
+                                           List<TreasureTransactionEntity> selfEmptyNameList,
+                                           List<TreasureTransactionEntity> counterpartyEmptyNameList) {
+        long startTime = System.currentTimeMillis();
+        log.info("开始处理剩余空姓名记录的匿名化，caseId:{}", caseId);
+
+        // 创建统一的账号映射（确保相同账号获得相同匿名名）
+        Map<String, String> unifiedAccountMap = createUnifiedAccountMapping(selfEmptyNameList, counterpartyEmptyNameList);
+
+        // 更新本方记录
+        List<TreasureTransactionEntity> selfToUpdate = updateSelfNames(selfEmptyNameList, unifiedAccountMap);
+
+        // 更新交易对手方记录
+        List<TreasureTransactionEntity> counterpartyToUpdate = updateCounterpartyNames(counterpartyEmptyNameList, unifiedAccountMap);
+
+        // 合并并批量更新
+        List<TreasureTransactionEntity> allToUpdate = new ArrayList<>();
+        allToUpdate.addAll(selfToUpdate);
+        allToUpdate.addAll(counterpartyToUpdate);
+
+        if (!allToUpdate.isEmpty()) {
+            batchUpdateEntities(allToUpdate);
+            log.info("匿名化处理完成，caseId:{}，共更新 {} 条记录", caseId, allToUpdate.size());
+        }
+
+        log.info("剩余空姓名记录匿名化处理完成，caseId:{}，耗时:{}ms", caseId, System.currentTimeMillis() - startTime);
+    }
+
+    /**
+     * 创建统一的账号映射（确保相同账号获得相同匿名名）
+     */
+    private Map<String, String> createUnifiedAccountMapping(List<TreasureTransactionEntity> selfEmptyList,
+                                                           List<TreasureTransactionEntity> counterpartyEmptyList) {
+        // 使用LinkedHashMap保持插入顺序
+        Map<String, String> accountMap = new LinkedHashMap<>();
+
+        // 收集所有账号信息，统一处理
+        Set<String> unifiedAccountKeys = new LinkedHashSet<>();
+
+        // 从本方记录中提取账号（包括currentCount, currentCard, queryCardNumber）
+        for (TreasureTransactionEntity entity : selfEmptyList) {
+            if (StrUtil.isBlank(entity.getName())) {
+                // 收集本方所有类型的账号
+                collectAccountIdentifiers(entity, true, unifiedAccountKeys);
+            }
+        }
+
+        // 从交易对手方记录中提取账号（包括tradingCounterpartyCount, tradingCounterpartyCard）
+        for (TreasureTransactionEntity entity : counterpartyEmptyList) {
+            if (StrUtil.isBlank(entity.getTradingCounterpartyName())) {
+                // 收集对手方所有类型的账号
+                collectAccountIdentifiers(entity, false, unifiedAccountKeys);
+            }
+        }
+
+        // 获取当前最大匿名用户编号
+        long maxAnonymousNumber = getCurrentMaxAnonymousNumber();
+        long currentNumber = maxAnonymousNumber + 1;
+
+        // 为每个唯一账号分配匿名用户名
+        for (String accountKey : unifiedAccountKeys) {
+            // 统一账号标识（去除类型前缀，只保留账号本身）
+            String unifiedKey = unifyAccountKey(accountKey);
+            if (!accountMap.containsKey(unifiedKey)) {
+                accountMap.put(unifiedKey, "匿名用户" + currentNumber);
+                currentNumber++;
+            }
+        }
+
+        return accountMap;
+    }
+
+    /**
+     * 收集账号标识符
+     */
+    private void collectAccountIdentifiers(TreasureTransactionEntity entity, boolean isSelf, Set<String> accountKeys) {
+        if (isSelf) {
+            // 本方账号
+            if (StrUtil.isNotBlank(entity.getCurrentCount()) && !isAllZeros(entity.getCurrentCount())) {
+                accountKeys.add("count_" + entity.getCurrentCount());
+            }
+            if (StrUtil.isNotBlank(entity.getCurrentCard()) && !isAllZeros(entity.getCurrentCard())) {
+                accountKeys.add("card_" + entity.getCurrentCard());
+            }
+            if (StrUtil.isNotBlank(entity.getQueryCardNumber()) && !isAllZeros(entity.getQueryCardNumber())) {
+                accountKeys.add("card_" + entity.getQueryCardNumber()); // 查询卡号也归类为卡号类型
+            }
+        } else {
+            // 对手方账号
+            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCount()) && !isAllZeros(entity.getTradingCounterpartyCount())) {
+                accountKeys.add("count_" + entity.getTradingCounterpartyCount());
+            }
+            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCard()) && !isAllZeros(entity.getTradingCounterpartyCard())) {
+                accountKeys.add("card_" + entity.getTradingCounterpartyCard());
+            }
+        }
+    }
+
+    /**
+     * 统一账号标识（去除类型前缀，只保留账号本身）
+     */
+    private String unifyAccountKey(String accountKey) {
+        if (accountKey.startsWith("count_")) {
+            return "count_" + accountKey.substring(6);
+        } else if (accountKey.startsWith("card_")) {
+            return "card_" + accountKey.substring(5);
+        }
+        return accountKey;
+    }
+
+    /**
+     * 获取账号标识符
+     */
+    private String getAccountIdentifier(TreasureTransactionEntity entity, boolean isSelf) {
+        if (isSelf) {
+            // 本方账号优先级：currentCount > currentCard > queryCardNumber
+            if (StrUtil.isNotBlank(entity.getCurrentCount()) && !isAllZeros(entity.getCurrentCount())) {
+                return "count_" + entity.getCurrentCount();
+            } else if (StrUtil.isNotBlank(entity.getCurrentCard()) && !isAllZeros(entity.getCurrentCard())) {
+                return "card_" + entity.getCurrentCard();
+            } else if (StrUtil.isNotBlank(entity.getQueryCardNumber()) && !isAllZeros(entity.getQueryCardNumber())) {
+                return "card_" + entity.getQueryCardNumber(); // 查询卡号也归类为卡号类型
+            }
+        } else {
+            // 对手方账号优先级：tradingCounterpartyCount > tradingCounterpartyCard
+            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCount()) && !isAllZeros(entity.getTradingCounterpartyCount())) {
+                return "count_" + entity.getTradingCounterpartyCount();
+            } else if (StrUtil.isNotBlank(entity.getTradingCounterpartyCard()) && !isAllZeros(entity.getTradingCounterpartyCard())) {
+                return "card_" + entity.getTradingCounterpartyCard();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 更新本方姓名
+     */
+    private List<TreasureTransactionEntity> updateSelfNames(List<TreasureTransactionEntity> selfList,
+                                                           Map<String, String> accountMap) {
+        List<TreasureTransactionEntity> toUpdate = new ArrayList<>();
+
+        for (TreasureTransactionEntity entity : selfList) {
+            if (StrUtil.isBlank(entity.getName())) {
+                String identifier = getAccountIdentifier(entity, true);
+                if (identifier != null) {
+                    // 使用统一的账号标识获取匿名名
+                    String unifiedKey = unifyAccountKey(identifier);
+                    if (accountMap.containsKey(unifiedKey)) {
+                        entity.setName(accountMap.get(unifiedKey));
+                        toUpdate.add(entity);
+                    }
+                }
+            }
+        }
+
+        return toUpdate;
+    }
+
+    /**
+     * 更新交易对手方姓名
+     */
+    private List<TreasureTransactionEntity> updateCounterpartyNames(List<TreasureTransactionEntity> counterpartyList,
+                                                                  Map<String, String> accountMap) {
+        List<TreasureTransactionEntity> toUpdate = new ArrayList<>();
+
+        for (TreasureTransactionEntity entity : counterpartyList) {
+            if (StrUtil.isBlank(entity.getTradingCounterpartyName())) {
+                String identifier = getAccountIdentifier(entity, false);
+                if (identifier != null) {
+                    // 使用统一的账号标识获取匿名名
+                    String unifiedKey = unifyAccountKey(identifier);
+                    if (accountMap.containsKey(unifiedKey)) {
+                        entity.setTradingCounterpartyName(accountMap.get(unifiedKey));
+                        toUpdate.add(entity);
+                    }
+                }
+            }
+        }
+
+        return toUpdate;
+    }
+
+    /**
+     * 获取当前数据库中最大的匿名用户编号
+     */
+    private long getCurrentMaxAnonymousNumber() {
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.and(condition -> condition.likeRight(TreasureTransactionEntity::getName, "匿名用户")
+                        .or()
+                        .likeRight(TreasureTransactionEntity::getTradingCounterpartyName, "匿名用户"));
+
+        List<TreasureTransactionEntity> existingAnonymousUsers = transactionInfoService.list(wrapper);
+        long maxNumber = 0;
+
+        for (TreasureTransactionEntity user : existingAnonymousUsers) {
+            // 检查本方姓名
+            if (StrUtil.isNotBlank(user.getName()) && user.getName().startsWith("匿名用户")) {
+                try {
+                    long number = Long.parseLong(user.getName().substring(4));
+                    maxNumber = Math.max(maxNumber, number);
+                } catch (NumberFormatException e) {
+                    // 忽略解析失败的情况
+                }
+            }
+
+            // 检查交易对手方姓名
+            if (StrUtil.isNotBlank(user.getTradingCounterpartyName()) && user.getTradingCounterpartyName().startsWith("匿名用户")) {
+                try {
+                    long number = Long.parseLong(user.getTradingCounterpartyName().substring(4));
+                    maxNumber = Math.max(maxNumber, number);
+                } catch (NumberFormatException e) {
+                    // 忽略解析失败的情况
+                }
+            }
+        }
+
+        return maxNumber;
+    }
+
+    /**
+     * 批量更新实体
+     */
+    private void batchUpdateEntities(List<TreasureTransactionEntity> entities) {
+        if (entities.isEmpty()) {
+            return;
+        }
+
+        int batchSize = 1000;
+        for (int i = 0; i < entities.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, entities.size());
+            List<TreasureTransactionEntity> batch = entities.subList(i, endIndex);
+            
+            // 使用LambdaUpdateWrapper进行精准更新，避免更新整个实体对象
+            for (TreasureTransactionEntity entity : batch) {
+                LambdaUpdateWrapper<TreasureTransactionEntity> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TreasureTransactionEntity::getId, entity.getId());
+                
+                // 只更新非空的字段
+                if (StrUtil.isNotBlank(entity.getName())) {
+                    updateWrapper.set(TreasureTransactionEntity::getName, entity.getName());
+                }
+                if (StrUtil.isNotBlank(entity.getTradingCounterpartyName())) {
+                    updateWrapper.set(TreasureTransactionEntity::getTradingCounterpartyName, entity.getTradingCounterpartyName());
+                }
+                
+                transactionInfoService.update(updateWrapper);
+            }
+        }
+    }
 
     /**
      * 查询本方姓名为空但有账号信息的记录
@@ -638,14 +893,26 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         Map<String, String> counterpartyCache = dataCache.get("counterparty");
 
         if (selfCache != null) {
+            // 首先查找queryCardNumber对应的姓名
             String name = selfCache.get("query_" + queryCardNumber);
+            if (StrUtil.isNotBlank(name)) {
+                return name;
+            }
+            // 如果找不到，查找相同卡号的currentCard对应的姓名
+            name = selfCache.get("card_" + queryCardNumber);
             if (StrUtil.isNotBlank(name)) {
                 return name;
             }
         }
 
         if (counterpartyCache != null) {
+            // 首先查找queryCardNumber对应的姓名
             String name = counterpartyCache.get("card_" + queryCardNumber);
+            if (StrUtil.isNotBlank(name)) {
+                return name;
+            }
+            // 如果找不到，查找相同卡号的tradingCounterpartyCard对应的姓名
+            name = counterpartyCache.get("card_" + queryCardNumber);
             if (StrUtil.isNotBlank(name)) {
                 return name;
             }
@@ -1350,6 +1617,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     cache.putIfAbsent("card_" + entity.getCurrentCard(), entity.getName());
                 }
                 if (StrUtil.isNotBlank(entity.getQueryCardNumber())) {
+                    // 同时添加到card_和query_键中，确保查询卡号和卡号可以共享数据
+                    cache.putIfAbsent("card_" + entity.getQueryCardNumber(), entity.getName());
                     cache.putIfAbsent("query_" + entity.getQueryCardNumber(), entity.getName());
                 }
             });
