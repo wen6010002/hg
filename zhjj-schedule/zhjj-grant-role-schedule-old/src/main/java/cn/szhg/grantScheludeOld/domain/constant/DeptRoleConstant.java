@@ -36,6 +36,7 @@ public class DeptRoleConstant {
             "fd6eee2e8c8f4bea8da03fb8eab12b7a",  // 派驻监督管理三科
             "81d17e5131584097ab368aa85ac6c3fd" // 纪检监察一科
     );
+
     /**
      * 监察室/办案科
      */
@@ -58,6 +59,12 @@ public class DeptRoleConstant {
      * 案件管理科角色
      */
     public static final String ROLE_ANJIAN = "e896b7acf02d4a78b0602554cf39d79a";
+
+    /**
+     * 纪检监察一科;派驻监督管理一、二、三科角色
+     */
+    public static final String ROLE_JIANDU_JIANCHA = "f0b1fc79e74042e68361e996379946a7";
+
     /**
      * 派驻监督和监察
      */
@@ -76,9 +83,13 @@ public class DeptRoleConstant {
      */
     public static final List<String> ROLE_DAONAO_XINXI = List.of("7198565550266519553");
     /**
+     * 大脑全部权限
+     */
+    public static final List<String> ROLE_DAONAO_ADMIN = List.of("7198565550266519556");
+    /**
      * 办案科角色
      */
-    public static final String ROLE_BAAN = "办案科角色";
+    public static final String ROLE_BANAN = "06bdafd9ccd94b108f8a037f8f784320";
     /**
      * 巡查填报权限
      */
@@ -118,7 +129,7 @@ public class DeptRoleConstant {
         roleList.add(ROLE_ANJIAN);
         roleList.addAll(ROLE_PAIZHU_JIANDU_JIANCHA);
         roleList.addAll(ROLE_PAIZHUZHU);
-        roleList.add(ROLE_BAAN);
+        roleList.add(ROLE_BANAN);
         roleList.add(ROLE_XUNCHATB);
         roleList.add(ROLE_XUNCHASP);
         roleList.add(ROLE_DANGLIAN);

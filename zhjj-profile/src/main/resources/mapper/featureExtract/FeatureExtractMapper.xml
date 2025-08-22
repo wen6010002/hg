@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.profile.featureExtract.infrastructure.mysql.mapper.FeatureExtractMapper">
+    <select id="selectPersonCodes" resultType="string">
+        select distinct code from (
+        <choose>
+            <when test="personType == '派单人员'">
+                select ASSIGN_PERSON_CODE as code
+                from head_manifest_exam
+                where ASSIGN_PERSON_CODE like concat('%', #{prompt}, '%')
+            </when>
+            <when test="personType == '审批科长'">
+                select APE_PERSON_ID as code
+                from head_manifest_exam
+                where APE_PERSON_ID like CONCAT('%', #{prompt}, '%')
+            </when>
+            <otherwise>
+                select MAN_CHK_PERSON1_CODE as code
+                from head_manifest_exam
+                where MAN_CHK_PERSON1_CODE like CONCAT('%', #{prompt}, '%')
+                union all
+                select MAN_CHK_PERSON2_CODE as code
+                from head_manifest_exam
+                where MAN_CHK_PERSON2_CODE like CONCAT('%', #{prompt}, '%')
+            </otherwise>
+        </choose>
+        ) as temp
+    </select>
+    <select id="selectDistinctProcEr" resultType="string">
+        select distinct PROC_ER as code
+        from workflow
+        where STEP_ID = '20000000'
+          and STEP_NAME = '人工审单'
+          and PROC_ER like CONCAT('%', #{prompt}, '%')
+    </select>
+
+    <select id="selectByPersonType" resultType="string">
+        select distinct ${column} as code
+        FROM head_manifest_exam
+        WHERE ${column} like concat('%', #{prompt}, '%')
+    </select>
+
+    <select id="selectCustomsByPrompt">
+        select concat(CUSTOMS_CODE, '--', ABBR_CUST)
+        from customs
+        where CUSTOMS_CODE like CONCAT('%', #{prompt}, '%')
+    </select>
+
+    <!-- ExamDeptMapper.xml -->
+    <select id="selectDeptSuggestions" resultType="cn.szhg.profile.featureExtract.domain.dto.DeptSuggestionDto">
+        SELECT DISTINCT
+        c.ABBR_CUST AS cust,
+        <choose>
+            <when test='personType == "派单人员"'>
+                hme.ASSIGN_DEPT_ID AS code,
+                hme.ASSIGN_DEPT_NAME AS name
+            </when>
+            <when test='personType == "审批科长"'>
+                hme.APE_DEPART_ID AS code,
+                hme.APE_DEPART_NAME AS name
+            </when>
+            <otherwise>
+                hme.MAN_CHK_DEPT_ID AS code,
+                hme.MAN_CHK_DEPT_NAME AS name
+            </otherwise>
+        </choose>
+        FROM head_manifest_exam hme
+        LEFT JOIN customs c ON hme.CM_CHECK_CUSTOMS_CODE = c.CUSTOMS_CODE
+        WHERE
+        <choose>
+            <when test='personType == "派单人员"'>
+                hme.ASSIGN_DEPT_NAME LIKE CONCAT('%', #{prompt}, '%')
+            </when>
+            <when test='personType == "审批科长"'>
+                hme.APE_DEPART_NAME LIKE CONCAT('%', #{prompt}, '%')
+            </when>
+            <otherwise>
+                hme.MAN_CHK_DEPT_NAME LIKE CONCAT('%', #{prompt}, '%')
+            </otherwise>
+        </choose>
+        AND hme.ASSIGN_DEPT_ID IS NOT NULL
+        OR hme.APE_DEPART_ID IS NOT NULL
+        OR hme.MAN_CHK_DEPT_ID IS NOT NULL
+        ORDER BY cust, name
+    </select>
+
+    <select id="selectExamRecords" resultType="cn.szhg.profile.featureExtract.domain.entity.ExamReportResult">
+        SELECT
+        ${query.pTimeField} AS pTime,
+        ${query.xCodeField} AS xCode,
+        ${query.xNameField} AS xName,
+        MAN_RESULT_TOTAL as manResultTotal,
+        ${query.pCodeField} AS pCode,
+        ${query.pNameField} AS pName,
+        ENTRY_ID as entryId,
+        CM_CHECK_CUSTOMS_CODE AS district,
+        I_E_FLAG as iEFlag,
+        ${query.pDeptNameField} AS pDept
+        FROM head_manifest_exam
+        <where>
+            ASSIGN_TIME IS NOT NULL
+            AND ${query.pCodeField} IS NOT NULL
+            AND ${query.pTimeField} IS NOT NULL
+            AND ${query.xCodeField} IS NOT NULL
+            AND ${query.xNameField} IS NOT NULL
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND ENTRY_ID IS NOT NULL
+
+            <!-- 等值条件 -->
+            AND ${query.xCodeField} = #{query.xParamValue}
+
+            <!-- 时间范围 -->
+            AND ${query.pTimeField} >= #{query.timeBegin}
+            AND ${query.pTimeField} &lt;= #{query.timeEnd}
+
+            <!-- 出口/进口 -->
+            <if test="query.ieFlag != null and query.ieFlag != ''">
+                AND I_E_FLAG = #{query.ieFlag}
+            </if>
+
+            <!-- 关区 -->
+            <if test="query.district != null and !query.district.isEmpty()">
+                AND CM_CHECK_CUSTOMS_CODE IN
+                <foreach collection="query.district" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+
+            <!-- 科室 -->
+            <if test="query.depart != null and !query.depart.isEmpty()">
+                AND ${query.pDeptCodeField} IN
+                <foreach collection="query.depart" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectExamWithGoods" resultType="cn.szhg.profile.featureExtract.domain.entity.ExamReportResult">
+        SELECT
+        h.${pTimeField} AS pTime,
+        h.${xCodeField} AS xCode,
+        h.${xNameField} AS xName,
+        h.MAN_RESULT_TOTAL as manResultTotal,
+        h.${pCodeField} AS pCode,
+        h.${pNameField} AS pName,
+        h.ENTRY_ID as entryId,
+        h.CM_CHECK_CUSTOMS_CODE AS district,
+        h.I_E_FLAG as iEFlag,
+        h.${pDeptNameField} AS pDept,
+        l.G_NAME AS gName,
+        l.CODE_TS AS codeTs
+        FROM head_manifest_exam h
+        INNER JOIN head_list l ON h.ENTRY_ID = l.ENTRY_ID
+        <where>
+            <!-- 和之前一样的动态条件 -->
+            h.ASSIGN_TIME IS NOT NULL
+            AND h.${pCodeField} IS NOT NULL
+            AND h.${pTimeField} IS NOT NULL
+            AND h.${xCodeField} IS NOT NULL
+            AND h.${xNameField} IS NOT NULL
+            AND h.MAN_RESULT_TOTAL IS NOT NULL
+            AND h.ENTRY_ID IS NOT NULL
+            AND h.${xCodeField} = #{query.xParamValue}
+            AND h.${pTimeField} >= #{query.timeBegin}
+            AND h.${pTimeField} &lt;= #{query.timeEnd}
+
+            <if test="query.ieFlag != null and query.ieFlag != ''">
+                AND h.I_E_FLAG = #{query.ieFlag}
+            </if>
+
+            <if test="query.district != null and !query.district.isEmpty()">
+                AND h.CM_CHECK_CUSTOMS_CODE IN
+                <foreach collection="query.district" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+
+            <if test="query.depart != null and !query.depart.isEmpty()">
+                AND h.${pDeptCodeField} IN
+                <foreach collection="query.depart" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectInspectionData" resultType="cn.szhg.profile.featureExtract.domain.dto.InspectionDataDTO">
+        SELECT
+        gf.pTime,
+        gf.xCode,
+        gf.xName,
+        gf.MAN_RESULT_TOTAL as manResultTotal,
+        gf.pCode,
+        gf.pName,
+        gf.ENTRY_ID as entryId,
+        gf.district,
+        gf.I_E_FLAG as iEFlag,
+        gf.pDept,
+        gf.G_NAME as gName,
+        gf.CODE_TS as codeTs
+        FROM (
+        -- grouped_filtered: GROUP BY + HAVING
+        SELECT
+        j.*
+        FROM (
+        -- joined: head 与 detail 联表
+        SELECT
+        h.${params.pTime} AS pTime,
+        h.${params.xCode} AS xCode,
+        h.${params.xName} AS xName,
+        h.MAN_RESULT_TOTAL,
+        h.${params.pCode} AS pCode,
+        h.${params.pName} AS pName,
+        h.ENTRY_ID,
+        h.CM_CHECK_CUSTOMS_CODE AS district,
+        h.I_E_FLAG,
+        h.${params.pDeptName} AS pDept,
+        d.G_NAME,
+        d.CODE_TS
+        FROM
+        head_manifest_exam h
+        INNER JOIN head_list d ON h.ENTRY_ID = d.ENTRY_ID
+        WHERE
+        h.ASSIGN_TIME IS NOT NULL
+        AND h.${params.pCode} = #{params.person}
+        AND h.${params.pTime} IS NOT NULL
+        AND h.${params.xCode} IS NOT NULL
+        AND h.${params.xName} IS NOT NULL
+        AND h.MAN_RESULT_TOTAL IS NOT NULL
+        AND h.ENTRY_ID IS NOT NULL
+        AND d.G_NAME IS NOT NULL
+        AND d.CODE_TS IS NOT NULL
+        AND h.${params.pTime} >= #{params.beginTime}
+        AND h.${params.pTime} &lt;= #{params.endTime}
+
+        <!-- 出入境 -->
+        <if test="params.IE_port == '出口'">
+            AND h.I_E_FLAG = 'E'
+        </if>
+        <if test="params.IE_port == '进口'">
+            AND h.I_E_FLAG = 'I'
+        </if>
+
+        <!-- 关区 -->
+        <if test="params.district != null and params.district != ''">
+            AND h.CM_CHECK_CUSTOMS_CODE = #{params.district}
+        </if>
+
+        <!-- 部门 -->
+        <if test="params.depart != null and params.depart != ''">
+            AND h.${params.pDeptCode} = #{params.depart}
+        </if>
+        ) j
+        GROUP BY
+        j.xCode, j.ENTRY_ID
+        HAVING
+        COUNT(*) > #{params.filter_discrete}
+        ) gf
+    </select>
+
+    <select id="getReviewData" resultType="cn.szhg.profile.featureExtract.domain.dto.ExaminationDataDTO">
+        SELECT
+        w.ENTRY_ID as entryId,
+        w.PROC_ER as procEr,
+        w.CREATE_TIME as pTime,
+        h.I_E_FLAG as ieFlag,
+        h.${dto.xCode} as xCode,
+        h.${dto.xName} as xName
+        FROM workflow w
+        INNER JOIN head_manifest_exam h ON w.ENTRY_ID = h.ENTRY_ID
+        WHERE
+        w.STEP_ID = '20000000'
+        AND w.STEP_NAME = '人工审单'
+        AND w.PROC_ER = #{dto.person}
+        AND w.CREATE_TIME >= #{dto.beginTime}
+        AND w.CREATE_TIME &lt;= #{dto.endTime}
+        AND h.I_E_FLAG IS NOT NULL
+        AND h.TRADE_CO IS NOT NULL
+        <!-- 出入境 -->
+        <if test="dto.IE_port == '出口'">
+            AND h.I_E_FLAG = 'E'
+        </if>
+        <if test="dto.IE_port == '进口'">
+            AND h.I_E_FLAG = 'I'
+        </if>
+    </select>
+
+    <select id="getCheckData" resultType="cn.szhg.profile.featureExtract.domain.dto.CheckDataDTO">
+        SELECT
+        ${dto.pCode} AS pCode,
+        ${dto.pTime} AS pTime,
+        h.ENTRY_ID as entryId,
+        h.CHECK_FIRST_RESULT as checkFirstResult,
+        h.CHECK_SECOND_RESULT as checkSecondResult,
+        h.CHECK_CHIEF_RESULT as checkChiefResult,
+        h.I_E_FLAG as ieFlag,
+        l.G_NAME as gName,
+        l.CODE_TS as codeTs
+        FROM head_manifest_exam h
+        LEFT JOIN head_list l ON h.ENTRY_ID = l.ENTRY_ID
+        WHERE
+        ${dto.pCode} = #{dto.person}
+        AND ${dto.pTime} >= #{dto.beginTime}
+        AND ${dto.pTime} &lt;= #{dto.endTime}
+        AND l.G_NAME IS NOT NULL
+        AND l.CODE_TS IS NOT NULL
+        <!-- 出入境 -->
+        <if test='dto.IE_port == "出口"'>
+            AND h.I_E_FLAG = 'E'
+        </if>
+        <if test='dto.IE_port == "进口"'>
+            AND h.I_E_FLAG = 'I'
+        </if>
+    </select>
+
+
+    <select id="getEntryIds" resultType="string">
+        SELECT ENTRY_ID
+        FROM head_manifest_exam
+        WHERE ASSIGN_TIME IS NOT NULL
+        AND YEAR(${request.pTime}) = #{request.nextYear}
+        AND ${request.xCode} IS NOT NULL
+        AND ${request.xName} IS NOT NULL
+        AND MAN_RESULT_TOTAL IS NOT NULL
+        AND ENTRY_ID IS NOT NULL
+        AND ${request.pTime} IS NOT NULL
+        <if test="request.IE_port == '出口'"> AND I_E_FLAG = 'E' </if>
+        <if test="request.IE_port == '进口'"> AND I_E_FLAG = 'I' </if>
+        <if test="request.district != null and request.district != ''">
+            AND CM_CHECK_CUSTOMS_CODE = #{request.district}
+        </if>
+        <if test="request.depart != null and request.depart != ''">
+            AND ${request.pDeptCode} = #{request.depart}
+        </if>
+    </select>
+
+    <select id="getMainAndGoods" resultType="cn.szhg.profile.featureExtract.domain.dto.MainAndGoodsDTO">
+        SELECT
+        h.${request.pTime} AS pTime,
+        h.${request.xCode} AS xCode,
+        h.${request.xName} AS xName,
+        h.MAN_RESULT_TOTAL as manResultTotal,
+        h.${request.pCode} AS pCode,
+        h.${request.pName} AS pName,
+        h.ENTRY_ID as entryId,
+        h.CM_CHECK_CUSTOMS_CODE AS district,
+        h.I_E_FLAG as iEFlag,
+        h.${request.pDeptName} AS pDept,
+        l.G_NAME as gName,
+        l.CODE_TS as codeTs
+        FROM head_manifest_exam h
+        LEFT JOIN head_list l ON h.ENTRY_ID = l.ENTRY_ID
+        WHERE h.ENTRY_ID IN
+        <foreach item="id" collection="request.entryIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and h.G_NAME IS NOT NULL
+        AND l.CODE_TS IS NOT NULL
+    </select>
+
+    <!-- AuditMapper.xml -->
+    <select id="getAuditCapabilityData" resultType="map">
+        SELECT
+        w.ENTRY_ID as entryId,
+        w.PROC_ER as procEr,
+        w.CREATE_TIME as pTime,
+        ${request.xCode} AS xCode,
+        ${request.xName} AS xName,
+        hme.I_E_FLAG as iEFlag,
+        hl.G_NAME as gName,
+        hl.CODE_TS as codeTs
+        FROM (
+        -- Step 1: 从 workflow 中筛选人工审单记录
+        SELECT ENTRY_ID, PROC_ER, CREATE_TIME
+        FROM workflow
+        WHERE STEP_ID = '20000000'
+        AND STEP_NAME = '人工审单'
+        AND YEAR(CREATE_TIME) = #{request.nextYear}
+        AND PROC_ER IS NOT NULL
+        AND ENTRY_ID IS NOT NULL
+        ) w
+        -- Step 2: 内连接 head_manifest_exam，确保 xCode/xName 存在
+        INNER JOIN head_manifest_exam hme
+        ON w.ENTRY_ID = hme.ENTRY_ID
+        AND ${request.xCode} IS NOT NULL
+        AND ${request.xName} IS NOT NULL
+        <if test="request.IE_port == '出口'">
+            AND hme.I_E_FLAG = 'E'
+        </if>
+        <if test="request.IE_port == '进口'">
+            AND hme.I_E_FLAG = 'I'
+        </if>
+        -- Step 3: 左连接 head_list 获取商品信息
+        LEFT JOIN head_list hl
+        ON w.ENTRY_ID = hl.ENTRY_ID
+        WHERE hl.G_NAME IS NOT NULL
+        AND hl.CODE_TS IS NOT NULL
+    </select>
+
+    <!-- AuditMapper.xml -->
+    <select id="getImageAuditData" resultType="cn.szhg.profile.featureExtract.domain.dto.ImageAuditDataDTO">
+        SELECT
+        hme.${request.pTime} AS pTime,
+        hme.${request.xCode} AS xCode,
+        hme.${request.xName} AS xName,
+        hme.${request.pCode} AS pCode,
+        hme.ENTRY_ID as entryId,
+        hme.CHECK_FIRST_RESULT as checkFirstResult,
+        hme.CHECK_SECOND_RESULT as checkSecondResult,
+        hme.CHECK_CHIEF_RESULT as checkChiefResult,
+        hme.I_E_FLAG as iEFlag,
+        hl.G_NAME as gName,
+        hl.CODE_TS as codeTs
+        FROM head_manifest_exam hme
+        INNER JOIN (
+        -- 子查询：先过滤 workflow 相关条件
+        SELECT ENTRY_ID
+        FROM head_manifest_exam
+        WHERE YEAR(${request.pTime}) = #{request.nextYear}
+        AND ${request.xCode} IS NOT NULL
+        AND ${request.xName} IS NOT NULL
+        AND ${request.pCode} IS NOT NULL
+        AND ${request.pTime} IS NOT NULL
+        AND ENTRY_ID IS NOT NULL
+        <if test="request.IE_port == '出口'">
+            AND I_E_FLAG = 'E'
+        </if>
+        <if test="request.IE_port == '进口'">
+            AND I_E_FLAG = 'I'
+        </if>
+        ) filter ON hme.ENTRY_ID = filter.ENTRY_ID
+        LEFT JOIN head_list hl ON hme.ENTRY_ID = hl.ENTRY_ID
+        WHERE hl.G_NAME IS NOT NULL
+        AND hl.CODE_TS IS NOT NULL
+    </select>
+
+</mapper>

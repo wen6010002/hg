@@ -20,12 +20,6 @@ public interface SysDeptMapper extends BaseMapper<SysDept> {
     List<SysDept> selectPaiZhuJianDuGuanLiDeptInfos();
 
     /**
-     * 获取部门列表
-     * @param parentId 父级id
-     */
-    List<SysDept> getDeptList(String parentId);
-
-    /**
      * 根据部门ID获取sort字段
      * @param deptIds 部门ID列表
      * @return sort字段

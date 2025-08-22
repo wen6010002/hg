@@ -22,10 +22,9 @@ public interface SysDeptService extends IService<SysDept> {
     /**
      * 根据父级部门id查询部门列表
      *
-     * @param parentId 父级部门id
      * @return 部门列表
      */
-    List<SysDept> getDeptList(String parentId);
+    List<SysDept> getDeptList();
 
     /**
      * 根据部门ID获取sort字段

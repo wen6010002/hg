@@ -297,4 +297,17 @@ public class UserRoleManageServiceImpl implements UserRoleManageService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<String> getJiweiShujiIds() {
+        List<String> deptIds = sysDeptMapper.getJiweiShujiDeptIds();
+        if (deptIds == null || deptIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        LambdaQueryWrapper<SysUserDept> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(SysUserDept::getUserId);
+        wrapper.in(SysUserDept::getDeptId, deptIds);
+        wrapper.like(SysUserDept::getUserRankName, "纪委书记%");
+        return sysUserDeptMapper.selectList(wrapper).stream().map(SysUserDept::getUserId).distinct().toList();
+    }
+
 }

@@ -4,6 +4,7 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
 import cn.szhg.profile.trace.service.TraceService;
 import cn.szhg.profile.personal.service.PersonalService;
+import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,8 +31,8 @@ public class TraceController {
      * @param code 关号
      */
     @GetMapping("/getBasicInfo")
-    public ResponseEntity<?> getBasicInfo(String code) {
-        return ResponseEntity.ok(personalService.getBasicInfo(code));
+    public Result<?> getBasicInfo(String code) {
+        return Result.success(personalService.getBasicInfo(code));
     }
 
     /**
@@ -40,8 +41,8 @@ public class TraceController {
      * @param code 关号
      */
     @GetMapping("/getPunishStatus")
-    public ResponseEntity<?> getPunishStatus(String code) {
-        return ResponseEntity.ok(traceService.getPunishStatus(code));
+    public Result<?> getPunishStatus(String code) {
+        return Result.success(traceService.getPunishStatus(code));
     }
 
     /**
@@ -50,8 +51,8 @@ public class TraceController {
      * @param code 关号
      */
     @GetMapping("/getResume")
-    public ResponseEntity<?> getResume(String code) {
-        return ResponseEntity.ok(traceService.getResume(code));
+    public Result<?> getResume(String code) {
+        return Result.success(personalService.getResume(code));
     }
 
     /**
@@ -60,8 +61,8 @@ public class TraceController {
      * @param code 关号
      */
     @GetMapping("/getPortDict")
-    public ResponseEntity<?> getPortDict(String code) {
-        return ResponseEntity.ok(traceService.getPortDict(code));
+    public Result<?> getPortDict(String code) {
+        return Result.success(traceService.getPortDict(code));
     }
 
     /**
@@ -72,8 +73,8 @@ public class TraceController {
     // 请求参数：code、startTime、endTime、pageNo（current）、pageSize（size）
     // 对应数据库：zhjj_analysis_result.all_clue
     // 返回参数：所有字段
-    public ResponseEntity<?> pageQueryClue(/*Page<Clue> page, TraceRequest request*/) {
-        return ResponseEntity.ok(null);
+    public Result<?> pageQueryClue(/*Page<Clue> page, TraceRequest request*/) {
+        return Result.success(null);
     }
 
     /**
@@ -82,8 +83,8 @@ public class TraceController {
      * @param request 请求参数
      */
     @GetMapping("/queryCareerBarChartDataGroupByResult")
-    public ResponseEntity<?> queryCareerBarChartDataGroupByResult(CareerRequestDTO request) {
-        return ResponseEntity.ok(traceService.queryCareerBarChartDataGroupByResult(request));
+    public Result<?> queryCareerBarChartDataGroupByResult(CareerRequestDTO request) {
+        return Result.success(traceService.queryCareerBarChartDataGroupByResult(request));
     }
 
     /**
@@ -91,7 +92,7 @@ public class TraceController {
      * @param request 请求参数
      */
     @GetMapping("/queryCareerBarChartDataGroupByRole")
-    public ResponseEntity<?> queryCareerBarChartDataGroupByRole(CareerRequestDTO request) {
-        return ResponseEntity.ok(traceService.queryCareerBarChartDataGroupByRole(request));
+    public Result<?> queryCareerBarChartDataGroupByRole(CareerRequestDTO request) {
+        return Result.success(traceService.queryCareerBarChartDataGroupByRole(request));
     }
 }

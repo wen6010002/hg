@@ -10,7 +10,7 @@ public enum RelationTypeEnums {
     CLASSMATE("同学"),
     COLLEAGUE("同事"),
     RELATIVE("亲属"),
-    TOWNSMAN("同乡"),
+    FELLOWTOWNSMAN("同乡"),
     SAME_MANNER("同期入职海关");
 
     /**

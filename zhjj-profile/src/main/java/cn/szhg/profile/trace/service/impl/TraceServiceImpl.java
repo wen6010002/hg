@@ -6,7 +6,6 @@ import cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity;
 import cn.szhg.profile.politicalPortrait.domain.enums.career.CareerEnums;
 import cn.szhg.profile.politicalPortrait.service.CareerService;
 import cn.szhg.profile.trace.vo.PunishSituationVO;
-import cn.szhg.profile.trace.vo.ResumeVO;
 import cn.szhg.profile.trace.infrastructure.mysql.mapper.TraceMapper;
 import cn.szhg.profile.trace.service.TraceService;
 import lombok.RequiredArgsConstructor;
@@ -46,15 +45,7 @@ public class TraceServiceImpl implements TraceService {
         return null;
     }
 
-    /**
-     * 行权痕迹-获取个人履历
-     *
-     * @param code 关号
-     */
-    @Override
-    public List<ResumeVO> getResume(String code) {
-        return traceMapper.getResume(code);
-    }
+
 
     /**
      * 行权痕迹-获取该关员参与的口岸

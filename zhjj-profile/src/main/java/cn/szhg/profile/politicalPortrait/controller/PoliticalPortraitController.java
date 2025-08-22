@@ -1,9 +1,9 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
+import cn.szhg.web.vo.Result;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +28,8 @@ public class PoliticalPortraitController {
      * @param unitName 单位名称
      */
     @GetMapping("/review")
-    public ResponseEntity<?> getReview(String unitName) {
-        return ResponseEntity.ok(politicalPortraitService.getReview(unitName));
+    public Result<?> getReview(String unitName) {
+        return Result.success(politicalPortraitService.getReview(unitName));
     }
     /**
      * 政治生态画像-会议材料
@@ -38,8 +38,8 @@ public class PoliticalPortraitController {
      * @param timeCondition 时间范围
      */
     @GetMapping("/countFiles")
-    public ResponseEntity<?> queryCountFiles(String customName, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(politicalPortraitService.countFiles(customName, timeCondition));
+    public Result<?> queryCountFiles(String customName, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.countFiles(customName, timeCondition));
     }
 
 
@@ -48,8 +48,8 @@ public class PoliticalPortraitController {
      * 查询文件列表
      */
     @GetMapping("/listFiles")
-    public ResponseEntity<?> queryListFiles(CollectionFile request) {
-        return ResponseEntity.ok(politicalPortraitService.listFiles(request));
+    public Result<?> queryListFiles(CollectionFile request) {
+        return Result.success(politicalPortraitService.listFiles(request));
     }
 
     /**
@@ -70,8 +70,8 @@ public class PoliticalPortraitController {
      * @param timeCondition 时间范围
      */
     @GetMapping("/getAnalysisStatistic")
-    public ResponseEntity<?> getAnalysisStatistic(String unitName, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(politicalPortraitService.getAnalysisStatistic(unitName, timeCondition));
+    public Result<?> getAnalysisStatistic(String unitName, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getAnalysisStatistic(unitName, timeCondition));
     }
 
     /**
@@ -81,8 +81,8 @@ public class PoliticalPortraitController {
      * @param timeCondition 时间范围
      */
     @GetMapping("/getCustomClueList")
-    public ResponseEntity<?> getCustomClueList(String unitName, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(politicalPortraitService.getCustomClueList(unitName, timeCondition));
+    public Result<?> getCustomClueList(String unitName, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getCustomClueList(unitName, timeCondition));
     }
 
 }

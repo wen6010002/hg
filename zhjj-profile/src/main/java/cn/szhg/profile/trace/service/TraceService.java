@@ -4,7 +4,6 @@ package cn.szhg.profile.trace.service;
 import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
 import cn.szhg.profile.politicalPortrait.domain.entity.career.EchartOption;
 import cn.szhg.profile.trace.vo.PunishSituationVO;
-import cn.szhg.profile.trace.vo.ResumeVO;
 
 import java.util.List;
 
@@ -21,13 +20,6 @@ public interface TraceService {
      * @param code 关号
      */
     PunishSituationVO getPunishStatus(String code);
-
-    /**
-     * 行权痕迹-获取个人履历
-     *
-     * @param code 关号
-     */
-    List<ResumeVO> getResume(String code);
 
 
     /**

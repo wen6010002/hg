@@ -1,4 +1,4 @@
-package cn.szhg.profile.trace.vo;
+package cn.szhg.profile.personal.vo;
 
 import lombok.Data;
 import java.io.Serial;
@@ -27,4 +27,9 @@ public class ResumeVO implements Serializable {
      * 工作单位
      */
     private String workUnitInfo;
+
+    /**
+     * 职务级别
+     */
+    private String postLevel;
 }

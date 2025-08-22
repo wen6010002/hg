@@ -1,7 +1,7 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.politicalPortrait.service.FourFormService;
+import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,8 +24,8 @@ public class FourFormController {
      * @param unitName 单位名称
      */
     @GetMapping("/getCount")
-    public ResponseEntity<?> getCount(String unitName) {
-        return ResponseEntity.ok(fourFormService.getCount(unitName));
+    public Result<?> getCount(String unitName) {
+        return Result.success(fourFormService.getCount(unitName));
     }
 
     /**
@@ -35,8 +35,8 @@ public class FourFormController {
      * @param unitName 单位名称
      */
     @GetMapping("/firstFormInfo")
-    public ResponseEntity<?> firstFormInfo(String unitName) {
-        return ResponseEntity.ok(fourFormService.firstFormInfo(unitName));
+    public Result<?> firstFormInfo(String unitName) {
+        return Result.success(fourFormService.firstFormInfo(unitName));
     }
 
     /**
@@ -46,8 +46,8 @@ public class FourFormController {
      * @param unitName 单位名称
      */
     @GetMapping("/secondFormInfo")
-    public ResponseEntity<?> secondFormInfo(String unitName) {
-        return ResponseEntity.ok(fourFormService.secondFormInfo(unitName));
+    public Result<?> secondFormInfo(String unitName) {
+        return Result.success(fourFormService.secondFormInfo(unitName));
     }
 
     /**
@@ -57,8 +57,8 @@ public class FourFormController {
      * @param unitName 单位名称
      */
     @GetMapping("/thirdFormInfo")
-    public ResponseEntity<?> thirdFormInfo(String unitName) {
-        return ResponseEntity.ok(fourFormService.thirdFormInfo(unitName));
+    public Result<?> thirdFormInfo(String unitName) {
+        return Result.success(fourFormService.thirdFormInfo(unitName));
     }
 
     /**
@@ -68,8 +68,8 @@ public class FourFormController {
      * @param unitName 单位名称
      */
     @GetMapping("/fourthFormInfo")
-    public ResponseEntity<?> fourthFormInfo(String unitName) {
-        return ResponseEntity.ok(fourFormService.fourthFormInfo(unitName));
+    public Result<?> fourthFormInfo(String unitName) {
+        return Result.success(fourFormService.fourthFormInfo(unitName));
     }
 
 }

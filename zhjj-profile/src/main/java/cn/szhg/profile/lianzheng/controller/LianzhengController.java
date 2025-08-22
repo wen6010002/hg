@@ -1,9 +1,9 @@
 package cn.szhg.profile.lianzheng.controller;
 
 import cn.szhg.base.entity.TreeNode;
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.lianzheng.domain.entity.SysUserSyn;
 import cn.szhg.profile.lianzheng.service.LianzhengService;
+import cn.szhg.web.vo.Result;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,8 +28,8 @@ public class LianzhengController {
      * 干部廉政档案-获取单位列表
      */
     @GetMapping("/getDeptTree")
-    public ResponseEntity<List<TreeNode>> getDeptTree() {
-        return ResponseEntity.ok(lianzhengService.getDeptTree());
+    public Result<List<TreeNode>> getDeptTree() {
+        return Result.success(lianzhengService.getDeptTree());
     }
 
     /**
@@ -39,9 +39,9 @@ public class LianzhengController {
      * @param code 关号
      * @param name 姓名
      */
-    @GetMapping("/getPeopleInfoByDept")
-    public ResponseEntity<?> getPeopleInfoByDept(Page<SysUserSyn> page, String code, String name) {
-        return ResponseEntity.ok(lianzhengService.getPeopleInfoByDept(page, code, name));
+    @GetMapping("/queryPage")
+    public Result<?> queryPage(Page<SysUserSyn> page, String code, String name) {
+        return Result.success(lianzhengService.queryPage(page, code, name));
     }
 
     /**
@@ -49,8 +49,8 @@ public class LianzhengController {
      *
      * @param deptId 部门Id
      */
-    @GetMapping("/getPeopleInfoByDeptStatics")
-    public ResponseEntity<?> getPeopleInfoByDeptStatics(String deptId)  {
-        return ResponseEntity.ok(lianzhengService.getPeopleInfoByDeptStatics(deptId));
+    @GetMapping("/getCountByDept")
+    public Result<?> getCountByDept(String deptId)  {
+        return Result.success(lianzhengService.getCountByDept(deptId));
     }
 }

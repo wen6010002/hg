@@ -2,6 +2,8 @@ package cn.szhg.profile.executiveAnalysis.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.szhg.api.admin.response.data.Integrity;
+import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.executiveAnalysis.domain.entity.*;
 import cn.szhg.profile.executiveAnalysis.infrastructure.mysql.mapper.ExecutiveAnalysisMapper;
 import cn.szhg.profile.executiveAnalysis.service.ExecutiveAnalysisService;
@@ -23,6 +25,7 @@ public class ExecutiveAnalysisServiceImpl implements ExecutiveAnalysisService {
 
 
     private final ExecutiveAnalysisMapper executiveAnalysisMapper;
+    private final XfProblemFacadeService xfProblemFacadeService;
 
     /**
      * 行权痕迹-惩戒情况
@@ -31,16 +34,14 @@ public class ExecutiveAnalysisServiceImpl implements ExecutiveAnalysisService {
      */
     @Override
     public PunishSituation getPunishStatus(String code) {
-//        Integrity data = xfProblemFacadeService.countAllDisciplines(code).getData();
-//        PunishSituation punishSituation = new PunishSituation();
-//        punishSituation.setParty(data.getParty());
-//        punishSituation.setPolitics(data.getPolitics());
-//        punishSituation.setOrgHandle(0);
-//        punishSituation.setFourForm(0);
-//
-//        return punishSituation;
-        // todo 获取惩戒情况 关联xf_problem表
-        return null;
+        Integrity data = xfProblemFacadeService.countAllDisciplines(code).getData();
+        PunishSituation punishSituation = new PunishSituation();
+        punishSituation.setParty(data.getParty());
+        punishSituation.setPolitics(data.getPolitics());
+        punishSituation.setOrgHandle(0);
+        punishSituation.setFourForm(0);
+
+        return punishSituation;
     }
 
     /**

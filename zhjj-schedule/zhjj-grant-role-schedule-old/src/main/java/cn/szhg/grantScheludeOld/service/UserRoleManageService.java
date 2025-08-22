@@ -92,4 +92,9 @@ public interface UserRoleManageService {
 //    void noticeUsers(List<String> userIds, NoticeType type);
 
     List<String> getUserIdsByUsernames(List<String> usernames);
+
+    /**
+     * 查询XX中心下的单位领导的纪委书记id
+     */
+    List<String> getJiweiShujiIds();
 }

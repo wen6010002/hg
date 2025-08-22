@@ -2,6 +2,7 @@ package cn.szhg.oa.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
@@ -12,8 +13,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 档案流转表服务实现
@@ -56,6 +58,22 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         }
         // 执行删除操作
         return removeById(id);
+    }
+
+    @Override
+    public List<BusDfljTable> getDataByCodeAndStatus(String code, String status) {
+        LambdaQueryWrapper<DfljTable> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DfljTable::getCustomsNumber, code)
+                .eq(DfljTable::getState, status);
+        List<DfljTable> list = list(queryWrapper);
+        List<BusDfljTable> busDfljTableList = new ArrayList<>();
+        for(DfljTable dfljTable : list){
+            BusDfljTable busDfljTable = new BusDfljTable();
+            busDfljTable.setDate(dfljTable.getCreateDate());
+            busDfljTable.setContent(dfljTable.getOriginComment());
+            busDfljTableList.add(busDfljTable);
+        }
+        return busDfljTableList;
     }
 
     @Override

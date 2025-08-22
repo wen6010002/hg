@@ -1,9 +1,9 @@
 package cn.szhg.profile.executiveAnalysis.controller;
 
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.executiveAnalysis.domain.entity.TraceRequest;
 import cn.szhg.profile.executiveAnalysis.service.ExecutiveAnalysisService;
 import cn.szhg.profile.personal.service.PersonalService;
+import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,8 +30,8 @@ public class ExecutiveAnalysisController {
      * @param code 关号
      */
     @GetMapping("/getBasicInfo")
-    public ResponseEntity<?> getBasicInfo(String code) {
-        return ResponseEntity.ok(personalService.getBasicInfo(code));
+    public Result<?> getBasicInfo(String code) {
+        return Result.success(personalService.getBasicInfo(code));
     }
 
     /**
@@ -40,8 +40,8 @@ public class ExecutiveAnalysisController {
      * @param code 关号
      */
     @GetMapping("/getPunishStatus")
-    public ResponseEntity<?> getPunishStatus(String code) {
-        return ResponseEntity.ok(executiveAnalysisService.getPunishStatus(code));
+    public Result<?> getPunishStatus(String code) {
+        return Result.success(executiveAnalysisService.getPunishStatus(code));
     }
 
     /**
@@ -50,8 +50,8 @@ public class ExecutiveAnalysisController {
      * @param code 关号
      */
     @GetMapping("/getResume")
-    public ResponseEntity<?> getResume(String code) {
-        return ResponseEntity.ok(executiveAnalysisService.getResume(code));
+    public Result<?> getResume(String code) {
+        return Result.success(executiveAnalysisService.getResume(code));
     }
 
     /**
@@ -60,8 +60,8 @@ public class ExecutiveAnalysisController {
      * @param code 关号
      */
     @GetMapping("/getPortDict")
-    public ResponseEntity<?> getPortDict(String code) {
-        return ResponseEntity.ok(executiveAnalysisService.getPortDict(code));
+    public Result<?> getPortDict(String code) {
+        return Result.success(executiveAnalysisService.getPortDict(code));
     }
 
     /**
@@ -71,8 +71,8 @@ public class ExecutiveAnalysisController {
     //todo 请求参数：code、startTime、endTime、pageNo（current）、pageSize（size）
     //todo 对应数据库：zhjj_analysis_result.all_clue
     //todo 返回参数：所有字段
-    public ResponseEntity<?> pageQueryClue(/*Page<Clue> page, TraceRequest request*/) {
-        return ResponseEntity.ok(null);
+    public Result<?> pageQueryClue(/*Page<Clue> page, TraceRequest request*/) {
+        return Result.success(null);
     }
 
     /**
@@ -81,8 +81,8 @@ public class ExecutiveAnalysisController {
      * @param request 请求参数
      */
     @GetMapping("/queryCareerBarChartDataGroupByResult")
-    public ResponseEntity<?> queryCareerBarChartDataGroupByResult(TraceRequest request) {
-        return ResponseEntity.ok(executiveAnalysisService.queryCareerBarChartDataGroupByResult(request));
+    public Result<?> queryCareerBarChartDataGroupByResult(TraceRequest request) {
+        return Result.success(executiveAnalysisService.queryCareerBarChartDataGroupByResult(request));
     }
 
     /**
@@ -90,7 +90,7 @@ public class ExecutiveAnalysisController {
      * @param request 请求参数
      */
     @GetMapping("/queryCareerBarChartDataGroupByRole")
-    public ResponseEntity<?> queryCareerBarChartDataGroupByRole(TraceRequest request) {
-        return ResponseEntity.ok(executiveAnalysisService.queryCareerBarChartDataGroupByRole(request));
+    public Result<?> queryCareerBarChartDataGroupByRole(TraceRequest request) {
+        return Result.success(executiveAnalysisService.queryCareerBarChartDataGroupByRole(request));
     }
 }

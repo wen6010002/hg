@@ -2,10 +2,12 @@ package cn.szhg.oa.facade;
 
 
 import cn.szhg.api.admin.response.data.Integrity;
-import cn.szhg.api.oa.response.data.XfProblem;
+import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
+import cn.szhg.oa.service.XfProblemService;
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
 /**
@@ -14,26 +16,22 @@ import org.apache.dubbo.config.annotation.DubboService;
  * @since 2025-08-20
  */
 @DubboService(version = "1.0.0")
+@RequiredArgsConstructor
 public class XfProblemFacadeServiceImpl implements XfProblemFacadeService {
 
+    private final XfProblemService xfProblemService;
 
+    /**
+     * 统计问题线索摘要数量、党纪处分数量、党纪处分数量
+     *
+     * @param code 关号
+     */
     @Override
     public SingleResponse<Integrity> countAllDisciplines(String code) {
-        return null;
+        return SingleResponse.of(xfProblemService.countAllDisciplines(code));
     }
-
     @Override
-    public MultiResponse<XfProblem> getClueInfo(String code) {
-        return null;
-    }
-
-    @Override
-    public MultiResponse<XfProblem> getListParty(String code) {
-        return null;
-    }
-
-    @Override
-    public MultiResponse<XfProblem> getTitleInfo(String code) {
-        return null;
+    public MultiResponse<XfProblemInfo> getList(String code) {
+        return MultiResponse.of(xfProblemService.getList(code));
     }
 }

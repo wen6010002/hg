@@ -6,7 +6,6 @@ import cn.szhg.base.entity.BarChart;
 import cn.szhg.base.entity.CompareNumWithName;
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
 import cn.szhg.base.enums.CustomsEnum;
-import cn.szhg.base.enums.ModuleTableEnums;
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
 import cn.szhg.profile.politicalPortrait.domain.constant.supervise.SuperviseConstant;
 import cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO;
@@ -39,8 +38,8 @@ public class SuperviseServiceImpl implements SuperviseService {
         //过滤 监察室和深圳海关
         unitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
 
-        String groupName = CustomsEnum.getCustomGroupByName(unitName);
-        String tableName = ModuleTableEnums.getTableByModule(module);
+//        String groupName = CustomsEnum.getCustomGroupByName(unitName);
+//        String tableName = ModuleTableEnums.getTableByModule(module);
 
         //todo 查询bus_jdgz_zzjd_logs_message、bus_zzjd_zxjd_project_approval 位于zhjj_oa数据库
 //        List<ProjectEstablishment> collect = new ArrayList<>();

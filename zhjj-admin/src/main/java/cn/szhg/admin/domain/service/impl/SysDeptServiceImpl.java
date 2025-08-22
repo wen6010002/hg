@@ -62,8 +62,8 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
     }
 
     @Override
-    public List<SysDept> getDeptList(String parentId) {
-        return baseMapper.getDeptList(parentId);
+    public List<SysDept> getDeptList() {
+        return this.list();
     }
 
     @Override

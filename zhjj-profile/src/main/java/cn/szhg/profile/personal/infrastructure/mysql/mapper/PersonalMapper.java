@@ -66,4 +66,28 @@ public interface PersonalMapper {
      * @param code 关号
      */
     List<RewardInfoVO> getRewardInfo(String code);
+
+    /**
+     * 信访举报详情
+     */
+    @Select("select date, origin, job, work_unit, main_problem from petition where code = #{code}")
+    List<PetitionInfoVO> getPetitionInfo(String code);
+
+    @Select("select accept_date, brief_summary, handling_summary from collection_underreporting where involver_code = #{code}")
+    List<UnderreportingVO> personNotMatch(String code);
+
+
+    EmployeeInfoVO getPersonalInfo(String code);
+    /**
+     * 行权痕迹-获取个人履历
+     *
+     * @param code 关号
+     */
+    List<ResumeVO> getResume(String code);
+
+    List<FamilyMemberInfoVO> getFamilyMember(String code);
+
+    List<EducationRecordVO> getEducation(String code);
+
+    List<AskDutyInfoVO> getAskDutyInfo(String code);
 }
