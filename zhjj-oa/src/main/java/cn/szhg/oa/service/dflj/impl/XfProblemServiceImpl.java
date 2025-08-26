@@ -1,9 +1,9 @@
-package cn.szhg.oa.service.impl;
+package cn.szhg.oa.service.dflj.impl;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import cn.szhg.oa.infrastructure.mysql.mapper.XfProblemMapper;
-import cn.szhg.oa.service.XfProblemService;
+import cn.szhg.oa.service.dflj.XfProblemService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
