@@ -1,5 +1,6 @@
 package cn.szhg.profile.personal.service;
 
+import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.profile.personal.vo.*;
 
@@ -25,7 +26,7 @@ public interface PersonalService {
      *
      * @param code 关号
      */
-    RelationNumVO getRelationNum(String code);
+    RelationNum getRelationNum(String code);
 
 
     /**

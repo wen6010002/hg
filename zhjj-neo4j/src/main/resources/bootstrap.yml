@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: zhjj-neo4j
+  config:
+    import: classpath:base-zhjj.yml, classpath:config.yml,classpath:rpc.yml
+#    import: classpath:base-zhjj-ems.yml, classpath:config.yml,classpath:rpc.yml

@@ -1,32 +1,25 @@
 package cn.szhg.profile.personal.service.impl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.admin.response.data.Integrity;
+import cn.szhg.api.neo4j.response.data.RelationNum;
+import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
-import cn.szhg.profile.personal.domain.constant.PersonalConstant;
-import cn.szhg.profile.personal.domain.enums.RelationTypeEnums;
+import cn.szhg.profile.personal.constant.PersonalConstant;
 import cn.szhg.profile.personal.infrastructure.mysql.mapper.PersonalMapper;
 import cn.szhg.profile.personal.service.PersonalService;
 import cn.szhg.profile.personal.vo.*;
 import lombok.RequiredArgsConstructor;
-import org.neo4j.driver.Driver;
-import org.neo4j.driver.Result;
-import org.neo4j.driver.Session;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
 
 /**
  * 数字画像-业务实现
@@ -43,9 +36,9 @@ public class PersonalServiceImpl implements PersonalService {
 
     private final DfljTableFacadeService dfljTableFacadeService;
 
-    private final PersonalMapper personalMapper;
+    private final PersonGraphFacadeService personGraphFacadeService;
 
-    private final Driver neo4jDriver;
+    private final PersonalMapper personalMapper;
 
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
@@ -53,33 +46,8 @@ public class PersonalServiceImpl implements PersonalService {
     }
 
     @Override
-    public RelationNumVO getRelationNum(String code) {
-        Map<RelationTypeEnums, Integer> resultMap = Arrays.stream(RelationTypeEnums.values())
-                .collect(Collectors.toMap(
-                        type -> type,
-                        type -> CompletableFuture
-                                .supplyAsync(() -> getRelationNumByCode(code, type), executorService)
-                                .exceptionally(ex -> 0)
-                                .getNow(0)
-                ));
-        // 关系数量数据
-        RelationNumVO result = new RelationNumVO();
-        result.setClassMate(resultMap.get(RelationTypeEnums.CLASSMATE));
-        result.setColleague(resultMap.get(RelationTypeEnums.COLLEAGUE));
-        result.setRelatives(resultMap.get(RelationTypeEnums.RELATIVE));
-        result.setFellowTownsmen(resultMap.get(RelationTypeEnums.FELLOWTOWNSMAN));
-        result.setSameManner(resultMap.get(RelationTypeEnums.SAME_MANNER));
-        return result;
-    }
-
-    protected Integer getRelationNumByCode(String code, RelationTypeEnums relationName) {
-        //开启session
-        Session session = neo4jDriver.session();
-        String cql = String.format(PersonalConstant.RELATION_COUNT_QUERY_TEMPLATE, relationName.getRelation(), code,  code);
-        Result result = session.run(cql);
-        //关闭session
-        session.close();
-        return ObjectUtil.isNull(result) ? 0 : result.list().size();
+    public RelationNum getRelationNum(String code) {
+        return personGraphFacadeService.getRelationNum(code).getData();
     }
 
     @Override

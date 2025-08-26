@@ -1,6 +1,7 @@
 package cn.szhg.profile.config;
 
 import cn.szhg.api.admin.service.SysDeptFacadeService;
+import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -27,6 +28,9 @@ public class DubboConfig {
     @DubboReference(version = "1.0.0")
     private DfljTableFacadeService dfljTableFacadeService;
 
+    @DubboReference(version = "1.0.0")
+    private PersonGraphFacadeService personGraphFacadeService;
+
     @Bean
     @ConditionalOnMissingBean(name = "sysDeptFacadeService")
     public SysDeptFacadeService sysDeptFacadeService() {
@@ -43,5 +47,11 @@ public class DubboConfig {
     @ConditionalOnMissingBean(name = "dfljTableFacadeService")
     public DfljTableFacadeService dfljTableFacadeService() {
         return dfljTableFacadeService;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "personGraphFacadeService")
+    public PersonGraphFacadeService personGraphFacadeService() {
+        return personGraphFacadeService;
     }
 }

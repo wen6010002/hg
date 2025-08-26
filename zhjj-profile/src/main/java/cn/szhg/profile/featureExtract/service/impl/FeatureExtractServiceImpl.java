@@ -1,6 +1,7 @@
 package cn.szhg.profile.featureExtract.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.profile.featureExtract.domain.constant.FeatureExtractConstant;
 import cn.szhg.profile.featureExtract.domain.dto.*;
 import cn.szhg.profile.featureExtract.domain.entity.ConsistencyFilterType;
 import cn.szhg.profile.featureExtract.domain.entity.FieldMapping;
@@ -9,18 +10,15 @@ import cn.szhg.profile.featureExtract.domain.entity.RiskRequest;
 import cn.szhg.profile.featureExtract.infrastructure.mysql.mapper.FeatureExtractMapper;
 import cn.szhg.profile.featureExtract.service.FeatureExtractService;
 import cn.szhg.profile.featureExtract.utils.rowToStringListUtil;
-import com.opencsv.CSVReader;
-import com.opencsv.exceptions.CsvValidationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.w3c.dom.Element;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -30,7 +28,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import cn.szhg.profile.featureExtract.domain.constant.FeatureExtractConstant;
 
 
 /**
@@ -735,40 +732,41 @@ public class FeatureExtractServiceImpl implements FeatureExtractService {
     }
 
     private List<Map<String, String>> readCsv(String filePath, List<String> columns) {
-        List<Map<String, String>> result = new ArrayList<>();
-        File file = new File(filePath);
-        if (!file.exists()) {
-            System.out.println("文件不存在: " + filePath);
-            return result;
-        }
-
-        try (FileReader reader = new FileReader(file);
-             CSVReader csvReader = new CSVReader(reader)) {
-
-            String[] header = csvReader.readNext();
-            if (header == null) return result;
-
-            Map<String, Integer> colIndex = new HashMap<>();
-            for (int i = 0; i < header.length; i++) {
-                colIndex.put(header[i].trim(), i);
-            }
-
-            String[] line;
-            while ((line = csvReader.readNext()) != null) {
-                Map<String, String> row = new HashMap<>();
-                for (String col : columns) {
-                    Integer idx = colIndex.get(col);
-                    row.put(col, idx != null && idx < line.length ? line[idx].trim() : "未知");
-                }
-                result.add(row);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("读取 CSV 失败: " + filePath);
-        } catch (CsvValidationException e) {
-            throw new RuntimeException(e);
-        }
-        return result;
+//        List<Map<String, String>> result = new ArrayList<>();
+//        File file = new File(filePath);
+//        if (!file.exists()) {
+//            System.out.println("文件不存在: " + filePath);
+//            return result;
+//        }
+//
+//        try (FileReader reader = new FileReader(file);
+//             CSVReader csvReader = new CSVReader(reader)) {
+//
+//            String[] header = csvReader.readNext();
+//            if (header == null) return result;
+//
+//            Map<String, Integer> colIndex = new HashMap<>();
+//            for (int i = 0; i < header.length; i++) {
+//                colIndex.put(header[i].trim(), i);
+//            }
+//
+//            String[] line;
+//            while ((line = csvReader.readNext()) != null) {
+//                Map<String, String> row = new HashMap<>();
+//                for (String col : columns) {
+//                    Integer idx = colIndex.get(col);
+//                    row.put(col, idx != null && idx < line.length ? line[idx].trim() : "未知");
+//                }
+//                result.add(row);
+//            }
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            System.out.println("读取 CSV 失败: " + filePath);
+//        } catch (CsvValidationException e) {
+//            throw new RuntimeException(e);
+//        }
+//        return result;
+        return null;
     }
 
     private String getElementText(Element parent, String tagName) {
