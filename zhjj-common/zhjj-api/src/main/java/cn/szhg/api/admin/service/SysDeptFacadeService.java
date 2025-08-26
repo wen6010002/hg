@@ -44,10 +44,9 @@ public interface SysDeptFacadeService {
 
     /**
      * 获取部门列表
-     * @param parentId 父级部门ID
      * @return 部门列表
      */
-    MultiResponse<DeptInfo> getDeptList(String parentId);
+    MultiResponse<DeptInfo> getDeptList();
 
 
 

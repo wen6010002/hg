@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface SysDeptMapper extends BaseMapper<SysDept> {
     List<String> getPaiZhuJiJianZuDeptIds();
+
+    List<String> getJiweiShujiDeptIds();
 }
 
 

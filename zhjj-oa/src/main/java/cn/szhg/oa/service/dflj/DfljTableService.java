@@ -1,11 +1,12 @@
 package cn.szhg.oa.service.dflj;
 
+import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
-
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * 档案流转表服务接口
@@ -22,6 +23,12 @@ public interface DfljTableService extends IService<DfljTable> {
      * @return 分页对象
      */
     IPage<DfljTable> queryPage(DfljTablePageQueryRequest request);
+
+    /**
+     * 根据关号和状态查询
+     */
+    List<BusDfljTable> getDataByCodeAndStatus(String code, String status);
+
 
 
     /**

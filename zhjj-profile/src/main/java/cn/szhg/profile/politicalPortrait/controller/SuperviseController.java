@@ -1,8 +1,8 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.politicalPortrait.service.SuperviseService;
+import cn.szhg.web.vo.Result;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,8 +30,8 @@ public class SuperviseController {
      * @param timeCondition 时间条件
      */
     @GetMapping("/zzjdProjectEstablishment")
-    public ResponseEntity<?> zzjdProjectEstablishment(String unitName, String module, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(superviseService.zzjdProjectEstablishment(module, unitName, timeCondition));
+    public Result<?> zzjdProjectEstablishment(String unitName, String module, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.zzjdProjectEstablishment(module, unitName, timeCondition));
     }
 
 
@@ -43,8 +43,8 @@ public class SuperviseController {
      * @param timeCondition 时间条件
      */
     @GetMapping("/zzjdStatisticSecond")
-    public ResponseEntity<?> zzjdStatisticSecond(String module, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(superviseService.zzjdStatisticSecond(module, timeCondition));
+    public Result<?> zzjdStatisticSecond(String module, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.zzjdStatisticSecond(module, timeCondition));
     }
 
 
@@ -57,8 +57,8 @@ public class SuperviseController {
      * @param timeCondition 时间条件
      */
     @GetMapping("/listQueryXsxc")
-    public ResponseEntity<?> listQueryXsxc(String unitName, String module, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(superviseService.listQueryXsxc(module, unitName, timeCondition));
+    public Result<?> listQueryXsxc(String unitName, String module, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.listQueryXsxc(module, unitName, timeCondition));
     }
 
     /**
@@ -69,8 +69,8 @@ public class SuperviseController {
      * @param timeCondition 时间条件
      */
     @GetMapping("/getImportantDoc")
-    public ResponseEntity<?> getImportantDoc(String unitName, @Valid TimeCondition timeCondition){
-        return ResponseEntity.ok(superviseService.getImportantDoc(unitName, timeCondition));
+    public Result<?> getImportantDoc(String unitName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getImportantDoc(unitName, timeCondition));
     }
 
     /**
@@ -81,8 +81,8 @@ public class SuperviseController {
      * @param timeCondition 时间条件
      */
     @GetMapping("/getWeiBanWen")
-    public ResponseEntity<?> getWeiBanWen(String unitName, @Valid TimeCondition timeCondition){
-        return ResponseEntity.ok(superviseService.getWeiBanWen(unitName, timeCondition));
+    public Result<?> getWeiBanWen(String unitName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getWeiBanWen(unitName, timeCondition));
     }
 
 
@@ -95,8 +95,8 @@ public class SuperviseController {
      * @param timeCondition 时间范围
      */
     @GetMapping("/getBanWenStatistic")
-    public ResponseEntity<?> getBanWenStatistic(String unitName, @Valid TimeCondition timeCondition){
-        return ResponseEntity.ok(superviseService.getBanWenStatistic(unitName, timeCondition));
+    public Result<?> getBanWenStatistic(String unitName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getBanWenStatistic(unitName, timeCondition));
     }
 
     /**
@@ -107,7 +107,7 @@ public class SuperviseController {
      * @return 日常监督统计数据
      */
     @GetMapping("/zzjdStatistic")
-    public ResponseEntity<?> zzjdStatistic(String unitName, @Valid TimeCondition timeCondition) {
-        return ResponseEntity.ok(superviseService.zzjdStatistic(unitName, timeCondition));
+    public Result<?> zzjdStatistic(String unitName, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.zzjdStatistic(unitName, timeCondition));
     }
 }

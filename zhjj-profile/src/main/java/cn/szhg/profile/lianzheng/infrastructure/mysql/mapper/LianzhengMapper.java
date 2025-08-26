@@ -32,6 +32,6 @@ public interface LianzhengMapper {
      * 获取干部信息
      * 部门路径
      */
-    @Select("select sus.code, sus.path from sys_user_syn where del_flag = 0")
+    @Select("select code, path from sys_user_syn where del_flag = 0")
     List<SysUserSyn> getUserSynList();
 }

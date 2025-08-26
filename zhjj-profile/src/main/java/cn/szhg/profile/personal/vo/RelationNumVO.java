@@ -34,7 +34,7 @@ public class RelationNumVO implements Serializable {
     /**
      * 同乡数量
      */
-    private Integer townsMen;
+    private Integer fellowTownsmen;
 
     /**
      * 同榜数量（同期入职海关）

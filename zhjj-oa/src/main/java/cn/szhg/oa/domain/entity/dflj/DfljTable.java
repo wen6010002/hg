@@ -196,7 +196,7 @@ public class DfljTable extends BaseEntity implements Serializable {
      * 创建时间
      */
     @TableField(value = "create_date")
-    private LocalDateTime createDate;
+    private LocalDate createDate;
 
     /**
      * 更新人
@@ -208,7 +208,7 @@ public class DfljTable extends BaseEntity implements Serializable {
      * 更新时间
      */
     @TableField(value = "update_date")
-    private LocalDateTime updateDate;
+    private LocalDate updateDate;
 
     /**
      * 备注信息

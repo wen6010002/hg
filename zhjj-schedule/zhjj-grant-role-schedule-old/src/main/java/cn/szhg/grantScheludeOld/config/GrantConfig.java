@@ -1,19 +1,25 @@
 package cn.szhg.grantScheludeOld.config;
 
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
 
 @Data
 @RefreshScope
-@Configuration
+@Component
 @ConfigurationProperties(prefix = "grant")
 public class GrantConfig {
 
+    /**
+     * 监察室正主任用户列表（用户关号）
+     */
+    private List<String> jianchaZhengZhuRenList = List.of();
 
     /**
      * 监察科信息数据监督科副主任用户列表（用户关号）
@@ -23,7 +29,7 @@ public class GrantConfig {
     /**
      * 监察科案件管理科角色副主任用户列表（用户关号）
      */
-    private List<String> jianchaAnJianFuZhuRenList = List.of();
+    private List<String> jianchaAnjianFuZhuRenList = List.of();
 
     /**
      * 党廉使用角色所属的三级部门名称

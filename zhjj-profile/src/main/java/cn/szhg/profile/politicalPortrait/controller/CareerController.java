@@ -1,8 +1,8 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
-import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
 import cn.szhg.profile.politicalPortrait.service.CareerService;
+import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,8 +28,8 @@ public class CareerController {
      * @param customName 关区名称
      */
     @GetMapping("/getDeptNameByCustomName")
-    public ResponseEntity<?> getDeptNameByCustomName(String customName) {
-        return ResponseEntity.ok(careerService.getDeptNameByCustomName(customName));
+    public Result<?> getDeptNameByCustomName(String customName) {
+        return Result.success(careerService.getDeptNameByCustomName(customName));
     }
 
 
@@ -41,8 +41,8 @@ public class CareerController {
      * custom、career、ieFlag、deptName、StartTime、endTime
      */
     @GetMapping("/getTraceUnitBarChartOption")
-    public ResponseEntity<?> getTraceUnitBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitBarChartOption(request));
+    public Result<?> getTraceUnitBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitBarChartOption(request));
     }
 
 
@@ -53,8 +53,8 @@ public class CareerController {
      * @param request 请求参数
      */
     @GetMapping("/getTraceUnitDeptBarChartOption")
-    public ResponseEntity<?> getTraceUnitDeptBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitDeptBarChartOption(request));
+    public Result<?> getTraceUnitDeptBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitDeptBarChartOption(request));
     }
 
 
@@ -63,8 +63,8 @@ public class CareerController {
      * 获取单位关区作业量趋势行权痕迹柱状图数据
      */
     @GetMapping("/getTraceUnitCustomBarChartOption")
-    public ResponseEntity<?> getTraceUnitCustomBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitCustomBarChartOption(request));
+    public Result<?> getTraceUnitCustomBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitCustomBarChartOption(request));
     }
 
     /**
@@ -75,8 +75,8 @@ public class CareerController {
      * custom、career、ieFlag、deptName、startTime、role、pageSize
      */
     @GetMapping("/getTraceUnitPersonBarChartOption")
-    public ResponseEntity<?> getTraceUnitPersonBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitPersonBarChartOption(request));
+    public Result<?> getTraceUnitPersonBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitPersonBarChartOption(request));
     }
 
     /**
@@ -84,8 +84,8 @@ public class CareerController {
      * 获取单位工作强度指标画像柱状图详情
      */
     @GetMapping("/getTraceUnitWorkIndexBarChartOption")
-    public ResponseEntity<?> getTraceUnitWorkIndexBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitWorkIndexBarChartOption(request));
+    public Result<?> getTraceUnitWorkIndexBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitWorkIndexBarChartOption(request));
     }
 
     /**
@@ -93,8 +93,8 @@ public class CareerController {
      * 获取单位科室工作强度指标画像数据
      */
     @GetMapping("/getTraceUnitDeptWorkIndexBarChartOption")
-    public ResponseEntity<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitDeptWorkIndexBarChartOption(request));
+    public Result<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitDeptWorkIndexBarChartOption(request));
     }
 
     /**
@@ -102,7 +102,7 @@ public class CareerController {
      * 获取单位关区工作强度指标画像数据
      */
     @GetMapping("/getTraceUnitCustomWorkIndexBarChartOption")
-    public ResponseEntity<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequestDTO request) {
-        return ResponseEntity.ok(careerService.getTraceUnitCustomWorkIndexBarChartOption(request));
+    public Result<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequestDTO request) {
+        return Result.success(careerService.getTraceUnitCustomWorkIndexBarChartOption(request));
     }
 }

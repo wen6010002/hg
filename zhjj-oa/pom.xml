@@ -56,10 +56,10 @@
         </dependency>
 
 
-        <dependency>
-            <groupId>cn.szhg</groupId>
-            <artifactId>zhjj-minio</artifactId>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>cn.szhg</groupId>-->
+<!--            <artifactId>zhjj-minio</artifactId>-->
+<!--        </dependency>-->
 
         <!--  TEST  -->
         <dependency>

@@ -27,12 +27,12 @@ public interface LianzhengService {
      * @param code 关号
      * @param name 姓名
      */
-    Page<SysUserSyn> getPeopleInfoByDept(Page<SysUserSyn> page, String code, String name);
+    Page<SysUserSyn> queryPage(Page<SysUserSyn> page, String code, String name);
 
     /**
      * 干部廉政档案-搜索(按部门搜索)统计
      *
      * @param deptId 部门Id
      */
-    UserNumInDeptVO getPeopleInfoByDeptStatics(String deptId);
+    UserNumInDeptVO getCountByDept(String deptId);
 }

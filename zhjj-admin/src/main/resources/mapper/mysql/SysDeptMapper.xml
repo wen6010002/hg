@@ -52,12 +52,6 @@
         order by sort
     </select>
 
-    <select id="getDeptList" resultType="cn.szhg.admin.domain.entity.SysDept">
-        select id, name, sort
-        from sys_dept
-        where del_flag = 0 and parent_id = #{parentId}
-    </select>
-
     <select id="getSortByIds" resultType="cn.szhg.admin.domain.entity.SysDept">
         select id, sort
         from sys_dept
