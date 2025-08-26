@@ -70,13 +70,11 @@ public class IntegrityServiceImpl implements IntegrityService {
         List<ClueInfoVO> result = new ArrayList<>();
         for(XfProblemInfo problem : list){
             ClueInfoVO vo = new ClueInfoVO();
-            vo.setData(problem.getHandTime());
+            vo.setDate(problem.getHandTime());
             vo.setOrigin(problem.getProblemType());
             vo.setMainProblem(problem.getProblemDesc());
-            vo.setHandleType(problem.getHandType());
-            vo.setHandleDetail(problem.getHandDetail());
-            vo.setResult(problem.getResult());
-            vo.setHandleTime(problem.getHandTime());
+            vo.setHandleDate(problem.getHandTime());
+            vo.setHandleTypeL1(problem.getHandType());
             result.add(vo);
         }
         return result;
