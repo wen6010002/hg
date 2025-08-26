@@ -1,6 +1,0 @@
-spring:
-  data:
-    neo4j:
-      uri: bolt://${neo4j.hos}:${neo4j.port}
-      username: ${neo4j.username}
-      password: ${neo4j.password}

@@ -6,7 +6,7 @@ import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
-import cn.szhg.oa.service.XfProblemService;
+import cn.szhg.oa.service.dflj.XfProblemService;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 

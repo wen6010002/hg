@@ -3,7 +3,7 @@ package cn.szhg.oa.facade;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.base.response.MultiResponse;
-import cn.szhg.oa.service.DfljTableService;
+import cn.szhg.oa.service.dflj.DfljTableService;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 

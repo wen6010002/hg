@@ -12,7 +12,6 @@
         <module>zhjj-minio</module>
         <module>zhjj-sa-token</module>
         <module>zhjj-rpc</module>
-        <module>zhjj-neo4j</module>
         <module>zhjj-job</module>
         <module>zhjj-web</module>
         <module>zhjj-config</module>

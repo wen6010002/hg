@@ -69,7 +69,8 @@ public class DfljTable extends BaseEntity implements Serializable {
     /**
      * 申请元英 新增
      */
-    @TableField(value = "cause")
+/*    @TableField(value = "cause")*/
+    @TableField(exist = false)
     private int cause;
 
     /**

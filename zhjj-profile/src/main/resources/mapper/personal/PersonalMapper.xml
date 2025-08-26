@@ -101,11 +101,4 @@
         where code = #{code}
         order by out_date
     </select>
-
-    <select id="getAskDutyInfo" resultType="cn.szhg.profile.personal.vo.AskDutyInfoVO">
-        select ask_person, current_work, ask_unit, ask_type, ask_decide_date, number, ask_reason
-        from ask_duty ask
-        where ask.code = #{code}
-        order by STR_TO_DATE(ask_decide_date, '%Y/%m/%d')
-    </select>
 </mapper>

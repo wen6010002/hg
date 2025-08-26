@@ -21,14 +21,6 @@ public interface PersonalService {
     PersonBasicInfoVO getBasicInfo(String code);
 
     /**
-     * 数字画像-获取关系数量
-     *
-     * @param code 关号
-     */
-    RelationNumVO getRelationNum(String code);
-
-
-    /**
      * 数字画像-职务变动
      *
      * @param code 关号
@@ -42,12 +34,6 @@ public interface PersonalService {
      */
     List<AssessmentVO> getAssessment(String code);
 
-    /**
-     * 数字画像-执纪监察情况
-     *
-     * @param code 关号
-     */
-    IntegrityNumVO getIntegrity(String code);
 
     /**
      * 数字画像-问题线索摘要
@@ -76,32 +62,6 @@ public interface PersonalService {
      * @param code 关号
      */
     List<RewardInfoVO> getRewardInfo(String code);
-
-    /**
-     * 信访举报详情
-     */
-    List<PetitionInfoVO> getPetitionInfo(String code);
-
-    /**
-     * 问题线索详情
-     */
-    List<ClueInfoVO> getClueInfo(String code);
-
-    /**
-     * 党纪处分详情
-     */
-    List<PunishVO> getTitleInfo(String code);
-
-
-    /**
-     * 党纪处分详情
-     */
-    List<PunishVO> listParty(String code);
-
-    /**
-     * 问责情况详情
-     */
-    List<AskDutyInfoVO> getAskDutyInfo(String code);
 
     Object organizationalOpinions(String code);
 

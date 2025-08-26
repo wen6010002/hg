@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: zhjj-neo4j
+  config:
+    import: classpath:cache.yml
+server:
+  port: 9008
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+  servlet:
+    context-path: /neo4j
