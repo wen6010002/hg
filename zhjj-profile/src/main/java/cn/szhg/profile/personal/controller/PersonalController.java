@@ -32,16 +32,6 @@ public class PersonalController {
     }
 
     /**
-     * 数字画像-获取关系数量
-     *
-     * @param code 关号
-     */
-    @GetMapping("/getRelationNum")
-    public Result<?> getRelationNum(String code) {
-        return Result.success(personalService.getRelationNum(code));
-    }
-
-    /**
      * 数字画像-职务变动
      *
      * @param code 关号
@@ -61,55 +51,6 @@ public class PersonalController {
         return Result.success(personalService.getAssessment(code));
     }
 
-    /**
-     * 数字画像-执纪监察情况
-     *
-     * @param code 关号
-     */
-    @GetMapping("/getIntegrity")
-    public Result<?> getIntegrity(String code) {
-        return Result.success(personalService.getIntegrity(code));
-    }
-
-    /**
-     * 数字画像-信访举报详情
-     */
-    @GetMapping("/getPetitionInfo")
-    public Result<?> getPetitionInfo(String code) {
-        return Result.success(personalService.getPetitionInfo(code));
-    }
-
-    /**
-     * 数字画像-问题线索详情
-     */
-    @GetMapping("/getClueInfo")
-    public Result<?> getClueInfo(String code) {
-        return Result.success(personalService.getClueInfo(code));
-    }
-
-    /**
-     * 数字画像-党纪处分详情
-     */
-    @GetMapping("/listParty")
-    public Result<?> listParty(String code) {
-        return Result.success(personalService.listParty(code));
-    }
-
-    /**
-     * 数字画像-政务处分详情
-     */
-    @GetMapping("/getTitleInfo")
-    public Result<?> getTitleInfo(String code) {
-        return Result.success(personalService.getTitleInfo(code));
-    }
-
-    /**
-     * 数字画像-问责情况详情
-     */
-    @GetMapping("/getAskDutyInfo")
-    public Result<?> getAskDutyInfo(String code) {
-        return Result.success(personalService.getAskDutyInfo(code));
-    }
 
     /**
      * 数字画像-问题线索摘要

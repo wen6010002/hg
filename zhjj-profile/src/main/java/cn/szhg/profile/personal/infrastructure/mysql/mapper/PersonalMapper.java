@@ -39,21 +39,6 @@ public interface PersonalMapper {
     @Select("select assess_date, assess_result from assessment where code = #{code} order by assess_date desc limit 5")
     List<AssessmentVO> getAssessment(String code);
 
-    /**
-     * 数字画像-信访举报数量
-     *
-     * @param code 关号
-     */
-    @Select("select count(*) from petition where code = #{code}")
-    Integer countPetition(String code);
-
-    /**
-     * 数字画像-咨询任务数量
-     *
-     * @param code 关号
-     */
-    @Select("select count(*) from ask_duty where code = #{code}")
-    Integer countAskDuty(String code);
 
     /**
      * 数字画像-诚信档案
@@ -69,11 +54,6 @@ public interface PersonalMapper {
      */
     List<RewardInfoVO> getRewardInfo(String code);
 
-    /**
-     * 信访举报详情
-     */
-    @Select("select date, origin, job, work_unit, main_problem from petition where code = #{code}")
-    List<PetitionInfoVO> getPetitionInfo(String code);
 
     @Select("select accept_date, brief_summary, handling_summary from collection_underreporting where involver_code = #{code}")
     List<UnderreportingVO> personNotMatch(String code);
@@ -91,5 +71,4 @@ public interface PersonalMapper {
 
     List<EducationRecordVO> getEducation(String code);
 
-    List<AskDutyInfoVO> getAskDutyInfo(String code);
 }

@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 public class Neo4jConfig {
     
-    @Value("${neo4j.uri:bolt://localhost:7687}")
-    private String uri;
+    @Value("${neo4j.url:bolt://localhost:7687}")
+    private String url;
     
     @Value("${neo4j.username:neo4j}")
     private String username;
@@ -38,6 +38,6 @@ public class Neo4jConfig {
                 .withMaxTransactionRetryTime(15, TimeUnit.SECONDS)
                 .build();
         
-        return GraphDatabase.driver(uri, AuthTokens.basic(username, password), config);
+        return GraphDatabase.driver(url, AuthTokens.basic(username, password), config);
     }
 }

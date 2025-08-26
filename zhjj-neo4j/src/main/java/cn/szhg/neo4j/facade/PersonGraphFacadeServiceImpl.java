@@ -1,5 +1,6 @@
 package cn.szhg.neo4j.facade;
 
+import cn.szhg.api.neo4j.response.data.Atlas;
 import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
 import cn.szhg.base.response.SingleResponse;
@@ -23,5 +24,35 @@ public class PersonGraphFacadeServiceImpl implements PersonGraphFacadeService {
     @Override
     public SingleResponse<RelationNum> getRelationNum(String code) {
         return SingleResponse.of(personGraphService.getRelationNum(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getClassMateInfo(String code) {
+        return SingleResponse.of(personGraphService.getClassMateInfo(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getTownsmenInfo(String code) {
+        return SingleResponse.of(personGraphService.getTownsmenInfo(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getSameMannerInfo(String code) {
+        return SingleResponse.of(personGraphService.getSameMannerInfo(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getRelativesInfo(String code) {
+        return SingleResponse.of(personGraphService.getRelativesInfo(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getColleagueUnit(String code) {
+        return SingleResponse.of(personGraphService.getColleagueUnit(code));
+    }
+
+    @Override
+    public SingleResponse<Atlas> getColleagueInfoByUnitId(String code, String unitId) {
+        return SingleResponse.of(personGraphService.getColleagueInfoByUnitId(code, unitId));
     }
 }

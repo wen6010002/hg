@@ -1,0 +1,51 @@
+package cn.szhg.profile.personal.service;
+
+import cn.szhg.api.neo4j.response.data.RelationNum;
+import cn.szhg.api.neo4j.response.data.Atlas;
+
+/**
+ * 数字画像-人物关系-服务接口
+ *
+ * @author jinwuang
+ */
+public interface RelationService {
+
+    /**
+     * 数字画像-获取关系数量
+     *
+     * @param code 关号
+     */
+    RelationNum getRelationNum(String code);
+
+    /**
+     * 数字画像-同学关系图谱
+     */
+    Atlas getClassMateInfo(String code);
+
+    /**
+     * 数字画像-同乡关系图谱
+     */
+    Atlas getTownsmenInfo(String code);
+
+    /**
+     * 数字画像-同榜关系图谱
+     */
+    Atlas getSameMannerInfo(String code);
+
+    /**
+     * 数字画像-同事单位关系图谱
+     */
+    Atlas getColleagueUnit(String code);
+
+    /**
+     * 数字画像-根据单位获得同事关系图谱
+     */
+    Atlas getColleagueInfoByUnitId(String code, String unitId);
+
+    /**
+     * 亲属关系图谱
+     *
+     * @param code 关员编号
+     */
+    Atlas getRelativesInfo(String code);
+}

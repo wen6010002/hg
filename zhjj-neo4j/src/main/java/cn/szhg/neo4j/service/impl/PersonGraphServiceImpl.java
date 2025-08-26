@@ -1,20 +1,17 @@
 package cn.szhg.neo4j.service.impl;
 
-import cn.szhg.api.neo4j.response.data.RelationNum;
+import cn.szhg.api.neo4j.response.data.*;
 import cn.szhg.neo4j.domain.constant.Neo4jConstant;
-import cn.szhg.neo4j.domain.dto.PersonDto;
+import cn.szhg.neo4j.domain.entity.PersonRelationShip;
 import cn.szhg.neo4j.domain.enums.RelationTypeEnums;
 import cn.szhg.neo4j.service.PersonGraphService;
-import cn.szhg.neo4j.vo.GraphNodeVo;
-import cn.szhg.neo4j.vo.GraphRelationshipVo;
-import cn.szhg.neo4j.vo.PersonGraphVo;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.*;
 import org.neo4j.driver.types.Node;
 import org.neo4j.driver.types.Relationship;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -33,263 +30,6 @@ public class PersonGraphServiceImpl implements PersonGraphService {
     private final ExecutorService executorService = Executors.newCachedThreadPool();
 
     private final Driver neo4jDriver;
-    
-    @Override
-    public Long createPerson(PersonDto personDto) {
-        String cypher = """
-            CREATE (p:Person {
-                name: $name,
-                idCard: $idCard,
-                department: $department,
-                position: $position,
-                email: $email,
-                phone: $phone
-            })
-            RETURN id(p) as personId
-            """;
-        
-        Map<String, Object> parameters = Map.of(
-            "name", personDto.getName(),
-            "idCard", personDto.getIdCard(),
-            "department", personDto.getDepartment(),
-            "position", personDto.getPosition(),
-            "email", personDto.getEmail() != null ? personDto.getEmail() : "",
-            "phone", personDto.getPhone() != null ? personDto.getPhone() : ""
-        );
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeWrite(tx -> {
-                Result result = tx.run(cypher, parameters);
-                if (result.hasNext()) {
-                    return result.next().get("personId").asLong();
-                }
-                return null;
-            });
-        }
-    }
-    
-    @Override
-    public Boolean updatePerson(Long personId, PersonDto personDto) {
-        String cypher = """
-            MATCH (p:Person)
-            WHERE id(p) = $personId
-            SET p.name = $name,
-                p.idCard = $idCard,
-                p.department = $department,
-                p.position = $position,
-                p.email = $email,
-                p.phone = $phone
-            """;
-        
-        Map<String, Object> parameters = Map.of(
-            "personId", personId,
-            "name", personDto.getName(),
-            "idCard", personDto.getIdCard(),
-            "department", personDto.getDepartment(),
-            "position", personDto.getPosition(),
-            "email", personDto.getEmail() != null ? personDto.getEmail() : "",
-            "phone", personDto.getPhone() != null ? personDto.getPhone() : ""
-        );
-        
-        try (Session session = neo4jDriver.session()) {
-            session.executeWrite(tx -> {
-                tx.run(cypher, parameters);
-                return true;
-            });
-        }
-        return true;
-    }
-    
-    @Override
-    public Boolean deletePerson(Long personId) {
-        String cypher = "MATCH (p:Person) WHERE id(p) = $personId DETACH DELETE p";
-        Map<String, Object> parameters = Map.of("personId", personId);
-        
-        try (Session session = neo4jDriver.session()) {
-            session.executeWrite(tx -> {
-                tx.run(cypher, parameters);
-                return true;
-            });
-        }
-        return true;
-    }
-    
-    @Override
-    public PersonGraphVo findPersonByName(String name) {
-        String cypher = """
-            MATCH (p:Person {name: $name})
-            OPTIONAL MATCH (p)-[r]-(related:Person)
-            RETURN p, collect(DISTINCT related) as relatedPersons,
-                   collect(DISTINCT r) as relationships,
-                   size((p)--()) as totalConnections
-           """;
-        
-        Map<String, Object> parameters = Map.of("name", name);
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                if (result.hasNext()) {
-                    Record record = result.next();
-                    return buildPersonGraphVo(record);
-                }
-                return null;
-            });
-        }
-    }
-    
-    @Override
-    public PersonGraphVo findPersonByIdCard(String idCard) {
-        String cypher = """
-            MATCH (p:Person {idCard: $idCard})
-            OPTIONAL MATCH (p)-[r]-(related:Person)
-            RETURN p, collect(DISTINCT related) as relatedPersons,
-                   collect(DISTINCT r) as relationships,
-                   size((p)--()) as totalConnections
-            """;
-        
-        Map<String, Object> parameters = Map.of("idCard", idCard);
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                if (result.hasNext()) {
-                    Record record = result.next();
-                    return buildPersonGraphVo(record);
-                }
-                return null;
-            });
-        }
-    }
-    
-    @Override
-    public PersonGraphVo findPersonNetwork(Long personId, Integer depth) {
-        String cypher = String.format("""
-            MATCH (p:Person)
-            WHERE id(p) = $personId
-            OPTIONAL MATCH (p)-[r*1..%d]-(related:Person)
-            RETURN p, collect(DISTINCT related) as relatedPersons,
-                   size((p)--()) as totalConnections
-            """, depth);
-        
-        Map<String, Object> parameters = Map.of("personId", personId);
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                if (result.hasNext()) {
-                    Record record = result.next();
-                    return buildPersonGraphVo(record);
-                }
-                return null;
-            });
-        }
-    }
-    
-    @Override
-    public List<PersonGraphVo> findRelationshipPath(Long person1Id, Long person2Id) {
-        String cypher = """
-            MATCH (p1:Person), (p2:Person)
-            WHERE id(p1) = $person1Id AND id(p2) = $person2Id
-            MATCH path = shortestPath((p1)-[*]-(p2))
-            UNWIND nodes(path) as node
-            RETURN node
-            """;
-        
-        Map<String, Object> parameters = Map.of(
-            "person1Id", person1Id,
-            "person2Id", person2Id
-        );
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                List<PersonGraphVo> path = new ArrayList<>();
-                while (result.hasNext()) {
-                    Node node = result.next().get("node").asNode();
-                    PersonGraphVo personVo = new PersonGraphVo();
-                    personVo.setPerson(convertNodeToVo(node));
-                    path.add(personVo);
-                }
-                return path;
-            });
-        }
-    }
-    
-    @Override
-    public List<PersonGraphVo> findPersonsByDepartment(String department) {
-        String cypher = """
-            MATCH (p:Person {department: $department})
-            OPTIONAL MATCH (p)-[r]-(related:Person)
-            RETURN p, collect(DISTINCT related) as relatedPersons,
-                   collect(DISTINCT r) as relationships,
-                   size((p)--()) as totalConnections
-            """;
-        
-        Map<String, Object> parameters = Map.of("department", department);
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                List<PersonGraphVo> persons = new ArrayList<>();
-                while (result.hasNext()) {
-                    Record record = result.next();
-                    persons.add(buildPersonGraphVo(record));
-                }
-                return persons;
-            });
-        }
-    }
-    
-    @Override
-    public Boolean createPersonRelationship(Long person1Id, Long person2Id, String relationshipType) {
-        String cypher = """
-            MATCH (p1:Person), (p2:Person)
-            WHERE id(p1) = $person1Id AND id(p2) = $person2Id
-            CREATE (p1)-[r:%s]->(p2)
-            """.formatted(relationshipType);
-        
-        Map<String, Object> parameters = Map.of(
-            "person1Id", person1Id,
-            "person2Id", person2Id
-        );
-        
-        try (Session session = neo4jDriver.session()) {
-            session.executeWrite(tx -> {
-                tx.run(cypher, parameters);
-                return true;
-            });
-        }
-        return true;
-    }
-    
-    @Override
-    public List<PersonGraphVo> analyzePersonInfluence(Integer limit) {
-        String cypher = """
-            MATCH (p:Person)
-            WITH p, size((p)--()) as connections
-            ORDER BY connections DESC
-            LIMIT $limit
-            OPTIONAL MATCH (p)-[r]-(related:Person)
-            RETURN p, collect(DISTINCT related) as relatedPersons,
-                   collect(DISTINCT r) as relationships,
-                   connections as totalConnections
-            """;
-        
-        Map<String, Object> parameters = Map.of("limit", limit);
-        
-        try (Session session = neo4jDriver.session()) {
-            return session.executeRead(tx -> {
-                Result result = tx.run(cypher, parameters);
-                List<PersonGraphVo> influential = new ArrayList<>();
-                while (result.hasNext()) {
-                    Record record = result.next();
-                    influential.add(buildPersonGraphVo(record));
-                }
-                return influential;
-            });
-        }
-    }
 
     @Override
     public RelationNum getRelationNum(String code) {
@@ -322,79 +62,237 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         return result;
     }
 
+    @Override
+    public Atlas getClassMateInfo(String code) {
+        String cql = String.format(Neo4jConstant.RELATION_QUERY_INFO, RelationTypeEnums.CLASSMATE.getRelation(), code, code);
+        Result result = runCql(cql);
+        return processQueryResult(result, code, RelationTypeEnums.CLASSMATE.getRelation());
+    }
+
+    @Override
+    public Atlas getTownsmenInfo(String code) {
+        String cql = String.format(Neo4jConstant.RELATION_QUERY_INFO, RelationTypeEnums.FELLOWTOWNSMAN.getRelation(), code, code);
+        Result result = runCql(cql);
+        return processQueryResult(result, code, RelationTypeEnums.FELLOWTOWNSMAN.getRelation());
+    }
+
+    @Override
+    public Atlas getSameMannerInfo(String code) {
+        String cql = String.format(Neo4jConstant.RELATION_QUERY_INFO, RelationTypeEnums.SAME_MANNER.getRelation(), code, code);
+        Result result = runCql(cql);
+        return processQueryResult(result, code, RelationTypeEnums.SAME_MANNER.getRelation());
+    }
+
+    @Override
+    public Atlas getRelativesInfo(String code) {
+        String cql = String.format(Neo4jConstant.RELATION_QUERY_INFO, RelationTypeEnums.RELATIVE.getRelation(), code, code);
+        Result result = runCql(cql);
+        return processQueryResult(result, code, RelationTypeEnums.RELATIVE.getRelation());
+    }
+
+    @Override
+    public Atlas getColleagueUnit(String code) {
+        //       获取 code所有信息
+        String mainCql = String.format(Neo4jConstant.PERSON_INFO_QUERY, code);
+        Result mainResult = runCql(mainCql);
+        Relation mainPerson = new Relation();
+        while (mainResult.hasNext()) {
+            Record record = mainResult.next();
+            for (Value value : record.values()) {
+                Node node = value.asNode();
+                mainPerson = processMainPersonNode(node, code);
+            }
+        }
+//        获取 单位信息
+        String unitCql = String.format(Neo4jConstant.COLLEAGUE_UNIT_QUERY, code, Neo4jConstant.EXCLUDE_DEPARTMENT_TRAINING, code);
+        Result unitResult = runCql(unitCql);
+        List<Relation> unitRelations = new ArrayList<>();
+        List<RelationLine> relationLines = new ArrayList<>();
+        while (unitResult.hasNext()) {
+            Record record = unitResult.next();
+            for (Value value : record.values()) {
+                Node node = value.asNode();
+                Relation relation = processDepartmentNode(node);
+                unitRelations.add(relation);
+                RelationLine relationLine = new RelationLine(Neo4jConstant.COLLEGE_UNIT, code, relation.getId());
+                relationLines.add(relationLine);
+            }
+        }
+        List<Relation> relations = new ArrayList<>();
+        relations.add(mainPerson);
+        relations.addAll(unitRelations);
+        return new Atlas(relations, relationLines);
+    }
+
+    @Override
+    public Atlas getColleagueInfoByUnitId(String code, String unitId) {
+        //       获取 同事所有信息
+        String colleagueCql = String.format(Neo4jConstant.COLLEAGUE_INFO_QUERY, code, code, unitId);
+        Result colleagueResult = runCql(colleagueCql);
+        Relation mainUnit = new Relation();
+        mainUnit.setName(unitId);
+        mainUnit.setId(unitId);
+        mainUnit.setType(Neo4jConstant.RELATION_TYPE_UNIT);
+
+        List<Relation> colleagueRelations = new ArrayList<>();
+        List<RelationLine> relationLines = new ArrayList<>();
+        while (colleagueResult.hasNext()) {
+            Record record = colleagueResult.next();
+            for (Value value : record.values()) {
+                Node node = value.asNode();
+                Relation relation = processPersonNode(node, code, RelationTypeEnums.COLLEAGUE.getRelation());
+                colleagueRelations.add(relation);
+                RelationLine relationLine = new RelationLine(RelationTypeEnums.COLLEAGUE.getRelation(), unitId, relation.getId());
+                relationLines.add(relationLine);
+            }
+        }
+        List<Relation> relations = new ArrayList<>();
+        relations.add(mainUnit);
+        relations.addAll(colleagueRelations);
+        return new Atlas(relations, relationLines);
+    }
+
+
     private Integer getRelationNumByCode(String code, RelationTypeEnums relationName) {
-        //开启session
-        Session session = neo4jDriver.session();
         String cql = String.format(Neo4jConstant.RELATION_COUNT_QUERY_TEMPLATE, relationName.getRelation(), code,  code);
-        Result result = session.run(cql);
-        Record record = result.single();
-        return record.get("count").asInt();
+        Result result = runCql(cql);
+        return result == null ? 0 : result.list().size();
     }
 
     /**
-     * 构建PersonGraphVo
+     * 执行cql语句
      */
-    private PersonGraphVo buildPersonGraphVo(Record record) {
-        PersonGraphVo vo = new PersonGraphVo();
+    private Result runCql(String cql){
+        Session session = neo4jDriver.session();
+        return session.run(cql);
+    }
 
-        // 设置主要人员信息
-        Node person = record.get("p").asNode();
-        vo.setPerson(convertNodeToVo(person));
+    /**
+     * 关员关系图谱连线
+     */
+    protected List<RelationLine> getRelationLines(HashMap<Long, Relation> mapPerson, Collection<PersonRelationShip> personRelationShip) {
+        Iterator<PersonRelationShip> iterator = personRelationShip.iterator();
+        List<RelationLine> lines = new ArrayList<>();
+        while (iterator.hasNext()) {
+            PersonRelationShip relationShip = iterator.next();
+            RelationLine relationLine = new RelationLine(relationShip.getRelationDesc(),
+                    mapPerson.get(relationShip.getSourceId()).getId(), mapPerson.get(relationShip.getTargetId()).getId());
+            lines.add(relationLine);
+        }
+        return lines;
+    }
 
-        // 设置关联人员
-        List<GraphNodeVo> relatedPersons = new ArrayList<>();
-        if (record.containsKey("relatedPersons")) {
-            List<Node> nodes = record.get("relatedPersons")
-                    .asList(Value::asNode); // 每个 Value 转成 Node
+    private String getImageAddr(String code) {
+        return String.format(Neo4jConstant.IMAGE_PATH_TEMPLATE, code);
+    }
 
-            for (Node node : nodes) {
-                relatedPersons.add(convertNodeToVo(node));
+    /**
+     * 处理关系节点数据，创建PersonRelationShip对象
+     */
+    private PersonRelationShip processRelationshipNode(Relationship relationship) {
+        Map<String, Object> map = relationship.asMap();
+        PersonRelationShip personRelationShip = new PersonRelationShip();
+        personRelationShip.setId(relationship.id());
+        personRelationShip.setRelationDesc(map.containsKey(Neo4jConstant.FIELD_RELATION_DESC) ? map.get(Neo4jConstant.FIELD_RELATION_DESC).toString() : "");
+        personRelationShip.setSourceId(relationship.startNodeId());
+        personRelationShip.setTargetId(relationship.endNodeId());
+        return personRelationShip;
+    }
+
+    /**
+     * 处理人员节点数据，创建Relation对象
+     */
+    private Relation processPersonNode(Node node, String code, String relationName) {
+        Map<String, Object> map = node.asMap();
+        Relation relation = new Relation();
+        
+        relation.setName(map.containsKey(Neo4jConstant.FIELD_NAME) ? map.get(Neo4jConstant.FIELD_NAME).toString() : Neo4jConstant.DEFAULT_VALUE_NOT_FOUND);
+        relation.setGender(map.containsKey(Neo4jConstant.FIELD_GENDER) ? map.get(Neo4jConstant.FIELD_GENDER).toString() : Neo4jConstant.DEFAULT_VALUE_NOT_FOUND);
+        
+        if (map.containsKey(Neo4jConstant.FIELD_CODE)) {
+            String nodeCode = map.get(Neo4jConstant.FIELD_CODE).toString();
+            relation.setId(nodeCode);
+            relation.setAvater(getImageAddr(nodeCode));
+            if (code.equals(nodeCode)) {
+                relation.setRelationName(null);
+                relation.setClickEnable(false);
+            } else {
+                relation.setRelationName(relationName);
+                relation.setClickEnable(true);
+            }
+        } else {
+            relation.setId(Neo4jConstant.DEFAULT_VALUE_NOT_FOUND);
+            relation.setAvater(getImageAddr(Neo4jConstant.DEFAULT_IMAGE_CODE));
+            relation.setRelationName(null);
+            relation.setClickEnable(false);
+        }
+        relation.setType(Neo4jConstant.RELATION_TYPE_PERSON);
+        
+        return relation;
+    }
+
+    /**
+     * 处理单个人员节点，创建主人员Relation对象
+     */
+    private Relation processMainPersonNode(Node node, String code) {
+        Map<String, Object> map = node.asMap();
+        Relation mainPerson = new Relation();
+        
+        mainPerson.setId(map.get(Neo4jConstant.FIELD_CODE) == null ? "" : map.get(Neo4jConstant.FIELD_CODE).toString());
+        mainPerson.setName(map.get(Neo4jConstant.FIELD_NAME) == null ? "" : map.get(Neo4jConstant.FIELD_NAME).toString());
+        mainPerson.setRelationName(code.equals(map.get(Neo4jConstant.FIELD_CODE)) ? null : Neo4jConstant.COLLEGE_UNIT);
+        mainPerson.setGender(map.get(Neo4jConstant.FIELD_GENDER) == null ? Neo4jConstant.DEFAULT_GENDER : map.get(Neo4jConstant.FIELD_GENDER).toString());
+        mainPerson.setAvater(getImageAddr(map.get(Neo4jConstant.FIELD_CODE).toString()));
+        mainPerson.setClickEnable(!code.equals(map.get(Neo4jConstant.FIELD_CODE)));
+        mainPerson.setType(Neo4jConstant.RELATION_TYPE_PERSON);
+        
+        return mainPerson;
+    }
+
+    /**
+     * 处理部门节点，创建部门关系UnitRelation对象
+     */
+    private Relation processDepartmentNode(Node node) {
+        Map<String, Object> map = node.asMap();
+        String departmentName = map.get(Neo4jConstant.FIELD_DEPARTMENT) == null ? "" : map.get(Neo4jConstant.FIELD_DEPARTMENT).toString();
+        
+        Relation relation = new Relation();
+        relation.setId(departmentName);
+        relation.setName(departmentName);
+        relation.setRelationName(Neo4jConstant.COLLEGE_UNIT);
+        relation.setType(Neo4jConstant.RELATION_TYPE_UNIT);
+        
+        return relation;
+    }
+
+    /**
+     * 处理Neo4j查询结果，提取人员关系和连接关系
+     */
+    private Atlas processQueryResult(Result result, String code, String relationName) {
+        if (result == null) {
+            return new Atlas(new ArrayList<>(), new ArrayList<>());
+        }
+
+        HashMap<Long, Relation> mapPerson = new HashMap<>();
+        HashMap<Long, PersonRelationShip> mapPersonRelationShip = new HashMap<>();
+
+        while (result.hasNext()) {
+            Record record = result.next();
+            for (Value value : record.values()) {
+                if (StringUtils.equals(value.type().name(), Neo4jConstant.NODE_TYPE_RELATIONSHIP)) {
+                    Relationship relationship = value.asRelationship();
+                    PersonRelationShip personRelationShip = processRelationshipNode(relationship);
+                    mapPersonRelationShip.putIfAbsent(personRelationShip.getId(), personRelationShip);
+                } else {
+                    Node node = value.asNode();
+                    Relation relation = processPersonNode(node, code, relationName);
+                    mapPerson.putIfAbsent(node.id(), relation);
+                }
             }
         }
-        vo.setRelatedPersons(relatedPersons);
+        List<Relation> objectList = new ArrayList<>(mapPerson.values());
+        List<RelationLine> lineList = getRelationLines(mapPerson, mapPersonRelationShip.values());
+        return new Atlas(objectList, lineList);
+    }
 
-        // 设置关系
-        List<GraphRelationshipVo> relationships = new ArrayList<>();
-        if (record.containsKey("relationships")) {
-            List<Relationship> rels = record.get("relationships")
-                    .asList(Value::asRelationship);
-
-            for (Relationship rel : rels) {
-                relationships.add(convertRelationshipToVo(rel));
-            }
-        }
-        vo.setRelationships(relationships);
-        
-        // 设置总连接数
-        if (record.containsKey("totalConnections")) {
-            vo.setTotalConnections(record.get("totalConnections").asInt());
-        }
-        
-        return vo;
-    }
-    
-    /**
-     * 将Neo4j Node转换为GraphNodeVo
-     */
-    private GraphNodeVo convertNodeToVo(Node node) {
-        GraphNodeVo vo = new GraphNodeVo();
-        vo.setId(node.id());
-        vo.setLabels(new ArrayList<>());
-        node.labels().forEach(vo.getLabels()::add);
-        vo.setProperties(node.asMap());
-        return vo;
-    }
-    
-    /**
-     * 将Neo4j Relationship转换为GraphRelationshipVo
-     */
-    private GraphRelationshipVo convertRelationshipToVo(Relationship rel) {
-        GraphRelationshipVo vo = new GraphRelationshipVo();
-        vo.setId(rel.id());
-        vo.setType(rel.type());
-        vo.setStartNodeId(rel.startNodeId());
-        vo.setEndNodeId(rel.endNodeId());
-        vo.setProperties(rel.asMap());
-        return vo;
-    }
 }
