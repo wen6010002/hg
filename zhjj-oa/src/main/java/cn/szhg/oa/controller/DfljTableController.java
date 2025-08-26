@@ -3,7 +3,7 @@ package cn.szhg.oa.controller;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import cn.szhg.oa.domain.enums.dflj.type.DfljTypeEnum;
-import cn.szhg.oa.service.DfljTableService;
+import cn.szhg.oa.service.dflj.DfljTableService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -124,7 +124,6 @@ public class DfljTableController {
     /**
      *
      * 导出excel
-     * @return 党廉数据
      */
     @GetMapping("/export/data")
     public void exportDataDfljTable(DfljTablePageQueryRequest request) {
@@ -135,7 +134,6 @@ public class DfljTableController {
     /**
      *
      * 导出函文件
-     * @return 党廉数据
      */
     @GetMapping("/export/letter")
     public void exportLetterDfljTable(DfljTablePageQueryRequest request) {

@@ -1,6 +1,7 @@
 package cn.szhg.oa.domain.entity.dflj;
 
 import cn.szhg.mysql.entity.BaseEntity;
+import cn.szhg.oa.domain.entity.SysProcess;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -215,11 +216,6 @@ public class DfljTable extends BaseEntity implements Serializable {
     @TableField(value = "remarks")
     private String remarks;
 
-    /**
-     * 删除标志
-     */
-    @TableField(value = "del_flag")
-    private String delFlag;
 
     /**
      * 同步标志
@@ -370,6 +366,13 @@ public class DfljTable extends BaseEntity implements Serializable {
      */
     @TableField(exist = false)
     private List<DfljTablePerson> personList;
+
+
+    /**
+     * 流程信息
+     */
+    @TableField(exist = false)
+    private List<SysProcess> processesList;
 
 
 

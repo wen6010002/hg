@@ -1,4 +1,4 @@
-package cn.szhg.oa.service;
+package cn.szhg.oa.service.dflj;
 
 import cn.szhg.api.admin.response.data.Integrity;
 import cn.szhg.api.oa.response.data.XfProblemInfo;

@@ -2,9 +2,9 @@ package cn.szhg.oa.domain.entity.dflj;
 
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,15 +14,11 @@ import java.time.LocalDateTime;
  * 档案流转人员信息表
  * @TableName dflj_table_person
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName(value = "dflj_table_person")
 public class DfljTablePerson extends BaseEntity implements Serializable {
 
-    /**
-     * 主键
-     */
-    @TableId(value = "id")
-    private String id;
 
     /**
      * 表单ID

@@ -4,16 +4,19 @@ import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 系统流程表
  * @TableName sys_process
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
+@Accessors(chain = true)
 @TableName(value = "sys_process")
 public class SysProcess extends BaseEntity implements Serializable {
 
@@ -79,35 +82,11 @@ public class SysProcess extends BaseEntity implements Serializable {
     @TableField(value = "operate_opinion")
     private String operateOpinion;
 
-    /**
-     * 创建时间
-     */
-    @TableField(value = "create_time")
-    private LocalDateTime createTime;
 
-    /**
-     * 修改时间
-     */
-    @TableField(value = "update_time")
-    private LocalDateTime updateTime;
 
-    /**
-     * 创建人
-     */
-    @TableField(value = "create_by")
-    private String createBy;
 
-    /**
-     * 修改人
-     */
-    @TableField(value = "update_by")
-    private String updateBy;
 
-    /**
-     * 逻辑删除
-     */
-    @TableField(value = "del_flag")
-    private String delFlag;
+
 
     /**
      * 版本
@@ -168,6 +147,21 @@ public class SysProcess extends BaseEntity implements Serializable {
      */
     @TableField(value = "operate_before_info")
     private String operateBeforeInfo;
+
+
+    /**
+     * 操作之前的信息
+     */
+    @TableField(value = "operate_after_info")
+    private String operateAfterInfo;
+
+
+    /**
+     * 操作之前的信息
+     */
+    @TableField(value = "stage_creator_id")
+    private String stageCreatorId;
+
 
     @Serial
     @TableField(exist = false)
