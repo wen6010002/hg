@@ -284,26 +284,48 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
     @Override
-    public List<String> listQueryJointTransactionGraph(TransactionJointVO vo) {
-        if (Objects.isNull(vo ) || Objects.isNull(vo.getNames()) || vo.getNames().size() <2){
-            return null;
+    public Map<String, Object> listQueryJointTransactionGraph(TransactionJointVO vo) {
+        if (Objects.isNull(vo) || Objects.isNull(vo.getNames()) || vo.getNames().size() < 2) {
+            return Collections.emptyMap();
         }
 
         List<CommonTraderObject> list = getCommonTraderObjects(vo);
-        // 3.构建图
+
+        // 构建图
         Graph graph = GraphUtil.generateGraph(list);
-        // 赛选路线
+
+        // 查找最短路径
         List<String> nShortestPaths = GraphUtil.findShortestPath(graph, vo.getNames());
         List<String> allNames = transactionInfoService.queryAllBenNames(vo.getCaseId());
 
-        return  nShortestPaths.stream().map(item -> {
+        // 处理节点标签
+        List<String> labeledPaths = nShortestPaths.stream().map(item -> {
             if (allNames.contains(item)) {
                 return item + "（本）";
             } else {
                 return item + "（共）";
             }
         }).toList();
+
+        // 提取关系信息
+        List<Map<String, String>> relations = list.stream()
+                .filter(obj -> obj.getRelation() != null && !obj.getRelation().isEmpty())
+                .map(obj -> {
+                    Map<String, String> relationMap = new HashMap<>();
+                    relationMap.put("from", obj.getName());
+                    relationMap.put("to", obj.getName2());
+                    relationMap.put("relation", obj.getRelation());
+                    return relationMap;
+                })
+                .collect(Collectors.toList());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("paths", labeledPaths);
+        result.put("relations", relations);
+
+        return result;
     }
+
     private List<CommonTraderObject> getCommonTraderObjects(TransactionJointVO vo) {
         // 1.查询所有节点
         // 1.1 获取所有的本方交易集合
@@ -314,6 +336,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
             CommonTraderObject commonTraderObject = new CommonTraderObject();
             commonTraderObject.setName(transactionJointVO.getName());
             commonTraderObject.setName2(transactionJointVO.getName2());
+            commonTraderObject.setRelation(transactionJointVO.getRelation());
             commonTraderObject.setTradingCounterpartyName(transactionJointVO.getTradingCounterpartyName());
             return commonTraderObject;
         }).collect(Collectors.toList());

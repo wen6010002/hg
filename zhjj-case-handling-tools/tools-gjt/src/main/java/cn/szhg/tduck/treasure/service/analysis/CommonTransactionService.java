@@ -8,6 +8,7 @@ import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -53,7 +54,7 @@ public interface CommonTransactionService {
      * @param vo        查询参数
      * @return 交易关系
      */
-    List<String> listQueryJointTransactionGraph(TransactionJointVO vo);
+    Map<String, Object> listQueryJointTransactionGraph(TransactionJointVO vo);
 
     /**
      * 共同交易-查询图谱个人拓展

@@ -175,7 +175,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
                 // 对处理后仍然为空的姓名进行匿名化处理
                 processRemainingEmptyNames(caseId, selfEmptyNameList, counterpartyEmptyNameList);
-
                 long endTime = System.currentTimeMillis();
                 log.info("数据补全处理完成，caseId:{}，总耗时:{}ms", caseId, (endTime - startTime));
             } finally {
