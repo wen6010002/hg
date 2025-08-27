@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: zhjj-minio
+  config:
+    import: classpath:base-zhjj.yml,classpath:config.yml,classpath:rpc.yml

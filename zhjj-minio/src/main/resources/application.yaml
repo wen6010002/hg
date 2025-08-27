@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: zhjj-minio
+  config:
+    import: classpath:cache.yml
+server:
+  port: 9004
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
