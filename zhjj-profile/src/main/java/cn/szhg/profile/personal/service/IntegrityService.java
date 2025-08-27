@@ -1,6 +1,6 @@
 package cn.szhg.profile.personal.service;
 
-import cn.szhg.profile.personal.vo.*;
+import cn.szhg.profile.personal.vo.integrity.*;
 
 import java.util.List;
 

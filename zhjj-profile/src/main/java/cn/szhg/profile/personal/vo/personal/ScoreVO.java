@@ -1,4 +1,4 @@
-package cn.szhg.profile.personal.vo;
+package cn.szhg.profile.personal.vo.personal;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

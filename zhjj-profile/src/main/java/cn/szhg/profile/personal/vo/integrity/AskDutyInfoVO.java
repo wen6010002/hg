@@ -1,4 +1,4 @@
-package cn.szhg.profile.personal.vo;
+package cn.szhg.profile.personal.vo.integrity;
 
 import lombok.Data;
 
@@ -6,7 +6,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * @author wangtiefu
+ * @author jinwuang
  */
 @Data
 public class AskDutyInfoVO implements Serializable {

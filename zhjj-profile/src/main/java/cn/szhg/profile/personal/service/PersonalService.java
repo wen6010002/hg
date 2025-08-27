@@ -1,7 +1,7 @@
 package cn.szhg.profile.personal.service;
 
 import cn.szhg.api.oa.response.data.BusDfljTable;
-import cn.szhg.profile.personal.vo.*;
+import cn.szhg.profile.personal.vo.personal.*;
 
 import java.util.List;
 
@@ -63,6 +63,9 @@ public interface PersonalService {
      */
     List<RewardInfoVO> getRewardInfo(String code);
 
+    /**
+     * 数字画像-获取党组织和派驻纪检组评价意见
+     */
     Object organizationalOpinions(String code);
 
     /**
@@ -98,5 +101,8 @@ public interface PersonalService {
      */
     List<EducationRecordVO> getEducation(String code);
 
+    /**
+     * 数字画像-获取评分信息
+     */
     ScoreVO getScore(String code);
 }

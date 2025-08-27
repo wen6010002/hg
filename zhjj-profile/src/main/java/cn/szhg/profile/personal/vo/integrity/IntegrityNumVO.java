@@ -1,4 +1,4 @@
-package cn.szhg.profile.personal.vo;
+package cn.szhg.profile.personal.vo.integrity;
 
 import lombok.Data;
 import java.io.Serial;

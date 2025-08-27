@@ -1,7 +1,6 @@
-package cn.szhg.profile.personal.vo;
+package cn.szhg.profile.personal.vo.personal;
 
 import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;

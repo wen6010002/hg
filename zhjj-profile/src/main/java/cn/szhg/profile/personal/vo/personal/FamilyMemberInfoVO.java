@@ -1,12 +1,17 @@
-package cn.szhg.profile.personal.vo;
+package cn.szhg.profile.personal.vo.personal;
 
 import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 /**
  * @author wangtiefu
  */
 @Data
-public class FamilyMemberInfoVO {
+public class FamilyMemberInfoVO implements Serializable {
+    @Serial
+    private final static long serialVersionUID = 1L;
 
     /**
      * 与本人的关系

@@ -1,7 +1,7 @@
 package cn.szhg.profile.personal.infrastructure.mysql.mapper;
 
-import cn.szhg.profile.personal.vo.AskDutyInfoVO;
-import cn.szhg.profile.personal.vo.PetitionInfoVO;
+import cn.szhg.profile.personal.vo.integrity.AskDutyInfoVO;
+import cn.szhg.profile.personal.vo.integrity.PetitionInfoVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -36,5 +36,8 @@ public interface IntegrityMapper {
     @Select("select date, origin, job, work_unit, main_problem from petition where code = #{code}")
     List<PetitionInfoVO> getPetitionInfo(String code);
 
+    /**
+     * 问责情况详情
+     */
     List<AskDutyInfoVO> getAskDutyInfo(String code);
 }

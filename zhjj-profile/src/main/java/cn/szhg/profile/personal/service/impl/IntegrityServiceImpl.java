@@ -6,7 +6,7 @@ import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.personal.constant.PersonalConstant;
 import cn.szhg.profile.personal.infrastructure.mysql.mapper.IntegrityMapper;
 import cn.szhg.profile.personal.service.IntegrityService;
-import cn.szhg.profile.personal.vo.*;
+import cn.szhg.profile.personal.vo.integrity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
