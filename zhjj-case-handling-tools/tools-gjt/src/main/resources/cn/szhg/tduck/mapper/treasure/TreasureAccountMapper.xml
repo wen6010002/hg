@@ -49,9 +49,9 @@
         FROM treasure_transaction
         ) T1
         WHERE `name` != ''
-        <if test="anonymousName!= null and anonymousName != ''">
+      <!--  <if test="anonymousName!= null and anonymousName != ''">
             AND `name` not like concat(#{anonymousName},'%')
-        </if>
+        </if>-->
     </select>
 
     <select id="selectAllValidAndDistinctBlankBankAccount" parameterType="java.lang.String"

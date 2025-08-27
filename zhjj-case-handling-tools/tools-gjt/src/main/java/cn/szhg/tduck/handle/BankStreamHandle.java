@@ -106,7 +106,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     log.info("开始执行数据补全处理，caseId:{}", caseId);
                     return performDataCompletion(caseId);
                 }, asyncExecutor)
-//                .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
+                .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
                 .thenApply(unused -> {
@@ -172,7 +172,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
                 // 等待所有任务完成
                 CompletableFuture.allOf(selfFutures, counterpartyFutures).join();
-
+                selfEmptyNameList.removeIf(entity->!StrUtil.isBlank(entity.getName()));
+                counterpartyEmptyNameList.removeIf(entity->!StrUtil.isBlank(entity.getName()));
                 // 对处理后仍然为空的姓名进行匿名化处理
                 processRemainingEmptyNames(caseId, selfEmptyNameList, counterpartyEmptyNameList);
                 long endTime = System.currentTimeMillis();
@@ -220,39 +221,80 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
      * 创建统一的账号映射（确保相同账号获得相同匿名名）
      */
     private Map<String, String> createUnifiedAccountMapping(List<TreasureTransactionEntity> selfEmptyList,
-                                                           List<TreasureTransactionEntity> counterpartyEmptyList) {
+                                                            List<TreasureTransactionEntity> counterpartyEmptyList) {
         // 使用LinkedHashMap保持插入顺序
         Map<String, String> accountMap = new LinkedHashMap<>();
 
-        // 收集所有账号信息，统一处理
-        Set<String> unifiedAccountKeys = new LinkedHashSet<>();
+        // 按优先级分类收集账号信息
+        List<String> accountKeys = new ArrayList<>();      // 账号 (优先级最高)
+        List<String> cardKeys = new ArrayList<>();         // 卡号 (优先级中等)
+        List<String> queryCardKeys = new ArrayList<>();    // 查询卡号 (优先级最低)
 
-        // 从本方记录中提取账号（包括currentCount, currentCard, queryCardNumber）
+        // 收集本方记录中的账号信息
         for (TreasureTransactionEntity entity : selfEmptyList) {
             if (StrUtil.isBlank(entity.getName())) {
-                // 收集本方所有类型的账号
-                collectAccountIdentifiers(entity, true, unifiedAccountKeys);
+                collectAccountIdentifiersByPriority(entity, true, accountKeys, cardKeys, queryCardKeys);
             }
         }
 
-        // 从交易对手方记录中提取账号（包括tradingCounterpartyCount, tradingCounterpartyCard）
+        // 收集交易对手方记录中的账号信息
         for (TreasureTransactionEntity entity : counterpartyEmptyList) {
             if (StrUtil.isBlank(entity.getTradingCounterpartyName())) {
-                // 收集对手方所有类型的账号
-                collectAccountIdentifiers(entity, false, unifiedAccountKeys);
+                collectAccountIdentifiersByPriority(entity, false, accountKeys, cardKeys, queryCardKeys);
             }
         }
+
+        // 去重并保持顺序
+        accountKeys = accountKeys.stream().distinct().collect(Collectors.toList());
+        cardKeys = cardKeys.stream().distinct().collect(Collectors.toList());
+        queryCardKeys = queryCardKeys.stream().distinct().collect(Collectors.toList());
 
         // 获取当前最大匿名用户编号
         long maxAnonymousNumber = getCurrentMaxAnonymousNumber();
         long currentNumber = maxAnonymousNumber + 1;
 
-        // 为每个唯一账号分配匿名用户名
-        for (String accountKey : unifiedAccountKeys) {
-            // 统一账号标识（去除类型前缀，只保留账号本身）
-            String unifiedKey = unifyAccountKey(accountKey);
-            if (!accountMap.containsKey(unifiedKey)) {
-                accountMap.put(unifiedKey, "匿名用户" + currentNumber);
+        // 创建一个映射来跟踪已经分配的完整账号键到匿名用户名的映射
+        Map<String, String> keyToAnonymousNameMap = new HashMap<>();
+
+        // 按照优先级顺序分配匿名用户名
+        // 1. 账号优先分配
+        for (String accountKey : accountKeys) {
+            if (keyToAnonymousNameMap.containsKey(accountKey)) {
+                // 如果已经分配过，直接使用已分配的匿名用户名
+                accountMap.put(accountKey, keyToAnonymousNameMap.get(accountKey));
+            } else {
+                // 如果没有分配过，分配新的匿名用户名
+                String anonymousName = "匿名用户" + currentNumber;
+                accountMap.put(accountKey, anonymousName);
+                keyToAnonymousNameMap.put(accountKey, anonymousName);
+                currentNumber++;
+            }
+        }
+
+        // 2. 卡号其次分配
+        for (String cardKey : cardKeys) {
+            if (keyToAnonymousNameMap.containsKey(cardKey)) {
+                // 如果已经分配过，直接使用已分配的匿名用户名
+                accountMap.put(cardKey, keyToAnonymousNameMap.get(cardKey));
+            } else {
+                // 如果没有分配过，分配新的匿名用户名
+                String anonymousName = "匿名用户" + currentNumber;
+                accountMap.put(cardKey, anonymousName);
+                keyToAnonymousNameMap.put(cardKey, anonymousName);
+                currentNumber++;
+            }
+        }
+
+        // 3. 查询卡号最后分配
+        for (String queryCardKey : queryCardKeys) {
+            if (keyToAnonymousNameMap.containsKey(queryCardKey)) {
+                // 如果已经分配过，直接使用已分配的匿名用户名
+                accountMap.put(queryCardKey, keyToAnonymousNameMap.get(queryCardKey));
+            } else {
+                // 如果没有分配过，分配新的匿名用户名
+                String anonymousName = "匿名用户" + currentNumber;
+                accountMap.put(queryCardKey, anonymousName);
+                keyToAnonymousNameMap.put(queryCardKey, anonymousName);
                 currentNumber++;
             }
         }
@@ -261,30 +303,57 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
     }
 
     /**
-     * 收集账号标识符
+     * 按优先级收集账号标识符
      */
-    private void collectAccountIdentifiers(TreasureTransactionEntity entity, boolean isSelf, Set<String> accountKeys) {
+    private void collectAccountIdentifiersByPriority(TreasureTransactionEntity entity, boolean isSelf,
+                                                     List<String> accountKeys, List<String> cardKeys, List<String> queryCardKeys) {
         if (isSelf) {
-            // 本方账号
+            // 本方账号，按优先级收集
             if (StrUtil.isNotBlank(entity.getCurrentCount()) && !isAllZeros(entity.getCurrentCount())) {
                 accountKeys.add("count_" + entity.getCurrentCount());
-            }
-            if (StrUtil.isNotBlank(entity.getCurrentCard()) && !isAllZeros(entity.getCurrentCard())) {
-                accountKeys.add("card_" + entity.getCurrentCard());
-            }
-            if (StrUtil.isNotBlank(entity.getQueryCardNumber()) && !isAllZeros(entity.getQueryCardNumber())) {
-                accountKeys.add("card_" + entity.getQueryCardNumber()); // 查询卡号也归类为卡号类型
+            } else if (StrUtil.isNotBlank(entity.getCurrentCard()) && !isAllZeros(entity.getCurrentCard())) {
+                cardKeys.add("card_" + entity.getCurrentCard());
+            } else if (StrUtil.isNotBlank(entity.getQueryCardNumber()) && !isAllZeros(entity.getQueryCardNumber())) {
+                queryCardKeys.add("card_" + entity.getQueryCardNumber());
             }
         } else {
-            // 对手方账号
+            // 对手方账号，按优先级收集（注意：对手方没有查询卡号）
             if (StrUtil.isNotBlank(entity.getTradingCounterpartyCount()) && !isAllZeros(entity.getTradingCounterpartyCount())) {
                 accountKeys.add("count_" + entity.getTradingCounterpartyCount());
+            } else if (StrUtil.isNotBlank(entity.getTradingCounterpartyCard()) && !isAllZeros(entity.getTradingCounterpartyCard())) {
+                cardKeys.add("card_" + entity.getTradingCounterpartyCard());
             }
-            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCard()) && !isAllZeros(entity.getTradingCounterpartyCard())) {
-                accountKeys.add("card_" + entity.getTradingCounterpartyCard());
-            }
+            // 对手方没有查询卡号字段
         }
     }
+
+
+//
+//    /**
+//     * 收集账号标识符
+//     */
+//    private void collectAccountIdentifiers(TreasureTransactionEntity entity, boolean isSelf, Set<String> accountKeys) {
+//        if (isSelf) {
+//            // 本方账号
+//            if (StrUtil.isNotBlank(entity.getCurrentCount()) && !isAllZeros(entity.getCurrentCount())) {
+//                accountKeys.add("count_" + entity.getCurrentCount());
+//            }
+//            if (StrUtil.isNotBlank(entity.getCurrentCard()) && !isAllZeros(entity.getCurrentCard())) {
+//                accountKeys.add("card_" + entity.getCurrentCard());
+//            }
+//            if (StrUtil.isNotBlank(entity.getQueryCardNumber()) && !isAllZeros(entity.getQueryCardNumber())) {
+//                accountKeys.add("card_" + entity.getQueryCardNumber()); // 查询卡号也归类为卡号类型
+//            }
+//        } else {
+//            // 对手方账号
+//            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCount()) && !isAllZeros(entity.getTradingCounterpartyCount())) {
+//                accountKeys.add("count_" + entity.getTradingCounterpartyCount());
+//            }
+//            if (StrUtil.isNotBlank(entity.getTradingCounterpartyCard()) && !isAllZeros(entity.getTradingCounterpartyCard())) {
+//                accountKeys.add("card_" + entity.getTradingCounterpartyCard());
+//            }
+//        }
+//    }
 
     /**
      * 统一账号标识（去除类型前缀，只保留账号本身）
@@ -390,6 +459,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     maxNumber = Math.max(maxNumber, number);
                 } catch (NumberFormatException e) {
                     // 忽略解析失败的情况
+                    e.printStackTrace();
                 }
             }
 
@@ -400,6 +470,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     maxNumber = Math.max(maxNumber, number);
                 } catch (NumberFormatException e) {
                     // 忽略解析失败的情况
+                    e.printStackTrace();
                 }
             }
         }
@@ -482,7 +553,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 筛选 tradingCounterpartyCount 非空但交易对手姓名为空的记录
         List<TreasureTransactionEntity> counterpartyCountList = allList.stream()
                 .filter(entity -> StrUtil.isNotEmpty(entity.getTradingCounterpartyCount()) &&
-                        StrUtil.isBlank(entity.getTradingCounterpartyName()))
+                        StrUtil.isBlank(entity.getTradingCounterpartyName())&&!isAllZeros(entity.getTradingCounterpartyCount()))
                 .collect(Collectors.toList());
 
         // 按 tradingCounterpartyCount 分组处理
@@ -535,7 +606,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 筛选 tradingCounterpartyCard 非空但交易对手姓名为空的记录
         List<TreasureTransactionEntity> counterpartyCardList = allList.stream()
                 .filter(entity -> StrUtil.isNotEmpty(entity.getTradingCounterpartyCard()) &&
-                        StrUtil.isBlank(entity.getTradingCounterpartyName()))
+                        StrUtil.isBlank(entity.getTradingCounterpartyName())&&StrUtil.isBlank(entity.getTradingCounterpartyCount())&&!isAllZeros(entity.getTradingCounterpartyCard()))
                 .collect(Collectors.toList());
 
         // 按 tradingCounterpartyCard 分组处理
@@ -717,7 +788,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 筛选 currentCard 非空但姓名为空的记录
         List<TreasureTransactionEntity> currentCardList = allList.stream()
                 .filter(entity -> StrUtil.isNotEmpty(entity.getCurrentCard()) &&
-                        StrUtil.isBlank(entity.getName()))
+                        StrUtil.isBlank(entity.getName())&&StrUtil.isBlank(entity.getCurrentCount())&&!isAllZeros(entity.getCurrentCard()))
                 .collect(Collectors.toList());
 
         // 按 currentCard 分组处理
@@ -771,7 +842,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         // 筛选 queryCardNumber 非空但姓名为空的记录
         List<TreasureTransactionEntity> queryCardList = allList.stream()
                 .filter(entity -> StrUtil.isNotEmpty(entity.getQueryCardNumber()) &&
-                        StrUtil.isBlank(entity.getName()))
+                        StrUtil.isBlank(entity.getName())&&!isAllZeros(entity.getQueryCardNumber())&&StrUtil.isBlank(entity.getCurrentCount())&&StrUtil.isBlank(entity.getCurrentCard()))
                 .collect(Collectors.toList());
 
         // 按 queryCardNumber 分组处理
@@ -893,12 +964,12 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         if (selfCache != null) {
             // 首先查找queryCardNumber对应的姓名
-            String name = selfCache.get("query_" + queryCardNumber);
+            /*String name = selfCache.get("query_" + queryCardNumber);
             if (StrUtil.isNotBlank(name)) {
                 return name;
-            }
+            }*/
             // 如果找不到，查找相同卡号的currentCard对应的姓名
-            name = selfCache.get("card_" + queryCardNumber);
+            String name = selfCache.get("card_" + queryCardNumber);
             if (StrUtil.isNotBlank(name)) {
                 return name;
             }
@@ -1618,7 +1689,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 if (StrUtil.isNotBlank(entity.getQueryCardNumber())) {
                     // 同时添加到card_和query_键中，确保查询卡号和卡号可以共享数据
                     cache.putIfAbsent("card_" + entity.getQueryCardNumber(), entity.getName());
-                    cache.putIfAbsent("query_" + entity.getQueryCardNumber(), entity.getName());
+                    /*cache.putIfAbsent("query_" + entity.getQueryCardNumber(), entity.getName());*/
                 }
             });
 
