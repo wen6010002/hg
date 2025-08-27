@@ -99,9 +99,14 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
 
         List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, request.getEnableShield(), request);
-        treasureTransactionEntities.forEach(entity->entity.buildGroupName());
+       /* treasureTransactionEntities.forEach(entity->entity.buildGroupName());*/
         Set<String> collect = treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet());
-
+        treasureTransactionEntities.forEach(
+                entity->{
+                    System.out.println(entity.getRelation());
+                    System.out.println(entity.getGroupName());
+                }
+        );
         // 查询关系信息
         LambdaQueryWrapper<TreasureRelationEntity> relationWrapper = new LambdaQueryWrapper<TreasureRelationEntity>()
                 .in(CollectionUtil.isNotEmpty(collect),TreasureRelationEntity::getGroupName,collect)
@@ -111,6 +116,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 TreasureRelationEntity::getRelation,
                 (existing, replacement) -> existing
         ));
+        System.out.println(relationMap);
         // 将关系数据根据GroupName匹配到treasureTransactionEntities中
         for (TreasureTransactionEntity entity : treasureTransactionEntities) {
             String groupName = entity.getGroupName();

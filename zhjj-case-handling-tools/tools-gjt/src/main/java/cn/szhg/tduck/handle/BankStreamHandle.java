@@ -1188,6 +1188,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 treasureTransactionEntity.setCodeStr(treasureTransactionEntity.getHashHf()+"_"+treasureTransactionEntity.getHashMix());
                 // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                 treasureTransactionEntity.buildGroupName();
+                System.out.println(treasureTransactionEntity.getGroupName());
                 // ⚠️新增 添加ac自动机对数据进行匹配
                 int size = treasureTransactionEntity.getTradingCounterpartyCount().trim().length();
                 if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName()) || size == 9 || size == 10){

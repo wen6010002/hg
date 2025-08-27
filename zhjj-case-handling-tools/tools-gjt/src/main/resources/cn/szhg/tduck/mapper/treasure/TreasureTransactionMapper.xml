@@ -156,7 +156,8 @@
             treasure_transaction.company_name,
             treasure_transaction.remarks,
             treasure_transaction.statement_attributes,
-            treasure_transaction.case_id
+            treasure_transaction.case_id,
+            treasure_transaction.group_name
         from treasure_transaction
         WHERE treasure_transaction.del_flag = '0'
         <if test="entity!=null">
