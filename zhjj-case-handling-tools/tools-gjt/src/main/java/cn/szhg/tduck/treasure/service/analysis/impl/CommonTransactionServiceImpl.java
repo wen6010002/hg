@@ -71,8 +71,26 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
             }
         }
 
+
+
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
             return new Page<>();
+        }else{
+            jointTransactionVoList.stream().forEach(item->{
+                item.buildGroupName();
+                String groupName=item.getGroupName();
+                if(groupName!=null||!groupName.isEmpty()){
+                    TreasureRelationEntity relationEntity=treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
+                            .eq(TreasureRelationEntity::getCaseId,vo.getCaseId())
+                            .eq(TreasureRelationEntity::getGroupName,item.getGroupName()));
+                    if(relationEntity!=null&&!StrUtil.isNotBlank(relationEntity.getRemarks())){
+                        item.setRelation(relationEntity.getRelation()+"-"+relationEntity.getRemarks());
+                    }
+                    if(relationEntity!=null&&StrUtil.isBlank(relationEntity.getRemarks())){
+                        item.setRelation(relationEntity.getRelation());
+                    }
+                }
+            });
         }
 
         // 2. 开始按条件过滤
@@ -263,19 +281,6 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     dto.setTradeSumAmount(totalAmount);
                     dto.setTradingTimeSlotStart(earliest);
                     dto.setTradingTimeSlotEnd(latest);
-                    dto.buildGroupName();
-                    String groupName=dto.getGroupName();
-                    if(groupName!=null||!groupName.isEmpty()){
-                        TreasureRelationEntity relationEntity=treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
-                                .eq(TreasureRelationEntity::getCaseId,vo.getCaseId())
-                                .eq(TreasureRelationEntity::getGroupName,dto.getGroupName()));
-                        if(relationEntity!=null&&!relationEntity.getRemarks().isEmpty()&&relationEntity.getRemarks()!=null){
-                            dto.setRelation(relationEntity.getRelation()+"-"+relationEntity.getRemarks());
-                        }
-                        if(relationEntity!=null&&relationEntity.getRemarks()==null&&relationEntity.getRemarks().isEmpty()){
-                            dto.setRelation(relationEntity.getRelation());
-                        }
-                    }
                     jointTransactionVoList.add(dto);
                 }
             }

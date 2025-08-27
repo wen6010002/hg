@@ -1703,30 +1703,30 @@
                 AND (
                 (
                 treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%') AND
-                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name2}, '%')
+                treasure_transaction.trading_counterparty_name= #{entity.name2}
                 )
                 OR
                 (
                 treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%') AND
-                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name}, '%')
+                treasure_transaction.trading_counterparty_name=#{entity.name}
                 )
                 )
             </when>
             <otherwise>
                 <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-                    AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
+                    AND treasure_transaction.trading_counterparty_name=#{entity.tradingCounterpartyName}
                 </if>
                 <if test="(entity.name != null and entity.name != '') or (entity.name2 != null and entity.name2 != '')">
                     <trim prefix="AND" prefixOverrides="AND |OR ">
                         (
                         <if test="entity.name != null and entity.name != ''">
-                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%')
+                            treasure_transaction.`name` = #{entity.name}
                             <if test="entity.name2 != null and entity.name2 != ''">
                                 OR
                             </if>
                         </if>
                         <if test="entity.name2 != null and entity.name2 != ''">
-                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%')
+                            treasure_transaction.`name` = #{entity.name2}
                         </if>
                         )
                     </trim>
