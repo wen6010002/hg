@@ -307,17 +307,27 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
             }
         }).toList();
 
-        // 提取关系信息
+
+        // 提取关系信息（去重）
         List<Map<String, String>> relations = list.stream()
                 .filter(obj -> obj.getRelation() != null && !obj.getRelation().isEmpty())
                 .map(obj -> {
                     Map<String, String> relationMap = new HashMap<>();
-                    relationMap.put("from", obj.getName());
-                    relationMap.put("to", obj.getName2());
+                    String from = obj.getName();
+                    String to = obj.getName2();
+                    if (from.compareTo(to) > 0) {
+                        String temp = from;
+                        from = to;
+                        to = temp;
+                    }
+                    relationMap.put("from", from);
+                    relationMap.put("to", to);
                     relationMap.put("relation", obj.getRelation());
                     return relationMap;
                 })
-                .collect(Collectors.toList());
+                .distinct() // 如果需要去重可使用 distinct()
+                .collect(Collectors.toList()); // 直接收集为 List
+
 
         Map<String, Object> result = new HashMap<>();
         result.put("paths", labeledPaths);
