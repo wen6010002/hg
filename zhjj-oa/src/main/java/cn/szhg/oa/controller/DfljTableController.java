@@ -33,13 +33,27 @@ public class DfljTableController {
         return Result.success(dfljTableService.queryPage(request));
     }
 
+    public Result<?> pageforLianzheng(DfljTablePageQueryRequest request){
+        return Result.success(dfljTableService.queryPageForLianzheng(request));
+    }
+
+    /**
+     * 退回
+     * @param id 档案流转记录ID
+     * @return 退回结果
+     */
+    @PostMapping("/rollback")
+    public Result<?> rollback(String id){
+        return Result.success(dfljTableService.rollBack(id));
+    }
+
     /**
      * 删除档案流转记录（仅草稿状态可删除）
      * @param id 记录ID
      * @return 删除结果
      */
     @DeleteMapping("/delete/{id}")
-    public Result<?> delete(@PathVariable Long id) {
+    public Result<?> delete(@PathVariable String id) {
         return Result.success(dfljTableService.deleteById(id));
     }
 

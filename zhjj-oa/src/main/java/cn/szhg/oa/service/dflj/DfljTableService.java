@@ -1,8 +1,11 @@
 package cn.szhg.oa.service.dflj;
 
 import cn.szhg.api.oa.response.data.BusDfljTable;
+import cn.szhg.base.utils.IPUtil;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
+import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
 import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
+import cn.szhg.web.vo.Result;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import java.time.LocalDate;
@@ -36,7 +39,7 @@ public interface DfljTableService extends IService<DfljTable> {
      * @param id 记录ID
      * @return 是否删除成功
      */
-    boolean deleteById(Long id);
+    boolean deleteById(String id);
 
 
 
@@ -83,4 +86,13 @@ public interface DfljTableService extends IService<DfljTable> {
     void exportDataDfljTable(DfljTablePageQueryRequest request);
 
     void exportLetterDfljTable(DfljTablePageQueryRequest request);
+
+    /**
+     * 撤回申请
+     * @param id 主键id
+     * @return 是否撤回成功
+     */
+    Result rollBack(String id);
+
+    IPage<DfljTable> queryPageForLianzheng(DfljTablePageQueryRequest request);
 }
