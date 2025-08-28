@@ -1,39 +1,44 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.smartbrain.modeling.dto.integrated.ImageExceptionOperateRequestDto;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.integrated.ImageExceptionOperateEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageExceptionOperateMapper;
 import cn.szhg.smartbrain.modeling.service.ImageExceptionOperateService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.ImageExceptionOperateVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateService {
 
-    @Autowired
-    private ImageExceptionOperateMapper ImageExceptionOperateMapper;
+    private final ImageExceptionOperateMapper imageExceptionOperateMapper;
+    private final CheckFacadeService checkFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
 
     @Override
-    public Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto) {
-        if (ImageExceptionOperateRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return ImageExceptionOperateMapper.selectImageExceptionOperateOther(page,ImageExceptionOperateRequestDto,activeList);
-        } else if (ImageExceptionOperateRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return ImageExceptionOperateMapper.selectImageExceptionOperateOther(page,ImageExceptionOperateRequestDto,activeList);
+    public Page<ImageExceptionOperateVo> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, ImageExceptionOperateRequestDto imageExceptionOperateRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(imageExceptionOperateRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return imageExceptionOperateMapper.selectImageExceptionOperateOther(page,imageExceptionOperateRequestDto,activeList,customsCodeList);
         }else {
-            return ImageExceptionOperateMapper.selectImageExceptionOperate(page,ImageExceptionOperateRequestDto);
+            return imageExceptionOperateMapper.selectImageExceptionOperate(page,imageExceptionOperateRequestDto,customsCodeList);
         }
     }
 
@@ -41,17 +46,34 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
     public DataTopVo getImageExceptionOperateTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(ImageExceptionOperateMapper.selectHandleNum());
-            dataTopVoNew.setCustomsNum(ImageExceptionOperateMapper.selectCustomsNum());
-
-            // TODO: 2025/4/22 需要ck查询
-//            dataTopVoNew.setPersonNum(hitNotCheckMapper.selectPersonNum());
+            dataTopVoNew.setHandleNum(imageExceptionOperateMapper.selectCount(
+                    new LambdaQueryWrapper<ImageExceptionOperateEntity>()
+                            .eq(ImageExceptionOperateEntity::getActive, 1)
+            ));
+            dataTopVoNew.setCustomsNum(imageExceptionOperateMapper.selectCustomsNum());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
 
             return dataTopVoNew;
         } catch (Exception e) {
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createImageExceptionEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        ImageExceptionOperateEntity imageExceptionOperateEntity = imageExceptionOperateMapper.selectById(problemId);
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(imageExceptionOperateEntity.getCustomsCode(),imageExceptionOperateEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(imageExceptionOperateEntity.getIEFlag());
+        allCluesEntityNew.setEntityName(imageExceptionOperateEntity.getEntityName());
+        allCluesEntityNew.setEntityType(imageExceptionOperateEntity.getEntityType());
+        allCluesEntityNew.setAscription(imageExceptionOperateEntity.getProblemEntity());
+        allCluesEntityNew.setStartTime(imageExceptionOperateEntity.getStartTime());
+        allCluesEntityNew.setEndTime(imageExceptionOperateEntity.getEndTime());
+
+        return allCluesEntityNew;
     }
 
 }

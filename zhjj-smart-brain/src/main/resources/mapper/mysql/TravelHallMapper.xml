@@ -11,13 +11,14 @@
         <result property="totalCount" column="total_count" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="count" column="count" jdbcType="VARCHAR"/>
+        <result property="members" column="members" jdbcType="VARCHAR"/>
         <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
         <result property="operator" column="operator" jdbcType="VARCHAR"/>
         <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
     </resultMap>
     <sql id="selectTravelHallVo">
-        select id,i_e_flag, DATE(create_time) as create_time,duty_dept,customs_code,active,operator,team_size,
+        select id,i_e_flag, DATE(create_time) as create_time,duty_dept,customs_code,active,operator,team_size,members,
             total_count,count,concentration,concat(DATE(start_time),'~',DATE(end_time)) as problem_time
         from zhjj_analysis_result.boatman_clue
     </sql>
@@ -25,14 +26,21 @@
     <select id="queryTravelHall" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo" resultMap="TravelHallVoResultMap">
         <include refid="selectTravelHallVo"/>
         <where>
-            <if test="dto.active != null and dto.active != ''">
-                and active = #{dto.active}
+            active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
             <if test="dto.id != null and dto.id != ''">
                  id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.totalCount != null and dto.totalCount != ''">
                 and total_count >= ${dto.totalCount}
@@ -52,15 +60,26 @@
     <select id="queryTravelHallOther" resultType="cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo" resultMap="TravelHallVoResultMap">
         <include refid="selectTravelHallVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.totalCount != null and dto.totalCount != ''">
                 and total_count >= ${dto.totalCount}
@@ -77,10 +96,7 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.boatman_clue where active = '已处理'
-    </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(*) from (
                                  select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
                                  where (dept_all_path like '%皇岗海关%旅检_科%'

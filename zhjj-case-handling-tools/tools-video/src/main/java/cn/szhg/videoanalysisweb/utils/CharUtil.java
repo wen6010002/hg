@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.utils;
 
 import cn.hutool.core.util.IdUtil;
-import cn.szhg.videoanalysisweb.constant.CommonConstants;
+import cn.szhg.videoanalysisweb.domain.constant.CommonConstants;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 
 public class CharUtil {

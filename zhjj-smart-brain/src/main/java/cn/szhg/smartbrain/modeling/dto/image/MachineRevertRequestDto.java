@@ -1,16 +1,17 @@
 package cn.szhg.smartbrain.modeling.dto.image;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
-import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 审像退改入参
+ */
 @Data
-public class MachineRevertRequestDto {
+public class MachineRevertRequestDto implements Serializable {
 
     /** 审核人员 */
     private String personName;

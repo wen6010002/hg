@@ -8,10 +8,12 @@ import java.util.Map;
  */
 public interface Output {
 
-    public  List<Map<String, Integer>> getLocation();
+    public List<Map<String, Integer>> getLocation();
 
-    public  String getName();
+    public String getName();
 
-    public   Integer getClsId();
+    public Integer getClsId();
+
+    public Double getConfidence();
 
 }

@@ -4,11 +4,13 @@ package cn.szhg.smartbrain.modeling.entity.check;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 连续跟科模型实体
+ */
 @Data
 @TableName("land_tracing_clue")
 public class GoodsFollowDeptEntity extends BaseEntity {
@@ -42,11 +44,13 @@ public class GoodsFollowDeptEntity extends BaseEntity {
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
-    private LocalDateTime startTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String startTime;
 
     /** 问题结束时间  */
     @TableField(value = "end_time")
-    private LocalDateTime endTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String endTime;
 
 
     /** 问题主体中文 */

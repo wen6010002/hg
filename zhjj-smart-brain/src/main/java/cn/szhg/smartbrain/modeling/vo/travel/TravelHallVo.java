@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 旅检大厅模型出参
+ */
 @Data
 public class TravelHallVo extends ModelHomeVo {
 
@@ -33,6 +36,10 @@ public class TravelHallVo extends ModelHomeVo {
     /** 集中度 */
     @TableField(value = "concentration")
     private String concentration;
+
+    /** 团伙 */
+    @TableField(value = "members")
+    private String members;
 
 }
 

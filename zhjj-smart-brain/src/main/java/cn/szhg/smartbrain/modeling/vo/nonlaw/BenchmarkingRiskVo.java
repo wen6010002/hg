@@ -1,13 +1,14 @@
 package cn.szhg.smartbrain.modeling.vo.nonlaw;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
 import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Data;
 
-
+/**
+ * 围标风险模型回参
+ */
 @Data
 public class BenchmarkingRiskVo extends ModelHomeVo {
 

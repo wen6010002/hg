@@ -1,101 +1,34 @@
-package cn.szhg.tduck.system.service.impl;
-
-import cn.szhg.tduck.common.util.Result;
-import cn.szhg.tduck.common.util.SecurityUtils;
-import cn.szhg.tduck.system.entity.SysAnnounceSendEntity;
-import cn.szhg.tduck.system.service.SysAnnouncementSendService;
-import cn.szhg.tduck.system.vo.AnnouncementSendVO;
-import cn.szhg.tduck.system.vo.UnReadAnnouncementVO;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-/**
- * 通知公告服务
- *
- * @author tduck
- */
-@Service
-public class SysAnnouncementSendServiceImpl implements SysAnnouncementSendService {
-    @Override
-    public Page<AnnouncementSendVO> getMyAnnouncementSendPage(Page<AnnouncementSendVO> page, AnnouncementSendVO announcementSendModel) {
-        return null;
-    }
-
-    @Override
-    public Result<List<UnReadAnnouncementVO>> getUnReadAnnouncementList() {
-        return null;
-    }
-
-    @Override
-    public Result<List<UnReadAnnouncementVO>> getMyCanReadAnnouncementList() {
-        return null;
-    }
-
-    @Override
-    public Result<Map<String, Object>> getAnnounceNotice() {
-        return null;
-    }
-
-    @Override
-    public boolean saveBatch(Collection<SysAnnounceSendEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdateBatch(Collection<SysAnnounceSendEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean updateBatchById(Collection<SysAnnounceSendEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdate(SysAnnounceSendEntity entity) {
-        return false;
-    }
-
-    @Override
-    public SysAnnounceSendEntity getOne(Wrapper<SysAnnounceSendEntity> queryWrapper, boolean throwEx) {
-        return null;
-    }
-
-    @Override
-    public Optional<SysAnnounceSendEntity> getOneOpt(Wrapper<SysAnnounceSendEntity> queryWrapper, boolean throwEx) {
-        return Optional.empty();
-    }
-
-    @Override
-    public Map<String, Object> getMap(Wrapper<SysAnnounceSendEntity> queryWrapper) {
-        return Map.of();
-    }
-
-    @Override
-    public <V> V getObj(Wrapper<SysAnnounceSendEntity> queryWrapper, Function<? super Object, V> mapper) {
-        return null;
-    }
-
-    @Override
-    public BaseMapper<SysAnnounceSendEntity> getBaseMapper() {
-        return null;
-    }
-
-    @Override
-    public Class<SysAnnounceSendEntity> getEntityClass() {
-        return null;
-    }
-
+//package cn.szhg.tduck.system.service.impl;
+//
+//import cn.szhg.tduck.common.util.Result;
+//import cn.szhg.tduck.common.util.SecurityUtils;
+//import cn.szhg.tduck.system.entity.SysAnnounceEntity;
+//import cn.szhg.tduck.system.entity.SysAnnounceSendEntity;
+//import cn.szhg.tduck.system.mapper.SysAnnouncementSendMapper;
+//import cn.szhg.tduck.system.service.SysAnnouncementSendService;
+//import cn.szhg.tduck.system.service.SysAnnouncementService;
+//import cn.szhg.tduck.system.vo.AnnouncementSendVO;
+//import cn.szhg.tduck.system.vo.UnReadAnnouncementVO;
+//import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+//import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+//import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+//
+//import jakarta.annotation.Resource;
+//import org.springframework.stereotype.Service;
+//
+//import java.util.HashMap;
+//import java.util.List;
+//import java.util.Map;
+//import java.util.stream.Collectors;
+//
+///**
+// * 通知公告服务
+// *
+// * @author tduck
+// */
+//@Service
+//public class SysAnnouncementSendServiceImpl extends ServiceImpl<SysAnnouncementSendMapper, SysAnnounceSendEntity> implements SysAnnouncementSendService {
+//
 //    @Resource
 //    private SysAnnouncementSendMapper sysAnnouncementSendMapper;
 //    @Resource
@@ -164,5 +97,5 @@ public class SysAnnouncementSendServiceImpl implements SysAnnouncementSendServic
 //        sysMsgMap.put("anntMsgTotal", anntMsgList.size());
 //        return Result.success(sysMsgMap);
 //    }
-
-}
+//
+//}

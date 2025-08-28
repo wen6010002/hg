@@ -1,39 +1,42 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.nonlaw.BenchmarkingRiskRequestDto;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
+import cn.szhg.smartbrain.modeling.entity.nonlaw.BenchmarkingRiskEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.BenchmarkingRiskMapper;
 import cn.szhg.smartbrain.modeling.service.BenchmarkingRiskService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.BenchmarkingRiskVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
 
-    @Autowired
-    private BenchmarkingRiskMapper BenchmarkingRiskMapper;
+
+    private final BenchmarkingRiskMapper benchmarkingRiskMapper;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
 
     @Override
-    public Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, BenchmarkingRiskRequestDto BenchmarkingRiskRequestDto) {
-        if (BenchmarkingRiskRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return BenchmarkingRiskMapper.queryBenchmarkingRiskOther(page,BenchmarkingRiskRequestDto,activeList);
-        } else if (BenchmarkingRiskRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return BenchmarkingRiskMapper.queryBenchmarkingRiskOther(page,BenchmarkingRiskRequestDto,activeList);
+    public Page<BenchmarkingRiskVo> queryBenchmarkingRisk(Page<BenchmarkingRiskRequestDto> page, BenchmarkingRiskRequestDto benchmarkingRiskRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(benchmarkingRiskRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return benchmarkingRiskMapper.queryBenchmarkingRiskOther(page,benchmarkingRiskRequestDto,activeList,customsCodeList);
         }else {
-            return BenchmarkingRiskMapper.queryBenchmarkingRisk(page, BenchmarkingRiskRequestDto);
+            return benchmarkingRiskMapper.queryBenchmarkingRisk(page, benchmarkingRiskRequestDto,customsCodeList);
         }
     }
 
@@ -41,15 +44,30 @@ public class BenchmarkingRiskServiceImpl implements BenchmarkingRiskService {
     public DataTopVo getBenchmarkingRiskTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(BenchmarkingRiskMapper.selectHandleNum());
-            dataTopVoNew.setCustomsNum(BenchmarkingRiskMapper.selectCustomsNum());
+            dataTopVoNew.setHandleNum(benchmarkingRiskMapper.selectCount(
+                    new LambdaQueryWrapper<BenchmarkingRiskEntity>()
+                            .eq(BenchmarkingRiskEntity::getActive, 1)
+            ));
+            dataTopVoNew.setCustomsNum(benchmarkingRiskMapper.selectCustomsNum());
             
-            dataTopVoNew.setPersonNum(BenchmarkingRiskMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum((benchmarkingRiskMapper.selectCount(null)));
 
             return dataTopVoNew;
         } catch (Exception e) {
             log.error("查询统计失败：{}", e.getMessage());
             throw new RuntimeException("查询统计失败：" + e.getMessage());
         }
+    }
+
+    @Override
+    public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        BenchmarkingRiskEntity benchmarkingRiskEntity = benchmarkingRiskMapper.selectById(problemId);
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(benchmarkingRiskEntity.getCustomsCode(),benchmarkingRiskEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+        allCluesEntityNew.setEntityName(benchmarkingRiskEntity.getAntecedents());
+        allCluesEntityNew.setEntityType(ParamsType.LEADING_ENTERPRISES.getCode());
+        allCluesEntityNew.setStartTime(benchmarkingRiskEntity.getStartTime());
+        allCluesEntityNew.setEndTime(benchmarkingRiskEntity.getEndTime());
+        return allCluesEntityNew;
     }
 }

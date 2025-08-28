@@ -3,7 +3,6 @@ package cn.szhg.sync.domain.service.impl;
 
 import cn.gov.customs.casp.sdk.h4a.entity.OrganizationChildren;
 import cn.gov.customs.casp.sdk.h4a.entity.UsersInGroups;
-import cn.szhg.api.sync.service.DataFromService;
 import cn.szhg.sync.domain.constant.ApprovalDeptType;
 import cn.szhg.sync.domain.constant.BaseConstants;
 import cn.szhg.sync.domain.constant.DfljCommonComstants;
@@ -22,19 +21,18 @@ import cn.szhg.sync.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.sync.properties.ZkbhProperties;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,12 +56,10 @@ public class DataSyncServiceImpl implements DataSyncService {
     @Autowired
     private SysApprovalMapper sysApprovalMapper;
 
-
     @Autowired
     private SysUserMapper sysUserMapper;
 
     @Autowired
-    @Qualifier("mysqlTransactionManager") // 指定事务管理器
     private PlatformTransactionManager transactionManager;
 
     private final ExecutorService executorService = new ThreadPoolExecutor(2, 8,
@@ -82,34 +78,20 @@ public class DataSyncServiceImpl implements DataSyncService {
             log.warn("==============================》开始用户撤权判断");
             judeIsOrNotChargeBack(groupInfos);
             log.warn("<============================== 用户撤权判断完成");
-            // 第一阶段并行任务
+            // 第一阶段并行任务： 同步用户信息以及用户和部门中间表信息
             CompletableFuture<Void> stage1 = CompletableFuture.allOf(
                     runAsyncWithLog("用户和用户部门中间表信息同步",
                             () -> sychonizedUserInfo(groupInfos)),
                     runAsyncWithLog("部门信息同步",
-                            () -> sychonizedDeptInfo(groupInfos)),
-
-                    supplyAsyncWithLog("获取组派驻组信息", () ->
-                            dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.PAIZHU))
-                            .thenAcceptAsync(paiZhuUsersInGroups -> {
-                                log.warn("<============================== 组派驻组信息完成,共{}条数据",
-                                        paiZhuUsersInGroups.values().stream().mapToInt(List::size).sum());
-                                syncPaizhuFromSanTongYiFomal(groupInfos, paiZhuUsersInGroups);
-                            }, executorService),
-                    supplyAsyncWithLog("获取领导信息", () ->
-                            dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.LEADER))
-                            .thenAcceptAsync(leaderUsersInGroups -> {
-                                log.warn("<============================== 领导信息完成,共{}条数据",
-                                        leaderUsersInGroups.values().stream().mapToInt(List::size).sum());
-                                syncDataFromSanTongYiFomal(groupInfos, leaderUsersInGroups);
-                            }, executorService)
+                            () -> sychonizedDeptInfo(groupInfos))
             );
-
+            //等待更新用户信息
             stage1.join();
+            // 第二阶段并行任务： 更新领导信息
+            sychonizedApprovalInfo(groupInfos);
 
-
+            // 更新用户状态
             updateUserFlag();
-            updateDelInfo();
 
 
         } catch (Exception e) {
@@ -118,33 +100,7 @@ public class DataSyncServiceImpl implements DataSyncService {
         }
     }
 
-    // 封装带日志的异步执行方法
-    private CompletableFuture<Void> runAsyncWithLog(String taskName, Runnable task) {
-        log.warn("==============================》开始{}", taskName);
-        return CompletableFuture.runAsync(() -> {
-            try {
-                task.run();
-                log.warn("<============================== {}完成", taskName);
-            } catch (Exception e) {
-                log.error("{}执行失败", taskName, e);
-                throw e;
-            }
-        }, executorService);
-    }
 
-    private <T> CompletableFuture<T> supplyAsyncWithLog(String taskName, Supplier<T> supplier) {
-        log.warn("==============================》开始{}", taskName);
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                T result = supplier.get();
-                log.warn("<============================== {}完成", taskName);
-                return result;
-            } catch (Exception e) {
-                log.error("{}执行失败", taskName, e);
-                throw e;
-            }
-        }, executorService);
-    }
 
     /**
      * 同步用户信息以及用户和部门中间表信息
@@ -152,16 +108,17 @@ public class DataSyncServiceImpl implements DataSyncService {
     public void sychonizedUserInfo(Map<String, List<OrganizationChildren>> groupInfos) {
         List<SyncUserAndUserDept> userAndUserDeptList = dataConvertService.convertToUserAndUserDept(groupInfos);
 
-
         List<SyncUserInfo> userInfos = userAndUserDeptList.stream().map(SyncUserAndUserDept::getUser).toList();
         List<SyncUserDeptInfo> userDeptList = userAndUserDeptList.stream().map(SyncUserAndUserDept::getUserDept).toList();
 
         List<SysUser> users = userInfos.stream().map(SysUser::of).toList();
         List<SysUserDept> userDepts = userDeptList.stream().map(SysUserDept::of).toList();
 
-//        sysUserService.saveOrUpdateBatch(users, 1000);
-//        sysUserDeptService.saveOrUpdateBatch(userDepts, 1000);
-        // 分批插入用户谢谢信息
+
+        Set<String> oldUserIds = sysUserMapper.selectList(Wrappers.<SysUser>lambdaQuery().select(SysUser::getId).eq(SysUser::getDelFlag, "0")).stream()
+                .map(SysUser::getId).collect(Collectors.toSet());
+
+        // 分批插入用户信息
         int batchSize = 1000;
         log.warn("<=========================用户信息,共{}条数据", users.size());
         for (int i = 0; i < users.size(); i += batchSize) {
@@ -183,6 +140,33 @@ public class DataSyncServiceImpl implements DataSyncService {
             }
         }
         log.warn("<=========================用户信息插入完成");
+
+
+        // 查询深大管理员
+        SysUser shenDaAdmin = sysUserMapper.selectOne(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getUsername, DfljCommonComstants.SZHG_ADMIN_USERNAME).eq(SysUser::getDelFlag, "0").last("limit 1"));
+        // 查询用户信息
+        Set<String> newUserIds = users.stream().map(SysUser::getId).collect(Collectors.toSet());
+        if (shenDaAdmin != null) {
+            newUserIds.add(shenDaAdmin.getId());
+        }
+        // 移除不存在的用户
+        List<String> delUserIds = oldUserIds.stream()
+                .filter(id -> !newUserIds.contains(id))
+                .toList();
+        if (!delUserIds.isEmpty()) {
+            log.warn("无效用户信息,共{}条数据", delUserIds.size());
+            // 删除不存在的用户
+            sysUserMapper.update(Wrappers.<SysUser>lambdaUpdate()
+                    .set(SysUser::getDelFlag, "1")
+                    .in(SysUser::getId, delUserIds));
+        }
+
+        log.warn("无效用户信息更新完成");
+
+
+        Set<String> oldUserDeptIds = sysUserDeptMapper.selectList(Wrappers.<SysUserDept>lambdaQuery().select(SysUserDept::getId).eq(SysUserDept::getDelFlag, "0")).stream()
+                .map(SysUserDept::getId).collect(Collectors.toSet());
+
         log.warn("<=========================用户部门信息,共{}条数据", userDepts.size());
         // 分批插入用户部门信息
         for (int i = 0; i < userDepts.size(); i += batchSize) {
@@ -202,6 +186,32 @@ public class DataSyncServiceImpl implements DataSyncService {
             }
         }
         log.warn("<=========================用户部门信息插入完成");
+        // 查询用户和部门的中间表信息
+        Set<String> newUserDeptIds = userDepts.stream().map(SysUserDept::getId).collect(Collectors.toSet());
+        if (shenDaAdmin != null) {
+            // 添加深大管理员的用户部门中间表信息
+            List<String> shenDaAdminUserDepts = sysUserDeptMapper.selectList(
+                            Wrappers.<SysUserDept>lambdaQuery()
+                                    .select(SysUserDept::getId)
+                                    .eq(SysUserDept::getUserId, shenDaAdmin.getId())
+                                    .eq(SysUserDept::getDelFlag, "0")
+                    ).stream()
+                    .map(SysUserDept::getId)
+                    .toList();
+            newUserDeptIds.addAll(shenDaAdminUserDepts);
+        }
+        // 移除不存在的用户部门中间表
+        List<String> delUserDeptIds = oldUserDeptIds.stream()
+                .filter(id -> !newUserDeptIds.contains(id))
+                .toList();
+        if (!delUserDeptIds.isEmpty()) {
+            log.warn("无效用户部门中间表信息,共{}条数据", delUserDeptIds.size());
+            // 删除不存在的用户部门中间表
+            sysUserDeptMapper.update(Wrappers.<SysUserDept>lambdaUpdate()
+                    .set(SysUserDept::getDelFlag, "1")
+                    .in(SysUserDept::getId, delUserDeptIds));
+        }
+        log.warn("无效用户部门中间表信息更新完成");
 
     }
 
@@ -210,6 +220,10 @@ public class DataSyncServiceImpl implements DataSyncService {
      */
     public void sychonizedDeptInfo(Map<String, List<OrganizationChildren>> groupInfos) {
         List<SyncDeptInfo> deptInfos = dataConvertService.convertToDeptInfo(groupInfos);
+
+        Set<String> oldDeptIds = sysDeptMapper.selectList(Wrappers.<SysDept>lambdaQuery().select(SysDept::getId).eq(SysDept::getDelFlag, "0")).stream()
+                .map(SysDept::getId).collect(Collectors.toSet());
+
         List<SysDept> depts = deptInfos.stream().map(SysDept::of).toList();
 //        sysDeptService.saveOrUpdateBatch(depts, 1000);
         log.warn("<=========================部门信息,共{}条数据", depts.size());
@@ -232,16 +246,99 @@ public class DataSyncServiceImpl implements DataSyncService {
             }
         }
         log.warn("<=========================部门信息插入完成");
+
+        Set<String> newDeptIds = depts.stream().map(SysDept::getId).collect(Collectors.toSet());
+        //移除不存在的部门
+        List<String> delDeptIds = oldDeptIds.stream()
+                .filter(id -> !newDeptIds.contains(id))
+                .toList();
+        if (!delDeptIds.isEmpty()) {
+            log.warn("无效部门信息,共{}条数据", delDeptIds.size());
+            // 删除不存在的部门
+            sysDeptMapper.update(Wrappers.<SysDept>lambdaUpdate()
+                    .set(SysDept::getDelFlag, "1")
+                    .in(SysDept::getId, delDeptIds));
+        }
+        log.warn("无效部门信息更新完成");
     }
 
+    /**
+     * 同步领导表
+     *
+     * @param groupInfos
+     */
+    private void sychonizedApprovalInfo(Map<String, List<OrganizationChildren>> groupInfos) {
+        Set<String> oldApprovalIds = sysApprovalMapper.selectList(Wrappers.<SysApproval>lambdaQuery().select(SysApproval::getId).eq(SysApproval::getDelFlag, "0")).stream()
+                .map(SysApproval::getId).collect(Collectors.toSet());
+
+        // 1. 根据当前用户先更新approval信息的基础信息
+        List<SysApproval> approvals = sysUserMapper.selectAsApprovals().stream().peek(
+                a->{
+                    a.setUpdateBy("admin");
+                    a.setUpdateTime(LocalDateTime.now());
+                    a.setUpdateDate(LocalDateTime.now());
+                    a.setCreateBy("admin");
+                    a.setCreateTime(LocalDateTime.now());
+                    a.setCreateDate(LocalDateTime.now());
+                    a.setDelFlag("0");
+                }
+        ).toList();
+        int batchSize = 500;
+        for (int i = 0; i < approvals.size(); i += batchSize) {
+            int end = Math.min(i + batchSize, approvals.size());
+            List<SysApproval> subList = approvals.subList(i, end);
+            TransactionDefinition definition = new DefaultTransactionDefinition();
+            TransactionStatus status = transactionManager.getTransaction(definition);
+            try {
+                sysApprovalMapper.insertOrUpdateBatch(subList);
+                transactionManager.commit(status);
+            } catch (Exception e) {
+                transactionManager.rollback(status);
+                log.error("<========================= 插入领导信息失败:{}", e.getMessage());
+                for (SysApproval approval : subList) {
+                    log.error("<=========================失败领导 id:{}", approval.getId());
+                }
+            }
+        }
+        //2. 查询当前新的领导信息
+        Set<String> newApprovalIds = approvals.stream().map(SysApproval::getId).collect(Collectors.toSet());
+        // 移除不存在的领导
+        List<String> delApprovalIds = oldApprovalIds.stream()
+                .filter(id -> !newApprovalIds.contains(id))
+                .toList();
+        if (!delApprovalIds.isEmpty()) {
+            log.warn("无效领导信息,共{}条数据", delApprovalIds.size());
+            // 删除不存在的领导
+            sysApprovalMapper.update(Wrappers.<SysApproval>lambdaUpdate()
+                    .set(SysApproval::getDelFlag, "1")
+                    .in(SysApproval::getId, delApprovalIds));
+        }
+
+        log.warn("无效领导信息更新完成");
+
+        // 3. 第二阶段并行任务 : 同步组派驻信息以及领导信息 ,进行更新
+        CompletableFuture<Void> stage2 = CompletableFuture.allOf(
+                runAsyncWithLog("获取组派驻组信息",
+                        () -> syncPaizhuFromSanTongYiFomal(groupInfos,newApprovalIds)),
+                runAsyncWithLog("获取领导信息",
+                        () -> syncDataFromSanTongYiFomal(groupInfos,newApprovalIds)));
+        stage2.join();
+
+
+    }
 
     /**
      * 同步组派驻信息
      */
-    private void syncPaizhuFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos, Map<String, List<UsersInGroups>> usersInGroups) {
+    private void syncPaizhuFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos, Set<String> newApprovalIds) {
+        // 远程获取领导信息 部门全路径-> 对应的领导信息
+        Map<String, List<UsersInGroups>> usersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.PAIZHU);
+        log.warn("<============================== 组派驻组信息完成,共{}条数据", usersInGroups.values().stream().mapToInt(List::size).sum());
+
         List<SyncApprovalInfo> approvalInfos = dataConvertService.convertToPaizhuApprovalInfo(groupInfos, usersInGroups);
-        List<SysApproval> approvals = approvalInfos.stream().map(SysApproval::of).toList();
-//        sysApprovalService.saveOrUpdateBatch(approvals);\
+        List<SysApproval> approvals = approvalInfos.stream().map(SysApproval::of)
+                .filter(a->newApprovalIds.contains(a.getId())).toList();
+
         // 分批插入组派驻信息
         log.warn("<=========================组派驻信息,共{}条数据", approvals.size());
         int batchSize = 1000;
@@ -251,7 +348,9 @@ public class DataSyncServiceImpl implements DataSyncService {
             TransactionDefinition definition = new DefaultTransactionDefinition();
             TransactionStatus status = transactionManager.getTransaction(definition);
             try {
-                sysApprovalMapper.insertOrUpdateBatch(subList);
+                for(SysApproval approval:subList) {
+                    sysApprovalMapper.updateById(approval);
+                }
                 transactionManager.commit(status);
             } catch (Exception e) {
                 transactionManager.rollback(status);
@@ -267,9 +366,14 @@ public class DataSyncServiceImpl implements DataSyncService {
     /**
      * 通过领导信息到 sys_approval表中
      */
-    private void syncDataFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos, Map<String, List<UsersInGroups>> usersInGroups) {
+    private void syncDataFromSanTongYiFomal(Map<String, List<OrganizationChildren>> groupInfos, Set<String> newApprovalIds) {
+        // 远程获取领导信息 部门全路径-> 对应的领导信息
+        Map<String, List<UsersInGroups>> usersInGroups = dataConvertService.getAllUserInfoGroups(groupInfos, ApprovalDeptType.LEADER);
+        log.warn("<============================== 领导信息完成,共{}条数据", usersInGroups.values().stream().mapToInt(List::size).sum());
+        // 根据groupInfos和usersInGroups，转换为最新的领导信息
         List<SyncApprovalInfo> approvalInfos = dataConvertService.converToDataApprovalInfo(groupInfos, usersInGroups);
-        List<SysApproval> approvals = approvalInfos.stream().map(SysApproval::of).toList();
+        List<SysApproval> approvals = approvalInfos.stream().map(SysApproval::of)
+                .filter(a->newApprovalIds.contains(a.getId())).toList();
 //        sysApprovalService.saveOrUpdateBatch(approvals);
         log.warn("<=========================领导信息,共{}条数据", approvals.size());
         // 分批插入领导信息
@@ -280,7 +384,11 @@ public class DataSyncServiceImpl implements DataSyncService {
             TransactionDefinition definition = new DefaultTransactionDefinition();
             TransactionStatus status = transactionManager.getTransaction(definition);
             try {
-                sysApprovalMapper.insertOrUpdateBatch(subList);
+                for(SysApproval approval:subList) {
+                    sysApprovalMapper.updateById(approval);
+                }
+
+
                 transactionManager.commit(status);
             } catch (Exception e) {
                 transactionManager.rollback(status);
@@ -343,70 +451,18 @@ public class DataSyncServiceImpl implements DataSyncService {
     }
 
 
-    /**
-     * 同步数据后，更新没有被更新的数据
-     * ok
-     */
-    public void updateDelInfo() {
-        TransactionDefinition definition = new DefaultTransactionDefinition();
-        TransactionStatus status = transactionManager.getTransaction(definition);
-        try {
-            log.warn("更新无效数据开始....");
-            // 查询用户信息
-            QueryWrapper<SysUser> sysUserEntityWrapper = new QueryWrapper<>();
-            sysUserEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysUserMapper.selectList(sysUserEntityWrapper)
-                    .forEach(sysUser -> {
-                        log.warn("无效用户：【" + sysUser.getRealname() + "】 " + sysUser.getUsername());
-                        sysUser.setDelFlag("1");
-                        sysUserMapper.updateById(sysUser); // 设置不可用
-                    });
-
-            // 查询部门
-            QueryWrapper<SysDept> deptEntityWrapper = new QueryWrapper<>();
-            deptEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysDeptMapper.selectList(deptEntityWrapper)
-                    .forEach(sysDept -> {
-                        log.warn("无效部门：【" + sysDept.getName() + "】 " + sysDept.getDeptAllPath());
-                        sysDept.setDelFlag("1");
-                        //
-                        sysDeptMapper.updateById(sysDept); // 设置不可用
-                    });
-
-            // 查询用户和部门的中间表
-            QueryWrapper<SysUserDept> userDeptEntityWrapper = new QueryWrapper<>();
-            userDeptEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysUserDeptMapper.selectList(userDeptEntityWrapper)
-                    .forEach(userDept -> {
-                        log.warn("无效用户部门中间数据：【userId:" + userDept.getUserId() + "】 【deptId:" + userDept.getDeptId() + "】");
-                        userDept.setDelFlag("1");
-                        // 删除，再新增，为了保证id 是随机的
-                        sysUserDeptMapper.deleteById(userDept);
-                        // 重新设置id
-                        userDept.setId(IdWorker.get32UUID());
-                        sysUserDeptMapper.insert(userDept); // 设置不可用
-                    });
-
-            // 查询领导表
-            QueryWrapper<SysApproval> approvalEntityWrapper = new QueryWrapper<>();
-            approvalEntityWrapper.apply("TO_DAYS(update_date) != TO_DAYS(now())");
-            sysApprovalMapper.selectList(approvalEntityWrapper)
-                    .forEach(approval -> {
-                        log.warn("无效领导或派驻组成员：【" + approval.getApprovalName() + "】 " + approval.getCustomNumber());
-                        approval.setDelFlag("1");
-                        sysApprovalMapper.updateById(approval); // 设置不可用
-                    });
-
-            // 默认为无效的数据，甲方确认无效的数据，但是在三统一中没有维护start。
-
-
-            // 默认为无效的数据，甲方确认无效的数据，但是在三统一中没有维护end。
-            log.warn("更新无效数据结束");
-            transactionManager.commit(status);
-        } catch (Exception e) {
-            transactionManager.rollback(status);
-            log.error("<========================= 更新无效数据失败:{}", e.getMessage());
-        }
+    // 封装带日志的异步执行方法
+    private CompletableFuture<Void> runAsyncWithLog(String taskName, Runnable task) {
+        log.warn("==============================》开始{}", taskName);
+        return CompletableFuture.runAsync(() -> {
+            try {
+                task.run();
+                log.warn("<============================== {}完成", taskName);
+            } catch (Exception e) {
+                log.error("{}执行失败", taskName, e);
+                throw e;
+            }
+        }, executorService);
     }
 
     /**
@@ -443,7 +499,9 @@ public class DataSyncServiceImpl implements DataSyncService {
     public void judeIsOrNotChargeBack(Map<String, List<OrganizationChildren>> groupInfos) {
 
         List<OrganizationChildren> userInfoGroup = groupInfos.get(OrganizationChildrenType.USERS.getValue());
-
+        if( userInfoGroup == null || userInfoGroup.isEmpty()) {
+            return;
+        }
         // 如果是智慧管理，需要执行以下判断
         if (Integer.valueOf(1).equals(zkbhProperties.getSystemFlag())) {
             // 根据用户信息进行分组,处理处有岗位变更的用户信息
@@ -498,7 +556,8 @@ public class DataSyncServiceImpl implements DataSyncService {
     }
 
     /* 1  查到的所有的部门包含指定部门的人，2.当前H4a中的uer_id对于dept_id的list*/
-    private Boolean judgeIsOrNotChargeBackPermissionDept(List<String> deptIdSetOrigion, List<String> deptIdListNew, OrganizationChildren org) {
+    private Boolean judgeIsOrNotChargeBackPermissionDept
+    (List<String> deptIdSetOrigion, List<String> deptIdListNew, OrganizationChildren org) {
         if (deptIdSetOrigion.size() == 0) {
             deptIdSetOrigion.add("-1");
         }
@@ -578,7 +637,8 @@ public class DataSyncServiceImpl implements DataSyncService {
         }
     }
 
-    private Boolean judgeIsOrNotChargeBackPermissionDeptFromZJSC(List<String> deptIdSetOrigion, List<String> deptIdListNew, OrganizationChildren org) {
+    private Boolean judgeIsOrNotChargeBackPermissionDeptFromZJSC
+            (List<String> deptIdSetOrigion, List<String> deptIdListNew, OrganizationChildren org) {
         if (deptIdSetOrigion.size() == 0) {
             deptIdSetOrigion.add("-1");
         }

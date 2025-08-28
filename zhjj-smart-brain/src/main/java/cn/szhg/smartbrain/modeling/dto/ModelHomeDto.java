@@ -3,12 +3,14 @@ package cn.szhg.smartbrain.modeling.dto;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.io.Serializable;
+
 
 /**
 * 模型列表页查询通用Dto
 * */
 @Data
-public class ModelHomeDto {
+public class ModelHomeDto implements Serializable {
 
 
     /** 线索号 */
@@ -16,7 +18,8 @@ public class ModelHomeDto {
 
 
     /** 进出境标志 */
-    private String iEFlag;
+    private String flag;
+
 
     /** 开始时间 */
     private String startTime;

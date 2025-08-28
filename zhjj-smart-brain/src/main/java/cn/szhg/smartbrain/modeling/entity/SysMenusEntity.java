@@ -6,8 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
-
+/**
+ * 系统菜单实体
+ */
 @Data
 @TableName("sys_menu")
 public class SysMenusEntity extends BaseEntity {

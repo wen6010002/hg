@@ -13,13 +13,9 @@ import java.util.List;
 @Mapper
 public interface UnpackingRiskAnalysisMapper extends BaseMapper<UnpackingRiskAnalysisEntity> {
 
-    Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysisOther(Page<UnpackingRiskAnalysisRequestDto> page, @Param("dto") UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto, @Param("activeList") List<String> activeList);
+    Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysisOther(Page<UnpackingRiskAnalysisRequestDto> page, @Param("dto") UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, @Param("dto") UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto);
-
-    Integer selectHandleNum();
+    Page<UnpackingRiskAnalysisVo> queryUnpackingRiskAnalysis(Page<UnpackingRiskAnalysisRequestDto> page, @Param("dto") UnpackingRiskAnalysisRequestDto UnpackingRiskAnalysisRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
-
-    Integer selectPersonNum();
 }

@@ -2,14 +2,13 @@ spring:
   application:
     name: video-analysis
   config:
-    import: classpath:mysql.yml
+    import: classpath:mysql.yaml
   servlet:
     multipart:
-          max-file-size: 5120MB
-          max-request-size: 5120MB
+      max-file-size: 5120MB
+      max-request-size: 5120MB
 mysql:
-  host: 8.142.85.222
-  port: 8806
+  url: jdbc:mysql://8.142.85.222:8806/haiguan?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
   dbname: haiguan
   username: zhjj_test
   password: mysql123456&2020_zhjj
@@ -17,7 +16,7 @@ mysql:
 
 
 server:
-  port: 9092
+  port: 9091
   tomcat:
     connection-timeout: 200000    # 单位：毫秒
     max-swallow-size: 5120MB
@@ -29,12 +28,14 @@ logging:
     com.baomidou.mybatisplus: DEBUG
 
 file-upload:
-  dir-path: /home/lichong/upload
-
+  dir-path: /mydir/tduckUpload
+  remote-url: http://127.0.0.1:9091/download
 video:
   metrics:
     frame-thresh: 30
     confidence-thresh: 0.6
+    max-datetime-frame-count: 320
+    max-location-frame-count: 320
   box:
-    date-rate: 0.4011
+    date-rate: 0.4598
     time-rate: 0.327

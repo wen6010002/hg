@@ -1,0 +1,186 @@
+package cn.szhg.smartbrain.modeling.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
+import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
+import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.animalplant.ConcentrationInspectionEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.*;
+import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConcentrationInspectionMapper;
+import cn.szhg.smartbrain.modeling.service.ConcentrationInspectionService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class ConcentrationInspectionServiceImpl implements ConcentrationInspectionService {
+
+
+    private final ConcentrationInspectionMapper concentrationInspectionMapper;
+    private final AnimalPlantFacadeService animalPlantFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
+    @Override
+    public Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto concentrationInspectionRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(concentrationInspectionRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return concentrationInspectionMapper.queryConcentrationInspectionOther(page,concentrationInspectionRequestDto,activeList,customsCodeList);
+        }else {
+            return concentrationInspectionMapper.queryConcentrationInspection(page, concentrationInspectionRequestDto,customsCodeList);
+        }
+    }
+
+    @Override
+    public DataTopVo getConcentrationInspectionTop() {
+        DataTopVo dataTopVoNew = new DataTopVo();
+        try {
+            dataTopVoNew.setHandleNum(concentrationInspectionMapper.selectCount(
+                    new LambdaQueryWrapper<ConcentrationInspectionEntity>()
+                            .eq(ConcentrationInspectionEntity::getActive, 1)
+            ));
+            dataTopVoNew.setCustomsNum(concentrationInspectionMapper.selectCustomsNum());
+            
+            dataTopVoNew.setPersonNum(concentrationInspectionMapper.selectCount(null));
+
+            return dataTopVoNew;
+        } catch (Exception e) {
+            log.error("查询统计失败：{}", e.getMessage());
+            throw new RuntimeException("查询统计失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    public AllCluesEntity createBencharEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
+        ConcentrationInspectionEntity ConcentrationInspectionEntity = concentrationInspectionMapper.selectById(problemId);
+
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(ConcentrationInspectionEntity.getCustomsCode(),ConcentrationInspectionEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
+        allCluesEntityNew.setIEFlag(ConcentrationInspectionEntity.getIEFlag());
+        allCluesEntityNew.setEntityName(ConcentrationInspectionEntity.getEntityName());
+        allCluesEntityNew.setEntityType(ConcentrationInspectionEntity.getEntityType());
+        allCluesEntityNew.setAscription(ConcentrationInspectionEntity.getDutyDept());
+        allCluesEntityNew.setStartTime(ConcentrationInspectionEntity.getStartTime());
+        allCluesEntityNew.setEndTime(ConcentrationInspectionEntity.getEndTime());
+
+        return allCluesEntityNew;
+    }
+
+    @Override
+    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        return animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+    }
+
+    @Override
+    public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+        if (CollUtil.isNotEmpty(checkDetailResponseVoList)) {
+            /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
+            Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
+                    .collect(Collectors.groupingBy(vo -> vo.getIEPort() + "_" + vo.getDutyDept(),
+                            Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
+                                    Set::size)));
+
+            /*按照 iEPort 分组，统计 entryId 的总数*/
+            Map<String, Integer> iEPortAllCountMap = checkDetailResponseVoList.stream()
+                    .collect(Collectors.groupingBy(CheckDetailResponseVo::getIEPort,
+                            Collectors.collectingAndThen(Collectors.mapping(CheckDetailResponseVo::getEntryId, Collectors.toSet()),
+                                    Set::size)));
+
+            List<GoodsFollowDeptCustomStatisticsVo> result = new ArrayList<>();
+
+
+            Set<String> processedDeptNames = new HashSet<>();
+
+            /*遍历列表，设置clearanceCount和clearanceAllCount，并计算account*/
+            for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+                String iEPortDutyDeptKey = vo.getIEPort() + "_" + vo.getDutyDept();
+                Integer clearanceCount = iEPortDutyDeptCountMap.getOrDefault(iEPortDutyDeptKey, 0);
+                Integer clearanceAllCount = iEPortAllCountMap.getOrDefault(vo.getIEPort(), 0);
+                Double account = clearanceAllCount > 0 ? (double) clearanceCount / clearanceAllCount : 0.0;
+
+                if (!processedDeptNames.contains(vo.getIEPort() + vo.getDutyDept())) {
+                    GoodsFollowDeptCustomStatisticsVo statsVo = new GoodsFollowDeptCustomStatisticsVo();
+                    statsVo.setCustomsCode(vo.getIEPort());
+                    statsVo.setDeptName(vo.getDutyDept());
+                    statsVo.setClearanceCount(clearanceCount);
+                    statsVo.setClearanceAllCount(clearanceAllCount);
+                    statsVo.setAccount(account);
+                    result.add(statsVo);
+                    processedDeptNames.add(vo.getIEPort() + vo.getDutyDept());
+                }
+            }
+            return result;
+        } else {
+            log.info("查询数据为空！");
+            return new ArrayList<>();
+        }
+    }
+
+    @Override
+    public CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
+            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+            /*按照报关单号进行去重*/
+            List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
+            /*按照车辆入场时间进行分配*/
+            for (CheckDetailResponseVo vo : uniqueList) {
+                vo.setScatterTime(vo.getApproachDate());
+                vo.setScatterYaxis(vo.getIEPort()+"-"+vo.getDutyDept());
+            }
+
+            /*封装返回结果*/
+            CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+            checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
+            checkSplashedVo.setStartTime(animalPlantDetailRequestDto.getStartTime());
+            checkSplashedVo.setEndTime(animalPlantDetailRequestDto.getEndTime());
+
+            return checkSplashedVo;
+        }else {
+            log.info("查询数据为空！");
+            return new CheckSplashedVo();
+        }
+    }
+
+    @Override
+    public CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
+            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+
+            /*按照报关单号进行去重*/
+            List<CheckDetailResponseVo> uniqueList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
+
+            Map<String, String> statisticsResult = StatisticsInformationUtils.countUniqueValues(uniqueList);
+
+            return new CheckCustomInformationVo(statisticsResult, uniqueList.size());
+        }else {
+            log.info("查询数据为空！");
+            return new CheckCustomInformationVo();
+        }
+    }
+}

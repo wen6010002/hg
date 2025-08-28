@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +36,7 @@ import java.util.List;
 @Accessors(chain = true)
 public class SysMenuEntity extends SysBaseEntity<SysMenuEntity> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
@@ -96,7 +98,7 @@ public class SysMenuEntity extends SysBaseEntity<SysMenuEntity> {
 
     /**
      * 菜单状态('0':正常,'1':停用),默认为'0'
-     * {@link com.tduck.cloud.system.constant.enums.SystemStatusEnum}
+     * {@link cn.szhg.tduck.system.constant.enums.SystemStatusEnum}
      */
     @Schema(description = "菜单状态('0':正常,'1':停用),默认为'0'")
     private String status;
@@ -121,7 +123,6 @@ public class SysMenuEntity extends SysBaseEntity<SysMenuEntity> {
 
     /**
      * 菜单所属模块类型
-     * {@link com.tduck.cloud.system.constant.enums.ModuleTypeEnum}
      */
     @Schema(description = "菜单所属模块类型")
     private Integer moduleType;

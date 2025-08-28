@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureRelationMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity" id="TreasureRelationResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="version" column="version"/>
+        <result property="name" column="name"/>
+        <result property="tradingCounterpartyName" column="trading_counterparty_name"/>
+        <result property="relation" column="relation"/>
+        <result property="remarks" column="remarks"/>
+        <result property="caseId" column="case_id"/>
+    </resultMap>
+
+    <sql id="selectTreasureRelationVo">
+        select treasure_relation.id,
+               treasure_relation.create_time,
+               treasure_relation.update_time,
+               treasure_relation.create_by,
+               treasure_relation.update_by,
+               treasure_relation.del_flag,
+               treasure_relation.version,
+               treasure_relation.`name`,
+               treasure_relation.trading_counterparty_name,
+               treasure_relation.relation,
+               treasure_relation.remarks,
+               treasure_relation.case_id
+        from treasure_relation
+    </sql>
+</mapper>

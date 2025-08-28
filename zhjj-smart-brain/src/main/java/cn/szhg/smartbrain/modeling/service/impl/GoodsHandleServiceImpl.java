@@ -1,43 +1,44 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.GoodsCategoryMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsHandleMapper;
 import cn.szhg.smartbrain.modeling.service.GoodsHandleService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class GoodsHandleServiceImpl implements GoodsHandleService {
 
-    @Autowired
-    private GoodsHandleMapper goodsHandleMapper;
+    private final GoodsHandleMapper goodsHandleMapper;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
     @Override
-    public Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, GoodsHandleRequestDto GoodsHandleRequestDto) {
-        if (GoodsHandleRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return goodsHandleMapper.queryGoodsHandleOther(page,GoodsHandleRequestDto,activeList);
-        } else if (GoodsHandleRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return goodsHandleMapper.queryGoodsHandleOther(page,GoodsHandleRequestDto,activeList);
+    public Page<GoodsHandleVo> queryGoodsHandle(Page<GoodsHandleRequestDto> page, GoodsHandleRequestDto goodsHandleRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(goodsHandleRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return goodsHandleMapper.queryGoodsHandleOther(page,goodsHandleRequestDto,activeList,customsCodeList);
         }else {
-            return goodsHandleMapper.queryGoodsHandle(page, GoodsHandleRequestDto);
+            return goodsHandleMapper.queryGoodsHandle(page, goodsHandleRequestDto,customsCodeList);
         }
     }
 
@@ -45,7 +46,10 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
     public DataTopVo getGoodsHandleTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(goodsHandleMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(goodsHandleMapper.selectCount(
+                    new LambdaQueryWrapper<GoodsHandleEntity>()
+                            .eq(GoodsHandleEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(goodsHandleMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum(goodsHandleMapper.selectPersonNum());
 
@@ -58,27 +62,22 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
 
     @Override
     public AllCluesEntity createGoodsHandleEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+        GoodsHandleEntity goodsHandleEntity = goodsHandleMapper.selectById(problemId);
 
-        QueryWrapper<GoodsHandleEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        GoodsHandleEntity goodsHandleEntity = goodsHandleMapper.selectOne(queryWrapper);
-        allCluesEntityNew.setClueId(goodsHandleEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(goodsHandleEntity.getActive());
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(goodsHandleEntity.getCustomsCode(),goodsHandleEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(goodsHandleEntity.getProblemEntity());
-        allCluesEntityNew.setEntityType(" ");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(goodsHandleEntity.getCustomsCode());
         allCluesEntityNew.setAscription(goodsHandleEntity.getDeptName());
         allCluesEntityNew.setStartTime(goodsHandleEntity.getStartDate().toString());
         allCluesEntityNew.setEndTime(goodsHandleEntity.getEndDate().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public GoodsHandleDetailEntity queryGoodsHandleDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        GoodsHandleDetailEntity goodsHandleDetailEntity = goodsHandleMapper.selectId(travelDetailRequestDto.getId());
+        goodsHandleDetailEntity.setGCategory(GoodsCategoryMapperUtils.getMappingValue(goodsHandleDetailEntity.getGCategory()));
+        return goodsHandleDetailEntity;
     }
 }

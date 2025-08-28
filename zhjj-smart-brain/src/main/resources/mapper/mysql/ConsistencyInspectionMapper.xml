@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConsistencyInspectionMapper">
+
+    <resultMap id="ConsistencyInspectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="codeTs" column="code_ts" jdbcType="VARCHAR"/>
+        <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
+        <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
+        <result property="trafModeCn" column="traf_mode_cn" jdbcType="VARCHAR"/>
+        <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="supervisoryObject" column="supervisory_object" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="recordTotal" column="record_total" jdbcType="VARCHAR"/>
+        <result property="quarantineSeizureRate" column="quarantine_seizure_rate" jdbcType="VARCHAR"/>
+        <result property="quarantineAverage" column="quarantine_average" jdbcType="VARCHAR"/>
+        <result property="difference" column="difference" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectConsistencyInspectionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,traf_mode_cn,
+            code_ts,code_name,country_cn,check_dept_name,supervisory_object,difference,
+            entity_name,entity_type,record_total,quarantine_seizure_rate,quarantine_average,
+            concat(start_time,' ',end_time) as problem_time
+        from zhjj_analysis_result.animal_plant_inspection_clue
+    </sql>
+
+
+
+    <select id="queryConsistencyInspectionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo" resultMap="ConsistencyInspectionVoResultMap">
+        <include refid="selectConsistencyInspectionVo"/>
+        <where>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.checkDept != null and dto.checkDept != ''">
+                and check_dept_name like concat('%', #{dto.checkDept}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and supervisory_object like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.recordTotal != null and dto.recordTotal != '' ">
+                and record_total <![CDATA[ >= ]]> #{dto.recordTotal}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.difference != null and dto.difference != '' ">
+                and difference <![CDATA[ >= ]]> #{dto.difference}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryConsistencyInspection"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo" resultMap="ConsistencyInspectionVoResultMap">
+        <include refid="selectConsistencyInspectionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.checkDept != null and dto.checkDept != ''">
+                and check_dept_name like concat('%', #{dto.checkDept}, '%')
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and supervisory_object like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.recordTotal != null and dto.recordTotal != '' ">
+                and record_total <![CDATA[ >= ]]> #{dto.recordTotal}
+            </if>
+            <if test="dto.difference != null and dto.difference != '' ">
+                and difference <![CDATA[ >= ]]> #{dto.difference}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.animal_plant_inspection_clue
+    </select>
+
+
+</mapper>

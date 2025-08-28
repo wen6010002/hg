@@ -1,20 +1,28 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.szhg.base.result.ResponseEntity;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.szhg.api.admin.constant.MenuTypeEnum;
+import cn.szhg.api.admin.response.data.MenuInfo;
+import cn.szhg.api.admin.response.data.UserModelCustomInfo;
+import cn.szhg.api.admin.service.SysMenuFacadeService;
+import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
+import cn.szhg.base.response.MultiResponse;
+import cn.szhg.base.utils.RemoteCallWrapper;
+import cn.szhg.smartbrain.modeling.entity.ModelInfo;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MenuNavigationMapper;
+import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelInfoMapper;
 import cn.szhg.smartbrain.modeling.service.MenuNavigationService;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
+import cn.szhg.smartbrain.modeling.vo.MenuVO;
 import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
-
 
 
 /**
@@ -22,47 +30,44 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MenuNavigationServiceImpl implements MenuNavigationService {
 
-//    @Autowired
-//    private UserEntity userEntity;
 
-    @Autowired
-    private MenuNavigationMapper menuNavigationMapper;
+    private final MenuNavigationMapper menuNavigationMapper;
+    private final ModelInfoMapper modelInfoMapper;
+    private final SysMenuFacadeService sysMenuFacadeService;
+    private final SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
 
     @Override
-    public List<SysMenusVo> getSysMenus() {
-        /** 获取当前用户id*/
-        // TODO: 2025/4/17  人员
-//        String userId = userEntity.getId();
-        String userId = "bb93eb6343fb457889e58c4da206e9f5";
-        // 定义海关代码列表
-        List<String> customsCodeConstantsList = CustomsConstants.CUSTOMS_CODE_LIST;
-        List<String> customsCodeList = menuNavigationMapper.getCustomsCodeList(userId);
+    public List<MenuVO> getSysMenus() {
+        /* 获取当前用户id*/
+//        String userId = (String) StpUtil.getLoginId();
+        // TODO: 2025/8/7 临时开发
+        String userId = "1912039934597513221";
+        // 获取当前用户的菜单信息
+        MultiResponse<MenuInfo> menuInfosResponse = sysMenuFacadeService.getMenuInfosByUserId(userId, MenuTypeEnum.MODEL.getValue());
+        if (!menuInfosResponse.getSuccess()) {
+            log.error("获取菜单信息失败: {}", menuInfosResponse.getResponseMessage());
+            return new ArrayList<>();
+        }
+        List<MenuInfo> menuInfos = menuInfosResponse.getDatas();
 
+        //  使用 rpc 来调用 查询 sys_user_model_custom 得到权限关区号码
+        List<UserModelCustomInfo> userModelCustomInfos = RemoteCallWrapper.call(sysUserModelCustomsFacadeService::getUserModelCustomsInfosByUserId, userId, true)
+                .getDatas();
+
+        List<String> customsCodeList = userModelCustomInfos.stream().
+                map(UserModelCustomInfo::getCustomsCode)
+                .filter(code -> code != null && !code.isEmpty())
+                .distinct()
+                .collect(Collectors.toList());
         if (customsCodeList.contains("5300")) {
-            customsCodeList.addAll(customsCodeConstantsList);
+            customsCodeList.addAll(CustomsConstants.CUSTOMS_CODE_LIST);
+            customsCodeList = customsCodeList.stream().distinct().toList();
         }
-
-        /** 获取当前人员对应菜单权限*/
-        List<String> powerDataList = menuNavigationMapper.getPowerDataList(userId);
-        List<SysMenusVo> sysMenusEntities = powerDataList.contains("5300")
-                ? menuNavigationMapper.getMenusAdmin(userId)
-                : menuNavigationMapper.getMenus(userId);
-
-        /** 为每个菜单项添加未处理数量*/
-        for (SysMenusVo menu : sysMenusEntities) {
-            String tableName = menu.getModelTableName();
-            int untreatedCount = getUntreatedCount(tableName, customsCodeList);
-            menu.setUntreatedCount(untreatedCount);
-        }
-
-        /** 处理树状菜单条件*/
-        List<String> menusList  = menuNavigationMapper.getMenusList();
-
-        /** 构建树状菜单*/
-        List<SysMenusVo> finalMenus = buildMenuTree(sysMenusEntities, menusList);
-        return finalMenus;
+        //递归计算未处理数量
+        return convertToSysMenusVo(menuInfos, customsCodeList);
     }
 
     /**
@@ -74,11 +79,44 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     }
 
 
+    private List<MenuVO> convertToSysMenusVo(List<MenuInfo> menuInfos, List<String> customsCodeList) {
+        if (CollectionUtils.isEmpty(menuInfos)) {
+            return new ArrayList<>();
+        }
+        List<MenuVO> sysMenusVos = new ArrayList<>();
+        for (MenuInfo menuInfo : menuInfos) {
+
+            //获取未处理数量
+            Integer untreatedCount = null;
+            String modelCode = "";
+            if (menuInfo.getInfoId() != null) {
+                ModelInfo info = modelInfoMapper.selectById(menuInfo.getInfoId());
+                String tableName = Optional.ofNullable(info)
+                        .map(ModelInfo::getModelTableName)
+                        .orElse(null);
+                untreatedCount = getUntreatedCount(tableName, customsCodeList);
+                modelCode = Optional.ofNullable(info)
+                        .map(ModelInfo::getModelCode)
+                        .orElse("");
+            }
+            MenuVO sysMenusVo = MenuVO.from(menuInfo, untreatedCount, modelCode);
+
+            // 递归处理子菜单
+            if (menuInfo.getChildMenu() != null && !menuInfo.getChildMenu().isEmpty()) {
+                sysMenusVo.setChildMenu(convertToSysMenusVo(menuInfo.getChildMenu(), customsCodeList));
+            }
+            sysMenusVos.add(sysMenusVo);
+        }
+        return sysMenusVos;
+    }
+
+
     /**
      * 获取指定表中未处理的数量
      */
     public int getUntreatedCount(String tableName, List<String> customsCodeList) {
-        if (tableName == null || tableName.isEmpty()) {
+
+        if (tableName == null || tableName.isEmpty()|| CollectionUtils.isEmpty(customsCodeList)) {
             return 0;
         }
         String customsCodeString = customsCodeList.stream()

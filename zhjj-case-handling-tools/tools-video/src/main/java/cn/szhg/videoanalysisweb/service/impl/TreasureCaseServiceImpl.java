@@ -1,14 +1,15 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.szhg.videoanalysisweb.entity.TreasureCaseEntity;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
-import cn.szhg.videoanalysisweb.entity.VideoBoxEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureCaseEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.entity.VideoBoxEntity;
 import cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.TreasureCaseMapper;
 import cn.szhg.videoanalysisweb.service.IVideoBoxService;
 import cn.szhg.videoanalysisweb.service.TreasureCaseService;
@@ -43,6 +44,7 @@ public class TreasureCaseServiceImpl extends ServiceImpl<TreasureCaseMapper, Tre
 
     private final FFmpegService fFmpegService;
 
+    private final UploadService uploadService;
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean deleteCase(String caseId) {
@@ -93,9 +95,10 @@ public class TreasureCaseServiceImpl extends ServiceImpl<TreasureCaseMapper, Tre
         treasureCase.getFileList().forEach(treasureVideo ->{
             // 注意 update的时候前端只传增加的视频
             treasureVideo.setCaseId(treasureCase.getId());
+            String realFilePath=uploadService.getUploadPath(treasureVideo.getFilePath());
             // 获取视频帧率
-            treasureVideo.setFrameCount(String.format("%d", fFmpegService.getFrameNumber(treasureVideo.getFilePath())));
-            treasureVideo.setFrameRate(String.format("%.4f", fFmpegService.getFrameRate(treasureVideo.getFilePath())));
+            treasureVideo.setFrameCount(String.format("%d", fFmpegService.getFrameNumber(realFilePath)));
+            treasureVideo.setFrameRate(String.format("%.4f", fFmpegService.getFrameRate(realFilePath)));
             treasureVideoService.save(treasureVideo);
             //5.插入videoBox表
             if (treasureVideo.getVideoBoxs() != null){

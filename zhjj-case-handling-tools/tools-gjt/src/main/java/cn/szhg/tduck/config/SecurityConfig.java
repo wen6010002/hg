@@ -1,12 +1,12 @@
 package cn.szhg.tduck.config;
 
 
-import cn.szhg.tduck.security.handle.AccessDeniedHandlerImpl;
-import cn.szhg.tduck.security.handle.AuthenticationEntryPointImpl;
-import cn.szhg.tduck.security.handle.LogoutSuccessHandlerImpl;
+import cn.szhg.tduck.framework.security.filter.JwtAuthenticationTokenFilter;
+import cn.szhg.tduck.framework.security.handle.AccessDeniedHandlerImpl;
+import cn.szhg.tduck.framework.security.handle.AuthenticationEntryPointImpl;
+import cn.szhg.tduck.framework.security.handle.LogoutSuccessHandlerImpl;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-
 import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationContext;
@@ -39,7 +39,7 @@ import java.util.Set;
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
 @RequiredArgsConstructor
-public class SecurityConfig {
+public class  SecurityConfig {
 
     /**
      * 认证失败处理类
@@ -59,7 +59,7 @@ public class SecurityConfig {
     /**
      * token认证过滤器
      */
-    //private final JwtAuthenticationTokenFilter authenticationTokenFilter;
+    private final JwtAuthenticationTokenFilter authenticationTokenFilter;
 
     /**
      * 跨域过滤器
@@ -88,6 +88,7 @@ public class SecurityConfig {
      */
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
+
         // 获得 @PermitAll 带来的 URL 列表，免登录
         Multimap<HttpMethod, String> permitAllUrls = getPermitAllUrlsFromAnnotations();
         // 登出
@@ -98,7 +99,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 // 基于 token 机制，所以不需要 Session
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//                .headers(headers->headers.frameOptions().disable() )
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.disable())  // 替代旧的 .frameOptions().disable()
+                )
                 // 一堆自定义的 Spring Security 处理器
                 .exceptionHandling(exception->exception.authenticationEntryPoint(unauthorizedHandler)
                         .accessDeniedHandler(accessDeniedHandler))
@@ -106,46 +109,45 @@ public class SecurityConfig {
         // 设置 URL 安全权限
                 // 过滤请求
                 .authorizeHttpRequests(authorize->authorize
-                        .requestMatchers("/login", "/authLoginByRedisToken", "/register", "/treasure/license/*","/h2-console/**","/error").permitAll()
+                                .requestMatchers("/login", "/authLoginByRedisToken", "/register", "/treasure/license/*","/h2-console/**","/error").permitAll()
 //                        .requestMatchers(HttpMethod.GET,
 //                                "/**/*.html",
 //                                "/**/*.css",
 //                                "/**/*.woff",
 //                                "/**/*.js").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/dist/**").permitAll()
-                        // 1.2 设置 @PermitAll 无需认证
-                        .requestMatchers(HttpMethod.GET, permitAllUrls.get(HttpMethod.GET).toArray(new String[0])).permitAll()
-                        .requestMatchers(HttpMethod.POST, permitAllUrls.get(HttpMethod.POST).toArray(new String[0])).permitAll()
-                        .requestMatchers(HttpMethod.PUT, permitAllUrls.get(HttpMethod.PUT).toArray(new String[0])).permitAll()
-                        .requestMatchers(HttpMethod.DELETE, permitAllUrls.get(HttpMethod.DELETE).toArray(new String[0])).permitAll()
-                        // 允许对于网站静态资源的无授权访问 本地存储
-                        .requestMatchers("/u/**").permitAll()
-                        // //表单填写需要的接口
-                        .requestMatchers("/form/ext/**").permitAll()
-                        .requestMatchers("/wx/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/captcha/**").permitAll()
-                        .requestMatchers("/profile/**").anonymous()
-                        // 员工部门选择组件所需要数据
-                        // 公开查看表单数据
-                        .requestMatchers("/swagger-ui.html").anonymous()
-                        .requestMatchers("/swagger-resources/**").anonymous()
-                        .requestMatchers("/webjars/**").anonymous()
-                        .requestMatchers("/v3/api-docs/**").permitAll()
-                        // 放行websocket接口
-                        .requestMatchers("/websocket").anonymous()
-                        .anyRequest().authenticated()
+                                .requestMatchers(HttpMethod.GET, "/dist/**").permitAll()
+                                // 1.2 设置 @PermitAll 无需认证
+                                .requestMatchers(HttpMethod.GET, permitAllUrls.get(HttpMethod.GET).toArray(new String[0])).permitAll()
+                                .requestMatchers(HttpMethod.POST, permitAllUrls.get(HttpMethod.POST).toArray(new String[0])).permitAll()
+                                .requestMatchers(HttpMethod.PUT, permitAllUrls.get(HttpMethod.PUT).toArray(new String[0])).permitAll()
+                                .requestMatchers(HttpMethod.DELETE, permitAllUrls.get(HttpMethod.DELETE).toArray(new String[0])).permitAll()
+                                // 允许对于网站静态资源的无授权访问 本地存储
+                                .requestMatchers("/u/**").permitAll()
+                                // //表单填写需要的接口
+                                .requestMatchers("/form/ext/**").permitAll()
+                                .requestMatchers("/wx/**").permitAll()
+                                .requestMatchers("/h2-console/**").permitAll()
+                                .requestMatchers("/captcha/**").permitAll()
+                                .requestMatchers("/profile/**").anonymous()
+                                // 员工部门选择组件所需要数据
+                                // 公开查看表单数据
+                                .requestMatchers("/swagger-ui.html").anonymous()
+                                .requestMatchers("/swagger-resources/**").anonymous()
+                                .requestMatchers("/webjars/**").anonymous()
+                                .requestMatchers("/v3/api-docs/**").permitAll()
+                                // 放行websocket接口
+                                .requestMatchers("/websocket").anonymous()
+                                .anyRequest().authenticated()
 
                 )
                 .logout(logout->logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
-                //.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                //.addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
+                .addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
                 .addFilterBefore(corsFilter, LogoutFilter.class);
 
 
         return httpSecurity.build();
     }
-
     private Multimap<HttpMethod, String> getPermitAllUrlsFromAnnotations() {
         Multimap<HttpMethod, String> result = HashMultimap.create();
         // 获得接口对应的 HandlerMethod 集合

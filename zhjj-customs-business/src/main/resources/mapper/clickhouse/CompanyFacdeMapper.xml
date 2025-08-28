@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.CompanyFacadeMapper">
+    <resultMap id="Map1" type="cn.szhg.api.customsbusiness.domain.entity.CompanyRel">
+        <id property="tradeCo" column="TRADE_CO"/>
+        <id property="idNumber" column="ID_NUMBER"/>
+        <id property="lawMan" column="LAW_MAN"/>
+        <id property="fullName" column="FULL_NAME"/>
+        <id property="addrCo" column="ADDR_CO"/>
+        <id property="copRange" column="COP_RANGE"/>
+        <id property="copGbCode" column="COP_GB_CODE"/>
+        <id property="socialCreditCode" column="SOCIAL_CREDIT_CODE"/>
+    </resultMap>
+
+    <select id="getCompanyInfos" resultMap="Map1">
+        SELECT TRADE_CO,
+               ID_NUMBER,
+               LAW_MAN,
+               FULL_NAME,
+               ADDR_CO,
+               COP_RANGE,
+               COP_GB_CODE,
+               SOCIAL_CREDIT_CODE
+        FROM company_rel
+        <where>
+            <if test="dto.companyName != null and dto.companyName != ''">
+                FULL_NAME LIKE CONCAT('%', #{dto.companyName}, '%')
+            </if>
+
+            <if test="dto.legalPerson != null and dto.legalPerson != ''">
+                LAW_MAN LIKE CONCAT('%', #{dto.legalPerson}, '%')
+            </if>
+
+            <if test="dto.idNumber != null and dto.idNumber != ''">
+                ID_NUMBER LIKE CONCAT('%', #{dto.idNumber}, '%')
+            </if>
+
+            <if test="dto.businessPlace != null and dto.businessPlace != ''">
+                ADDR_CO LIKE CONCAT('%', #{dto.businessPlace}, '%')
+            </if>
+
+            <if test="dto.businessNature != null and dto.businessNature != ''">
+                COP_RANGE LIKE CONCAT('%', #{dto.businessNature}, '%')
+            </if>
+        </where>
+    </select>
+
+</mapper>

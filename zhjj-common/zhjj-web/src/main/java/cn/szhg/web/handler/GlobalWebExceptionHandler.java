@@ -6,6 +6,7 @@ import cn.szhg.base.exception.SystemException;
 import cn.szhg.web.vo.Result;
 import com.google.common.collect.Maps;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import static cn.szhg.base.response.ResponseCode.SYSTEM_ERROR;
@@ -43,6 +46,25 @@ public class GlobalWebExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
         return errors;
+    }
+
+    /**
+     * 自定义方法参数校验异常处理器
+     *
+     * @param ex
+     * @return
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public Result handlerMethodValidationException(HandlerMethodValidationException ex) {
+        log.error("MethodArgumentNotValidException occurred.", ex);
+        Result result = new Result<>();
+        String errorMessage = StringUtils.join(ex.getDetailMessageArguments(), ",");
+        result.setCode("METHOD_VALIDATION_EXCEPTION");
+        result.setMessage(errorMessage);
+        result.setSuccess(false);
+        return result;
     }
 
     /**
@@ -99,7 +121,7 @@ public class GlobalWebExceptionHandler {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public Result throwableHandler(Throwable throwable) {
-        log.error("throwable occurred.",throwable);
+        log.error("throwable occurred.", throwable);
         Result result = new Result();
         result.setCode(SYSTEM_ERROR.name());
         result.setMessage("哎呀，当前网络比较拥挤，请您稍后再试~");

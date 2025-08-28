@@ -4,7 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.nonlaw;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
-
+/**
+ * 拆包风险分析模型入参
+ */
 @Data
 public class UnpackingRiskAnalysisRequestDto extends ModelHomeDto {
 

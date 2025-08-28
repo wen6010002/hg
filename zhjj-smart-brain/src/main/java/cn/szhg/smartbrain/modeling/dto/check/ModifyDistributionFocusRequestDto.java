@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 
-
+/**
+ * 查验改派集中度模型入参
+ */
 @Data
 public class ModifyDistributionFocusRequestDto extends ModelHomeDto {
 

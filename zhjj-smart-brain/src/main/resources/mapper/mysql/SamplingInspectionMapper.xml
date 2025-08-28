@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.SamplingInspectionMapper">
+
+    <resultMap id="SamplingInspectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.animalplant.SamplingInspectionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="codeTs" column="code_ts" jdbcType="VARCHAR"/>
+        <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
+        <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
+        <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
+        <result property="checkPerson" column="check_person" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="insTotal" column="ins_total" jdbcType="VARCHAR"/>
+        <result property="caughtInsTotal" column="caught_ins_total" jdbcType="VARCHAR"/>
+        <result property="notSampInsTotal" column="not_samp_ins_total" jdbcType="VARCHAR"/>
+        <result property="caughtRatio" column="caught_ratio" jdbcType="VARCHAR"/>
+        <result property="notSampleRatio" column="not_sample_ratio" jdbcType="VARCHAR"/>
+        <result property="allNotSampleRatio" column="all_not_sample_ratio" jdbcType="VARCHAR"/>
+        <result property="difference" column="difference" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectSamplingInspectionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            code_ts,code_name,country_cn,check_dept_name,check_person,difference,
+            entity_name,entity_type,ins_total,caught_ins_total,not_samp_ins_total,caught_ratio,not_sample_ratio,all_not_sample_ratio
+        from zhjj_analysis_result.animal_plant_sampling_clue
+    </sql>
+
+
+
+    <select id="querySamplingInspectionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.SamplingInspectionVo" resultMap="SamplingInspectionVoResultMap">
+        <include refid="selectSamplingInspectionVo"/>
+        <where>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_person like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.caughtRatio != null and dto.caughtRatio != '' ">
+                and caught_ratio <![CDATA[ >= ]]> #{dto.caughtRatio}
+            </if>
+            <if test="dto.difference != null and dto.difference != '' ">
+                and difference <![CDATA[ >= ]]> #{dto.difference}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="querySamplingInspection"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.SamplingInspectionVo" resultMap="SamplingInspectionVoResultMap">
+        <include refid="selectSamplingInspectionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.personName != null and dto.personName != ''">
+                and check_person like concat('%', #{dto.personName}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.caughtRatio != null and dto.caughtRatio != '' ">
+                and caught_ratio <![CDATA[ >= ]]> #{dto.caughtRatio}
+            </if>
+            <if test="dto.difference != null and dto.difference != '' ">
+                and difference <![CDATA[ >= ]]> #{dto.difference}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.animal_plant_sampling_clue
+    </select>
+
+
+</mapper>

@@ -13,13 +13,11 @@ import java.util.List;
 @Mapper
 public interface CheckRecordAbnormalMapper extends BaseMapper<CheckRecordAbnormalEntity> {
 
-    Page<CheckRecordAbnormalVo> queryCheckRecordAbnormalOther(Page<CheckRecordAbnormalRequestDto> page, @Param("dto") CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto, @Param("activeList") List<String> activeList);
+    Page<CheckRecordAbnormalVo> queryCheckRecordAbnormalOther(Page<CheckRecordAbnormalRequestDto> page, @Param("dto") CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto, @Param("activeList") List<String> activeList, @Param("customsCodeList") List<String> customsCodeList);
 
-    Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, @Param("dto") CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto);
-
-    Integer selectHandleNum();
+    Page<CheckRecordAbnormalVo> queryCheckRecordAbnormal(Page<CheckRecordAbnormalRequestDto> page, @Param("dto") CheckRecordAbnormalRequestDto checkRecordAbnormalRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 
-    Integer selectPersonNum();
+    Long selectPersonNum();
 }

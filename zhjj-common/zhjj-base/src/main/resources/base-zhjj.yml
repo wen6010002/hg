@@ -7,6 +7,7 @@ nacos:
 
 
 dubbo:
+  port: -1
   nacos:
-    namespace: 552e8e26-d50c-44c5-aaeb-568be79f883f  # dubbo.nacos.namespace - 自己到nacos上创建一个给dubbo用的namespce，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的
+    namespace: a867fe87-41fc-468a-bf15-696ade5e7069 # dubbo.nacos.namespace - 自己到nacos上创建一个给dubbo用的namespce，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的
     group: dubbo  # dubbo.nacos.group - 自己到nacos上创建一个给dubbo用的 group，然后和这里保持一致，首次启动前务必修改成你自己的 #首次启动前务必修改成你自己的

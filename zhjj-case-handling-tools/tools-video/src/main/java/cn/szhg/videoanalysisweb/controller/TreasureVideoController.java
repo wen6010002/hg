@@ -5,23 +5,25 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.szhg.videoanalysisweb.domain.constant.VideoModuleConstant;
+import cn.szhg.videoanalysisweb.storage.UploadService;
 import cn.szhg.videoanalysisweb.yolo.domain.Onnx;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
-import cn.szhg.videoanalysisweb.enums.TreasureVideoStatusEnum;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
+import cn.szhg.videoanalysisweb.domain.enums.TreasureVideoStatusEnum;
 import cn.szhg.videoanalysisweb.result.Result;
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
 import cn.szhg.videoanalysisweb.service.TreasureVideoService;
-import cn.szhg.videoanalysisweb.storage.cloud.OssStorageFactory;
-import cn.szhg.videoanalysisweb.utils.LM;
 import cn.szhg.videoanalysisweb.utils.PageUtils;
 import cn.szhg.videoanalysisweb.utils.QueryWrapUtils;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
+import jakarta.annotation.PostConstruct;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -37,8 +39,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
 
 @Slf4j
@@ -46,13 +47,34 @@ import java.util.*;
 @RestController
 @RequestMapping("/tduck-api/treasure/video")
 public class TreasureVideoController {
-    @Value("${file-upload.dir-path}")
-    private String dirPath;
+
 
     private final TreasureVideoService treasureVideoService;
 
     private final LegaVideoClipService legaVideoClipService;
 
+    private final UploadService uploadService;
+
+    private String tempUploadDir;
+
+    private String finalUploadDir;
+
+    @PostConstruct
+    public void init() {
+        // 创建临时目录
+        tempUploadDir=uploadService.getUploadPath(VideoModuleConstant.CHUNK_TEMP_DIR);
+        File tempDir = new File(tempUploadDir);
+        if (!FileUtil.exist(tempDir)) {
+            FileUtil.mkdir(tempUploadDir);
+        }
+
+        // 创建最终目录
+        finalUploadDir=uploadService.getUploadPath(VideoModuleConstant.VIDEO_MODULE);
+        File finalDir = new File(finalUploadDir);
+        if (!FileUtil.exist(finalDir)) {
+            FileUtil.mkdir(finalUploadDir);
+        }
+    }
 
     /**
      * 查询视频浓缩系统文件列表  (需要caseId)
@@ -84,14 +106,20 @@ public class TreasureVideoController {
             // 使用 IdUtil.simpleUUID() 生成一个简单的 UUID
             String str = IdUtil.simpleUUID();
             // 获取文件拓展名称
-            String path = str + CharUtil.DOT + FileUtil.extName(file.getOriginalFilename());
-            String url = OssStorageFactory.getStorageService().upload(file.getInputStream(), path);
-            url = url.replace(".mp4", ".jpg");
-            File imageFile = new File(url);
+            String videoName = str + CharUtil.DOT + FileUtil.extName(file.getOriginalFilename());
+            String videoPath = uploadService.upload(file, VideoModuleConstant.VIDEO_MODULE + "/" + videoName);
+
+            log.info("视频上传地址:{}", videoPath);
+            String imageName = str + CharUtil.DOT + "jpg";
+            String imagePath = uploadService.getUploadPath(VideoModuleConstant.VIDEO_MODULE + "/" + imageName);
+            VideoUtils.fetchFrame(videoPath, imagePath);
+            log.info("第一帧图片上传地址:{}", imagePath);
+
+            File imageFile = new File(imagePath);
             // 创建Resource对象
             Resource resource = new UrlResource(imageFile.toURI());
             // 获取视频时长
-            double videoDuration = VideoUtils.getVideoDuration("/mydir/tduckUpload/" + path);
+            double videoDuration = VideoUtils.getVideoDuration(videoPath);
             String s = VideoUtils.formatDuration(videoDuration);
 
             if (resource.exists() || resource.isReadable()) {
@@ -184,6 +212,119 @@ public class TreasureVideoController {
 //        return Result.success(saveResult);
 //    }
 
+    // 检查文件是否已存在
+    @PostMapping("/check")
+    public ResponseEntity<?> checkFile(@RequestBody FileCheckRequest request) {
+        File finalFile = new File(finalUploadDir, request.getFilename());
+        if (finalFile.exists() && finalFile.length() == request.getSize()) {
+            return ResponseEntity.ok().body(Map.of("exist", true));
+        }
+
+        // 检查是否有部分上传的分片
+        File tempDir = new File(tempUploadDir, request.getMd5());
+        boolean hasChunks = tempDir.exists() && tempDir.isDirectory() && tempDir.listFiles().length > 0;
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("exist", false);
+        response.put("uploadedChunks", hasChunks ? tempDir.listFiles().length : 0);
+        return ResponseEntity.ok(response);
+    }
+
+    // 上传分片
+    @PostMapping("/chunk")
+    public ResponseEntity<?> uploadChunk(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("chunkNumber") int chunkNumber,
+            @RequestParam("totalChunks") int totalChunks,
+            @RequestParam("identifier") String identifier,
+            @RequestParam("filename") String filename) throws IOException {
+
+
+        uploadService.upload(file,VideoModuleConstant.CHUNK_TEMP_DIR+'/'+identifier+'/'+String.valueOf(chunkNumber));
+
+        return ResponseEntity.ok().build();
+    }
+
+    // 合并分片
+    @PostMapping("/merge")
+    public ResponseEntity<?> mergeChunks(@RequestBody MergeRequest request) throws Exception {
+
+        String tempDir = uploadService.getUploadPath(VideoModuleConstant.CHUNK_TEMP_DIR+'/'+request.getMd5());
+        // 使用 IdUtil.simpleUUID() 生成一个简单的 UUID
+        String str = IdUtil.simpleUUID();
+        // 获取文件拓展名称
+        String videoName = str + CharUtil.DOT + FileUtil.extName(request.getFilename());
+        String videoPath= finalUploadDir + "/" + videoName;
+        File finalFile = new File(videoPath);
+
+        // 确保目标目录存在
+        if (!finalFile.getParentFile().exists()) {
+            finalFile.getParentFile().mkdirs();
+        }
+
+        // 合并文件
+        if (finalFile.exists()) {
+            finalFile.delete();
+        }
+        finalFile.createNewFile();
+
+        // 按顺序合并所有分片
+        for (int i = 1; i <= request.getChunks(); i++) {
+            File chunkFile = new File(tempDir, String.valueOf(i));
+            Files.write(finalFile.toPath(), Files.readAllBytes(chunkFile.toPath()), StandardOpenOption.APPEND);
+            chunkFile.delete(); // 合并后删除分片
+        }
+
+        // 删除临时目录
+        FileUtil.del(tempDir);
+
+        String imageName = str + CharUtil.DOT + "jpg";
+        String imagePath = finalUploadDir + "/" + imageName;
+        VideoUtils.fetchFrame(videoPath, imagePath);
+        log.info("第一帧图片上传地址:{}", imagePath);
+
+        File imageFile = new File(imagePath);
+        // 创建Resource对象
+        Resource resource = new UrlResource(imageFile.toURI());
+        // 获取视频时长
+        double videoDuration = VideoUtils.getVideoDuration(videoPath);
+        String s = VideoUtils.formatDuration(videoDuration);
+
+        if (resource.exists() || resource.isReadable()) {
+            // 设置响应头
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Cache-Control", "no-cache, no-store, must-revalidate");
+            headers.add("Pragma", s);
+            headers.add("Expires", str);
+//                // 设置响应体为图片资源，指定内容类型为图片
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentType(MediaType.IMAGE_JPEG)
+                    .body(resource);
+        }else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // 请求体类
+    @Data
+    public static class FileCheckRequest {
+        private String filename;
+        private String md5;
+        private long size;
+
+        // getters and setters
+    }
+
+    @Data
+    public static class MergeRequest {
+        private String filename;
+        private String md5;
+        private int chunks;
+
+        // getters and setters
+    }
+
     /**
      * 修改视频浓缩系统文件
      */
@@ -231,10 +372,11 @@ public class TreasureVideoController {
         }}, Wrappers.<TreasureVideoEntity>lambdaQuery().in(TreasureVideoEntity::getId, ids));
         return Result.success(result);
     }
-    private final Onnx onnx;
+
+
     @GetMapping("/test")
     public Result<?> videoTest() throws Exception {
-        onnx.readVideo("/mydir/44.mp4",25);
+//        onnx.readVideo("/mydir/44.mp4",25,20,);
         // C:\Users\10045\ff\ffmpeg-7.0.2-essentials_build\ffmpeg-7.0.2-essentials_build\bin
         return Result.success();
     }

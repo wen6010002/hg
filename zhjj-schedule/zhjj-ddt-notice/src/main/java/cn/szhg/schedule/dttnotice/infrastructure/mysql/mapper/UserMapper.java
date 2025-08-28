@@ -18,10 +18,8 @@ public interface UserMapper {
     List<Map<String, String>> PrepareNotice(@Param("model_code") String model_code,
                                             @Param("customs_code") String customs_code);
 
-
     List<String>SelectUserIdByStatus();
 
     List<Map<String,String>>  SelectUserListById(@Param("list") List<String> userNeedNoticeList);
 
-    List<Map<String,String>> queryXinxiShuJuJianDuKePeople();
 }

@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 拆包风险分析模型实体
+ */
 @Data
 @TableName("unpacking_risk_analysis_model_clue")
 public class UnpackingRiskAnalysisEntity extends BaseEntity {

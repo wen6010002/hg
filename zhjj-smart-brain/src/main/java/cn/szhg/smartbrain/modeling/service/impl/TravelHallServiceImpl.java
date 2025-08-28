@@ -1,43 +1,46 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
+import cn.szhg.api.customsbusiness.service.TravelFacadeService;
+import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
 import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
-import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.TravelHallEntity;
+import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.TravelHallMapper;
 import cn.szhg.smartbrain.modeling.service.TravelHallService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TravelHallServiceImpl implements TravelHallService {
 
-    @Autowired
-    private TravelHallMapper travelHallMapper;
+    private final TravelHallMapper travelHallMapper;
+    private final TravelFacadeService travelFacadeService;
+    private final ActiveListByCodeUtils activeListByCodeUtils;
+
+
     @Override
-    public Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, TravelHallRequestDto TravelHallRequestDto) {
-        if (TravelHallRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
-            // 当 active 为 -1 时，设置为 0, 4, 5, 6
-            List<String> activeList = CustomsConstants.getUnActiveList();
-            return travelHallMapper.queryTravelHallOther(page,TravelHallRequestDto,activeList);
-        } else if (TravelHallRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
-            // 当 active 为 -2 时，设置为 1, 3
-            List<String> activeList = CustomsConstants.getReActiveList();
-            return travelHallMapper.queryTravelHallOther(page,TravelHallRequestDto,activeList);
+    public Page<TravelHallVo> queryTravelHall(Page<TravelHallRequestDto> page, TravelHallRequestDto travelHallRequestDto) {
+        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
+        List<String> activeList = activeListByCodeUtils.getActiveListByCode(travelHallRequestDto.getActive());
+        if (CollUtil.isNotEmpty(activeList)){
+            return travelHallMapper.queryTravelHallOther(page,travelHallRequestDto,activeList,customsCodeList);
         }else {
-            return travelHallMapper.queryTravelHall(page, TravelHallRequestDto);
+            return travelHallMapper.queryTravelHall(page, travelHallRequestDto,customsCodeList);
         }
     }
 
@@ -45,7 +48,10 @@ public class TravelHallServiceImpl implements TravelHallService {
     public DataTopVo getTravelHallTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(travelHallMapper.selectHandleNum());
+            dataTopVoNew.setHandleNum(travelHallMapper.selectCount(
+                    new LambdaQueryWrapper<TravelHallEntity>()
+                            .eq(TravelHallEntity::getActive, 1)
+            ));
             dataTopVoNew.setCustomsNum(travelHallMapper.selectCustomsNum());
             dataTopVoNew.setPersonNum(travelHallMapper.selectPersonNum());
 
@@ -58,27 +64,21 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     @Override
     public AllCluesEntity createHallEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
+        TravelHallEntity travelHallEntity = travelHallMapper.selectById(problemId);
 
-        QueryWrapper<TravelHallEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id", problemId);
-        TravelHallEntity travelHallEntity = travelHallMapper.selectOne(queryWrapper);
-        allCluesEntityNew.setClueId(travelHallEntity.getId());
-        allCluesEntityNew.setIEFlag(" ");
-        allCluesEntityNew.setStatus(travelHallEntity.getActive());
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity(travelHallEntity.getCustomsCode(),travelHallEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
+
         allCluesEntityNew.setEntityName(travelHallEntity.getMembers());
-        allCluesEntityNew.setEntityType("旅客团伙");
-        allCluesEntityNew.setModelCode(modelCode);
-        allCluesEntityNew.setCustomCode(travelHallEntity.getCustomsCode());
+        allCluesEntityNew.setEntityType(ParamsType.PASSENGER_GANG.getCode());
         allCluesEntityNew.setAscription(travelHallEntity.getDutyDept());
-        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime().toString());
-        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime().toString());
-        allCluesEntityNew.setRemark(operateReason);
-        allCluesEntityNew.setId(getUUIDWithoutDashes());
-        allCluesEntityNew.setCreateBy(handlePerson);
-
-        allCluesEntityNew.setCreateTime(handleTime);
+        allCluesEntityNew.setStartTime(travelHallEntity.getStartTime());
+        allCluesEntityNew.setEndTime(travelHallEntity.getEndTime());
 
         return allCluesEntityNew;
+    }
+
+    @Override
+    public List<TravelHallDetailVo> queryTravelHallDetail(TravelHallDetailDto travelHallDetailDto) {
+        return travelFacadeService.selectTravelHall(travelHallDetailDto);
     }
 }

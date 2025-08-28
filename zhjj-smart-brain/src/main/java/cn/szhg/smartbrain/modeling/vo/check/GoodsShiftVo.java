@@ -4,9 +4,13 @@ package cn.szhg.smartbrain.modeling.vo.check;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 通关漂移模型回参
+ */
 @Data
-public class GoodsShiftVo {
+public class GoodsShiftVo implements Serializable {
 
     /** 线索号 */
     @TableField(value = "id")

@@ -1,9 +1,6 @@
 spring:
   application:
     name: sa-agent-server
-  config:
-    import: classpath:base-local.yml,classpath:config.yml,classpath:rpc.yml
-#    import: classpath:base-internal-test.yaml,classpath:config.yml,classpath:rpc.yml
 
 server:
   port: 9999
@@ -20,7 +17,7 @@ dubbo:
     qos-port: 33331
   protocol:
     name: dubbo
-#    port: 8998
+    port: 8998
     payload: 1155705000
     timeout: 200000000
   provider:
@@ -32,10 +29,7 @@ dubbo:
 
 
 app:
-  api-log:
-    enabled: true
   api-test:
     enabled: true
-  security:
-    enabled: true
-
+  api-security:
+    enabled: false

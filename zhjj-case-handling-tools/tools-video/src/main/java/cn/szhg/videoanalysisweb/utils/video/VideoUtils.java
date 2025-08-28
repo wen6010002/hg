@@ -218,36 +218,6 @@ public class VideoUtils {
 
         return targetFile.getAbsolutePath();
     }
-
-    public static class FetchFrameByNumberTask implements Runnable {
-
-        private final int number;
-
-        private final File dir;
-        private final Frame frame;
-
-        private ConcurrentHashMap<Integer, String> frameMap;
-
-        public FetchFrameByNumberTask(int number, Frame f, File dir, ConcurrentHashMap<Integer, String> frameMap) {
-            this.number = number;
-            this.frame = f;
-            this.frameMap = frameMap;
-            this.dir = dir;
-        }
-        @Override
-        public void run() {
-            try {
-                log.info("当前帧:{}", number);
-                //获取帧图片
-                String fameFilePath = saveFrame(dir, frame);
-                //下一帧
-                frameMap.put(number, fameFilePath);
-                log.info("成功提取并保存第 " + number + " 帧到 " + fameFilePath);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
     /**
      * 根据帧号提取视频帧
      *

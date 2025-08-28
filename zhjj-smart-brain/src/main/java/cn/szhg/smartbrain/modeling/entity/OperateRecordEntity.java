@@ -1,17 +1,19 @@
 package cn.szhg.smartbrain.modeling.entity;
 
 
-import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-
+/**
+ * todo
+ */
 @Data
 @TableName("operate_record")
-public class OperateRecordEntity {
+public class OperateRecordEntity implements Serializable {
 
     /** 主键*/
     @TableField(value = "id")

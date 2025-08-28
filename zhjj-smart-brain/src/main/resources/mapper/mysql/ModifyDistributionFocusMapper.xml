@@ -34,24 +34,32 @@
     </sql>
 
 
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.reassign_focus_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.reassign_focus_clue
     </select>
     <select id="selectModifyDistributionFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo" resultMap="ModifyDistributionFocusVoResultMap">
         <include refid="selectModifyDistributionFocus"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.entityType != null and dto.entityType != ''">
                 and regulatory_object_type = #{dto.entityType}
@@ -67,8 +75,8 @@
                 and regulatory_object_name = #{dto.entityName}
             </if>
 
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -80,11 +88,20 @@
         <include refid="selectModifyDistributionFocus"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.entityType != null and dto.entityType != ''">
                 and regulatory_object_type = #{dto.entityType}
@@ -100,8 +117,8 @@
                 and regulatory_object_name = #{dto.entityName}
             </if>
 
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}

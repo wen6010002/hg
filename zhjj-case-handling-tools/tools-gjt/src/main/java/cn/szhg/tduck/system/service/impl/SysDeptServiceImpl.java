@@ -1,37 +1,39 @@
-package cn.szhg.tduck.system.service.impl;
-
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.system.entity.SysDeptEntity;
-import cn.szhg.tduck.system.service.SysDeptService;
-import cn.szhg.tduck.system.vo.TreeSelectVO;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-/**
- * 部门管理 服务实现
- *
- * @author smalljop
- */
-@Service
-@RequiredArgsConstructor
-public class SysDeptServiceImpl  implements SysDeptService {
-
+//package cn.szhg.tduck.system.service.impl;
+//
+//import cn.hutool.core.collection.CollUtil;
+//import cn.hutool.core.collection.CollectionUtil;
+//import cn.hutool.core.convert.Convert;
+//import cn.hutool.core.util.ObjectUtil;
+//import cn.hutool.core.util.StrUtil;
+//import cn.szhg.tduck.common.exception.BaseException;
+//import cn.szhg.tduck.common.util.QueryWrapperUtils;
+//import cn.szhg.tduck.system.constant.UserConstants;
+//import cn.szhg.tduck.system.constant.enums.SystemStatusEnum;
+//import cn.szhg.tduck.system.entity.SysDeptEntity;
+//import cn.szhg.tduck.system.entity.SysRoleEntity;
+//import cn.szhg.tduck.system.mapper.SysDeptMapper;
+//import cn.szhg.tduck.system.mapper.SysRoleMapper;
+//import cn.szhg.tduck.system.service.SysDeptService;
+//import cn.szhg.tduck.system.util.TreeUtils;
+//import cn.szhg.tduck.system.vo.TreeSelectVO;
+//import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+//import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+//
+//import lombok.RequiredArgsConstructor;
+//import org.springframework.stereotype.Service;
+//
+//import java.util.List;
+//import java.util.stream.Collectors;
+//
+///**
+// * 部门管理 服务实现
+// *
+// * @author smalljop
+// */
+//@Service
+//@RequiredArgsConstructor
+//public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDeptEntity> implements SysDeptService {
+//
 //    private final SysDeptMapper deptMapper;
 //    private final SysRoleMapper roleMapper;
 //
@@ -245,105 +247,5 @@ public class SysDeptServiceImpl  implements SysDeptService {
 //            deptMapper.updateDeptChildren(children);
 //        }
 //    }
-
-
-    @Override
-    public List<SysDeptEntity> getDeptList(SysDeptEntity dept) {
-        return List.of();
-    }
-
-    @Override
-    public int saveDept(SysDeptEntity dept) {
-        return 0;
-    }
-
-    @Override
-    public int updateDept(SysDeptEntity dept) {
-        return 0;
-    }
-
-    @Override
-    public boolean checkDeptExistUser(String deptId) {
-        return false;
-    }
-
-    @Override
-    public String checkDeptNameUnique(SysDeptEntity dept) {
-        return "";
-    }
-
-    @Override
-    public List<String> getDeptListByRoleId(String roleId) {
-        return List.of();
-    }
-
-    @Override
-    public int getNormalChildrenDeptById(String deptId) {
-        return 0;
-    }
-
-    @Override
-    public boolean hasChildByDeptId(String deptId) {
-        return false;
-    }
-
-    @Override
-    public List<String> getChildrenDeptIdList(String deptId) {
-        return List.of();
-    }
-
-    @Override
-    public List<TreeSelectVO> buildDeptTreeSelect(List<SysDeptEntity> depts) {
-        return List.of();
-    }
-
-    @Override
-    public boolean saveBatch(Collection<SysDeptEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdateBatch(Collection<SysDeptEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean updateBatchById(Collection<SysDeptEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdate(SysDeptEntity entity) {
-        return false;
-    }
-
-    @Override
-    public SysDeptEntity getOne(Wrapper<SysDeptEntity> queryWrapper, boolean throwEx) {
-        return null;
-    }
-
-    @Override
-    public Optional<SysDeptEntity> getOneOpt(Wrapper<SysDeptEntity> queryWrapper, boolean throwEx) {
-        return Optional.empty();
-    }
-
-    @Override
-    public Map<String, Object> getMap(Wrapper<SysDeptEntity> queryWrapper) {
-        return Map.of();
-    }
-
-    @Override
-    public <V> V getObj(Wrapper<SysDeptEntity> queryWrapper, Function<? super Object, V> mapper) {
-        return null;
-    }
-
-    @Override
-    public BaseMapper<SysDeptEntity> getBaseMapper() {
-        return null;
-    }
-
-    @Override
-    public Class<SysDeptEntity> getEntityClass() {
-        return null;
-    }
-}
+//
+//}

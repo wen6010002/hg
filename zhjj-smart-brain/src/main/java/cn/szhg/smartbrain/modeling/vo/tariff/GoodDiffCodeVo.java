@@ -4,9 +4,13 @@ package cn.szhg.smartbrain.modeling.vo.tariff;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 同名异归类模型出参
+ */
 @Data
-public class GoodDiffCodeVo {
+public class GoodDiffCodeVo implements Serializable {
 
     /** 报关单号*/
     @TableField(value = "entry_id")

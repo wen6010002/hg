@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: zhjj-admin
+  config:
+    import: classpath:base-zhjj.yml,classpath:config.yml,classpath:rpc.yml
+#    import: classpath:base-zhjj-ems.yml,classpath:config.yml,classpath:rpc.yml
+
+
+
+
+

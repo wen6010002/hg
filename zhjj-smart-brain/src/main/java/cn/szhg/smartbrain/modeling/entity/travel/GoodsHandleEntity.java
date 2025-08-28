@@ -8,7 +8,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-
+/**
+ * 物品处置模型实体
+ */
 @Data
 @TableName("travel_goods_disposal_clue")
 public class GoodsHandleEntity extends BaseEntity {

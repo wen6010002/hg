@@ -7,7 +7,8 @@ import cn.szhg.smartbrain.modeling.service.RatingAnomalyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.nonlaw.RatingAnomalyVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,28 +18,29 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class RatingAnomalyController {
 
-    @Autowired
-    private RatingAnomalyService RatingAnomalyService;
+
+    private final RatingAnomalyService ratingAnomalyService;
 
 
     /**
      * 评分异常列表页
-     * @return
+     * @return 评分异常模型出参
      */
     @PostMapping ("/queryRatingAnomaly")
     public ResponseEntity<Page<RatingAnomalyVo>> queryRatingAnomaly(Page<RatingAnomalyRequestDto> page, @Validated @RequestBody RatingAnomalyRequestDto RatingAnomalyRequestDto) {
-        return ResponseEntity.ok(RatingAnomalyService.queryRatingAnomaly(page,RatingAnomalyRequestDto));
+        return ResponseEntity.ok(ratingAnomalyService.queryRatingAnomaly(page,RatingAnomalyRequestDto));
     }
 
 
     /**
      * 评分异常顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getRatingAnomalyTop")
     public ResponseEntity<DataTopVo> getRatingAnomalyTop() {
-        return ResponseEntity.ok(RatingAnomalyService.getRatingAnomalyTop());
+        return ResponseEntity.ok(ratingAnomalyService.getRatingAnomalyTop());
     }
 }

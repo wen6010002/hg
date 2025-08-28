@@ -1,0 +1,50 @@
+package cn.szhg.admin.domain.service;
+
+import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+* @author 30597
+* @description 针对表【sys_user】的数据库操作Service
+* @createDate 2025-04-14 10:40:29
+*/
+public interface SysUserService extends IService<SysUser> {
+    /**
+     * 分页查询
+     *
+     * @param request
+     * @return
+     */
+    PageResponse<SysUser> pageQuery(UserPageQueryRequest request);
+
+    /**
+     * 根据用户名查询用户信息
+     *
+     * @param username 用户名
+     * @return SysUser 用户信息
+     */
+    SysUser findByUsername(String username);
+
+    /**
+     * 根据用户三统一ID列表获取用户列表
+     *
+     * @param userSantongyiIds 用户三统一ID列表
+     * @return 用户列表
+     */
+    List<SysUser> getUsersByUserSantongyiId(List<String> userSantongyiIds);
+
+    /**
+     * 根据用户的关区代码和模型ID查询
+     * @param customCode
+     * @param modelCode
+     * @return
+     */
+    List<Map<String, String>> getUserInfo(String customCode, String modelCode);
+}

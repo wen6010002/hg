@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.service.PassValidityService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.PassValidityVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,28 +17,29 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class PassValidityController {
 
-    @Autowired
-    private PassValidityService PassValidityService;
+
+    private final PassValidityService passValidityService;
 
 
     /**
      * 通关时效列表页
-     * @return
+     * @return 通关时效模型回参
      */
     @PostMapping ("/queryPassValidity")
     public ResponseEntity<Page<PassValidityVo>> queryPassValidity(Page<PassValidityRequestDto> page, @Validated @RequestBody PassValidityRequestDto PassValidityRequestDto) {
-        return ResponseEntity.ok(PassValidityService.queryPassValidity(page,PassValidityRequestDto));
+        return ResponseEntity.ok(passValidityService.queryPassValidity(page,PassValidityRequestDto));
     }
 
 
     /**
      * 通关时效顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getPassValidityTop")
     public ResponseEntity<DataTopVo> getPassValidityTop() {
-        return ResponseEntity.ok(PassValidityService.getPassValidityTop());
+        return ResponseEntity.ok(passValidityService.getPassValidityTop());
     }
 }

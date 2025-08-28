@@ -14,11 +14,9 @@ import java.util.List;
 public interface ModifyDistributionFocusMapper extends BaseMapper<ModifyDistributionFocusEntity> {
 
 
-    Page<ModifyDistributionFocusVo> selectModifyDistributionFocusOther(Page<ModifyDistributionFocusRequestDto> page, @Param("dto") ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<ModifyDistributionFocusVo> selectModifyDistributionFocusOther(Page<ModifyDistributionFocusRequestDto> page, @Param("dto") ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ModifyDistributionFocusVo> selectModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, @Param("dto") ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto);
-
-    Integer selectHandleNum();
+    Page<ModifyDistributionFocusVo> selectModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, @Param("dto") ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 }

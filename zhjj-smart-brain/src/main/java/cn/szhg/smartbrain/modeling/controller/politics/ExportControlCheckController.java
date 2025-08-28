@@ -1,15 +1,19 @@
 package cn.szhg.smartbrain.modeling.controller.politics;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.politics.ExportControlCheckRequestDto;
 import cn.szhg.smartbrain.modeling.service.ExportControlCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.politics.ExportControlCheckVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 
 
 /**
@@ -17,28 +21,37 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class ExportControlCheckController {
 
-    @Autowired
-    private ExportControlCheckService ExportControlCheckService;
+    private final ExportControlCheckService exportControlCheckService;
 
 
     /**
      * 出口管制查验监督列表页
-     * @return
+     * @return 出口管制查验监督详情页出参
      */
     @PostMapping ("/queryExportControlCheck")
     public ResponseEntity<Page<ExportControlCheckVo>> queryExportControlCheck(Page<ExportControlCheckRequestDto> page, @Validated @RequestBody ExportControlCheckRequestDto ExportControlCheckRequestDto) {
-        return ResponseEntity.ok(ExportControlCheckService.queryExportControlCheck(page,ExportControlCheckRequestDto));
+        return ResponseEntity.ok(exportControlCheckService.queryExportControlCheck(page,ExportControlCheckRequestDto));
     }
 
 
     /**
      *出口管制查验监督顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getExportControlCheckTop")
     public ResponseEntity<DataTopVo> getExportControlCheckTop() {
-        return ResponseEntity.ok(ExportControlCheckService.getExportControlCheckTop());
+        return ResponseEntity.ok(exportControlCheckService.getExportControlCheckTop());
+    }
+
+    /**
+     * 出口管制查验监督详情页
+     * @return 货运查验统一回参
+     */
+    @PostMapping ("/queryExportControlCheckDetail")
+    public ResponseEntity<CheckDetailResponseVo> queryExportControlCheckDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(exportControlCheckService.queryExportControlCheckDetail(checkDetailRequestDto));
     }
 }

@@ -4,10 +4,14 @@ package cn.szhg.smartbrain.modeling.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
+/**
+ * todo
+ */
 @Data
-public class SysMenusVo {
+public class SysMenusVo implements Serializable {
 
     /** 模型id*/
     @TableField(value = "id")

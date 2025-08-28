@@ -22,27 +22,33 @@
         from zhjj_analysis_result.machine_revert_clue
     </sql>
 
-
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.machine_revert_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.machine_revert_clue
     </select>
     <select id="selectMachineRevertOther" resultType="cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo" resultMap="MachineRevertVoResultMap">
         <include refid="selectMachineRevertVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and problem_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and problem_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and problem_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and check_chief_code like concat('%', #{dto.personName}, '%')
             </if>
@@ -59,13 +65,21 @@
         <include refid="selectMachineRevertVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and problem_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and problem_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and problem_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and check_chief_code like concat('%', #{dto.personName}, '%')
             </if>
@@ -77,6 +91,13 @@
             </if>
         </where>
         order by create_time desc
+    </select>
+    <select id="queryMachineRevertDetail"
+            resultType="cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo">
+        select clue_id as clueId,check_result as checkResult,operator_time as operatorTime,app_id as appId,
+               check_person as checkPerson,check_date as checkDate,position_type as positionType from revert_clue_details
+        where clue_id = #{id}
+        order by check_date
     </select>
 
 

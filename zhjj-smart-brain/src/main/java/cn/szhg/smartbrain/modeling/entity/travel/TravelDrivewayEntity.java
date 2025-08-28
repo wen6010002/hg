@@ -4,19 +4,16 @@ package cn.szhg.smartbrain.modeling.entity.travel;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
-
+/**
+ * 小车道跟科模型实体
+ */
 @Data
 @TableName("travel_vehicle_follow_clue")
 public class TravelDrivewayEntity extends BaseEntity {
-
-    /** 进出境口岸代码*/
-    @TableField(value = "i_e_port")
-    private String iEPort;
-
 
     /** 进出境标志 */
     @TableField(value = "i_e_flag")
@@ -42,11 +39,13 @@ public class TravelDrivewayEntity extends BaseEntity {
 
     /** 问题开始时间 */
     @TableField(value = "start_time")
-    private LocalDateTime startTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String startTime;
 
     /** 问题结束时间  */
     @TableField(value = "end_time")
-    private LocalDateTime endTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String endTime;
 
 
     /** 归属海关 */

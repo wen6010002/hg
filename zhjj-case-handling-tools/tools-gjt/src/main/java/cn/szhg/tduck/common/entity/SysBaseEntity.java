@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -24,6 +25,7 @@ import java.io.Serializable;
 @Schema(description = "系统实体类")
 public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
@@ -42,11 +44,10 @@ public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
 
 
     /**
-     * 删除标志（0:存在未删除;1:已删除）
+     * 删除标志（0:存在未删除;1:已删除） 这里 删除了@TableLogic 不需要使用逻辑删除全部使用物理删除
      */
     @Schema(description = "删除标志（0:存在未删除;1:已删除）")
     @TableField(fill = FieldFill.INSERT)
-    @TableLogic
     private Integer delFlag;
     /**
      * 更新者id

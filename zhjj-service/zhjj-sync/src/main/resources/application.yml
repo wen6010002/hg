@@ -2,8 +2,7 @@ spring:
   application:
     name: sa-sync-server
   config:
-    import: classpath:base-local.yml,classpath:config.yml,classpath:rpc.yml,classpath:mysql.yml,classpath:job.yml
-#    import: classpath:base-internal-test.yaml,classpath:config.yml,classpath:rpc.yml,classpath:mysql.yml,classpath:job.yml
+    import: classpath:mysql.yaml,classpath:job.yml
 
 server:
   port: 9400
@@ -11,42 +10,3 @@ server:
     uri-encoding: utf-8
   error:
     include-stacktrace: never
-
-
-
-dubbo:
-  application:
-    serialize-check-status: DISABLE
-    qos-enable: true
-    qos-accept-foreign-ip: false
-    qos-port: 33333
-  protocol:
-    payload: 215570500
-    timeout: 200000000
-  provider:
-    timeout: 200000000
-  consumer:
-    check: false
-    timeout: 200000000
-
-#mysql:
-#  host: localhost
-#  port: 3377
-#  dbname: oa_database
-#  username: root
-#  password: 123456
-#
-#xxl-job:
-#  enabled: false
-#  url: 172.30.36.99:18084  # xxl-job.url - XXL-JOB 的地址 # 如果你要用他，这里需要改成你自己的
-#  appName: szhg  # xxl-job.appName - 需要和你在xxl-job上创建的执行器名字保持一致，这里需要改成你自己的
-#  accessToken: default_token # xxl-job.accessToken - 需要和你在xxl-job上创建的token保持一致，这里需要改成你自己的
-#  ip: 172.30.36.99
-#  port: 0
-#
-#
-#zkbh:
-#  properties:
-#    system-flag: 1
-#    aproval-username: 5396250
-#    flag-all-history: false

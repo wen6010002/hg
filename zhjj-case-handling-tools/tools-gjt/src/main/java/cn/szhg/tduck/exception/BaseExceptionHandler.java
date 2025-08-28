@@ -61,7 +61,7 @@ public class BaseExceptionHandler {
     @ExceptionHandler(value = DataIntegrityViolationException.class)
     public Object handleDataIntegrityViolationException(DataIntegrityViolationException e) {
         log.error("System Exception:{}", e.getMessage());
-        return Result.failed("输入数据超出长度");
+        return Result.failed(e.getMessage());
     }
 
     /**

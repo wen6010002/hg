@@ -1,4 +1,8 @@
 spring:
+  mvc:
+    static-path-pattern: /**
+  resources:
+    static-locations: classpath:/dist/
   application:
     name: tduck-base-back
   profiles:
@@ -30,28 +34,15 @@ server:
   servlet:
     context-path: /tduck-api
 
-## 日志级别
-logging:
-  level:
-    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: debug
-    org.springframework.web.socket: debug
-    cn.szhg.tduck: debug
 
-mybatis-plus:
-  type-aliases-package: com.tduck.cloud.*.entity
-  mapper-locations: classpath*:mapper/**/*.xml
-  #实体扫描，多个package用逗号或者分号分隔
-  global-config:
-    # 数据库相关配m置
-    db-config:
-      #主键类型  AUTO:"数据库ID自增", INPUT:"用户输入ID",ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
-      id-type: AUTO
-  # 原生配置
-  configuration:
-    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
-    map-underscore-to-camel-case: true
-    cache-enabled: false
-    jdbc-type-for-null: varchar
+## 日志级别
+# logging:
+#   level:
+#     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: error
+#     org.springframework.web.socket: error
+#     cn.szhg.tduck: info
+
+
 ### token配置
 token:
   # 令牌自定义标识
@@ -59,7 +50,7 @@ token:
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
   # 令牌有效期（默认30分钟）
-  expireTime: 30000
+  expireTime: 3000000
 
 ### 表单数据存储到哪里
 platform:
@@ -94,10 +85,19 @@ springdoc:
 ### 接口文档增强配置
 knife4j:
   enable: true
+  basic:
+    enable: false
   setting:
     language: zh_cn
     swagger-model-name: 实体类列表
 
+#
+# license:
+#   locaion: D:\\\\license\\\\licenst.txt
+#mybatis-plus:
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
-license:
-  locaion: D:\\\\license\\\\licenst.txt
+logging:
+  level:
+    cn.szhg.tduck.treasure.mapper: info

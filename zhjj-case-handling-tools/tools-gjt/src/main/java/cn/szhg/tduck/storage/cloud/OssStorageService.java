@@ -5,6 +5,7 @@ import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.constant.CommonConstants;
+import org.springframework.stereotype.Service;
 
 
 import java.io.InputStream;

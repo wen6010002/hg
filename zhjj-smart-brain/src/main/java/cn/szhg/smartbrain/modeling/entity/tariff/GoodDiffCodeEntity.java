@@ -5,10 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
 
+/**
+ * 同名异归类模型实体
+ */
 @Data
 @TableName("same_good_diffcode_clue")
-public class GoodDiffCodeEntity {
+public class GoodDiffCodeEntity implements Serializable {
 
     /** 报关单号*/
     @TableField(value = "entry_id")
@@ -79,6 +83,6 @@ public class GoodDiffCodeEntity {
     private Integer active;
 
     @TableField(value = "customs_code")
-    private String customs_code;
+    private String customsCode;
 }
 

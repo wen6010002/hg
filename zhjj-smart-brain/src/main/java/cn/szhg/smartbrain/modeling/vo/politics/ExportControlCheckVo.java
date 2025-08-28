@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 出口管制查验监督详情页出参
+ */
 @Data
 public class ExportControlCheckVo extends ModelHomeVo {
 

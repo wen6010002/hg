@@ -3,12 +3,14 @@ package cn.szhg.smartbrain.modeling.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.io.Serializable;
+
 
 /**
 * 模型列表页通用vo
 * */
 @Data
-public class ModelHomeVo {
+public class ModelHomeVo implements Serializable {
 
 
     /** 线索号 */
@@ -27,6 +29,12 @@ public class ModelHomeVo {
     /** 所属关区代码 */
     @TableField(value = "customs_code")
     private String customsCode;
+
+    /** 开始时间 */
+    private String startTime;
+
+    /** 结束时间  */
+    private String endTime;
 
     /** 处理人*/
     @TableField(value = "operator")

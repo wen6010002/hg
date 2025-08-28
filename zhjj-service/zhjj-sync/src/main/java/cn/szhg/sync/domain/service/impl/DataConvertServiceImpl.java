@@ -315,7 +315,7 @@ public class DataConvertServiceImpl implements DataConvertService {
                 // 组路径
                 String deptAllPath = organization.getAll_path_name().substring(0, organization.getAll_path_name().lastIndexOf("\\"));
 
-                List<UsersInGroups> groupUsers = userInfoMap.get(displayName);
+                List<UsersInGroups> groupUsers = userInfoMap.get(organization.getAll_path_name());
                 if (Objects.isNull(groupUsers)) {
                     log.error("组下没有用户信息：{}", displayName);
                     return Collections.<SyncApprovalInfo>emptyList();

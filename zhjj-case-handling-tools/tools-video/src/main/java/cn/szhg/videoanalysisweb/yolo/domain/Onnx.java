@@ -1,8 +1,12 @@
 package cn.szhg.videoanalysisweb.yolo.domain;
 
 import ai.onnxruntime.*;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.szhg.videoanalysisweb.yolo.out.DetectionOutput;
 import cn.szhg.videoanalysisweb.yolo.out.Output;
 import cn.szhg.videoanalysisweb.utils.ImageUtil;
+import cn.szhg.videoanalysisweb.yolo.out.VideoOutput;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.opencv.core.*;
@@ -11,6 +15,7 @@ import org.opencv.imgproc.Imgproc;
 import org.opencv.videoio.VideoCapture;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.text.SimpleDateFormat;
@@ -65,6 +70,7 @@ public abstract class Onnx {
     public double dw;//图像缩放后在宽度方向上的填充量（左右填充的平均值）。用于后续将检测框坐标还原到原始图像的尺寸。
     public double dh;//图像缩放后在高度方向上的填充量（上下填充的平均值）。与dw一起用于坐标转换。
 
+
     /**
      * 初始化
      *
@@ -102,7 +108,7 @@ public abstract class Onnx {
     }
 
 
-    public Mat processimg(Mat img, Mat image) throws OrtException {
+    public List<Output> processimg(Mat img) throws OrtException {
 
         //letterbox方法,对图像预处理
         int[] shape = {img.rows(), img.cols()};
@@ -148,9 +154,11 @@ public abstract class Onnx {
             inputTensor = OnnxTensor.createTensor(this.environment, inputBuffer, input_shape);
         }
         container.put(this.session.getInputInfo().keySet().iterator().next(), inputTensor);
-        List<Output> result = this.postprocess(this.session.run(container), img);
 
+        return this.postprocess(this.session.run(container), img);
+    }
 
+    public String saveFrame(Mat image, List<Output> result, String outputDir) {
         //drawprocess,根据处理的结果对图像进行保存
         for (Output output : result) {
             System.err.println(output.toString());
@@ -166,21 +174,18 @@ public abstract class Onnx {
             // 也可以二次往视频画面上叠加其他文字或者数据，比如物联网设备数据等等
             Imgproc.putText(image, labels[output.getClsId()], boxNameLoc, Imgproc.CV_CHAIN_CODE, 0.7, color, 2);
         }
-        String outputDir = "." + File.separator + "dp" + File.separator + "video";
         // 检查目录是否存在，如果不存在则创建
         File directory = new File(outputDir);
-        if (!directory.exists()) {
-            directory.mkdirs(); // 创建目录及其所有必需的父目录
-            System.out.println("没有video目录，创建目录成功");
-        }
-        // 获取当前日期和时间
-        String timeStamp = new SimpleDateFormat("yyyy-MM-dd-HH_mm_ss").format(new Date());
+        FileUtil.mkdir(directory);
         // 设置保存文件的完整路径
-        String outputPath = outputDir + File.separator + "output-" + timeStamp + ".png";
-        System.err.println("----------------------推理成功的图像保存在项目的video目录下：" + outputPath + "，可以打开查看效果！---------------------------------");
+        String filename = IdUtil.simpleUUID() + cn.hutool.core.util.CharUtil.DOT + "jpg";
+        File outFile = new File(outputDir, filename);
+        String outputPath = outFile.getAbsolutePath();
         // 保存图像
         Imgcodecs.imwrite(outputPath, image);
-        return image;
+        System.err.println("----------------------推理成功的图像保存在项目的video目录下：" + outputPath + "，可以打开查看效果！---------------------------------");
+
+        return outputPath;
     }
 
     /**
@@ -201,7 +206,7 @@ public abstract class Onnx {
      * @throws RuntimeException
      * @throws OrtException
      */
-    public void readVideo(String videoPath, int frameInterval) throws RuntimeException, OrtException {
+    public List<VideoOutput> readVideo(String videoPath, int frameInterval, int frameRate, String outputDir) throws RuntimeException, OrtException {
         VideoCapture capture = new VideoCapture(videoPath);
         if (!capture.isOpened()) {
             System.out.println();
@@ -209,14 +214,24 @@ public abstract class Onnx {
         }
 
         // 2. 处理每一帧
-        List<Mat> results = new ArrayList<>();
         Mat frame = new Mat();
         int frameCount = 0;
+        List<VideoOutput> videoOutputList = new ArrayList<>();
+        Integer startFrame = null;
+        Integer endFrame = null;
+        Mat startImage = null;
+        Mat endImage = null;
+        double startConfidence = 0.0;
+        double endConfidence = 0.0;
+        List<Output> startOutputs = new ArrayList<>();
+        List<Output> endOutputs = new ArrayList<>();
+        boolean isContinuousSegment = false; // 标识是否在一个连续片段中
         while (true) {
             if (!capture.read(frame)) break; // 读取下一帧
 
             // 跳过空帧
-            if (frame.empty()) continue;
+            if (frame.empty())
+                continue;
 
             // 仅处理间隔帧
             if (frameCount % frameInterval != 0) {
@@ -225,14 +240,79 @@ public abstract class Onnx {
             }
 
             // 执行推理
-            results.add(frame.clone());
+            System.out.println("正在处理第 " + frameCount + " 帧");
+            List<Output> result = processimg(frame.clone());
+            if (!result.isEmpty()) {
+                if (startFrame == null) { // 开始一个新的视频片段
+                    startFrame = frameCount;
+                    startImage = frame.clone();
+                    startConfidence = result.get(0).getConfidence();
+                    startOutputs = new ArrayList<>(result);
+                    isContinuousSegment = true;
+                }
+                endFrame = frameCount;
+                endImage = frame.clone();
+                endOutputs = new ArrayList<>(result);
+                endConfidence = result.get(0).getConfidence();
+            } else {
+                if (isContinuousSegment && startFrame != null) { // 结束当前视频片段
+
+                    //保存开始帧
+                    String startFrameUrl = saveFrame(startImage, startOutputs, outputDir);
+                    String endFrameUrl = saveFrame(endImage, endOutputs, outputDir);
+
+                    VideoOutput videoOutput = new VideoOutput();
+                    videoOutput.setStartFrame(startFrame);
+                    videoOutput.setEndFrame(endFrame);
+                    videoOutput.setStartFrameUrl(startFrameUrl);
+                    videoOutput.setEndFrameUrl(endFrameUrl);
+                    videoOutputList.add(videoOutput);
+                    videoOutput.setConfidence(Math.max(startConfidence, endConfidence));
+                    startFrame = null;
+                    endFrame = null;
+                    isContinuousSegment = false;
+                    startConfidence = endConfidence = 0.0;
+                }
+            }
 
             frameCount++;
         }
-
-        for (Mat img : results) {
-            processimg(img.clone(), img);
+        // 处理循环结束后可能存在的最后一个片段
+        if (isContinuousSegment && startFrame != null) {
+            //保存开始帧
+            String startFrameUrl = saveFrame(startImage, startOutputs, outputDir);
+            String endFrameUrl = saveFrame(endImage, endOutputs, outputDir);
+            VideoOutput videoOutput = new VideoOutput();
+            videoOutput.setStartFrame(startFrame);
+            videoOutput.setEndFrame(endFrame);
+            videoOutput.setStartFrameUrl(startFrameUrl);
+            videoOutput.setEndFrameUrl(endFrameUrl);
+            videoOutputList.add(videoOutput);
+            videoOutput.setConfidence(Math.max(startConfidence, endConfidence));
         }
 
+
+        return mergerVideo(videoOutputList, frameRate, 3);
+    }
+
+
+    private List<VideoOutput> mergerVideo(List<VideoOutput> videoOutputList, int frameRate, int mergerSecond) {
+        List<VideoOutput> merger = new ArrayList<>();
+        for (int i = 0; i < videoOutputList.size(); i++) {
+            VideoOutput videoOutput = videoOutputList.get(i);
+            if (i == 0) {
+                merger.add(videoOutput);
+            } else {
+                VideoOutput lastVideoOutput = merger.get(merger.size() - 1);
+                if ((videoOutput.getStartFrame() - lastVideoOutput.getEndFrame()) / frameRate <= mergerSecond) {
+                    // 合并两个视频片段
+                    lastVideoOutput.setEndFrame(videoOutput.getEndFrame());
+                    lastVideoOutput.setEndFrameUrl(videoOutput.getEndFrameUrl());
+                } else {
+                    merger.add(videoOutput);
+                }
+            }
+        }
+        return merger;
     }
 }

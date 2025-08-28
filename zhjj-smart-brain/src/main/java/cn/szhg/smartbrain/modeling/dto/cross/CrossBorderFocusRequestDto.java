@@ -5,6 +5,9 @@ import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+/**
+ * 电商查验集中度模型入参
+ */
 @Data
 public class CrossBorderFocusRequestDto extends ModelHomeDto {
 

@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 评分异常模型出参
+ */
 @Data
 public class RatingAnomalyVo extends ModelHomeVo {
 

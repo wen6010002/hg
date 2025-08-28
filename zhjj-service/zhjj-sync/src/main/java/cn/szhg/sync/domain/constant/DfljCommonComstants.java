@@ -143,6 +143,11 @@ public class DfljCommonComstants {
     public static final String STATUS_PROFILE_CREATE_FLAG_0 = "0"; // 未生成
     public static final String STATUS_PROFILE_CREATE_FLAG_1 = "1"; // 已生成
 
+    /**
+     * 深大管理员用户名
+     */
+    public static final String SZHG_ADMIN_USERNAME = "5317901";
+
 
     /**
      * 领导审批状态流程集合

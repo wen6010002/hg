@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: master-sync-server
+  config:
+    import: classpath:mysql.yaml,classpath:job.yml
+
+server:
+  port: 9401
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+
+notice:
+  # "监察室", "纪检组", "综合科", "人事政工", "巡察科", "领导"
+  filter-dept-name: 监察室,纪检组,综合科,人事政工,巡察科,领导
+  usernames: 5378240
+
+
+

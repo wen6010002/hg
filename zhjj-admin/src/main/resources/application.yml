@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: zhjj-admin
+  config:
+    import: classpath:mysql.yaml,classpath:cache.yml
+
+server:
+  port: 9401
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+
+
+
+
+
+
+

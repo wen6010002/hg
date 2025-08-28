@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface MenuNavigationMapper {
@@ -21,6 +22,7 @@ public interface MenuNavigationMapper {
     @Select("SELECT count(1) FROM zhjj_analysis_result.${tableName} WHERE active = 0 AND customs_code IN (${customsCodeList})")
     int getUntreatedCount(@Param("tableName") String tableName, @Param("customsCodeList") String customsCodeList);
 
+//    List<Map<String,String>> getTableNameByInfoIdMap(@Param("ids") List<String> ids);
 
     List<String> getMenusList();
 

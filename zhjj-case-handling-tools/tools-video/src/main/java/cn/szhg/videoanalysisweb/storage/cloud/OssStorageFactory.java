@@ -5,13 +5,13 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
 
-import cn.szhg.videoanalysisweb.constant.RedisKeyConstants;
+import cn.szhg.videoanalysisweb.domain.constant.RedisKeyConstants;
 import cn.szhg.videoanalysisweb.storage.enums.OssTypeEnum;
 import cn.szhg.videoanalysisweb.utils.JsonUtils;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import static cn.szhg.videoanalysisweb.constant.ConfigConstants.FILE_ENV_CONFIG;
+import static cn.szhg.videoanalysisweb.domain.constant.ConfigConstants.FILE_ENV_CONFIG;
 
 
 /**

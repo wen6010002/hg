@@ -2,7 +2,7 @@ package cn.szhg.videoanalysisweb.utils;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.util.IdUtil;
-import cn.szhg.videoanalysisweb.constant.CommonConstants;
+import cn.szhg.videoanalysisweb.domain.constant.CommonConstants;
 import cn.szhg.videoanalysisweb.utils.video.VideoUtils;
 
 
@@ -12,8 +12,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class DateTimeValidator {
 

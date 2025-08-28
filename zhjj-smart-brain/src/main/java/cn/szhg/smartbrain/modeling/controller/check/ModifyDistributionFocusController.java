@@ -1,18 +1,24 @@
 package cn.szhg.smartbrain.modeling.controller.check;
 
 
+import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
-import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
-import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
 import cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -20,15 +26,16 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class ModifyDistributionFocusController {
 
-    @Autowired
-    private ModifyDistributionFocusService modifyDistributionFocusService;
+
+    private final ModifyDistributionFocusService modifyDistributionFocusService;
 
 
     /**
      * 查验改派集中度列表页
-     * @return
+     * @return 查验改派集中度模型出参
      */
     @PostMapping ("/queryModifyDistributionFocus")
     public ResponseEntity<Page<ModifyDistributionFocusVo>> queryModifyDistributionFocus(Page<ModifyDistributionFocusRequestDto> page, @Validated @RequestBody ModifyDistributionFocusRequestDto modifyDistributionFocusRequestDto) {
@@ -38,10 +45,55 @@ public class ModifyDistributionFocusController {
 
     /**
      * 查验改派集中度顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getModifyDistributionFocusTop")
     public ResponseEntity<DataTopVo> getModifyDistributionFocusTop() {
         return ResponseEntity.ok(modifyDistributionFocusService.getModifyDistributionFocusTop());
+    }
+
+    /**
+     * 查验集中度改派详情页
+     * @return 货运查验统一回参
+     */
+    @PostMapping ("/queryModifyDistributionFocusDetail")
+    public ResponseEntity<List<CheckDetailResponseVo>> queryModifyDistributionFocusDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusDetail(checkDetailRequestDto));
+    }
+
+    /**
+     * 查验集中度改派总览页-虚拟实体信息（若存在）
+     * @return 虚拟实体统一回参
+     */
+    @PostMapping ("/queryModifyFocusVirtual")
+    public ResponseEntity<List<VirtualLocalVo>> queryModifyDistributionFocusVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusVirtual(checkDetailRequestDto));
+    }
+
+    /**
+     * 查验集中度改派总览页-查验分布散点
+     * @return 货运查验模型散点回参
+     */
+    @PostMapping ("/queryModifyFocusSplashed")
+    public ResponseEntity<CheckSplashedVo> queryModifyDistributionFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusSplashed(checkDetailRequestDto));
+    }
+
+    /**
+     * 查验集中度改派总览页-基础信息统计
+     * @return 货运查验模型散点回参
+     */
+    @PostMapping ("/queryModifyFocusCustomInformation")
+    public ResponseEntity<CheckCustomInformationVo> queryModifyDistributionFocusCustomInformation(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusCustomInformation(checkDetailRequestDto));
+    }
+
+    /**
+     * 查验集中度改派总览页-查验审批分布
+     * @return 货运查验审批分布统计
+     */
+    @PostMapping ("/queryModifyFocusInsApproval")
+    public ResponseEntity<List<CheckInsApprovalVo> > queryModifyDistributionFocusInsApproval(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusInsApproval(checkDetailRequestDto));
     }
 }

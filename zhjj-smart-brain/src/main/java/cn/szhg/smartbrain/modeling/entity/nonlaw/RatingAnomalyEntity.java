@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
-
+/**
+ * 评分异常模型实体
+ */
 @Data
 @TableName("rating_anomaly_model_clue")
 public class RatingAnomalyEntity extends BaseEntity {

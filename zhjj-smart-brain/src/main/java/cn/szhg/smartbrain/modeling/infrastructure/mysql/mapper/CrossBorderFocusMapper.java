@@ -18,7 +18,7 @@ public interface CrossBorderFocusMapper extends BaseMapper<CrossBorderFocusEntit
 
     Integer selectCustomsNum();
 
-    Page<CrossBorderFocusVo> selectCrossBorderFocusOther(Page<CrossBorderFocusRequestDto> page, @Param("dto") CrossBorderFocusRequestDto CrossBorderFocusRequestDto, @Param("activeList") List<String> activeList);
+    Page<CrossBorderFocusVo> selectCrossBorderFocusOther(Page<CrossBorderFocusRequestDto> page, @Param("dto") CrossBorderFocusRequestDto CrossBorderFocusRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Page<CrossBorderFocusVo> selectCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, @Param("dto") CrossBorderFocusRequestDto CrossBorderFocusRequestDto);
+    Page<CrossBorderFocusVo> selectCrossBorderFocus(Page<CrossBorderFocusRequestDto> page, @Param("dto") CrossBorderFocusRequestDto CrossBorderFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 }

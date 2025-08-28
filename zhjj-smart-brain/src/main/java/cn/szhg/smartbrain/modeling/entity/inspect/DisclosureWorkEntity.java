@@ -4,11 +4,14 @@ package cn.szhg.smartbrain.modeling.entity.inspect;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 
+/**
+ * 主动披露实体
+ */
 @Data
 @TableName("disclosure_work_clue")
 public class DisclosureWorkEntity extends BaseEntity {
@@ -30,15 +33,15 @@ public class DisclosureWorkEntity extends BaseEntity {
     @TableField(value = "dsps_opin")
     private String dspsOpin;
 
-
     /** 主动披露记录创建时间 */
     @TableField(value = "dis_time")
-    private LocalDateTime disTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String disTime;
 
-    /** 结束作业时间 */
+    /** 结束作业时间  */
     @TableField(value = "end_time")
-    private LocalDateTime endTime;
-
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private String endTime;
     /** 关区代码 */
     @TableField(value = "cust_cd")
     private String custCd;

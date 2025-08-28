@@ -1,0 +1,1418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper">
+
+    <resultMap id="BenchmarkingRiskVoResultMap" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        <result property="entryId" column="ENTRY_ID" jdbcType="VARCHAR"/>
+        <result property="manifestId" column="MANIFEST_ID" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO" jdbcType="VARCHAR"/>
+        <result property="agentName" column="AGENT_NAME" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectFreightInspectionVo">
+        SELECT distinct
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            I_E_PORT AS iEPort,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_TIME_START AS manChkStartTime,
+            MAN_CHK_TIME_END AS manChkEndTime,
+            MAN_CHK_NOTES AS checkNotes,
+            COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else '无'
+                end as checkResult
+        from
+            head_manifest_exam
+    </sql>
+
+    <sql id="selectFreightImageVo">
+        SELECT distinct
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            CHECK_PERSON1_CODE AS macChkPersonFirst,
+            CHECK_FIRST_RESULT AS macCheckFirstResult,
+            CHECK_FIRST_TIME AS macCheckFirstTime,
+            CHECK_PERSON2_CODE AS macChkPersonSecond,
+            CHECK_SECOND_RESULT AS macCheckSecondResult,
+            CHECK_SECOND_TIEM AS macCheckSecondTime,
+            CHECK_CHIEF_CODE AS macChief,
+            CHECK_CHIEF_DATE AS macCheckDate,
+            CHECK_CHIEF_RESULT AS macCheckResult,
+            CHECK_CHIEF_NOTES AS macCheckNotes,
+            CHECK_PROC_IDEA AS macProcIdea,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_NOTES AS checkNotes,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else '无'
+                end as checkResult
+        from
+            head_manifest_exam
+    </sql>
+
+    <sql id="selectFreightInspection5316Vo">
+        SELECT distinct
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            TRADE_MODE_CN AS tradeModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DRIVER_NAME AS driveName,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CM_CONTA_ID AS contaId,
+            D_DATE AS declDate,
+            I_E_DATE AS iEDate,
+            if(HEAD_IS_DELETE=0,'否','是') as headDelete,
+            DUTY_DEPT AS dutyDept,
+            I_DATE AS approachDate,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            MAN_CHK_TIME_START AS manChkStartTime,
+            MAN_CHK_TIME_END AS manChkEndTime,
+            MAN_CHK_NOTES AS checkNotes,
+            COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            case  when MAN_RESULT_TOTAL = '0' then '未见异常'
+                  when MAN_RESULT_TOTAL = '1' then '发现异常'
+                  when MAN_RESULT_TOTAL = '2' then '无法确定'
+                  else '无'
+                end as checkResult
+        from
+            head_manifest_exam t1 global right join
+      (select agent_name ,agent_vt_code from mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
+        where agent_vt_code = '{company_identification}' ) t2 on t1.AGENT_NAME = t2.agent_name
+    </sql>
+    <sql id="selectFreightInspectionListVo">
+        SELECT
+            t2.entryId AS entryId,t2.manifestId,t2.inspectionRecordNo,
+            t1.CODE_TS AS codeTs,t1.G_NAME AS goodsName,t2.trafModeCn,t2.tradeModeCn,
+            t2.agentName,t2.tradeName,t2.ownerName,
+            t2.driveName,t2.veLicense,t2.contaId,
+            t2.declDate,t2.iEDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
+            t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
+            t2.checkResult,t2.checkNotes
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select entryId FROM head_manifest_exam_selected ))t1
+            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
+    </sql>
+
+    <sql id="selectReassignmentVo">
+        SELECT distinct
+            t1.ENTRY_ID as entryId,t1.INSPECTION_RECORD_NO as inspectionRecordNo,
+            t1.REASSIGN_REASONS as ressignReasons,
+            t1.REASSIGN_CHEIF as ressignChief,
+            t2.MODIFY_TIME as modifyTime,
+            t2.CHK_PERSON1_CODE as manChkPersonFirstCode,
+            t2.MAN_CHK_PERSON1 as manChkPersonFirst,
+            t2.CHK_PERSON2_CODE as manChkPersonSecondCode,
+            t2.MAN_CHK_PERSON2 as manChkPersonSecond
+        FROM head_manifest_exam t1
+            global left join(
+            select RECORD_NO AS INSPECTION_RECORD_NO,MODIFY_TIME,concat(MAN_CHK_PERSON1_CODE,'-',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1 ,concat(MAN_CHK_PERSON2_CODE,'-',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+            MAN_CHK_PERSON1_CODE as CHK_PERSON1_CODE,MAN_CHK_PERSON2_CODE as CHK_PERSON2_CODE
+            from new_check_man_work_head
+            where MAN_CHK_PERSON1_CODE is not null and MAN_CHK_PERSON2_CODE is not null
+            ) t2 on t1.INSPECTION_RECORD_NO = t2.INSPECTION_RECORD_NO
+    </sql>
+
+    <sql id="CheckFocusDetail5316">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            CM_CONTA_ID AS contaId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CASE
+                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                ELSE MAN_RESULT_TOTAL
+                END AS checkResult
+        FROM
+            head_manifest_exam t1
+            GLOBAL RIGHT JOIN
+        (SELECT agent_name AS AGENT_NAME, agent_vt_code
+         FROM mysql('10.94.81.132:3306','zhjj2_sync','5316vt_code','root','szu')
+         WHERE agent_vt_code = #{dto.entityName}) t2
+        ON t1.AGENT_NAME = t2.AGENT_NAME
+    </sql>
+
+    <sql id="CheckFocusDetail">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            CM_CONTA_ID AS contaId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            TRAF_MODE_CN AS trafModeCn,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            VE_LICENSE_NO_FULL AS veLicense,
+            CASE
+                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                ELSE MAN_RESULT_TOTAL
+                END AS checkResult
+        FROM head_manifest_exam
+    </sql>
+
+
+    <select id="selectPersonName" resultType="java.lang.Long">
+        select count(distinct person) from
+        (select distinct WF_MODIFIER_ID as person from exam
+         where person is not null and person like '53%'
+         UNION ALL select distinct MAN_CHK_PERSON1_CODE as person from exam
+           where person is not null and person like '53%'
+           UNION ALL select distinct MAN_CHK_PERSON2_CODE as person from exam where person is not null and person like '53%')
+    </select>
+    <select id="selectGoodsFollowDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        SELECT DISTINCT
+        ENTRY_ID AS entryId,
+        MANIFEST_ID AS manifestId,
+        VE_LICENSE_NO AS veLicense,
+        CASE WHEN INSPECTION_RECORD_NO IS NOT NULL THEN INSPECTION_RECORD_NO
+        ELSE '未查验'
+        END AS inspectionRecordNo,
+        TRADE_MODE_CN AS tradeModeCn,
+        CASE
+        WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+        WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+        WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+        ELSE '未查验'
+        END AS checkResult,
+        DUTY_DEPT AS dutyDept,
+        I_DATE AS approachDate,
+        I_E_PORT AS iEport
+        FROM gbase.head_manifest_exam
+        WHERE I_E_PORT = #{dto.customsCode}
+          AND I_E_FLAG = #{dto.flag}
+          AND ${dto.entityType} = #{dto.entityName}
+          AND TRAF_MODE_CN = '公路运输'
+          AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        ORDER BY I_DATE
+    </select>
+
+
+    <select id="selectHitNotCheckDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            BILL_NO AS billNo,
+            TRAF_MODE_CN AS trafModeCn,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName
+        FROM gbase.head_manifest_exam
+        WHERE INSPECTION_RECORD_NO = #{recordNo}
+    </select>
+
+    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail5316"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_WF_STATUS = '6'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND MANIFEST_ID IS NOT NULL
+        </where>
+        ORDER BY MAN_CHK_TIME_START, ENTRY_ID ASC
+    </select>
+
+
+    <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND ASSIGN_DEPT_NAME = #{dto.deptName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_WF_STATUS = '6'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND MANIFEST_ID IS NOT NULL
+        </where>
+        ORDER BY MAN_CHK_TIME_START, ENTRY_ID ASC
+    </select>
+
+    <select id="selectModifyDistributionFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+        ENTRY_ID AS entryId,
+        MANIFEST_ID AS manifestId,
+        CM_CONTA_ID AS contaId,
+        VE_LICENSE_NO_FULL AS veLicense,
+        INSPECTION_RECORD_NO AS inspectionRecordNo,
+        TRAF_MODE_CN AS trafModeCn,
+        REASSIGNMENT_COUNT as ressignCount,
+        REASSIGN_REASONS as ressignReasons,
+        REASSIGN_CHEIF as ressignChief,
+        toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+        concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+        concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+        concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+        CASE
+        WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+        WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+        WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+        ELSE MAN_RESULT_TOTAL
+        END AS checkResult
+        FROM head_manifest_exam
+        WHERE
+            CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND I_E_FLAG = #{dto.flag}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND ${dto.entityType} = #{dto.entityName}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND REASSIGNMENT_COUNT >= 1
+            AND CM_WF_STATUS = '6'
+        ORDER BY MAN_CHK_TIME_START ASC
+    </select>
+
+    <select id="selectControlDeleteOrderDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            I_E_PORT AS customsCode,
+            I_E_DATE AS iEDate,
+            I_E_FLAG AS flag,
+            AGENT_NAME AS agentName,
+            TRADE_CO AS tradeModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            TRAF_MODE_CN AS trafModeCn,
+            MAN_CHK_DEPT_NAME AS dutyDept,
+            CF_CREATE_TIME AS cfCreateTime,
+            CASE
+                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+            ELSE CF_CHECK_TYPE
+        END AS cfCheckType,
+
+        CASE
+            WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+            WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+            WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+            ELSE MAN_RESULT_TOTAL
+        END AS checkResult,
+
+        CASE
+            WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
+            WHEN MAN_PROC_IDEA = '01' THEN '待处理'
+            WHEN MAN_PROC_IDEA = '02' THEN '取样送检'
+            WHEN MAN_PROC_IDEA = '03' THEN '检疫处理'
+            WHEN MAN_PROC_IDEA = '04' THEN '技术整改'
+            WHEN MAN_PROC_IDEA = '05' THEN '隔离检疫'
+            WHEN MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+            WHEN MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+            WHEN MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+            WHEN MAN_PROC_IDEA = '09' THEN '移法规部门'
+            WHEN MAN_PROC_IDEA = '10' THEN '移缉私部门'
+            WHEN MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+            WHEN MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+            WHEN MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+            WHEN MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+            WHEN MAN_PROC_IDEA = '25' THEN '移后置作业'
+            ELSE MAN_PROC_IDEA
+        END AS manProcIdea,
+
+        REMARK AS remark,
+        CHECK_CHIEF_NOTES AS macCheckNotes,
+        DECL_PORT_CN AS declPortCn,
+        MAN_CHK_NOTES AS manChkNotes,
+
+        CASE
+            WHEN CHECK_RESULT = '0' THEN '未见异常'
+            WHEN CHECK_RESULT = '1' THEN '发现异常'
+            WHEN CHECK_RESULT = '2' THEN '无法确定'
+            ELSE CHECK_RESULT
+        END AS macCheckResult
+    FROM head_manifest_exam
+    WHERE
+        INSPECTION_RECORD_NO = #{recordNo}
+        AND ENTRY_ID = #{entryId}
+    order by CF_CREATE_TIME desc
+    limit 1
+    </select>
+
+    <select id="selectDetailWorkflow" resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailWorkFlow">
+        SELECT DISTINCT
+            EXCUTE_TASK_TYPE AS taskType,
+            EXCUTE_TASK_NAME AS taskName,
+            ACTION_NAME AS actionName,
+            EXCUTE_TASK_CONTENT AS TaskContent,
+            ACTOR_DEPT_NAME AS deptName,
+            concat(ACTOR_CODE, ' ', ACTOR_NAME) AS actionPerson,
+            CREATE_TIME AS createTime
+        FROM new_workflow
+        WHERE INSPECTION_RECORD_NO = #{recordNo}
+        ORDER BY CREATE_TIME DESC
+    </select>
+
+
+    <select id="selectCheckRecordAbnormalDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            AGENT_NAME AS agentName,
+            TRADE_CO AS tradeModeCn,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            DUTY_DEPT AS dutyDept,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            MAN_CHK_DEPT_NAME AS manChkDeptName,
+            CASE
+                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+            ELSE CF_CHECK_TYPE
+        END AS cfCheckType,
+        REMARK AS remark,
+        CHECK_CHIEF_NOTES AS macCheckNotes,
+        DECL_PORT_CN AS declPortCn,
+        CASE
+            WHEN CHECK_RESULT = '0' THEN '未见异常'
+            WHEN CHECK_RESULT = '1' THEN '发现异常'
+            WHEN CHECK_RESULT = '2' THEN '无法确定'
+            ELSE CHECK_RESULT
+        END AS macCheckResult,
+
+        CASE
+            WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+            WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+            WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+            ELSE MAN_RESULT_TOTAL
+        END AS checkResult,
+
+        CASE
+            WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
+            WHEN MAN_PROC_IDEA = '01' THEN '待处理'
+            WHEN MAN_PROC_IDEA = '02' THEN '取样送检'
+            WHEN MAN_PROC_IDEA = '03' THEN '检疫处理'
+            WHEN MAN_PROC_IDEA = '04' THEN '技术整改'
+            WHEN MAN_PROC_IDEA = '05' THEN '隔离检疫'
+            WHEN MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+            WHEN MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+            WHEN MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+            WHEN MAN_PROC_IDEA = '09' THEN '移法规部门'
+            WHEN MAN_PROC_IDEA = '10' THEN '移缉私部门'
+            WHEN MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+            WHEN MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+            WHEN MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+            WHEN MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+            WHEN MAN_PROC_IDEA = '25' THEN '移后置作业'
+            ELSE MAN_PROC_IDEA
+        END AS manProcIdea,
+
+        concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+        concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+        concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+        MAN_CHK_NOTES AS checkNotes,
+        CM_CHECK_CUSTOMS_CODE AS customsCode,
+        MAN_CHK_TIME_START AS manChkStartTime,
+        MAN_CHK_TIME_END AS manChkEndTime
+    FROM head_manifest_exam
+    WHERE
+        INSPECTION_RECORD_NO = #{recordNo}
+        AND ENTRY_ID = #{entryId}
+    </select>
+
+    <select id="selectFinalClearanceDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO as inspectionRecordNo,
+            I_E_FLAG as flag,
+            D_DATE as declDate,
+            AGENT_NAME as agentName,
+            TRADE_NAME as tradeName,
+            OWNER_NAME as ownerName,
+            ASSIGN_DEPT_NAME as assignDeptName,
+            CF_CREATE_TIME as cfCreateTime,
+            TRAF_MODE_CN as trafModeCn,
+            MAN_CHK_DEPT_NAME as manChkDeptName,
+            CASE
+                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+        END AS cfCheckType,
+        CASE
+            WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+            WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+            WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+            ELSE MAN_RESULT_TOTAL
+        END AS checkResult,
+        CASE
+            WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
+            WHEN MAN_PROC_IDEA = '01' THEN '待处理'
+            WHEN MAN_PROC_IDEA = '02' THEN '取样送检'
+            WHEN MAN_PROC_IDEA = '03' THEN '检疫处理'
+            WHEN MAN_PROC_IDEA = '04' THEN '技术整改'
+            WHEN MAN_PROC_IDEA = '05' THEN '隔离检疫'
+            WHEN MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+            WHEN MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+            WHEN MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+            WHEN MAN_PROC_IDEA = '09' THEN '移法规部门'
+            WHEN MAN_PROC_IDEA = '10' THEN '移缉私部门'
+            WHEN MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+            WHEN MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+            WHEN MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+            WHEN MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+            WHEN MAN_PROC_IDEA = '25' THEN '移后置作业'
+            ELSE MAN_PROC_IDEA
+        END AS manProcIdea,
+        REMARK as remark,
+        CHECK_CHIEF_NOTES as macCheckNotes,
+        DECL_PORT_CN AS declPortCn,
+        MAN_CHK_NOTES AS checkNotes,
+        CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+        CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+        CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief
+    FROM head_manifest_exam
+    WHERE
+        ENTRY_ID = #{dto.entryId}
+        AND INSPECTION_RECORD_NO = #{dto.recordNo}
+        AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+    </select>
+
+    <select id="selectDetailGoods" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailGoodsVo">
+        SELECT DISTINCT
+            G_NO as goodsNo,
+            CODE_TS as goodsCode,
+            G_NAME as goodsName,
+            DECL_PRICE as declPrice,
+            DECL_TOTAL as declTotal,
+            ORIGIN_COUNTRY_CN as country,
+            G_MODEL as goodsModel
+        FROM list
+        WHERE ENTRY_ID = #{dto.entryId}
+    </select>
+
+    <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo">
+        select COMPLETE_ON as completeTime,
+               SERVICE_TYPE_NAME as serviceType,
+               CREATE_DPT as deptName,
+               GENRAL_NAME as genralName,
+               INSPECT_DEPT_NAME as testName,
+               CONNECT_FROM_NAME as connectName,
+               JUDGE_NAME as judgeName
+        from (select CASE WHEN CONNECT_ID like '53__20____________%' THEN CONNECT_ID
+                          WHEN ORIGIN_NO like '53__20____________%' THEN ORIGIN_NO ELSE NULL END AS ENTRY_ID,
+                     COMPLETE_ON,SERVICE_TYPE_NAME, CREATE_DPT,GENRAL_NAME,TEST_ORG_NAME,CONNECT_FROM_NAME,JUDGE_NAME
+              from pub_complete_lab_bab_project
+              WHERE ENTRY_ID = '{ENTRY_ID}' AND CREATE_ON>='2024-01-01'
+              UNION ALL
+              select CASE WHEN CONNECT_ID like '53__20____________%' THEN CONNECT_ID
+                          WHEN ORIGIN_NO like '53__20____________%' THEN ORIGIN_NO ELSE NULL END AS ENTRY_ID,
+                     COMPLETE_ON, SERVICE_TYPE_NAME,CREATE_DPT,GENRAL_NAME,INSPECT_DEPT_NAME,CONNECT_FROM_NAME,JUDGE_NAME
+              from pub_complete_lab_bab_project_his
+              WHERE ENTRY_ID = #{entryId} AND CREATE_ON>='2024-01-01')t1
+    </select>
+
+    <select id="selectTerritorialTimeDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO AS inspectionRecordNo,
+            I_E_PORT AS iEPort,
+            I_E_DATE AS iEDate,
+            I_E_FLAG AS flag,
+            D_DATE AS declDate,
+            AGENT_NAME AS agentName,
+            TRADE_NAME AS tradeName,
+            OWNER_NAME AS ownerName,
+            ASSIGN_DEPT_NAME AS assignDeptName,
+            CF_CREATE_TIME AS cfCreateTime,
+            TRAF_MODE_CN AS trafModeCn,
+            MAN_CHK_DEPT_NAME AS manChkDeptName,
+            CASE
+                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+            ELSE ''
+            END AS cfCheckType,
+            CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+            REMARK as remark,
+            CHECK_CHIEF_NOTES as macCheckNotes,
+            DECL_PORT_CN AS declPortCn,
+            MAN_CHK_NOTES AS checkNotes,
+            CASE
+                WHEN CHECK_RESULT = '0' THEN '未见异常'
+                WHEN CHECK_RESULT = '1' THEN '发现异常'
+                WHEN CHECK_RESULT = '2' THEN '无法确定'
+                ELSE CHECK_RESULT
+            END AS macCheckResult,
+            CASE
+                WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+                WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+                WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+                ELSE MAN_RESULT_TOTAL
+            END AS checkResult,
+            CASE
+                WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
+                WHEN MAN_PROC_IDEA = '01' THEN '待处理'
+                WHEN MAN_PROC_IDEA = '02' THEN '取样送检'
+                WHEN MAN_PROC_IDEA = '03' THEN '检疫处理'
+                WHEN MAN_PROC_IDEA = '04' THEN '技术整改'
+                WHEN MAN_PROC_IDEA = '05' THEN '隔离检疫'
+                WHEN MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+                WHEN MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+                WHEN MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+                WHEN MAN_PROC_IDEA = '09' THEN '移法规部门'
+                WHEN MAN_PROC_IDEA = '10' THEN '移缉私部门'
+                WHEN MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+                WHEN MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+                WHEN MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+                WHEN MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+                WHEN MAN_PROC_IDEA = '25' THEN '移后置作业'
+                ELSE MAN_PROC_IDEA
+            END AS manProcIdea
+    FROM head_manifest_exam
+    WHERE
+        INSPECTION_RECORD_NO = #{recordNo}
+        AND ENTRY_ID = #{entryId}
+    </select>
+
+    <select id="selectImageCheckFocusDetail"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID as entryId,
+            INSPECTION_RECORD_NO as inspectionRecordNo,MANIFEST_ID as manifestId,MR_CONTA_ID as contaId,TRAF_MODE_CN as trafModeCn,I_E_FLAG as flag,
+            AGENT_NAME AS agentName,TRADE_NAME AS tradeName,VE_LICENSE_NO_FULL as veLicense,
+            CHECK_PERSON1_CODE as macChkPersonFirst,CHECK_PERSON2_CODE as macChkPersonSecond,
+            CHECK_CHIEF_CODE as macChief,CHECK_CHIEF_DATE as macCheckDate,CHECK_CHIEF_RESULT as macCheckResult
+        FROM
+            head_manifest_exam
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            AND CHECK_CHIEF_CODE is not null
+            AND  CHECK_CHIEF_CODE != '9999999'
+            AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
+            AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.entityName}
+            AND I_E_FLAG = #{dto.flag}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+        </where>
+    </select>
+    <select id="selectDetailEntryWorkflow"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailEntryWorkFlowVo">
+        SELECT STEP_NAME as stepName, CREATE_TIME as createTime
+        FROM workflow
+        WHERE ENTRY_ID = #{entryId}
+        ORDER by CREATE_TIME
+    </select>
+
+    <select id="selectPoliticsCheckFocusDetail"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT DISTINCT
+            ENTRY_ID AS entryId,
+            MANIFEST_ID AS manifestId,
+            INSPECTION_RECORD_NO as inspectionRecordNo,
+            I_E_FLAG as flag,
+            D_DATE as declDate,
+            AGENT_NAME as agentName,
+            TRADE_NAME as tradeName,
+            OWNER_NAME as ownerName,
+            ASSIGN_DEPT_NAME as assignDeptName,
+            CF_CREATE_TIME as cfCreateTime,
+            TRAF_MODE_CN as trafModeCn,
+            MAN_CHK_DEPT_NAME as manChkDeptName,
+            CASE
+                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
+            WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
+        END AS cfCheckType,
+        CASE
+            WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
+            WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
+            WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
+            ELSE MAN_RESULT_TOTAL
+        END AS checkResult,
+        CASE
+            WHEN MAN_PROC_IDEA = '00' THEN '建议放行'
+            WHEN MAN_PROC_IDEA = '01' THEN '待处理'
+            WHEN MAN_PROC_IDEA = '02' THEN '取样送检'
+            WHEN MAN_PROC_IDEA = '03' THEN '检疫处理'
+            WHEN MAN_PROC_IDEA = '04' THEN '技术整改'
+            WHEN MAN_PROC_IDEA = '05' THEN '隔离检疫'
+            WHEN MAN_PROC_IDEA = '06' THEN '指定场所存放加工监管'
+            WHEN MAN_PROC_IDEA = '07' THEN '移后续监管部门'
+            WHEN MAN_PROC_IDEA = '08' THEN '移综合业务部门'
+            WHEN MAN_PROC_IDEA = '09' THEN '移法规部门'
+            WHEN MAN_PROC_IDEA = '10' THEN '移缉私部门'
+            WHEN MAN_PROC_IDEA = '21' THEN '待处理（查验未完成）'
+            WHEN MAN_PROC_IDEA = '22' THEN '待处置（查验已完成）'
+            WHEN MAN_PROC_IDEA = '23' THEN '移检查异常处置系统'
+            WHEN MAN_PROC_IDEA = '24' THEN '移综合处置部门'
+            WHEN MAN_PROC_IDEA = '25' THEN '移后置作业'
+            ELSE MAN_PROC_IDEA
+        END AS manProcIdea,
+        REMARK as remark,
+        CHECK_CHIEF_NOTES as macCheckNotes,
+        DECL_PORT_CN AS declPortCn,
+        MAN_CHK_NOTES AS checkNotes,
+        CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+        CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+        CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
+        CASE
+            WHEN CHECK_RESULT = '0' THEN '未见异常'
+            WHEN CHECK_RESULT = '1' THEN '发现异常'
+            WHEN CHECK_RESULT = '2' THEN '无法确定'
+            ELSE CHECK_RESULT
+        END AS checkResult
+    FROM head_manifest_exam
+    WHERE
+        ENTRY_ID = #{entryId}
+    </select>
+
+
+    <select id="selectDeclarationHead" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+        ENTRY_ID AS entryId,
+        VOYAGE_NO AS voyageNo,
+        I_E_FLAG AS flag,
+        I_E_PORT AS iEPort,
+        toString(I_E_DATE) AS iEDate,
+        toString(D_DATE) AS declDate,
+        TRAF_MODE_CN AS trafModeCn,
+        TRADE_NAME AS tradeName,
+        OWNER_NAME AS ownerName,
+        AGENT_NAME AS agentName,
+        TRADE_MODE_CN AS tradeModeCn
+        FROM head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>
+         LIMIT 1
+    </select>
+
+    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT ENTRY_ID as entryId,
+               CODE_TS as codeTs,
+                G_NAME as goodsName,
+                G_MODEL as goodsModel,
+               ORIGIN_COUNTRY_CN AS country,
+               TRADE_CURR_CN AS tradeCurrCn,
+                DECL_PRICE as declPrice,
+                G_QTY as goodsQty,
+                G_UNIT_CN AS goodsUnit,
+                USD_PRICE AS tradeTotal
+        FROM list
+        WHERE entryId GLOBAL IN (
+        SELECT ENTRY_ID
+        FROM head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+
+        </where>
+        )
+        ORDER BY tradeTotal DESC
+    </select>
+
+    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckSplashedFlowVo">
+        SELECT ENTRY_ID as entryId,
+        STEP_NAME AS taskType,
+        toString(CREATE_TIME) AS createTime,
+        FULL_PROC_ER as actionPerson,
+        PROC_RESULT as procResult,
+        RECHK_MARK as rechkMark,
+        RECHK_COMM as rechkComm,
+        FROM workflow
+        <where>
+        <if test="dto.manfestId != null and dto.manfestId != ''">
+            AND ENTRY_ID = #{dto.entryId}
+        </if>
+    </where>
+        ORDER BY createTime
+    </select>
+
+    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT
+            case when STATES = 'B' then '前置事中'
+                    when STATES = 'M' then '口岸事中'
+                    when STATES = 'M1' then '目的地事中'
+                    when STATES = 'A' then '事后事中'
+                    else STATES
+                   end as status,
+            MANIFEST_ID as manifiestId,
+            BILL_NO as billNo,
+            ENTRY_ID as entryId,
+            REMARK as remark,
+            RSK_PERSON_DEPT as rskPersonDept,
+            CHECK_PERSON_DEPT as checkPersonDept,
+            CHECK_PERSON_NAME as checkPersonName,
+            INSPECTION_RECORD_NO as inspectionRecordNo
+        FROM rsk_check_form
+        WHERE ID GLOBAL in  (select ID from head_manifest_exam
+        <where>
+        <if test="dto.manfiestId != null and dto.manfiestId != ''">
+            AND MANIFEST_ID = #{dto.manfiestId}
+        </if>
+        <if test="dto.veLicense != null and dto.veLicense != ''">
+            AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+        </if>
+        <if test="dto.recordNo != null and dto.recordNo != ''">
+            AND INSPECTION_RECORD_NO = #{dto.recordNo}
+        </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+        </where>
+        order by MODIFY_TIME desc
+    </select>
+
+    <select id="selectFreightInspection"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        with head_manifest_exam_selected as (
+        <include refid="selectFreightInspectionVo"/>
+        <where>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
+                AND I_E_PORT = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'GoodsFollowDept'">
+                AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
+                AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
+                AND TRAF_MODE_CN = '公路运输'
+            </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND MAN_RESULT_TOTAL IS NOT NULL
+                AND MANIFEST_ID is not null
+                AND ENTRY_ID is not null
+                AND CM_WF_STATUS = '6'
+            </if>
+        </where>)
+        <include refid="selectFreightInspectionListVo"/>
+    </select>
+
+    <select id="selectFreightInspection5316"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        with head_manifest_exam_selected as (
+        <include refid="selectFreightInspection5316Vo"/>
+        <where>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
+                AND I_E_PORT = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+                AND cmCheckCustomsCode = #{dto.customsCode}
+            </if>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'GoodsFollowDept'">
+                AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
+                AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+                AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
+                AND TRAF_MODE_CN = '公路运输'
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+                AND MAN_RESULT_TOTAL IS NOT NULL
+                AND MANIFEST_ID is not null
+                AND ENTRY_ID is not null
+                AND CM_WF_STATUS = '6'
+            </if>
+        </where>)
+        <include refid="selectFreightInspectionListVo"/>
+    </select>
+
+    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT ENTRY_ID as entryId,
+               MAN_CHK_NOTES as checkNotes,
+               toString(DISTRIBUTE_TIME) as distributeTime,
+               toString(ASSIGN_TIME) as assignTime,
+               toString(MAN_CHK_TIME_START) as  manChkStartTime,
+               toString(MAN_CHK_TIME_END) as manChkEndTime,
+               toString(HEPS_INSERT_TIME) as hepsInsertTime,
+               MANIFEST_ID as manifiestId,
+               BILL_NO as billNo,
+               CONCAT(MODIFIER_ID,' ',MODIFIER) as checkBoss,
+               toString(MODIFY_TIME) as modifyTime,
+               CHECK_REQUEST_TOTAL as checkRequestTotal,
+               CHECK_REQUEST_TOTAL_RESULT as macCheckResult,
+               ASSIGN_DEPT_NAME as assignDeptName,
+               CONCAT(ASSIGN_PERSON_CODE,' ',ASSIGN_PERSON_NAME) as assignBoss,
+               MAN_CHK_DEPT_NAME as manChkDeptName,
+               CONCAT(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME,'  ',MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as persons,
+               MAN_RESULT_TOTAL as checkResult
+        FROM ci_check_man_work_head
+        WHERE CHECK_FORM_ID GLOBAL in
+        (select ID from head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+        </if>
+        <if test="dto.veLicense != null and dto.veLicense != ''">
+            AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+        </if>
+        <if test="dto.recordNo != null and dto.recordNo != ''">
+            AND INSPECTION_RECORD_NO = #{dto.recordNo}
+        </if>
+        <if test="dto.contaId != null and dto.contaId != ''">
+            AND CM_CONTA_ID = #{dto.contaId}
+        </if>
+        <if  test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+            AND REASSIGNMENT_COUNT >= 1
+        </if>
+    </where>)
+        ORDER by modifyTime DESC
+    </select>
+
+    <select id="selectChangPending" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        SELECT REASSIGNMENT_COUNT as ressignCount,
+               REASSIGN_REASONS as ressignReasons,
+               REASSIGN_CHEIF as ressignChief
+        FROM head_manifest_exam
+        <where>
+            <if test="dto.manfiestId != null and dto.manfiestId != ''">
+                AND MANIFEST_ID = #{dto.manfiestId}
+            </if>
+            <if test="dto.veLicense != null and dto.veLicense != ''">
+                AND VE_LICENSE_NO_FULL = #{dto.veLicense}
+            </if>
+            <if test="dto.recordNo != null and dto.recordNo != ''">
+                AND INSPECTION_RECORD_NO = #{dto.recordNo}
+            </if>
+            <if test="dto.contaId != null and dto.contaId != ''">
+                AND CM_CONTA_ID = #{dto.contaId}
+            </if>
+            AND REASSIGNMENT_COUNT >= 1
+            AND REASSIGNMENT_COUNT is not null
+            AND REASSIGN_REASONS is not null
+            AND REASSIGN_CHEIF is not null
+        </where>
+    </select>
+
+    <select id="selectHitNotCheckInformation"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation">
+        SELECT
+            CONCAT(MODIFIER_ID,' ',MODIFIER) as chief,
+            formatDateTime(ASSIGN_TIME,'%Y-%m-%d %H:%M:%S') as updateTime,
+            MAN_CHK_DEPT_NAME as deptName,
+            multiIf(
+                        MAN_PROC_IDEA = '00', '建议放行',
+                        MAN_PROC_IDEA = '01','待处理',
+                        MAN_PROC_IDEA = '02','取样送检',
+                        MAN_PROC_IDEA = '03','检疫处理',
+                        MAN_PROC_IDEA = '04','取样送检',
+                        MAN_PROC_IDEA = '05','隔离检疫',
+                        MAN_PROC_IDEA = '06','指定场所存放加工监管',
+                        MAN_PROC_IDEA = '07','移后续监管部门',
+                        MAN_PROC_IDEA = '08','移综合业务部门',
+                        MAN_PROC_IDEA = '09','移法规部门',
+                        MAN_PROC_IDEA = '10','移缉私部门','无') as result
+
+        from
+            ci_check_man_work_head
+        where RECORD_NO = #{recordNo}
+          and boss is not null and updateTime is not null and dept is not null
+        order by ASSIGN_TIME desc
+    </select>
+    <select id="selectVirtualDate" resultType="cn.szhg.api.customsbusiness.vo.check.VirtualVo">
+        select source from gbase.virtual_entity where id = #{entityName} and mark = '1' order by create_time desc limit 1
+    </select>
+    <select id="selectReassignment" resultType="cn.szhg.api.customsbusiness.vo.check.ReassignmentVo">
+        <include refid="selectReassignmentVo"/>
+        <where>
+            <if test="manifestIdList != null and !manifestIdList.isEmpty()">
+                <foreach item="item" index="index" collection="manifestIdList"
+                         open="t1.MANIFEST_ID in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="entryIdList != null and !entryIdList.isEmpty()">
+                <foreach item="item" index="index" collection="entryIdList"
+                         open="t1.ENTRY_ID in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND t1.REASSIGNMENT_COUNT >=1
+        </where>
+        group by entryId,inspectionRecordNo,ressignReasons,ressignChief,modifyTime,manChkPersonFirstCode,manChkPersonFirst,manChkPersonSecondCode,manChkPersonSecond
+        order by modifyTime desc
+    </select>
+
+
+    <resultMap id="SearchMan" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        <result property="entryId" column="ENTRY_ID"/>
+        <result property="manifestId" column="MANIFEST_ID"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO"/>
+        <result property="codeTs" column="CODE_TS"/>
+        <result property="goodsName" column="G_NAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="iEPort" column="I_E_PORT_CN"/>
+        <result property="iEDate" column="I_E_DATE"/>
+        <result property="declPortCn" column="DECL_PORT_CN"/>
+        <result property="declDate" column="D_DATE"/>
+        <result property="agentName" column="AGENT_NAME"/>
+        <result property="tradeName" column="TRADE_NAME"/>
+        <result property="ownerName" column="OWNER_NAME"/>
+        <result property="driverName" column="DRIVER_NAME"/>
+        <result property="veLicense" column="VE_LICENSE_NO"/>
+        <result property="assignTime" column="ASSIGN_TIME"/>
+        <result property="dutyDept" column="DUTY_DEPT"/>
+        <result property="customsCode" column="CUSTOMS_CODE"/>
+        <result property="manChkPersonFirst" column="MAN_CHK_PERSON1"/>
+        <result property="manChkPersonSecond" column="MAN_CHK_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+        <result property="manChkStartTime" column="MAN_CHK_TIME_START"/>
+        <result property="manChkEndTime" column="MAN_CHK_TIME_END"/>
+        <result property="checkResult" column="MAN_RESULT_TOTAL"/>
+        <result property="checkNotes" column="MAN_CHK_NOTES"/>
+    </resultMap>
+
+    <sql id="baseManCheckFields">
+        SELECT distinct
+            ENTRY_ID ,
+            MANIFEST_ID ,
+            INSPECTION_RECORD_NO,
+            I_E_PORT_CN ,
+            I_E_DATE ,
+            TRADE_NAME ,
+            AGENT_NAME,
+            OWNER_NAME ,
+            D_DATE ,
+            VE_LICENSE_NO ,
+            DRIVER_NAME ,
+            DECL_PORT_CN,
+            I_E_FLAG,
+            ASSIGN_TIME,
+            DUTY_DEPT,
+            case
+                when MAN_RESULT_TOTAL = '0' then '未见异常'
+                when MAN_RESULT_TOTAL = '1' then '发现异常'
+                when MAN_RESULT_TOTAL = '2' then '无法确定'
+                else MAN_RESULT_TOTAL
+                end as MAN_RESULT_TOTAL,
+            concat(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME) as MAN_CHK_PERSON1,
+            concat(MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as MAN_CHK_PERSON2,
+            concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF,
+            MAN_CHK_NOTES,
+            CM_CHECK_CUSTOMS_CODE as CUSTOMS_CODE,
+            MAN_CHK_TIME_START,
+            MAN_CHK_TIME_END
+        from head_manifest_exam
+    </sql>
+
+    <sql id="baseManCheckConditions">
+        <if test="dto.port != null and dto.port != ''">
+            AND DECL_PORT = #{dto.port}
+        </if>
+        <if test="dto.iEport != null and dto.iEport != ''">
+            AND I_E_PORT_CN = #{dto.iEport}
+        </if>
+        <if test="dto.driverName != null and dto.driverName != ''">
+            AND DRIVER_NAME LIKE CONCAT('%', #{dto.driverName}, '%')
+        </if>
+        <if test="dto.entryId != null and dto.entryId != ''">
+            AND ENTRY_ID LIKE CONCAT('%', #{dto.entryId}, '%')
+        </if>
+        <if test="dto.manifestId != null and dto.manifestId != ''">
+            AND MANIFEST_ID LIKE CONCAT('%', #{dto.manifestId}, '%')
+        </if>
+        <if test="dto.inspectionRecordNo != null and dto.inspectionRecordNo != ''">
+            AND INSPECTION_RECORD_NO LIKE CONCAT('%', #{dto.inspectionRecordNo}, '%')
+        </if>
+        <if test="dto.veLicense != null and dto.veLicense != ''">
+            AND VE_LICENSE_NO LIKE CONCAT('%', #{dto.veLicense}, '%')
+        </if>
+        <if test="dto.flag != null and dto.flag != ''">
+            AND I_E_FLAG = #{dto.flag}
+        </if>
+        <if test="dto.tradeName != null and dto.tradeName != ''">
+            AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+        </if>
+        <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+            AND I_E_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+        </if>
+    </sql>
+
+
+
+    <select id="manCheckDataList" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+        ( select
+        ENTRY_ID,CODE_TS,G_NAME
+        from list
+        <where>
+            <if test="dto.codeTs != null and dto.codeTs != ''">
+                CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+            </if>
+        </where>
+        )
+        SELECT * from (
+            <include refid="baseManCheckFields"/>
+        <where>
+            ENTRY_ID  global IN (SELECT distinct ENTRY_ID FROM head_manifest_exam_selected)
+            AND MAN_RESULT_TOTAL IS NOT NULL
+            AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
+            AND CF_CHECK_TYPE LIKE '1%'
+            <include refid="baseManCheckConditions"/>
+        </where>
+        order by I_E_DATE desc
+        ) t1
+        GLOBAL left join head_manifest_exam_selected t2
+        on t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+    <select id="manCheckData" resultMap="SearchMan">
+        with head_manifest_exam_selected as
+        (<include refid="baseManCheckFields"/>
+        <where>
+            MAN_RESULT_TOTAL IS NOT NULL
+            AND CM_CHECK_CUSTOMS_CODE LIKE '53%'
+            AND CF_CHECK_TYPE LIKE '1%'
+            <include refid="baseManCheckConditions"/>
+        </where>
+        order by I_E_DATE desc)
+        SELECT * FROM (
+        SELECT
+        ENTRY_ID,CODE_TS,G_NAME
+        FROM list
+        <where>
+            ENTRY_ID GLOBAL IN (SELECT DISTINCT ENTRY_ID FROM head_manifest_exam_selected )
+            <if test="dto.codeTs != null and dto.codeTs != ''">
+                AND CODE_TS LIKE CONCAT('%', #{dto.codeTs}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                AND G_NAME LIKE CONCAT('%', #{dto.goodsName}, '%')
+            </if>
+        </where>
+        )t1
+        GLOBAL RIGHT JOIN head_manifest_exam_selected t2 ON t1.ENTRY_ID=t2.ENTRY_ID
+    </select>
+
+    <resultMap id="SearchMachine" type="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        <result property="entryId" column="ENTRY_ID"/>
+        <result property="manifestId" column="MANIFEST_ID"/>
+        <result property="inspectionRecordNo" column="INSPECTION_RECORD_NO"/>
+        <result property="agentName" column="AGENT_NAME"/>
+        <result property="tradeName" column="TRADE_NAME"/>
+        <result property="ownerName" column="OWNER_NAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="iEPort" column="I_E_PORT"/>
+        <result property="dutyDept" column="DUTY_DEPT"/>
+        <result property="remark" column="REMARK"/>
+        <result property="macCheckNotes" column="CHECK_CHIEF_NOTES"/>
+        <result property="checkResult" column="CHECK_RESULT"/>
+        <result property="macProcIdea" column="MAN_PROC_IDEA"/>
+        <result property="macChkPersonFirst" column="CHECK_PERSON1"/>
+        <result property="macChkPersonSecond" column="CHECK_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+        <result property="macCheckDate" column="MAC_ASSISTANCE_TIME"/>
+        <result property="macCheckFirstResult" column="CHECK_FIRST_RESULT"/>
+        <result property="macCheckSecondResult" column="CHECK_SECOND_RESULT"/>
+        <result property="macCheckResult" column="CHECK_CHIEF_RESULT"/>
+    </resultMap>
+
+    <select id="machineCode" resultMap="SearchMachine">
+        select distinct
+            ENTRY_ID,
+            MANIFEST_ID,
+            INSPECTION_RECORD_NO,
+            AGENT_NAME,
+            TRADE_NAME,
+            OWNER_NAME,
+            I_E_FLAG,
+            I_E_PORT,
+            DUTY_DEPT,
+            REMARK,
+            CHECK_CHIEF_NOTES,
+            case when CHECK_RESULT = '0' then '未见异常'
+                 when CHECK_RESULT = '1' then '发现异常'
+                 when CHECK_RESULT = '2' then '无法确定'
+                 else CHECK_RESULT
+                end as CHECK_RESULT,
+            case when MAN_PROC_IDEA = '00' then '建议放行'
+                 when MAN_PROC_IDEA = '01' then '待处理'
+                 when MAN_PROC_IDEA = '02' then '取样送检'
+                 when MAN_PROC_IDEA = '03' then '检疫处理'
+                 when MAN_PROC_IDEA = '04' then '技术整改'
+                 when MAN_PROC_IDEA = '05' then '隔离检疫'
+                 when MAN_PROC_IDEA = '06' then '指定场所存放加工监管'
+                 when MAN_PROC_IDEA = '07' then '移后续监管部门'
+                 when MAN_PROC_IDEA = '08' then '移综合业务部门'
+                 when MAN_PROC_IDEA = '09' then '移法规部门'
+                 when MAN_PROC_IDEA = '10' then '移缉私部门'
+                 when MAN_PROC_IDEA = '21' then '待处理（查验未完成）'
+                 when MAN_PROC_IDEA = '22' then '待处置（查验已完成）'
+                 when MAN_PROC_IDEA = '23' then '移检查异常处置系统'
+                 when MAN_PROC_IDEA = '24' then '移综合处置部门'
+                 when MAN_PROC_IDEA = '25' then '移后置作业'
+                 else MAN_PROC_IDEA
+                end as MAN_PROC_IDEA,
+            MAC_ASSISTANCE_TIME,
+            CHECK_FIRST_RESULT,
+            CHECK_SECOND_RESULT,
+            CHECK_CHIEF_RESULT,
+            CHECK_PERSON1_CODE as CHECK_PERSON1,
+            CHECK_PERSON2_CODE as CHECK_PERSON2,
+            concat(APE_PERSON_ID,' ',APE_PERSON_NAME) as CHIEF
+        from head_manifest_exam
+        <where>
+            I_E_PORT like '53%'
+            and CHECK_RESULT is not null
+            and CF_CHECK_TYPE like '2%'
+            <if test="dto.entryId!=null and dto.entryId!=''">
+                AND ENTRY_ID=#{dto.entryId}
+            </if>
+            <if test="dto.agentName!=null and dto.agentName!=''">
+                AND AGENT_NAME LIKE CONCAT('%', #{dto.agentName}, '%')
+            </if>
+            <if test="dto.tradeName!=null and dto.tradeName!=''">
+                AND TRADE_NAME LIKE CONCAT('%', #{dto.tradeName}, '%')
+            </if>
+            <if test="dto.ownerName!=null and dto.ownerName!=''">
+                AND OWNER_NAME LIKE CONCAT('%', #{dto.ownerName}, '%')
+            </if>
+            <if test="dto.chief!=null and dto.chief!=''">
+                AND (APE_PERSON_ID LIKE concat('%', #{dto.chief}, '%') OR APE_PERSON_NAME LIKE concat('%', #{dto.chief}, '%'))
+            </if>
+            <if test="dto.macChkPersonFirst!=null and dto.macChkPersonFirst!=''">
+                AND CHECK_PERSON1_CODE LIKE CONCAT('%', #{dto.macChkPersonFirst}, '%')
+            </if>
+            <if test="dto.macChkPersonSecond!=null and dto.macChkPersonSecond!=''">
+                AND CHECK_PERSON2_CODE LIKE CONCAT('%', #{dto.macChkPersonSecond}, '%')
+            </if>
+            <if test="dto.macCheckResult!=null and dto.macCheckResult!=''">
+                and CHECK_RESULT=#{dto.macCheckResult}
+            </if>
+            <if test="dto.checkResultFirst!=null and dto.checkResultFirst!=''">
+                and CHECK_FIRST_RESULT=#{dto.checkResultFirst}
+            </if>
+            <if test="dto.checkResultSecond!=null and dto.checkResultSecond!=''">
+                and CHECK_SECOND_RESULT=#{dto.checkResultSecond}
+            </if>
+            <if test="dto.checkResult!=null and dto.checkResult!=''">
+                and CHECK_CHIEF_RESULT= #{dto.checkResult}
+            </if>
+            <if test="dto.macCheckNotes!=null and dto.macCheckNotes!=''">
+                and CHECK_CHIEF_NOTES like concat('%',#{dto.macCheckNotes},'%')
+            </if>
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+                and dateVal between #{dto.startTime} and #{dto.endTime}
+            </if>
+        </where>
+        order by MAC_ASSISTANCE_TIME desc
+    </select>
+    <select id="selectCheckFocusInsApproval5316"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail5316"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+                AND VE_LICENSE_NO_FULL IS NOT NULL
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+                AND CM_CONTA_ID IS NOT NULL
+            </if>
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND CM_MODIFIER != 'system'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+        </where>
+    </select>
+    <select id="selectCheckFocusInsApproval"
+            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+        <include refid="CheckFocusDetail"></include>
+        <where>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+                AND VE_LICENSE_NO_FULL IS NOT NULL
+            </if>
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+                AND CM_CONTA_ID IS NOT NULL
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
+                AND REASSIGNMENT_COUNT >= 1
+            </if>
+            AND I_E_FLAG = #{dto.flag}
+            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+            AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
+            AND TRAF_MODE_CN = #{dto.trafMode}
+            AND CM_MODIFIER != 'system'
+            AND MAN_RESULT_TOTAL IS NOT NULL
+        </where>
+    </select>
+    <select id="selectFreightImage" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
+        with head_manifest_exam_selected as (
+        <include refid="selectFreightImageVo"/>
+        <where>
+            <if test="dto.flag != null and dto.flag != ''">
+                AND I_E_FLAG = #{dto.flag}
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
+                AND CHECK_CHIEF_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+            </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'ImageFocus')">
+                AND TRAF_MODE_CN = #{dto.trafMode}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ImageFocus'">
+                AND CHECK_CHIEF_CODE is not null
+                AND  CHECK_CHIEF_CODE != '9999999'
+                AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
+            </if>
+        </where>)
+        <include refid="selectFreightInspectionListVo"/>
+    </select>
+    <select id="selectLicenceSupervisionData"
+            resultType="cn.szhg.api.customsbusiness.vo.check.LicenceSupervisionDataVo">
+        SELECT
+            LICENSE_NO as LicenseNo, TRADE_NAME as tradeName,OWNER_NAME as ownerName,LIC_ALLOW_DATE as licAllowDate,LIC_SIGN_DATE as licSignDate, COUN_C_NAME as tradeCountryCn,
+            TRADE_MODE_NAME as tradeModeName,G_NAME as goodsName,LIC_USD_PRICE_TOTAL as licPrice,CHECK_MARK as checkMark, NOTE_S as notes,
+            concat(LIC_QTY_TOTAL, ' ', UNIT_NAME) AS licQty
+        FROM ex_ele_head t1
+        GLOBAL LEFT JOIN country t2 ON t1.TRADE_COUNTRY = t2.COUNTRY_CODE
+        WHERE LICENSE_NO = #{licenseNoClean}
+    </select>
+
+</mapper>

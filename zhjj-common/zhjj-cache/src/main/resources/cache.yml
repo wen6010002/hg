@@ -16,7 +16,7 @@ spring:
           timeout: 3000
           retryAttempts: 3
           retryInterval: 1500
-          password: ${redis.password}
+          password: '${redis.password}'
           subscriptionsPerConnection: 5
           clientName: null
           address: "redis://${redis.host}:${redis.port}"

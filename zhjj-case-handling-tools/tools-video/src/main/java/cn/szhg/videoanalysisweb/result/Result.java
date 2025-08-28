@@ -1,6 +1,6 @@
 package cn.szhg.videoanalysisweb.result;
 
-import cn.szhg.videoanalysisweb.constant.ResponseCodeConstants;
+import cn.szhg.videoanalysisweb.domain.constant.ResponseCodeConstants;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

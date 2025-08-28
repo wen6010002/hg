@@ -33,26 +33,33 @@
     </sql>
 
 
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.machine_check_focus_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.machine_check_focus_clue
     </select>
     <select id="selectImageFocusOther" resultType="cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo" resultMap="ImageFocusVoResultMap">
         <include refid="selectImageFocusVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and (regulatory_object like concat('%', #{dto.personName}, '%') or regulatory_object_name like concat('%', #{dto.personName}, '%'))
             </if>
@@ -63,8 +70,8 @@
                 and regulatory_object_name like concat('%', #{dto.entityName}, '%')
             </if>
 
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -76,13 +83,21 @@
         <include refid="selectImageFocusVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
             </if>
-
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
             <if test="dto.personName != null and dto.personName != ''">
                 and (regulatory_object like concat('%', #{dto.personName}, '%') or regulatory_object_name like concat('%', #{dto.personName}, '%'))
             </if>
@@ -93,14 +108,17 @@
                 and regulatory_object_name like concat('%', #{dto.entityName}, '%')
             </if>
 
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
             </if>
         </where>
         order by create_time desc
+    </select>
+    <select id="selectUserInfo" resultType="cn.szhg.smartbrain.modeling.entity.UserInfoEntity">
+        SELECT realname as realName, username as userName FROM  zhjj_oa.sys_user where del_flag = 0
     </select>
 
 

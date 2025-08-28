@@ -32,7 +32,19 @@ public class CaffeineUtils {
     public void put(String key, Object value) {
         caffeineCache.put(key, value);
     }
+    /**
+     * 若指定键不存在，则将值放入缓存。
+     *
+     * @param key   缓存键，不能为空
+     * @param value 缓存值，可以为null（取决于Caffeine配置）
+     * @return true 表示成功插入（原不存在）；false 表示已存在，未插入
+     * @throws IllegalArgumentException 如果 key 为 null
+     */
     public boolean putIfAbsent(String key, Object value) {
+        if (key == null) {
+            throw new IllegalArgumentException("缓存 key 不能为空");
+        }
+        // putIfAbsent 返回的是之前的值：null 表示之前不存在
         return caffeineCache.asMap().putIfAbsent(key, value) == null;
     }
 
@@ -64,7 +76,7 @@ public class CaffeineUtils {
         // 根据模式匹配并删除
         List<String> keysToRemove = allEntries.keySet().stream()
                 .filter(key -> key.matches(pattern))
-                .collect(Collectors.toList());
+                .toList();
 
         keysToRemove.forEach(caffeineCache::invalidate);
     }

@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 
-
+/**
+ * 解控前删单模型回参
+ */
 @Data
 public class ControlDeleteOrderVo extends ModelHomeVo {
 

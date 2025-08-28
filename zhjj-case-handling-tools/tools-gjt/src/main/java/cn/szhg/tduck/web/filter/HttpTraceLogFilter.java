@@ -1,9 +1,12 @@
 package cn.szhg.tduck.web.filter;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
+
 import cn.szhg.tduck.common.constant.CommonConstants;
 import cn.szhg.tduck.common.util.JsonUtils;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+
 import cn.szhg.tduck.common.wrapper.BodyReaderHttpServletRequestWrapper;
 import com.google.common.collect.Maps;
 
@@ -60,7 +63,7 @@ public class HttpTraceLogFilter extends OncePerRequestFilter implements Ordered 
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
-        log.info("---------------------------------------------------------------");
+        System.out.println("----------------------------doFilterInternal-----------------------------------");
         String path = request.getRequestURI();
         //忽略地址
         AntPathMatcher matcher = new AntPathMatcher();
@@ -76,7 +79,7 @@ public class HttpTraceLogFilter extends OncePerRequestFilter implements Ordered 
             filterChain.doFilter(request, response);
             return;
         }
-//        验证url合法
+        //        验证url合法
         if (!isRequestValid(request)) {
             filterChain.doFilter(request, response);
             return;

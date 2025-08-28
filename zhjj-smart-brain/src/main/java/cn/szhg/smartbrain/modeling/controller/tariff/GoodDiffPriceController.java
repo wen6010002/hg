@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.service.GoodDiffPriceService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.tariff.GoodDiffPriceVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,28 +17,29 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class GoodDiffPriceController {
 
-    @Autowired
-    private GoodDiffPriceService GoodDiffPriceService;
+
+    private final GoodDiffPriceService goodDiffPriceService;
 
 
     /**
      * 商品低报价列表页
-     * @return
+     * @return 商品低报价模型出参
      */
     @PostMapping ("/queryGoodDiffPrice")
     public ResponseEntity<Page<GoodDiffPriceVo>> queryGoodDiffPrice(Page<GoodDiffPriceRequestDto> page, @Validated @RequestBody GoodDiffPriceRequestDto GoodDiffPriceRequestDto) {
-        return ResponseEntity.ok(GoodDiffPriceService.queryGoodDiffPrice(page,GoodDiffPriceRequestDto));
+        return ResponseEntity.ok(goodDiffPriceService.queryGoodDiffPrice(page,GoodDiffPriceRequestDto));
     }
 
 
     /**
      * 商品低报价顶部数量统计
-     * @return
+     * @return  模型顶部数量统计
      */
     @GetMapping ("/getGoodDiffPriceTop")
     public ResponseEntity<DataTopVo> getGoodDiffPriceTop() {
-        return ResponseEntity.ok(GoodDiffPriceService.getGoodDiffPriceTop());
+        return ResponseEntity.ok(goodDiffPriceService.getGoodDiffPriceTop());
     }
 }

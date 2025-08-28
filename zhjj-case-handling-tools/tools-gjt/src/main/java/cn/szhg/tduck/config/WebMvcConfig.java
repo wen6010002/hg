@@ -2,10 +2,7 @@ package cn.szhg.tduck.config;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-
 import cn.szhg.tduck.common.constant.CommonConstants;
-import cn.szhg.tduck.handle.LicenseInterceptor;
-
 import cn.szhg.tduck.storage.cloud.OssStorageConfig;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.storage.enums.OssTypeEnum;
@@ -44,13 +41,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
             "/treasure/license/**",
             "/treasure/process/**",
             //"/treasure/account/**", /*FIXME：本地测试用的！*/
-            "/*/*.html",
-            "/*/*.js",
-            "/*/*.css",
-            "/*/*.woff",
-            "/*/*.ttf");
-
-    private final LicenseInterceptor licenseInterceptor;
+            "/**/*.html",
+            "/**/*.js",
+            "/**/*.css",
+            "/**/*.woff",
+            "/**/*.ttf");
+//
+//    private final LicenseInterceptor licenseInterceptor;
 
     /**
      * 配置本地文件上传的虚拟路径和静态化的文件生成路径
@@ -61,19 +58,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(@NotNull ResourceHandlerRegistry registry) {
         OssStorageConfig config = OssStorageFactory.getConfig();
-//        if (ObjectUtil.isNotNull(config) && OssStorageFactory.getConfig().getOssType() == OssTypeEnum.LOCAL) {
-//            // 文件上传
-//            String uploadFolder = config.getUploadFolder();
-//            uploadFolder = StringUtils.appendIfMissing(uploadFolder, CommonConstants.URL_SEPARATOR);
-//            registry.addResourceHandler(config.getAccessPathPattern())
-//                    .addResourceLocations("file:" + uploadFolder);
-//        }
+        if (ObjectUtil.isNotNull(config) && OssStorageFactory.getConfig().getOssType() == OssTypeEnum.LOCAL) {
+            // 文件上传
+            String uploadFolder = config.getUploadFolder();
+            System.out.println("xxxxxxxxxxxxxxxxxxxxxx");
+            System.out.println(uploadFolder);
+            uploadFolder = StringUtils.appendIfMissing(uploadFolder, CommonConstants.URL_SEPARATOR);
+            registry.addResourceHandler(config.getAccessPathPattern())
+                    .addResourceLocations("file:" + uploadFolder);
+        }
         //这句不要忘了，否则项目默认静态资源映射会失效
         registry.addResourceHandler("swagger-ui.html").addResourceLocations("classpath:/META-INF/resources/");
         // swagger 配置
         registry.addResourceHandler("doc.html").addResourceLocations("classpath:/META-INF/resources/");
-        registry.addResourceHandler("/webjars/*").addResourceLocations("classpath:/META-INF/resources/webjars/");
-        registry.addResourceHandler("/*").addResourceLocations("classpath:/static/");
+        registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
+        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/");
 
     }
 
@@ -101,7 +100,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 设置访问源请求方法
         config.addAllowedMethod(CorsConfiguration.ALL);
         // 对接口配置跨域设置
-        source.registerCorsConfiguration("/*", config);
+        source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
     }
 }

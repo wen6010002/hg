@@ -4,6 +4,9 @@ package cn.szhg.smartbrain.modeling.dto.check;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 连续跟科模型入参
+ */
 @Data
 public class GoodsFollowDeptRequestDto extends ModelHomeDto {
 
@@ -15,7 +18,7 @@ public class GoodsFollowDeptRequestDto extends ModelHomeDto {
     private String entityType;
 
     /** 连续跟科次数 */
-    private Integer rcount;
+    private Integer rCount;
 
 }
 

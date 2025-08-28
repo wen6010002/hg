@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.tduck.treasure.mapper.TreasureAccountMapper">
+
+    <resultMap type="cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity" id="TreasureAccountResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="version" column="version"/>
+        <result property="remarks" column="remarks"/>
+        <result property="name" column="name"/>
+        <result property="accountNumber" column="account_number"/>
+        <result property="cardNumber" column="card_number"/>
+    </resultMap>
+
+    <sql id="selectTreasureAccountVo">
+        select id,
+               create_time,
+               update_time,
+               create_by,
+               update_by,
+               del_flag,
+               version,
+               remarks,
+               `name`,
+               account_number,
+               card_number
+        from treasure_account
+    </sql>
+
+    <select id="selectAllValidBlankBankAccount" parameterType="java.lang.String" resultMap="TreasureAccountResult">
+        SELECT DISTINCT account_number,
+                        card_number,
+                        `name`
+        FROM (
+                 SELECT DISTINCT current_count AS account_number,
+        current_card AS card_number,
+        `name`
+        FROM treasure_transaction
+        UNION ALL
+        SELECT DISTINCT trading_counterparty_count AS account_number,
+        trading_counterparty_card AS card_number,
+        trading_counterparty_name AS `name`
+        FROM treasure_transaction
+        ) T1
+        WHERE `name` != ''
+        <if test="anonymousName!= null and anonymousName != ''">
+            AND `name` not like concat(#{anonymousName},'%')
+        </if>
+    </select>
+
+    <select id="selectAllValidAndDistinctBlankBankAccount" parameterType="java.lang.String"
+            resultMap="TreasureAccountResult">
+        SELECT DISTINCT
+        T1.account_number,
+        T1.card_number,
+        T1.`name`
+        FROM
+        (
+        SELECT DISTINCT
+        current_count AS account_number,
+        current_card AS card_number,
+        `name`
+        FROM
+        treasure_transaction
+        WHERE treasure_transaction.del_flag = '0'
+        <if test="caseId!= null and caseId != ''">
+            AND treasure_transaction.case_id = #{caseId}
+        </if>
+        UNION ALL
+        SELECT DISTINCT
+        trading_counterparty_count AS account_number,
+        trading_counterparty_card AS card_number,
+        trading_counterparty_name AS `name`
+        FROM
+        treasure_transaction
+        WHERE treasure_transaction.del_flag = '0'
+        <if test="caseId!= null and caseId != ''">
+            AND treasure_transaction.case_id = #{caseId}
+        </if>
+        ) T1
+        LEFT JOIN treasure_account ON T1.`name` = treasure_account.`name`
+        AND T1.account_number = treasure_account.account_number
+        AND T1.card_number = treasure_account.card_number
+        WHERE
+        T1.`name` != ''
+        <if test="anonymousName!= null and anonymousName != ''">
+            AND T1.`name` != #{anonymousName}
+        </if>
+        AND treasure_account.`name` IS NULL
+    </select>
+
+    <delete id="deleteTreasureAccountById" parameterType="String">
+        delete
+        from treasure_account
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteTreasureAccountByIds" parameterType="String">
+        delete from treasure_account where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

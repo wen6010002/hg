@@ -3,7 +3,7 @@ package cn.szhg.videoanalysisweb.infrastructure.mysql.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.szhg.videoanalysisweb.entity.TreasureCaseEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureCaseEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

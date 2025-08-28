@@ -5,7 +5,9 @@ import cn.szhg.smartbrain.modeling.vo.ModelHomeVo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
-
+/**
+ * 小车道跟科模型出参
+ */
 @Data
 public class TravelDrivewayVo extends ModelHomeVo {
 

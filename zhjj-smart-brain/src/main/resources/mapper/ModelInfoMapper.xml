@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.szhg.smartbrain.modeling.entity.ModelInfo">
+        <id column="id" property="id"/>
+        <result column="model_code" property="modelCode"/>
+        <result column="model_name" property="modelName"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="explanation" property="explanation"/>
+        <result column="build_time" property="buildTime"/>
+        <result column="supervision_field" property="supervisionField"/>
+        <result column="supervision_data" property="supervisionData"/>
+        <result column="classic_case" property="classicCase"/>
+        <result column="img" property="img"/>
+        <result column="build_dept" property="buildDept"/>
+        <result column="model_table_name" property="modelTableName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="create_by" property="createBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+        <result column="rule_img" property="ruleImg"/>
+        <result column="expected_minutes" property="expectedMinutes"/>
+        <result column="cover_customs" property="coverCustoms"/>
+    </resultMap>
+
+    <select id="queryAppointModelInfo" resultType="cn.szhg.smartbrain.modeling.entity.ModelInfo">
+        select * from model_info
+        <where>
+            status = 1
+            <if test="dto.modelFiled != null and dto.modelFiled != ''">
+                and type = #{dto.modelFiled}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode != ''">
+                <foreach item="item" index="index" collection="dto.modelCode"
+                         open="model_code in (" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

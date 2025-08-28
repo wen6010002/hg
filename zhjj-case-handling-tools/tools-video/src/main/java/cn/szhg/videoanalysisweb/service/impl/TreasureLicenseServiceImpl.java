@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.szhg.videoanalysisweb.entity.TreasureLicenseEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureLicenseEntity;
 import cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.TreasureLicenseMapper;
 import cn.szhg.videoanalysisweb.service.TreasureLicenseService;
 import org.springframework.stereotype.Service;

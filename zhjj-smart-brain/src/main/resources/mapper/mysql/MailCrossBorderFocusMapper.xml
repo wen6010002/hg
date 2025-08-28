@@ -36,15 +36,26 @@
             resultType="cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo" resultMap="MailCrossBorderFocusVoResultMap">
         <include refid="selectMailCrossBorderFocusVo"/>
         <where>
-            <foreach item="item" index="index" collection="activeList"
-                     open="active in (" separator="," close=")">
-                #{item}
-            </foreach>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.mailObject != null and dto.mailObject != ''">
                 and mail_object like concat('%', #{dto.mailObject}, '%')
@@ -58,8 +69,8 @@
             <if test="dto.mailCount != null and dto.mailCount != ''">
                 and mail_count >= ${dto.mailCount}
             </if>
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -72,11 +83,20 @@
         <include refid="selectMailCrossBorderFocusVo"/>
         <where>
             active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <if test="dto.id != null and dto.id != ''">
                 and id like concat('%', #{dto.id}, '%')
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' ">
-                and start_time between #{dto.startTime} and #{dto.endTime}
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
             </if>
             <if test="dto.mailObject != null and dto.mailObject != ''">
                 and mail_object like concat('%', #{dto.mailObject}, '%')
@@ -90,8 +110,8 @@
             <if test="dto.mailCount != null and dto.mailCount != ''">
                 and mail_count >= ${dto.mailCount}
             </if>
-            <if test="dto.iEFlag != null and dto.iEFlag != ''">
-                and i_e_flag = #{dto.iEFlag}
+            <if test="dto.flag != null and dto.flag != ''">
+                and i_e_flag = #{dto.flag}
             </if>
             <if test="dto.customsCode != null and dto.customsCode != ''">
                 and customs_code = #{dto.customsCode}
@@ -99,13 +119,10 @@
         </where>
         order by create_time desc
     </select>
-    <select id="selectHandleNum" resultType="java.lang.Integer">
-        select count(1) from zhjj_analysis_result.mail_chk_focus_clue where active = 1
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(distinct customs_code) from zhjj_analysis_result.mail_chk_focus_clue
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Integer">
+    <select id="selectPersonNum" resultType="java.lang.Long">
         select count(distinct mail_object) from zhjj_analysis_result.mail_chk_focus_clue
     </select>
 

@@ -9,10 +9,10 @@ import org.springframework.context.event.EventListener;
 import java.io.IOException;
 
 /**
- * AutoRunWeb
+ * AutoRunWeb：
  *
  * @author WuChaoRun
- * @createTime 2024/9/10 13:58:01
+ * &#064;createTime  2024/9/10 13:58:01
  */
 @Configuration
 public class AutoRunWeb {
@@ -22,8 +22,7 @@ public class AutoRunWeb {
 
 
 
-    @EventListener({ApplicationReadyEvent.class})
-
+ //   @EventListener({ApplicationReadyEvent.class})
     void applicationReadyEvent() {
         System.out.println("应用已经准备就绪");
         String url="http://localhost:"+port+"/tduck-api/dist/index.html";
@@ -34,10 +33,6 @@ public class AutoRunWeb {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
-
-
-
     }
 
 

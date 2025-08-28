@@ -7,7 +7,8 @@ import cn.szhg.smartbrain.modeling.service.ImageExceptionOperateService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.integrated.ImageExceptionOperateVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,28 +18,29 @@ import org.springframework.web.bind.annotation.*;
  */
 @RequestMapping("CheckSupervise")
 @RestController
+@RequiredArgsConstructor
 public class ImageExceptionOperateController {
 
-    @Autowired
-    private ImageExceptionOperateService ImageExceptionOperateService;
+
+    private final ImageExceptionOperateService imageExceptionOperateService;
 
 
     /**
      * 审单异常操作列表页
-     * @return
+     * @return  审单异常操作模型回参
      */
     @PostMapping ("/queryImageExceptionOperate")
     public ResponseEntity<Page<ImageExceptionOperateVo>> queryImageExceptionOperate(Page<ImageExceptionOperateRequestDto> page, @Validated @RequestBody ImageExceptionOperateRequestDto ImageExceptionOperateRequestDto) {
-        return ResponseEntity.ok(ImageExceptionOperateService.queryImageExceptionOperate(page,ImageExceptionOperateRequestDto));
+        return ResponseEntity.ok(imageExceptionOperateService.queryImageExceptionOperate(page,ImageExceptionOperateRequestDto));
     }
 
 
     /**
      * 审单异常操作顶部数量统计
-     * @return
+     * @return 模型顶部数量统计
      */
     @GetMapping ("/getImageExceptionOperateTop")
     public ResponseEntity<DataTopVo> getImageExceptionOperateTop() {
-        return ResponseEntity.ok(ImageExceptionOperateService.getImageExceptionOperateTop());
+        return ResponseEntity.ok(imageExceptionOperateService.getImageExceptionOperateTop());
     }
 }

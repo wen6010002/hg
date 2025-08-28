@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 
-
+/**
+ * 连续跟科模型出参
+ */
 @Data
 public class GoodsFollowDeptVo extends ModelHomeVo {
 

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConcentrationInspectionMapper">
+
+    <resultMap id="ConcentrationInspectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="codeTs" column="code_ts" jdbcType="VARCHAR"/>
+        <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
+        <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
+        <result property="dutyDept" column="duty_dept" jdbcType="VARCHAR"/>
+        <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
+        <result property="continuousDays" column="continuous_days" jdbcType="VARCHAR"/>
+        <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
+        <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="active" column="active" jdbcType="VARCHAR"/>
+        <result property="operator" column="operator" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="VARCHAR"/>
+    </resultMap>
+
+
+    <sql id="selectConcentrationInspectionVo">
+        select id, DATE(create_time) as create_time,customs_code,active,operator,
+            code_ts,code_name,country_cn,duty_dept,continuous_days,entity_name,entity_type,
+            concat(start_time,' ',end_time) as problem_time
+        from zhjj_analysis_result.animal_plant_concentration_clue
+    </sql>
+
+
+
+    <select id="queryConcentrationInspectionOther"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo" resultMap="ConcentrationInspectionVoResultMap">
+        <include refid="selectConcentrationInspectionVo"/>
+        <where>
+            <if test="activeList != null and !activeList.isEmpty()">
+                and active in
+                <foreach item="item" collection="activeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.dutyDept != null and dto.dutyDept != ''">
+                and duty_dept like concat('%', #{dto.dutyDept}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.days != null and dto.days != '' ">
+                and continuous_days <![CDATA[ >= ]]> #{dto.days}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="queryConcentrationInspection"
+            resultType="cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo" resultMap="ConcentrationInspectionVoResultMap">
+        <include refid="selectConcentrationInspectionVo"/>
+        <where>
+            active = #{dto.active}
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.id != null and dto.id != ''">
+                and id like concat('%', #{dto.id}, '%')
+            </if>
+            <if test="dto.entityName != null and dto.entityName != ''">
+                and entity_name like concat('%', #{dto.entityName}, '%')
+            </if>
+            <if test="dto.dutyDept != null and dto.dutyDept != ''">
+                and duty_dept like concat('%', #{dto.dutyDept}, '%')
+            </if>
+            <if test="dto.entityType != null and dto.entityType != ''">
+                and entity_type like concat('%', #{dto.entityType}, '%')
+            </if>
+            <if test="dto.goodsName != null and dto.goodsName != ''">
+                and code_name like concat('%', #{dto.goodsName}, '%')
+            </if>
+            <if test="dto.days != null and dto.days != '' ">
+                and continuous_days <![CDATA[ >= ]]> #{dto.days}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and start_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and end_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.customsCode != null and dto.customsCode != ''">
+                and customs_code = #{dto.customsCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="selectCustomsNum" resultType="java.lang.Integer">
+        select count(distinct customs_code) from zhjj_analysis_result.animal_plant_concentration_clue
+    </select>
+
+
+</mapper>

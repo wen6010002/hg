@@ -1,8 +1,8 @@
 spring:
   application:
-    name: @application.name@
+    name: zhjj-gateway
   config:
-    import: classpath:base-local.yml,classpath:cache.yml,classpath:config.yml
+    import: classpath:cache.yml
   cloud:
     gateway:
       default-filters:
@@ -17,11 +17,27 @@ spring:
         - id: zhjj-auth
           uri: lb://zhjj-auth
           predicates:
-            - Path=/auth/**,/token/**
-#        - id: nfturbo-business
-#          uri: lb://nfturbo-business
-#          predicates:
-#            - Path=/trade/**,/order/**,/user/**,/collection/**,/wxPay/**,/box/**
+            - Path=/auth/**
+        - id: zhjj-profile
+          uri: lb://zhjj-profile
+          predicates:
+            - Path=/profile/**
+        - id: zhjj-analysis
+          uri: lb://zhjj-analysis
+          predicates:
+            - Path=/analysis/**
+        - id: zhjj-warning
+          uri: lb://zhjj-warning
+          predicates:
+              - Path=/warning/**
+        - id: zhjj-smart-brain
+          uri: lb://zhjj-smart-brain
+          predicates:
+            - Path=/zhjj-smart-brain/**
 
+#        - id: zhjj-admin
+#          uri: lb://zhjj-admin
+#          predicates:
+#            - Path=/admin/**
 server:
   port: 8081

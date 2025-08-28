@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: zhjj-machine-producer
+  config:
+    import: classpath:cache.yml,classpath:stream.yml,classpath:clickhouse.yml
+  cloud:
+    stream:
+      bindings:
+        Machine:
+          content-type: application/json
+          destination: Machine
+          group: machine-group
+          binder: rocketmq
+
+server:
+  port: 9980
+  tomcat:
+    uri-encoding: utf-8
+  error:
+    include-stacktrace: never
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.http: DEBUG
+

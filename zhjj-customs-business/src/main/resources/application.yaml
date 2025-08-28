@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: zhjj-customs-business
+  config:
+    import: classpath:cache.yml,classpath:clickhouse.yml
+#    import: classpath:clickhouse.yml
+
+mybatis:
+  configuration:
+    mapUnderscoreToCamelCase: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.http: DEBUG
+
+dubbo:
+  protocol:
+    name: dubbo
+    port: 20882

@@ -1,12 +1,14 @@
 spring:
   application:
-    name: @application.name@
+    name: zhjj-gateway
   config:
-    import: classpath:base-local.yml,classpath:config.yml
+    import: classpath:base-zhjj.yml,classpath:config.yml
+#    import: classpath:base-zhjj-ems.yml,classpath:config.yml
+
   cloud:
     nacos:
       config:
         #共享配置文件
-        shared-configs3:
+        shared-configs[0]:
           data-id: szhg-common.yaml
           refresh: true

@@ -25,4 +25,5 @@ public class MultiResponse<T> extends BaseResponse implements Serializable {
         return multiResponse;
     }
 
+
 }

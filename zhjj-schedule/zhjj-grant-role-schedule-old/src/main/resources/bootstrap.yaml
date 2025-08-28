@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: zhjj-grant-schedule-old
+  config:
+#    import: classpath:base-job-child.yml,classpath:config.yml,classpath:rpc.yml
+    import: classpath:base-job-child-ems.yml,classpath:config.yml,classpath:rpc.yml
+
+
+
+
+
+

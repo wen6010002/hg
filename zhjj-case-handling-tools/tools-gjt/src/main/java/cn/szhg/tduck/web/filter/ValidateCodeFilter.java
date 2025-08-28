@@ -35,6 +35,7 @@ public class ValidateCodeFilter implements Filter {
         HttpServletRequest httpServletRequest = (HttpServletRequest) request;
         String requestPath = httpServletRequest.getRequestURI().replaceFirst(contextPath, "");
         if (!validateUrls.contains(requestPath)) {
+            System.out.println("--------------------ValidateCodeFilter-------------------------");
             filterChain.doFilter(request, response);
             return;
         }
@@ -51,6 +52,7 @@ public class ValidateCodeFilter implements Filter {
             return;
         }
         filterChain.doFilter(request, response);
+        System.out.println("--------------------ValidateCodeFilter放行-------------------------");
     }
 
 }

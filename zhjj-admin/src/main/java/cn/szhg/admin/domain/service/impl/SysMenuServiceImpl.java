@@ -1,0 +1,195 @@
+package cn.szhg.admin.domain.service.impl;
+
+import cn.szhg.admin.domain.constant.CacheNameConstant;
+import cn.szhg.admin.domain.entity.SysMenu;
+import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
+import cn.szhg.admin.domain.service.SysMenuService;
+import cn.szhg.admin.domain.service.SysPermissionService;
+import cn.szhg.admin.domain.service.SysRolePermissionService;
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
+import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
+import cn.szhg.api.admin.constant.MenuTypeEnum;
+import cn.szhg.api.admin.response.data.MenuInfo;
+import cn.szhg.api.admin.response.data.PermissionInfo;
+import com.alicp.jetcache.Cache;
+import com.alicp.jetcache.CacheManager;
+import com.alicp.jetcache.anno.CacheType;
+import com.alicp.jetcache.anno.Cached;
+import com.alicp.jetcache.template.QuickConfig;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import jakarta.annotation.PostConstruct;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * @author lichong
+ * @description 针对表【sys_menu】的数据库操作Service实现
+ * @createDate 2025-04-16 10:40:50
+ */
+@Service
+public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
+        implements SysMenuService {
+
+    @Autowired
+    private SysRolePermissionService sysRolePermissionService;
+
+    @Autowired
+    private CacheManager cacheManager;
+
+    private Cache<String, List<MenhuMenuVo>> userMenuParentCache;
+
+
+    @PostConstruct
+    public void init() {
+        QuickConfig idQc = QuickConfig.newBuilder(CacheNameConstant.USER_MENHU_INFO_BY_USER_ID)
+                .cacheType(CacheType.BOTH)
+                .syncLocal(true)
+                .expire(Duration.ofSeconds(CacheNameConstant.USER_MENHU_INFO_CACHE_EXPIRE))
+                .build();
+        userMenuParentCache = cacheManager.getOrCreateCache(idQc);
+    }
+
+    @Override
+    @Cached(name = CacheNameConstant.USER_MENHU_INFO_BY_USER_ID, key = "#userId", expire = CacheNameConstant.USER_MENHU_INFO_CACHE_EXPIRE,syncLocal = true, cacheType = CacheType.BOTH)
+    public List<MenhuMenuVo> getMenhuMenu(String userId) {
+        // 获取门户导航栏菜单并判断是否能进行访问
+        // 1.查询门户菜单
+        List<SysMenu> sysMenuList = baseMapper.getMenhuMenu(MenuTypeEnum.MENHU.name());
+
+        // 2.查询用户菜单信息
+        List<String> menuIdsByUserId = this.getMenuIdsByUserId(userId, MenuTypeEnum.MENHU.name());
+
+        //3.将sysMenuList转化为 List<MenhuMenuVo> sysMenuVoList 通过权限id比对来设置visitFlag
+        List<MenhuMenuVo> sysMenuVoList = sysMenuList.stream()
+                .map(sysMenu -> {
+                    MenhuMenuVo menhuMenuVo = new MenhuMenuVo();
+                    menhuMenuVo.setId(sysMenu.getId());
+                    menhuMenuVo.setName(sysMenu.getName());
+                    menhuMenuVo.setUrl(sysMenu.getUrl());
+                    menhuMenuVo.setVisitFlag(menuIdsByUserId.contains(sysMenu.getId()));
+                    menhuMenuVo.setParentId(sysMenu.getParentId());
+                    return menhuMenuVo;
+                })
+                .collect(Collectors.toCollection(ArrayList::new));
+
+        //4.通过父级id来设置childMenhuMenu
+        for (int i = 0; i < sysMenuVoList.size(); i++) {
+            MenhuMenuVo sysMenuVo = sysMenuVoList.get(i);
+            for (int j = 0; j < sysMenuVoList.size(); j++) {
+                MenhuMenuVo childMenhuMenuVo = sysMenuVoList.get(j);
+                if (sysMenuVo.getId().equals(childMenhuMenuVo.getParentId())) {
+                    sysMenuVo.getChildMenhuMenu().add(childMenhuMenuVo);
+                }
+            }
+        }
+        return sysMenuVoList.stream()
+                .filter(sysMenuVo -> StringUtils.isBlank(sysMenuVo.getParentId()))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<String> getMenuIdsByUserId(String userId, String type) {
+        // 1.查询用户对应的权限
+        List<PermissionInfo> permissions = sysRolePermissionService.getPermissionsByUserId(userId);
+
+        if (permissions.isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 2.将权限转化为权限id
+        List<String> permissionIds = permissions.stream()
+                .map(PermissionInfo::getId)
+                .toList();
+        // 2.查询获取权限对应的菜单
+        return baseMapper.getMenuIdsByPermissionIds(permissionIds, type);
+    }
+
+    @Override
+    public List<MenuInfo> getMenusByUserId(String userId, String type) {
+
+        //1. 直接调用Mapper中的方法查询用户对应的所有菜单
+        List<String> menuIds = this.getMenuIdsByUserId(userId, type);
+        // 2.通过menuIdsByUserId来查询用户对应的所有菜单
+        if (menuIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        //3. 使用 mp来查询sysMenu
+        LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(SysMenu::getId, menuIds);
+        wrapper.orderByAsc(SysMenu::getSort);
+        List<SysMenu> sysMenus = baseMapper.selectList(wrapper);
+
+        //3. 将sysMenu转化为MenuInfo
+        List<MenuInfo> menuInfos = SysMenuConvertor.INSTANCE.mapToVo(sysMenus);
+        //4.并通过父级id来设置childMenu
+        return buildTree(menuInfos);
+    }
+
+    @Override
+    public List<MenuInfo> getMenusByRoleId(String roleId, String type) {
+        // 1.查询角色对应的权限
+        List<PermissionInfo> permissions = sysRolePermissionService.getPermissionsByRoleId(roleId);
+        List<String> permissionIds = permissions.stream()
+                .map(PermissionInfo::getId)
+                .collect(Collectors.toList());
+        if (permissionIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 2.查询获取权限对应的菜单
+        List<String> menuIds = baseMapper.getMenuIdsByPermissionIds(permissionIds, type);
+        if (menuIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 3.使用 mp来查询sysMenu
+        LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(SysMenu::getId, menuIds);
+        wrapper.orderByAsc(SysMenu::getSort);
+        List<SysMenu> sysMenus = baseMapper.selectList(wrapper);
+        // 3.将sysMenu转化为MenuInfo
+        List<MenuInfo> menuInfos = SysMenuConvertor.INSTANCE.mapToVo(sysMenus);
+        // 4.并通过父级id来设置childMenu
+        return buildTree(menuInfos);
+    }
+
+    private List<MenuInfo> buildTree(List<MenuInfo> menuInfos) {
+        Map<String, MenuInfo> menuInfoMap = menuInfos.stream()
+                .collect(Collectors.toMap(MenuInfo::getId, menuInfo -> menuInfo));
+
+        //构建树形结构
+        List<MenuInfo> root = new ArrayList<>();
+        //构建属性结果
+        for (MenuInfo current : menuInfos) {
+            //获取当前
+            if (current != null) {
+                if (StringUtils.isBlank(current.getParentId())) {
+                    root.add(current);
+                } else {
+                    MenuInfo parent = menuInfoMap.get(current.getParentId());
+                    if (parent != null) {
+                        if (parent.getChildMenu() == null) {
+                            parent.setChildMenu(new ArrayList<>());
+                        }
+                        parent.getChildMenu().add(current);
+                    }
+                }
+            }
+
+        }
+        return root;
+
+    }
+
+
+}
+
+
+
+

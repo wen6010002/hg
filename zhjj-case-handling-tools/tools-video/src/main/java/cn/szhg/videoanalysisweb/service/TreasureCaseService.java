@@ -3,7 +3,7 @@ package cn.szhg.videoanalysisweb.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import cn.szhg.videoanalysisweb.entity.TreasureCaseEntity;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureCaseEntity;
 
 /**
  * 视频浓缩系统-专案Service接口

@@ -1,13 +1,9 @@
 package cn.szhg.videoanalysisweb.analysis;
 
-import cn.szhg.videoanalysisweb.entity.TreasureVideoEntity;
-import cn.szhg.videoanalysisweb.service.TreasureVideoService;
-import jakarta.annotation.PostConstruct;
+import cn.szhg.videoanalysisweb.domain.entity.TreasureVideoEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Slf4j
 @Service

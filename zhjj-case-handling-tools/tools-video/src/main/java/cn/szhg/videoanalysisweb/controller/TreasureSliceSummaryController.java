@@ -1,10 +1,13 @@
 package cn.szhg.videoanalysisweb.controller;
 
 
-import cn.szhg.videoanalysisweb.entity.LegaVideoClipEntity;
+import cn.szhg.videoanalysisweb.domain.entity.LegaVideoClipEntity;
+import cn.szhg.videoanalysisweb.domain.vo.PlaceMapVo;
+import cn.szhg.videoanalysisweb.domain.vo.VideoChangeVo;
+import cn.szhg.videoanalysisweb.domain.vo.VideoChangeVo2;
+import cn.szhg.videoanalysisweb.domain.vo.VideoChangeVos;
 import cn.szhg.videoanalysisweb.result.Result;
 import cn.szhg.videoanalysisweb.service.LegaVideoClipService;
-import cn.szhg.videoanalysisweb.vo.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;

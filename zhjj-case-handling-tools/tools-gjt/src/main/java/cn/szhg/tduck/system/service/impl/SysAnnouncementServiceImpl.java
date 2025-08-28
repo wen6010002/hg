@@ -1,29 +1,31 @@
-package cn.szhg.tduck.system.service.impl;
-
-import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.system.entity.SysAnnounceEntity;
-import cn.szhg.tduck.system.service.SysAnnouncementService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.function.Function;
-
-/**
- * 通知公告
- *
- * @author tduck
- */
-@Service
-public class SysAnnouncementServiceImpl  implements SysAnnouncementService {
-
+//package cn.szhg.tduck.system.service.impl;
+//
+//import cn.hutool.core.util.StrUtil;
+//import cn.szhg.tduck.system.entity.SysAnnounceEntity;
+//import cn.szhg.tduck.system.entity.SysAnnounceSendEntity;
+//import cn.szhg.tduck.system.mapper.SysAnnouncementMapper;
+//import cn.szhg.tduck.system.mapper.SysAnnouncementSendMapper;
+//import cn.szhg.tduck.system.service.SysAnnouncementService;
+//import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+//import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+//
+//import jakarta.annotation.Resource;
+//import org.springframework.stereotype.Service;
+//import org.springframework.transaction.annotation.Transactional;
+//
+//import java.time.LocalDateTime;
+//import java.util.Arrays;
+//import java.util.Collection;
+//import java.util.List;
+//
+///**
+// * 通知公告
+// *
+// * @author tduck
+// */
+//@Service
+//public class SysAnnouncementServiceImpl extends ServiceImpl<SysAnnouncementMapper, SysAnnounceEntity> implements SysAnnouncementService {
+//
 //    @Resource
 //    private SysAnnouncementMapper sysAnnouncementMapper;
 //
@@ -109,70 +111,6 @@ public class SysAnnouncementServiceImpl  implements SysAnnouncementService {
 //        announcement.setSendTime(LocalDateTime.now());
 //        sysAnnouncementMapper.insert(announcement);
 //    }
-
-
-    @Override
-    public void saveAnnouncement(SysAnnounceEntity sysAnnouncement) {
-
-    }
-
-    @Override
-    public boolean updateAnnouncement(SysAnnounceEntity sysAnnouncement) {
-        return false;
-    }
-
-    @Override
-    public void saveSysAnnouncement(String title, String msgContent) {
-
-    }
-
-    @Override
-    public boolean saveBatch(Collection<SysAnnounceEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdateBatch(Collection<SysAnnounceEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean updateBatchById(Collection<SysAnnounceEntity> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdate(SysAnnounceEntity entity) {
-        return false;
-    }
-
-    @Override
-    public SysAnnounceEntity getOne(Wrapper<SysAnnounceEntity> queryWrapper, boolean throwEx) {
-        return null;
-    }
-
-    @Override
-    public Optional<SysAnnounceEntity> getOneOpt(Wrapper<SysAnnounceEntity> queryWrapper, boolean throwEx) {
-        return Optional.empty();
-    }
-
-    @Override
-    public Map<String, Object> getMap(Wrapper<SysAnnounceEntity> queryWrapper) {
-        return Map.of();
-    }
-
-    @Override
-    public <V> V getObj(Wrapper<SysAnnounceEntity> queryWrapper, Function<? super Object, V> mapper) {
-        return null;
-    }
-
-    @Override
-    public BaseMapper<SysAnnounceEntity> getBaseMapper() {
-        return null;
-    }
-
-    @Override
-    public Class<SysAnnounceEntity> getEntityClass() {
-        return null;
-    }
-}
+//
+//
+//}

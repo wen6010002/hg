@@ -2,7 +2,7 @@ spring:
   application:
     name: xxl-job-admin
   config:
-    import: classpath:mysql.yaml
+    import: classpath:mysql.yaml,classpath:rpc.yml
   freemarker:
     templateLoaderPath: classpath:/templates/
     suffix: .ftl
@@ -54,3 +54,6 @@ logging:
     cn.xxl.job.admin.dao: DEBUG
     org.mybatis: DEBUG
 
+dubbo:
+  application:
+    qos-port: 22223

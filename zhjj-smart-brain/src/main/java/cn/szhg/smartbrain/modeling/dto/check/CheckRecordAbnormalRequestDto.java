@@ -3,6 +3,9 @@ package cn.szhg.smartbrain.modeling.dto.check;
 import cn.szhg.smartbrain.modeling.dto.ModelHomeDto;
 import lombok.Data;
 
+/**
+ * 查验记录异常模型入参
+ */
 @Data
 public class CheckRecordAbnormalRequestDto extends ModelHomeDto {
 

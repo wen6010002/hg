@@ -1,20 +1,24 @@
 package cn.szhg.auth.controller;
 
-import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.szhg.api.user.request.UserQueryRequest;
-import cn.szhg.api.user.request.UserRegisterRequest;
-import cn.szhg.api.user.response.UserOperatorResponse;
-import cn.szhg.api.user.response.UserQueryResponse;
-import cn.szhg.api.user.response.data.UserInfo;
-import cn.szhg.api.user.service.UserFacadeService;
+import cn.gov.customs.casp.sdk.h4a.sso.passport.Ticket;
+import cn.gov.customs.casp.sdk.h4a.sso.passport.util.CookieCenter;
+import cn.gov.customs.casp.sdk.h4a.sso.passport.util.PassportManager;
+import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.auth.context.UseContext;
-import cn.szhg.auth.exception.AuthException;
-import cn.szhg.auth.param.LoginParam;
-import cn.szhg.auth.param.RegisterParam;
-import cn.szhg.auth.vo.LoginVO;
+import cn.szhg.auth.domain.dto.LoginParam;
+import cn.szhg.auth.domain.service.AuthService;
+import cn.szhg.auth.infrastructure.config.LoginConfig;
+import cn.szhg.auth.infrastructure.exception.AuthErrorCode;
+import cn.szhg.auth.infrastructure.exception.AuthException;
+import cn.szhg.auth.domain.vo.LoginVO;
+import cn.szhg.base.response.SingleResponse;
+import cn.szhg.base.validator.IsCustomsCode;
 import cn.szhg.web.vo.Result;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,9 +26,6 @@ import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
-
-import static cn.szhg.auth.exception.AuthErrorCode.USER_NOT_LOGIN;
-import static cn.szhg.auth.exception.AuthErrorCode.VERIFICATION_CODE_WRONG;
 
 
 /**
@@ -42,33 +43,37 @@ public class AuthController {
     private StringRedisTemplate redisTemplate;
 
 
-    private static final String ROOT_CAPTCHA = "8888";
+    @Autowired
+    private AuthService authService;
+
 
     /**
-     * 默认登录超时时间：7天
+     * 获取当前登录用户的关号
+     * <p>
+     * filter拦截->跳转到三统系统->MyPassPortSSO获取ticket->存入cookie->自定义登录回调->当前接口->获取cookie->返回关号
+     *
+     * @see LoginConfig#loggingFilter()
+     * @see cn.szhg.auth.infrastructure.config.MyPassPortSSO#Login(Ticket, HttpServletRequest, HttpServletResponse, String)
      */
-    private static final Integer DEFAULT_LOGIN_SESSION_TIMEOUT = 60 * 60 * 24 * 7;
+    @GetMapping("/getCustomsCode")
+    public Result<String> getCustomsCode(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        // 登录成功后直接从cookies中获取关号
+        if (PassportManager.isLogin(httpServletRequest, httpServletResponse)) {
+            // 当登录成功后，通过cookie获取票据信息
+            CookieCenter cc = new CookieCenter(httpServletRequest, httpServletResponse);
+            Ticket t = cc.getCookies();
+            if (t != null) {
+                return Result.success(t.getLn());
+            }
+        }
+        return Result.success(null);
+    }
 
-
-//    @PostMapping("/register")
-//    public Result<Boolean> register(@Valid @RequestBody RegisterParam registerParam) {
-//
-//        //fixme 为了方便，暂时直接跳过
-//        if (!ROOT_CAPTCHA.equals(registerParam.getCaptcha())) {
-//            //验证码校验
-//            throw new AuthException(VERIFICATION_CODE_WRONG);
-//        }
-//
-//        //注册
-//        UserRegisterRequest userRegisterRequest = new UserRegisterRequest();
-//        userRegisterRequest.setTelephone(registerParam.getTelephone());
-//
-//        UserOperatorResponse registerResult = userFacadeService.register(userRegisterRequest);
-//        if (registerResult.getSuccess()) {
-//            return Result.success(true);
-//        }
-//        return Result.error(registerResult.getResponseCode(), registerResult.getResponseMessage());
-//    }
+    @GetMapping("/sendCaptcha")
+    public Result<Boolean> sendCaptcha(@IsCustomsCode String customsCode) {
+        boolean b = authService.generateAndSendCaptcha(customsCode);
+        return Result.success(b);
+    }
 
     /**
      * 登录方法
@@ -78,58 +83,17 @@ public class AuthController {
      */
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginParam loginParam) {
-        //fixme 为了方便，暂时直接跳过
-//        if (!ROOT_CAPTCHA.equals(loginParam.getCaptcha())) {
-//            //验证码校验
-//            throw new AuthException(VERIFICATION_CODE_WRONG);
-//
-//        }
-
-        //判断是注册还是登陆
-        //查询用户信息
-//        UserQueryRequest userQueryRequest = new UserQueryRequest(loginParam.getTelephone());
-//        UserQueryResponse<UserInfo> userQueryResponse = userFacadeService.query(userQueryRequest);
-//        UserInfo userInfo = userQueryResponse.getData();
-//        if (userInfo == null) {
-//            //需要注册
-//            UserRegisterRequest userRegisterRequest = new UserRegisterRequest();
-//            userRegisterRequest.setTelephone(loginParam.getTelephone());
-//
-//            UserOperatorResponse response = userFacadeService.register(userRegisterRequest);
-//            if (response.getSuccess()) {
-//                userQueryResponse = userFacadeService.query(userQueryRequest);
-//                userInfo = userQueryResponse.getData();
-//                StpUtil.login(userInfo.getUserId(), new SaLoginModel().setIsLastingCookie(loginParam.getRememberMe())
-//                        .setTimeout(DEFAULT_LOGIN_SESSION_TIMEOUT));
-//                StpUtil.getSession().set(userInfo.getUserId().toString(), userInfo);
-//                LoginVO loginVO = new LoginVO(userInfo);
-//                return Result.success(loginVO);
-//            }
-//
-//            return Result.error(response.getResponseCode(), response.getResponseMessage());
-//        } else {
-//            //登录
-//            StpUtil.login(userInfo.getUserId(), new SaLoginModel().setIsLastingCookie(loginParam.getRememberMe())
-//                    .setTimeout(DEFAULT_LOGIN_SESSION_TIMEOUT));
-//            StpUtil.getSession().set(userInfo.getUserId(), userInfo);
-//            LoginVO loginVO = new LoginVO(userInfo);
-//            return Result.success(loginVO);
-//        }
-        UserInfo userInfo = new UserInfo();
-        userInfo.setUserId("1");
-        userInfo.setUsername("admin");
-        //登录
-        StpUtil.login(userInfo.getUserId(), new SaLoginModel().setIsLastingCookie(loginParam.getRememberMe())
-                .setTimeout(DEFAULT_LOGIN_SESSION_TIMEOUT));
-        StpUtil.getSession().set(userInfo.getUserId(), userInfo);
-        LoginVO loginVO = new LoginVO(userInfo);
-        return Result.success(loginVO);
+        return Result.success(authService.login(loginParam));
     }
 
+    /**
+     * 登出逻辑
+     *
+     * @see cn.szhg.auth.infrastructure.config.LoginConfig#logOffServlet
+     */
     @PostMapping("/logout")
     public Result<Boolean> logout() {
-        StpUtil.logout();
-        return Result.success(true);
+        return Result.success(authService.logout());
     }
 
     @GetMapping("/getUserInfo")
@@ -143,13 +107,5 @@ public class AuthController {
         return Result.success(user);
     }
 
-    @GetMapping("/getCustomsCode")
-    public Result<String> getCustomsCode() {
-        try {
-            return Result.success(UseContext.getCurrentCustomsCode());
-        } finally {
-            UseContext.removeCurrentCustomsCode();
-        }
-    }
 
 }

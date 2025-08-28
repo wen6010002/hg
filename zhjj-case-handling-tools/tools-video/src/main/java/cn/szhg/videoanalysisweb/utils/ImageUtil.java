@@ -1,6 +1,7 @@
 package cn.szhg.videoanalysisweb.utils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -45,7 +46,9 @@ public class ImageUtil {
 
 
     public static List<float[]> nonMaxSuppression(List<float[]> bboxes, float iouThreshold) {
-
+        if(bboxes==null){
+            return new ArrayList<>();
+        }
         List<float[]> bestBboxes = new ArrayList<>();
 
         bboxes.sort(Comparator.comparing(a -> a[4]));

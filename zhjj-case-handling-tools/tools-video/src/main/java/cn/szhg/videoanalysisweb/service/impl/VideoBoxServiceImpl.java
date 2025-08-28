@@ -1,7 +1,7 @@
 package cn.szhg.videoanalysisweb.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.szhg.videoanalysisweb.entity.VideoBoxEntity;
+import cn.szhg.videoanalysisweb.domain.entity.VideoBoxEntity;
 import cn.szhg.videoanalysisweb.infrastructure.mysql.mapper.VideoBoxMapper;
 import cn.szhg.videoanalysisweb.service.IVideoBoxService;
 import lombok.RequiredArgsConstructor;

@@ -4,7 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.videoanalysisweb.constant.CommonConstants;
+import cn.szhg.videoanalysisweb.domain.constant.CommonConstants;
 
 
 import java.io.InputStream;

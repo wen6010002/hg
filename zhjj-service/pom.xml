@@ -15,6 +15,7 @@
     <modules>
         <module>zhjj-agent</module>
         <module>zhjj-sync</module>
+        <module>zhjj-master-sync</module>
     </modules>
 
     <properties>

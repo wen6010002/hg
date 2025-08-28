@@ -1,43 +1,18 @@
 package cn.szhg.web.config;
 
-import cn.szhg.web.filter.TokenFilter;
-import cn.szhg.web.handler.GlobalWebExceptionHandler;
-//import org.redisson.api.RedissonClient;
-import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * @author szdx Hollis
- */
-@AutoConfiguration
-@ConditionalOnWebApplication
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+
+@Configuration
 public class WebConfiguration implements WebMvcConfigurer {
 
-    @Bean
-    @ConditionalOnMissingBean
-    GlobalWebExceptionHandler globalWebExceptionHandler() {
-        return new GlobalWebExceptionHandler();
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 将 /iconfont/** 映射到 classpath:/static/dist/iconfont/
+        registry.addResourceHandler("/iconfont/**")
+                .addResourceLocations("classpath:/static/dist/iconfont/");
     }
-
-    /**
-     * 注册token过滤器
-     *
-     * @param redissonClient
-     * @return
-     */
-//    @Bean
-//    public FilterRegistrationBean<TokenFilter> tokenFilter(RedissonClient redissonClient) {
-//        FilterRegistrationBean<TokenFilter> registrationBean = new FilterRegistrationBean<>();
-//
-//        registrationBean.setFilter(new TokenFilter(redissonClient));
-////        registrationBean.addUrlPatterns("/trade/buy","/trade/newBuy");
-//        registrationBean.setOrder(10);
-//
-//        return registrationBean;
-//    }
-
 }
