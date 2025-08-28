@@ -36,12 +36,12 @@ public interface TravelDetailConvertor {
      * @param request
      * @return todo
      */
-    public List<TravelResponseDetailVo> mapTravelDetailToVo(List<PassengerVehicle> request);
+     List<TravelResponseDetailVo> mapTravelDetailToVo(List<PassengerVehicle> request);
 
 
-    public List<TravelPassOutVo> mapTravelPassOutToVo(List<PassengerVehicle> request);
-    public List<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(List<PassengerIeUnique> request);
+     List<TravelPassOutVo> mapTravelPassOutToVo(List<PassengerVehicle> request);
+     List<SearchTrajectoryDetailVo> mapCheckSearchTrajectoryDetailToVo(List<PassengerIeUnique> request);
 
-    public List<SearchLaneDetailVo> mapCheckSearchLaneDetailToVo(List<PassengerVehicle> request);
+     List<SearchLaneDetailVo> mapCheckSearchLaneDetailToVo(List<PassengerVehicle> request);
 
 }

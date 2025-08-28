@@ -37,10 +37,7 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
     public CrossPrescriptionDetailResponse selectCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
         List<CrossPrescriptionDetailResponseVo> details = crossFacadeMapper.selectCrossPrescriptionDetail(crossDetailRequestDto);
         Integer total = details.size();
-        // 封装返回结果
-        CrossPrescriptionDetailResponse crossPrescriptionDetailResponse = new CrossPrescriptionDetailResponse(details, total);
-
-        return crossPrescriptionDetailResponse;
+        return new CrossPrescriptionDetailResponse(details, total);
     }
 
     @Override

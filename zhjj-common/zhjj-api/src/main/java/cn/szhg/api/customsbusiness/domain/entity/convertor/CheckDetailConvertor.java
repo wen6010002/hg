@@ -44,16 +44,16 @@ public interface CheckDetailConvertor {
      * @param request
      * @return
      */
-    public List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
+     List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
 
-    public List<CheckDetailWorkFlowVo> mapCheckWorkFlowToVo(List<CheckDetailWorkFlow> request);
+     List<CheckDetailWorkFlowVo> mapCheckWorkFlowToVo(List<CheckDetailWorkFlow> request);
 
-    public List<MailDetailResponseLocalVo> mapMailCheckDetailToVo(List<MailDetailResponseVo> request);
+     List<MailDetailResponseLocalVo> mapMailCheckDetailToVo(List<MailDetailResponseVo> request);
 
-    public List<SearchManDetailVo> mapCheckSearchDetailToVo(List<HeadManifestExam> request);
+     List<SearchManDetailVo> mapCheckSearchDetailToVo(List<HeadManifestExam> request);
 
-    public List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
+     List<HitNotCheckInformationVo> mapHitDetailToVo(List<HitNotCheckInformation> request);
 
-    public  List<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(List<HeadManifestExam> request);
+      List<SearchMachineDetailVo> mapCheckSearchMachineDetailToVo(List<HeadManifestExam> request);
 
 }
