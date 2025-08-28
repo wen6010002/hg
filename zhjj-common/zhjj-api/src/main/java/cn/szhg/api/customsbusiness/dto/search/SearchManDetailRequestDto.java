@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.dto.search;
 
 
+import cn.szhg.base.request.PageRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchManDetailRequestDto implements Serializable {
+public class SearchManDetailRequestDto extends PageRequest implements Serializable {
 
     /**商品编码*/
     private String codeTs;

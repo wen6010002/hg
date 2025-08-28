@@ -3,17 +3,16 @@ package cn.szhg.smartbrain.modeling.controller.check;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
-import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
-import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.szhg.base.result.ResponseEntity;
+import cn.szhg.smartbrain.modeling.dto.check.GoodsFollowDeptRequestDto;
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
+import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

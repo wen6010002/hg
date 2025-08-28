@@ -13,7 +13,7 @@ import java.util.List;
 @Mapper
 public interface GoodsFollowDeptMapper extends BaseMapper<GoodsFollowDeptEntity> {
 
-    Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto,@Param("customsCodeList") List<String> customsCodeList);
+    Page<GoodsFollowDeptVo> queryGoodsFollowDept(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto, @Param("customsCodeList") List<String> customsCodeList);
 
     Page<GoodsFollowDeptVo> queryGoodsFollowDeptOther(Page<GoodsFollowDeptRequestDto> page, @Param("dto") GoodsFollowDeptRequestDto goodsFollowDeptRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 

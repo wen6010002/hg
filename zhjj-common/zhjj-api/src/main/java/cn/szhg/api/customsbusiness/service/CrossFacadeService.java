@@ -6,7 +6,7 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.szhg.base.response.PageResponse;
 
 import java.util.List;
 
@@ -32,12 +32,12 @@ public interface CrossFacadeService {
     /**
      * 获取跨境电商查验时效分析模型列表详情数据
      */
-    Page<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPage(Page<CrossDetailRequestDto> page,CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPageResponse(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
 
 
     /**
      * 获取跨境电商商品列表详情数据
      */
-    Page<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
 
 }

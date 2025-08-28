@@ -44,16 +44,15 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     private final ActiveListByCodeUtils activeListByCodeUtils;
 
 
-
-
     @Override
     public Page<CheckFocusVo> queryCheckFocus(Page<CheckFocusRequestDto> page, CheckFocusRequestDto checkFocusRequestDto) {
         List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<String> activeList = activeListByCodeUtils.getActiveListByCode(checkFocusRequestDto.getActive());
+
         if (CollUtil.isNotEmpty(activeList)){
-            return checkFocusMapper.selectCheckFocusOther(page, checkFocusRequestDto, activeList,customsCodeList);
+            return  checkFocusMapper.selectCheckFocusOther(page,checkFocusRequestDto, activeList,customsCodeList);
         } else {
-            return checkFocusMapper.selectCheckFocus(page, checkFocusRequestDto,customsCodeList);
+            return checkFocusMapper.selectCheckFocus(page,checkFocusRequestDto,customsCodeList);
         }
     }
 

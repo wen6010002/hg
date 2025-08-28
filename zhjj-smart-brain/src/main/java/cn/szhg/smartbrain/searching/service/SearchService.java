@@ -10,46 +10,41 @@ import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.szhg.base.response.PageResponse;
 
 public interface SearchService {
     /**
      * 人工查验
-     * @param page 分页参数
      * @param searchManDetailRequestDto 人工查验入参
      * @return 人工查验回参
      */
-    Page<SearchManDetailVo> searchMan(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
+    PageResponse<SearchManDetailVo> searchMan(SearchManDetailRequestDto searchManDetailRequestDto);
 
     /**
      * 机检查验
-     * @param page 分页参数
      * @param searchManDetailRequestDto 机检查验入参
      * @return 机检查验回参
      */
-    Page<SearchMachineDetailVo> machineCode(Page<SearchMachineDetailRequestDto> page,SearchMachineDetailRequestDto searchManDetailRequestDto);
+    PageResponse<SearchMachineDetailVo> machineCode(SearchMachineDetailRequestDto searchManDetailRequestDto);
 
     /**
      * 旅客轨迹
-     * @param page 分页参数
      * @param searchTrajectoryDetailRequestDto 旅客轨迹入参
      * @return 旅客轨迹回参
      */
-    Page<SearchTrajectoryDetailVo> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+    PageResponse<SearchTrajectoryDetailVo> searchTrajectory(SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
 
     /**
      * 小车道监督
-     * @param page 分页参数
      * @param lane 小车道监督入参
      * @return 小车道监督回参
      */
-    Page<SearchLaneDetailVo> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane);
+    PageResponse<SearchLaneDetailVo> getLaneList(SearchLaneDetailRequestDto lane);
 
     /**
      * 企业信息
-     * @param page 分页参数
      * @param companyRequestDto 企业信息入参
      * @return 企业信息出参
      */
-    Page<CompanyRel> getCompanyInfos(Page<CompanyRequestDto> page, CompanyRequestDto companyRequestDto);
+    PageResponse<CompanyRel> getCompanyInfos(CompanyRequestDto companyRequestDto);
 }

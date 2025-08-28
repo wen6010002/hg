@@ -2,10 +2,10 @@ package cn.szhg.smartbrain.modeling.controller.cross;
 
 
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
-
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.service.CrossPrescriptionService;
@@ -13,7 +13,6 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossPrescriptionVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -64,17 +63,17 @@ public class CrossPrescriptionController {
      * 电商查验时效列表详情页
      * @return 跨境电商查验时效详情回参
      */
-    @PostMapping ("/PageCrossPrescriptionDetail")
-    public ResponseEntity<Page<CrossPrescriptionDetailResponseVo>> pageCrossPrescriptionDetail(Page<CrossDetailRequestDto> page,@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
-        return ResponseEntity.ok(crossPrescriptionService.pageCrossPrescriptionDetail(page,crossDetailRequestDto));
+    @PostMapping ("/PageResponseCrossPrescriptionDetail")
+    public ResponseEntity<PageResponse<CrossPrescriptionDetailResponseVo>> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse,@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+        return ResponseEntity.ok(crossPrescriptionService.PageResponseCrossPrescriptionDetail(PageResponse,crossDetailRequestDto));
     }
 
     /**
      * 电商商品详情页
      * @return 跨境电商查验时效详情回参
      */
-    @PostMapping ("/PageCrossGoodsDetail")
-    public ResponseEntity<Page<CrossGoodsDetailResponseVo>> pageCrossGoodsDetail(Page<CrossDetailRequestDto> page, @RequestBody CrossDetailRequestDto crossDetailRequestDto) {
-        return ResponseEntity.ok(crossPrescriptionService.pageCrossGoodsDetail(page,crossDetailRequestDto));
+    @PostMapping ("/PageResponseCrossGoodsDetail")
+    public ResponseEntity<PageResponse<CrossGoodsDetailResponseVo>> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, @RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+        return ResponseEntity.ok(crossPrescriptionService.PageResponseCrossGoodsDetail(PageResponse,crossDetailRequestDto));
     }
 }

@@ -5,6 +5,7 @@ import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -49,17 +50,17 @@ public interface CrossPrescriptionService {
 
     /**
      * 电商查验时效列表详情页
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param crossDetailRequestDto  跨境电商监督统一入参
      * @return 跨境电商查验时效详情回参
      */
-    Page<CrossPrescriptionDetailResponseVo> pageCrossPrescriptionDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossPrescriptionDetailResponseVo> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
 
     /**
      * 电商商品详情页
-     * @param page 分页详情
+     * @param PageResponse 分页详情
      * @param crossDetailRequestDto 跨境电商监督统一入参
      * @return 跨境电商查验时效详情回参
      */
-    Page<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossGoodsDetailResponseVo> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
 }

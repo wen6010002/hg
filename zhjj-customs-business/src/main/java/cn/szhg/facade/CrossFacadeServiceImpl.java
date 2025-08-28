@@ -7,12 +7,11 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.infrastructure.clickhouse.mapper.CrossFacadeMapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
-
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -45,12 +44,12 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
     }
 
     @Override
-    public Page<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPage(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeMapper.selectCrossPrescriptionDetailPage(page,crossDetailRequestDto);
+    public PageResponse<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPageResponse(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeMapper.selectCrossPrescriptionDetailPage(PageResponse,crossDetailRequestDto);
     }
 
     @Override
-    public Page<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeMapper.selectCrossGoodsDetail(page,crossDetailRequestDto.getInvtNO());
+    public PageResponse<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeMapper.selectCrossGoodsDetail(PageResponse,crossDetailRequestDto.getInvtNO());
     }
 }

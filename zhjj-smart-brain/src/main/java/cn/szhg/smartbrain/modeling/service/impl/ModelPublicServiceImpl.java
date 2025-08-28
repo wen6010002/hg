@@ -1,12 +1,13 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.szhg.api.admin.response.data.UserInfo;
 import cn.hutool.core.lang.UUID;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.*;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -18,7 +19,6 @@ import cn.szhg.smartbrain.modeling.service.*;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -183,30 +183,30 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 查验流程日志
      */
     @Override
-    public Page<CheckDetailWorkFlowVo> queryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailWorkflow(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailWorkFlowVo> queryWorkflowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailWorkflow(checkDetailRequestDto);
     }
 
     /**
      * 申报商品信息
      */
     @Override
-    public Page<CheckDetailGoodsVo> queryGoodsDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailGoods(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailGoodsVo> queryGoodsDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailGoods(PageResponse,checkDetailRequestDto);
     }
 
     /**
      * 实验室报告信息
      */
     @Override
-    public Page<CheckDetailLabVo> queryLabDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailLab(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailLabVo> queryLabDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailLab(PageResponse,checkDetailRequestDto);
     }
 
 
     @Override
-    public Page<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailEntryWorkflow(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailEntryWorkflow(PageResponse,checkDetailRequestDto);
     }
 
     /**
@@ -221,32 +221,32 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 报关单表体
      */
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationBody(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationBody(PageResponse,checkDetailRequestDto);
     }
 
     /**
      * 报关单流程
      */
     @Override
-    public Page<CheckSplashedFlowVo> getWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return  checkFacadeService.selectWorkFlow(page,checkDetailRequestDto);
+    public PageResponse<CheckSplashedFlowVo> getWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
+        return  checkFacadeService.selectWorkFlow(PageResponse,checkDetailRequestDto);
     }
 
     /**
      * 布控基本情况表
      */
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationInstr(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationInstr(PageResponse,checkDetailRequestDto);
     }
 
     /**
      * 查验记录单表头
      */
     @Override
-    public Page<CheckDetailResponseVo> getDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationExam(page,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationExam(PageResponse,checkDetailRequestDto);
     }
 
     /**

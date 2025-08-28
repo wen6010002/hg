@@ -399,7 +399,7 @@
     limit 1
     </select>
 
-    <select id="selectDetailWorkflow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo">
+    <select id="selectDetailWorkflow" resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailWorkFlow">
         SELECT DISTINCT
             EXCUTE_TASK_TYPE AS taskType,
             EXCUTE_TASK_NAME AS taskName,

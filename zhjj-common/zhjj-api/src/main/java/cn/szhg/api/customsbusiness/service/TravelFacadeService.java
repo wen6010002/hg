@@ -1,15 +1,16 @@
 package cn.szhg.api.customsbusiness.service;
 
 
-import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
+import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.szhg.base.response.PageResponse;
 
 import java.util.List;
 
@@ -38,9 +39,19 @@ public interface TravelFacadeService {
      */
     List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
 
-    Page<PassengerIeUnique> searchTrajectory(Page<SearchTrajectoryDetailRequestDto> page, SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
 
-    Page<PassengerVehicle> getLaneList(Page<SearchLaneDetailRequestDto> page,SearchLaneDetailRequestDto lane);
+    /**
+     *旅客轨迹详情
+     * @return 旅客实体
+     */
+    PageResponse<SearchTrajectoryDetailVo> searchTrajectory(SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto);
+
+
+    /**
+     *小车道监督详情
+     * @return 旅客实体
+     */
+    PageResponse<SearchLaneDetailVo> getLaneList(SearchLaneDetailRequestDto lane);
 
 
 
