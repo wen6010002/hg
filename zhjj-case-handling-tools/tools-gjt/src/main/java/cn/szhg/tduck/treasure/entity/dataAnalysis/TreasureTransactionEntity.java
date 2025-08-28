@@ -487,7 +487,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
      * 名称组合（通过排序后将名称组合用于连表查询，索引）
      */
     @Schema(description = "名称组合")
-    @TableField(exist = false)
+    @TableField("group_name")
     public String groupName;
 
 

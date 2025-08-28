@@ -406,6 +406,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     String unifiedKey = unifyAccountKey(identifier);
                     if (accountMap.containsKey(unifiedKey)) {
                         entity.setName(accountMap.get(unifiedKey));
+                        entity.buildGroupName();
                         toUpdate.add(entity);
                     }
                 }
@@ -430,6 +431,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     String unifiedKey = unifyAccountKey(identifier);
                     if (accountMap.containsKey(unifiedKey)) {
                         entity.setTradingCounterpartyName(accountMap.get(unifiedKey));
+                        entity.buildGroupName();
                         toUpdate.add(entity);
                     }
                 }
@@ -722,6 +724,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         for (TreasureTransactionEntity entity : groupList) {
             if (StrUtil.isBlank(entity.getTradingCounterpartyName())) {
                 entity.setTradingCounterpartyName(name);
+                entity.buildGroupName();
                 toUpdateList.add(entity);
             }
         }
@@ -1000,6 +1003,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             for (TreasureTransactionEntity entity : groupList) {
                 if (StrUtil.isBlank(entity.getName())) {
                     entity.setName(name);
+                    entity.buildGroupName();
                     toUpdateList.add(entity);
                 }
             }
@@ -1188,7 +1192,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 treasureTransactionEntity.setCodeStr(treasureTransactionEntity.getHashHf()+"_"+treasureTransactionEntity.getHashMix());
                 // 填充姓名组 A  蔡陪凯 李翀 B  李翀 蔡陪凯  A.a = B.a or A.A = B.A or A.A = B.a or  A.a = B.A
                 treasureTransactionEntity.buildGroupName();
-                System.out.println(treasureTransactionEntity.getGroupName());
                 // ⚠️新增 添加ac自动机对数据进行匹配
                 int size = treasureTransactionEntity.getTradingCounterpartyCount().trim().length();
                 if(dynamicKeywordMatcher.containsAnyKeyword(treasureTransactionEntity.getTradingCounterpartyName()) || size == 9 || size == 10){
@@ -1580,6 +1583,9 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
 
         try{
+            infoList.forEach(entity->{
+                System.out.println(entity.getGroupName());
+            });
             saveData(treasureFile, infoList);
         }catch (Exception e){
             e.printStackTrace();
