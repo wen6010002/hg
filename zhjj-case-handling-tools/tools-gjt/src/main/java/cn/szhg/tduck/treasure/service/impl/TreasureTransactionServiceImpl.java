@@ -99,9 +99,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
 
         List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, request.getEnableShield(), request);
-        treasureTransactionEntities.forEach(entity->{
-            System.out.println(entity.getGroupName());
-        });
 
         Set<String> collect = treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet());
 

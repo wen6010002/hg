@@ -102,10 +102,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
-                .thenComposeAsync(unused -> {
+               /* .thenComposeAsync(unused -> {
                     log.info("开始执行数据补全处理，caseId:{}", caseId);
                     return performDataCompletion(caseId);
-                }, asyncExecutor)
+                }, asyncExecutor)*/
                 .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
@@ -1583,9 +1583,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
 
         try{
-            infoList.forEach(entity->{
-                System.out.println(entity.getGroupName());
-            });
             saveData(treasureFile, infoList);
         }catch (Exception e){
             e.printStackTrace();
