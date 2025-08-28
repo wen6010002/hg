@@ -5,7 +5,7 @@ import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.szhg.base.response.PageResponse;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -19,7 +19,7 @@ public interface CrossFacadeMapper {
 
     List<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetail(@Param("dto") CrossDetailRequestDto crossDetailRequestDto);
 
-    Page<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPage(Page<CrossDetailRequestDto> page, @Param("dto") CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPage(PageResponse<CrossDetailRequestDto> PageResponse, @Param("dto") CrossDetailRequestDto crossDetailRequestDto);
 
-    Page<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(Page<CrossDetailRequestDto> page,@Param("invtNO") String invtNO);
+    PageResponse<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse,@Param("invtNO") String invtNO);
 }

@@ -10,7 +10,7 @@ import java.io.Serializable;
 * 模型列表页查询通用Dto
 * */
 @Data
-public class ModelHomeDto  implements Serializable {
+public class ModelHomeDto implements Serializable {
 
 
     /** 线索号 */

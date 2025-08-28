@@ -1,7 +1,6 @@
 package cn.szhg.api.customsbusiness.service;
 
 
-
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -9,8 +8,9 @@ import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
+import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
+import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.base.response.PageResponse;
 
 import java.util.List;
 
@@ -95,14 +95,14 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 查验流程日志统一回参
      */
-    Page<CheckDetailWorkFlowVo> selectDetailWorkflow(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailWorkFlowVo> selectDetailWorkflow(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单流程日志数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 报关单流程日志统一回参
      */
-    Page<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto);
     /**
      * 获取查验记录异常模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
@@ -119,19 +119,19 @@ public interface CheckFacadeService {
 
     /**
      * 获取申报商品数据，要分页
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 申报统一回参
      */
-    Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailGoodsVo> selectDetailGoods(PageResponse<CheckDetailRequestDto> PageResponse,CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取实验室报告数据，要分页
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 实验室信息统一回参
      */
-    Page<CheckDetailLabVo> selectDetailLab(Page<CheckDetailRequestDto> page,CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailLabVo> selectDetailLab(PageResponse<CheckDetailRequestDto> PageResponse,CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
@@ -157,35 +157,35 @@ public interface CheckFacadeService {
 
     /**
      * 获取报关单表体详细数据
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    Page<CheckDetailResponseVo> selectDeclarationBody(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单流程详细数据
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 流程日志回参
      */
-    Page<CheckSplashedFlowVo> selectWorkFlow(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 布控基本情况表
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto  报关单请求入参
      * @return 货运查验统一回参
      */
-    Page<CheckDetailResponseVo> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 查验记录单
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    Page<CheckDetailResponseVo> selectDeclarationExam(Page<CheckSplashedRequestDto> page, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 改派单
@@ -213,25 +213,22 @@ public interface CheckFacadeService {
 
     /**
      * 人工查验
-     * @param page 分页参数
      * @param searchManDetailRequestDto 人工查验入参
      * @return 人工查验回参（带商品）
      */
-    Page<HeadManifestExam> manCheckDataList(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
+    PageResponse<SearchManDetailVo> manCheckDataList(SearchManDetailRequestDto searchManDetailRequestDto);
 
     /**
      *   人工查验
-     * @param page 分页参数
      * @param searchManDetailRequestDto 人工查验入参
      * @return 人工查验回参（不带商品）
      */
-    Page<HeadManifestExam> manCheckData(Page<SearchManDetailRequestDto> page, SearchManDetailRequestDto searchManDetailRequestDto);
+    PageResponse<SearchManDetailVo> manCheckData(SearchManDetailRequestDto searchManDetailRequestDto);
 
     /**
      * 机检查验
-     * @param page 分页参数
      * @param searchManDetailRequestDto 机检查验入参
      * @return 机检查验回参
      */
-    Page<HeadManifestExam> machineCode(Page<SearchMachineDetailRequestDto> page, SearchMachineDetailRequestDto searchManDetailRequestDto);
+    PageResponse<SearchMachineDetailVo> machineCode(SearchMachineDetailRequestDto searchManDetailRequestDto);
 }

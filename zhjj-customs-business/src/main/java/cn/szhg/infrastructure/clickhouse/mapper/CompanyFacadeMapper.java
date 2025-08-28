@@ -10,5 +10,5 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface CompanyFacadeMapper extends BaseMapper<CompanyRel> {
-    Page<CompanyRel> getCompanyInfos(Page<CompanyRequestDto> page,@Param("dto") CompanyRequestDto companyRequestDto);
+    Page<CompanyRel> getCompanyInfos(Page<CompanyRequestDto> PageResponse, @Param("dto") CompanyRequestDto companyRequestDto);
 }

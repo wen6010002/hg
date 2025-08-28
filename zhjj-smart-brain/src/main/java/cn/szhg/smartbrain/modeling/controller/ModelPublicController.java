@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.controller;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.HandlingCluesRequestDto;
 import cn.szhg.smartbrain.modeling.dto.OperateRecordRequestDto;
@@ -11,7 +12,6 @@ import cn.szhg.smartbrain.modeling.service.ModelPublicService;
 import cn.szhg.smartbrain.modeling.vo.ModelProcessVo;
 import cn.szhg.smartbrain.modeling.vo.ModelReferenceVo;
 import cn.szhg.smartbrain.modeling.vo.OperateRecordVo;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -104,8 +104,8 @@ public class ModelPublicController {
      * @return 查验流程日志统一回参
      */
     @PostMapping ("/getDetailWorkflow")
-    public ResponseEntity<Page<CheckDetailWorkFlowVo>> queryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryWorkflowDetail(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailWorkFlowVo>> queryWorkflowDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryWorkflowDetail(checkDetailRequestDto));
     }
 
 
@@ -114,8 +114,8 @@ public class ModelPublicController {
      * @return 报关单流程日志统一回参
      */
     @PostMapping ("/getDetailEntryWorkflow")
-    public ResponseEntity<Page<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryEntryWorkflowDetail(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryEntryWorkflowDetail(PageResponse,checkDetailRequestDto));
     }
 
 
@@ -124,8 +124,8 @@ public class ModelPublicController {
      * @return 申报统一回参
      */
     @PostMapping ("/getDetailGoods")
-    public ResponseEntity<Page<CheckDetailGoodsVo>> queryGoodsDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryGoodsDetail(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailGoodsVo>> queryGoodsDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryGoodsDetail(PageResponse,checkDetailRequestDto));
     }
 
 
@@ -134,8 +134,8 @@ public class ModelPublicController {
      * @return 实验室信息统一回参
      */
     @PostMapping ("/getDetailLab")
-    public ResponseEntity<Page<CheckDetailLabVo>> queryLabDetail(Page<CheckDetailRequestDto> page, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryLabDetail(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailLabVo>> queryLabDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryLabDetail(PageResponse,checkDetailRequestDto));
     }
 
     /**
@@ -152,46 +152,46 @@ public class ModelPublicController {
 
     /**
      * 报关单表体
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
     @PostMapping("/getDeclarationBody")
-    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationBody(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.getDeclarationBody(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailResponseVo>> getDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getDeclarationBody(PageResponse,checkDetailRequestDto));
     }
 
     /**
      * 报关单流程
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto  报关单请求入参
      * @return 流程日志回参
      */
     @PostMapping("/getWorkFlow")
-    public ResponseEntity<Page<CheckSplashedFlowVo>> getWorkFlow(Page<CheckSplashedRequestDto> page, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.getWorkFlow(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckSplashedFlowVo>> getWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getWorkFlow(PageResponse,checkDetailRequestDto));
     }
 
     /**
      * 布控基本情况表
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return  货运查验统一回参
      */
     @PostMapping("/getDeclarationInstr")
-    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationInstr(Page<CheckSplashedRequestDto>page,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.getDeclarationInstr(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailResponseVo>> getDeclarationInstr(PageResponse<CheckSplashedRequestDto>PageResponse,  @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getDeclarationInstr(PageResponse,checkDetailRequestDto));
     }
 
     /**
      * 查验记录单表头
-     * @param page 分页参数
+     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
     @PostMapping("/getDeclarationExam")
-    public ResponseEntity<Page<CheckDetailResponseVo>> getDeclarationExam(Page<CheckSplashedRequestDto>page,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.getDeclarationExam(page,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailResponseVo>> getDeclarationExam(PageResponse<CheckSplashedRequestDto>PageResponse,@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getDeclarationExam(PageResponse,checkDetailRequestDto));
     }
 
     /**

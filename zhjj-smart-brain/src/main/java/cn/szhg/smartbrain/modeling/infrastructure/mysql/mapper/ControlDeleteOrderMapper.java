@@ -13,9 +13,9 @@ import java.util.List;
 @Mapper
 public interface ControlDeleteOrderMapper extends BaseMapper<ControlDeleteOrderEntity> {
 
-    Page<ControlDeleteOrderVo> queryControlDeleteOrderOther(Page<ControlDeleteOrderRequestDto> page, @Param("dto") ControlDeleteOrderRequestDto controlDeleteOrderRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
+    Page<ControlDeleteOrderVo> queryControlDeleteOrderOther(Page<ControlDeleteOrderRequestDto> page, @Param("dto") ControlDeleteOrderRequestDto controlDeleteOrderRequestDto, @Param("activeList") List<String> activeList, @Param("customsCodeList") List<String> customsCodeList);
 
-    Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, @Param("dto") ControlDeleteOrderRequestDto controlDeleteOrderRequestDto,@Param("customsCodeList") List<String> customsCodeList);
+    Page<ControlDeleteOrderVo> queryControlDeleteOrder(Page<ControlDeleteOrderRequestDto> page, @Param("dto") ControlDeleteOrderRequestDto controlDeleteOrderRequestDto, @Param("customsCodeList") List<String> customsCodeList);
 
     Integer selectCustomsNum();
 

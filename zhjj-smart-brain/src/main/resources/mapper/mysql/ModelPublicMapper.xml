@@ -44,9 +44,8 @@
         update zhjj_analysis_result.${dto.modelCode} set active = #{dto.status},operator = #{dto.handlePerson},update_time = #{dto.handleTime},operator = #{dto.handlePerson} where id = #{dto.problemId}
     </update>
     <select id="getHistoryResult" resultType="cn.szhg.smartbrain.modeling.vo.OperateRecordVo">
-        SELECT * FROM zhjj_analysis_result.operate_record t1 LEFT JOIN zhjj_analysis_result.model_info t2 on t1.model_code = t2.model_table_name
-        WHERE clue_id = #{dto.problemId} and t2.model_code = #{dto.modelCode}
-        group by clue_id,operate_reason
+        SELECT * FROM zhjj_analysis_result.operate_record
+        WHERE clue_id = #{dto.problemId} and model_code = #{dto.modelCode}
         order by operate_time
     </select>
     <select id="selectModelCode" resultType="java.lang.String">

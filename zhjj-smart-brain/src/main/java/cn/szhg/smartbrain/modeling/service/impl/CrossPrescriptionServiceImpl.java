@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.service.CrossFacadeService;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
+import cn.szhg.base.response.PageResponse;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossPrescriptionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossPrescriptionEntity;
@@ -89,13 +90,13 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     }
 
     @Override
-    public Page<CrossPrescriptionDetailResponseVo> pageCrossPrescriptionDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossPrescriptionDetailPage(page,crossDetailRequestDto);
+    public PageResponse<CrossPrescriptionDetailResponseVo> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossPrescriptionDetailPageResponse(PageResponse,crossDetailRequestDto);
     }
 
     @Override
-    public Page<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(Page<CrossDetailRequestDto> page, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossGoodsDetail(page,crossDetailRequestDto);
+    public PageResponse<CrossGoodsDetailResponseVo> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossGoodsDetail(PageResponse,crossDetailRequestDto);
     }
 
 }
