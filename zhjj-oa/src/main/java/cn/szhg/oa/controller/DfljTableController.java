@@ -16,9 +16,10 @@ import java.util.List;
  * @author lichong
  * @since 2025-08-20
  */
-@RequiredArgsConstructor
+
 @RestController
 @RequestMapping("/dflj")
+@RequiredArgsConstructor
 public class DfljTableController {
 
     private final DfljTableService dfljTableService;

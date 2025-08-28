@@ -9,7 +9,6 @@
         <module>zhjj-base</module>
         <module>zhjj-mysql</module>
         <module>zhjj-cache</module>
-        <module>zhjj-minio</module>
         <module>zhjj-sa-token</module>
         <module>zhjj-rpc</module>
         <module>zhjj-job</module>

@@ -1,47 +1,45 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.check.FinalClearanceRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.FinalClearanceEntity;
-import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
-import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
+import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
+import cn.szhg.smartbrain.modeling.entity.enums.HandelStatus;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.FinalClearanceMapper;
 import cn.szhg.smartbrain.modeling.service.FinalClearanceService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.FinalClearanceVo;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static cn.szhg.smartbrain.home.untils.UUIDUtils.getUUIDWithoutDashes;
 
 
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class FinalClearanceServiceImpl implements FinalClearanceService {
 
-    private final FinalClearanceMapper finalClearanceMapper;
-    private final CheckFacadeService checkFacadeService;
-    private final ActiveListByCodeUtils activeListByCodeUtils;
-
+    @Autowired
+    private FinalClearanceMapper finalClearanceMapper;
 
     @Override
-    public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto finalClearanceRequestDto) {
-        List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
-        List<String> activeList = activeListByCodeUtils.getActiveListByCode(finalClearanceRequestDto.getActive());
-        if (CollUtil.isNotEmpty(activeList)){
-            return finalClearanceMapper.queryFinalClearanceOther(page,finalClearanceRequestDto,activeList,customsCodeList);
+    public Page<FinalClearanceVo> queryFinalClearance(Page<FinalClearanceRequestDto> page, FinalClearanceRequestDto FinalClearanceRequestDto) {
+        if (FinalClearanceRequestDto.getActive().equals(HandelStatus.COMPLETELY_UNPROCESSED.getCode())) {
+            // 当 active 为 -1 时，设置为 0, 4, 5, 6
+            List<String> activeList = CustomsConstants.getUnActiveList();
+            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
+        } else if (FinalClearanceRequestDto.getActive().equals(HandelStatus.ALL_PROCESSED.getCode())) {
+            // 当 active 为 -2 时，设置为 1, 3
+            List<String> activeList = CustomsConstants.getReActiveList();
+            return finalClearanceMapper.queryFinalClearanceOther(page,FinalClearanceRequestDto,activeList);
         }else {
-            return finalClearanceMapper.queryFinalClearance(page, finalClearanceRequestDto,customsCodeList);
+            return finalClearanceMapper.queryFinalClearance(page, FinalClearanceRequestDto);
         }
     }
 
@@ -49,10 +47,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
     public DataTopVo getFinalClearanceTop() {
         DataTopVo dataTopVoNew = new DataTopVo();
         try {
-            dataTopVoNew.setHandleNum(finalClearanceMapper.selectCount(
-                    new LambdaQueryWrapper<FinalClearanceEntity>()
-                            .eq(FinalClearanceEntity::getActive, 1)
-            ));
+            dataTopVoNew.setHandleNum(finalClearanceMapper.selectHandleNum());
             dataTopVoNew.setCustomsNum(finalClearanceMapper.selectCustomsNum());
             
             dataTopVoNew.setPersonNum(finalClearanceMapper.selectPersonNum());
@@ -66,22 +61,27 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Override
     public AllCluesEntity createFinalEntity(String modelCode, String problemId, String operateReason, LocalDateTime handleTime, String handlePerson) {
-        FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectById(problemId);
+        AllCluesEntity allCluesEntityNew = new AllCluesEntity();
 
-        AllCluesEntity allCluesEntityNew = new AllCluesEntity(finalClearanceEntity.getCustomsCode(),finalClearanceEntity.getActive(),modelCode, problemId, operateReason, handleTime, handlePerson);
-
+        QueryWrapper<FinalClearanceEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id", problemId);
+        FinalClearanceEntity finalClearanceEntity = finalClearanceMapper.selectOne(queryWrapper);
+        allCluesEntityNew.setClueId(finalClearanceEntity.getId());
         allCluesEntityNew.setIEFlag(finalClearanceEntity.getIEFlag());
+        allCluesEntityNew.setStatus(finalClearanceEntity.getActive());
         allCluesEntityNew.setEntityName(finalClearanceEntity.getEntryId());
-        allCluesEntityNew.setEntityType(ParamsType.CUSTOMS_DECLARATION_NUMBER.getCode());
+        allCluesEntityNew.setEntityType("报关单号");
+        allCluesEntityNew.setModelCode(modelCode);
+        allCluesEntityNew.setCustomCode(finalClearanceEntity.getCustomsCode());
         allCluesEntityNew.setAscription(finalClearanceEntity.getAssignPerson());
         allCluesEntityNew.setStartTime(finalClearanceEntity.getReleaseTime().toString());
         allCluesEntityNew.setEndTime(finalClearanceEntity.getCompleteOn().toString());
+        allCluesEntityNew.setRemark(operateReason);
+        allCluesEntityNew.setId(getUUIDWithoutDashes());
+        allCluesEntityNew.setCreateBy(handlePerson);
+
+        allCluesEntityNew.setCreateTime(handleTime);
 
         return allCluesEntityNew;
-    }
-
-    @Override
-    public List<CheckDetailResponseVo> queryFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto);
     }
 }
