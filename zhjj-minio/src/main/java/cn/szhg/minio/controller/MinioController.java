@@ -1,0 +1,91 @@
+package cn.szhg.minio.controller;
+
+
+import cn.szhg.minio.entity.UploadResponse;
+import cn.szhg.minio.unit.MinioUtil;
+import cn.szhg.web.vo.Result;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+
+/**
+ *
+ * @author skipper
+ * &#064;description  minio 上传下载文件
+ * &#064;date  2025/8/28 10:26
+ **/
+
+@Slf4j
+@RestController
+@RequestMapping("/minio")
+@RequiredArgsConstructor
+public class MinioController {
+
+    private final MinioUtil minioUtil;
+
+
+    /**
+     * @param file 文件对象
+     * @param bucketName 桶名称
+     * @param uri 文件路径 /2025/
+     * @return UploadResponse
+     */
+    @PostMapping("/upload")
+    public Result<?> minioUpload(@RequestParam(value = "file") MultipartFile file,
+                                 @RequestParam(value = "bucketName") String bucketName,
+                                 @RequestParam(value = "uri") String uri) {
+        UploadResponse response = null;
+        try {
+            response = minioUtil.uploadFile(file, bucketName,uri);
+        } catch (Exception e) {
+            log.error("上传失败", e);
+            return Result.error("500","上传失败");
+        }
+        return Result.success(response);
+    }
+
+
+    /**
+     *  单文件下载
+     * @param fileName 文件
+     * @param bucketName  桶名
+     */
+    @GetMapping("/download")
+    // @LogRecord
+    public void download(@RequestParam(value = "fileName") String fileName,
+                         @RequestParam(value = "bucketName") String bucketName,
+                         @RequestParam(value = "uri") String uri,
+                         HttpServletResponse response) {
+        minioUtil.fileDownload(fileName, bucketName,uri, response);
+    }
+
+
+    /**
+     *  获取预览路径
+     * @param fileName 文件
+     * @param bucketName  桶名
+     */
+    @GetMapping("/getPreviewUrl")
+    public Result<String> getPreviewUrl(@RequestParam(value = "fileName") String fileName,
+                                        @RequestParam(value = "bucketName") String bucketName,
+                                        @RequestParam(value = "uri") String uri) throws  Exception {
+        return  Result.success(minioUtil.getPreviewUrl(fileName,uri, bucketName));
+    }
+
+
+    /**
+     * 删除文件
+     * @param fileName 文件
+     * @param bucketName  桶名
+     */
+    @GetMapping("/remove")
+    public Result<?> deleteFile(@RequestParam(value = "fileName") String fileName,
+                             @RequestParam(value = "bucketName") String bucketName,
+                             @RequestParam(value = "uri") String uri) throws  Exception {
+        return Result.success(minioUtil.removeObject(fileName,uri, bucketName));
+    }
+
+}

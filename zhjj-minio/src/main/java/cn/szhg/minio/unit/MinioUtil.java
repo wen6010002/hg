@@ -6,27 +6,28 @@ import cn.szhg.minio.entity.CommonsMultipartFile;
 import cn.szhg.minio.entity.UploadResponse;
 import io.minio.*;
 import io.minio.http.Method;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.Thumbnails;
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.fileupload.FileItemFactory;
 import org.apache.commons.fileupload.disk.DiskFileItemFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Random;
 
 /**
- * <p>
- * 用途
- * <p>
- *
- * @Description
- * @Author 10045
- * @Date 2023/6/14 10:15
+ * &#064;Description
+ * &#064;Author  skipper
+ * &#064;Date  2023/6/14 10:15
  **/
 @Slf4j
 @Component
@@ -45,13 +46,17 @@ public class MinioUtil {
 
     /**
      * 获取预览的url
-     * @param filename   文件名称
+     * @param fileName   文件名称
      * @param bucketName 桶名称
      * @return 预览路径
      */
-    public String getPreviewUrl(String filename, String bucketName) throws Exception {
+    public String getPreviewUrl(String fileName,String uri,String bucketName) throws Exception {
         try {
-            GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(filename).method(Method.GET).build();
+            if (uri ==  null){
+                uri = "";
+            }
+            fileName = uri + fileName;
+            GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName).method(Method.GET).build();
             return minioClient.getPresignedObjectUrl(urlArgs);
         } catch (Exception e) {
             throw new Exception("获取预览链接失败" + e.getMessage());
@@ -89,7 +94,7 @@ public class MinioUtil {
      * @param pre  文件的存储路径 如:/xxxx/2025/
      * @return  UploadResponse
      */
-    public UploadResponse uploadFile(MultipartFile file, String bucketName,String pre) throws Exception {
+    public UploadResponse uploadFile(MultipartFile file, String bucketName, String pre) throws Exception {
         //判断文件是否为空
         if (null == file || 0 == file.getSize()) {
             return null;
@@ -159,32 +164,40 @@ public class MinioUtil {
      * 删除⽂件
      *
      * @param bucketName bucket名称
+     * @param uri ⽂件地址
      * @param objectName ⽂件名称
      * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
      */
-    public void removeObject(String bucketName, String objectName) throws Exception {
-        log.info("删除桶 {} 下的 {} 文件", bucketName, objectName);
-        minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
+    public Boolean removeObject(String bucketName,String uri, String objectName)  {
+        objectName = uri+objectName;
+        log.info("删除桶 {} 下的 {} 文件", bucketName,objectName);
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
+        } catch (Exception e) {
+            log.error("删除失败", e);
+            return Boolean.FALSE;
+        }
+        return Boolean.TRUE;
     }
 
-    /**
-     * 删除多个⽂件
-     *
-     * @param bucketName bucket名称
-     * @param objectName ⽂件名称 多个文件以逗号（,）分隔
-     * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
-     */
-    public void removeObjects(String bucketName, String objectName) throws Exception {
-        String[] objectNames = null;
-        if (objectName.contains(",")) {
-            objectNames = objectName.split(",");
-        } else {
-            objectNames = new String[]{objectName};
-        }
-        for (String name : objectNames) {
-            this.removeObject(bucketName, name);
-        }
-    }
+//    /**
+//     * 删除多个⽂件
+//     *
+//     * @param bucketName bucket名称
+//     * @param objectName ⽂件名称 多个文件以逗号（,）分隔
+//     * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
+//     */
+//    public void removeObjects(String bucketName, String objectName) throws Exception {
+//        String[] objectNames = null;
+//        if (objectName.contains(",")) {
+//            objectNames = objectName.split(",");
+//        } else {
+//            objectNames = new String[]{objectName};
+//        }
+//        for (String name : objectNames) {
+//            this.removeObject(bucketName, name);
+//        }
+//    }
 
 
 //    /**
@@ -279,73 +292,68 @@ public class MinioUtil {
 //        return new UploadResponse(url, urlHost);
 //    }
 
-//    /**
-//     * 文件下载
-//     *
-//     * @param fileName 文件名
-//     * @param delete   是否删除
-//     */
-//    public void fileDownload(@RequestParam(name = "fileName") String fileName,
-//                             @RequestParam(defaultValue = "false") Boolean delete,
-//                             @RequestParam(name = "bucketName") String bucketName,
-//                             HttpServletResponse response) {
-//        InputStream inputStream = null;
-//        OutputStream outputStream = null;
-//        try {
-//            if (StringUtils.isBlank(fileName)) {
-//                response.setHeader("Content-type", "text/html;charset=UTF-8");
-//                String data = "文件下载失败";
-//                OutputStream ps = response.getOutputStream();
-//                ps.write(data.getBytes(StandardCharsets.UTF_8));
-//                return;
-//            }
-//            outputStream = response.getOutputStream();
-//            // 获取文件对象
-//            inputStream = getObject(bucketName, fileName);
-//
-//
-//            byte[] buf = new byte[1024];
-//            int length = 0;
-//            response.reset();
-//            response.setHeader("Content-Disposition", "attachment;filename=" +
-//                    URLEncoder.encode(fileName.substring(fileName.lastIndexOf("/") + 1), StandardCharsets.UTF_8));
-//            response.setContentType("application/octet-stream");
-//            response.setCharacterEncoding("UTF-8");
-//
-//            // todo SSE向前端发送实时通知；存储文件大小
-//            double percentage = 0.0;
-//            int total = 9378 * 1024;
-//            // 输出文件
-//            while ((length = inputStream.read(buf)) > 0) {
-//                outputStream.write(buf, 0, length);
-//                percentage = percentage + (length * 1.0) / total;
-//            }
-//            inputStream.close();
-//            // 判断：下载后是否同时删除minio上的存储文件
-//            if (BooleanUtils.isTrue(delete)) {
-//                removeObject(bucketName, fileName);
-//            }
-//        } catch (Throwable ex) {
-//            ex.printStackTrace();
-//            response.setHeader("Content-type", "text/html;charset=UTF-8");
-//            String data = "文件下载失败";
-//            try {
-//                OutputStream ps = response.getOutputStream();
-//                ps.write(data.getBytes(StandardCharsets.UTF_8));
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
-//        } finally {
-//            try {
-//                outputStream.close();
-//                if (inputStream != null) {
-//                    inputStream.close();
-//                }
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
-//        }
-//    }
+    /**
+     * 文件下载
+     *
+     * @param fileName 文件名
+     */
+    public void fileDownload(String fileName, String bucketName, String uri,HttpServletResponse response) {
+        InputStream inputStream = null;
+        OutputStream outputStream = null;
+        try {
+            if (StringUtils.isBlank(fileName)) {
+                response.setHeader("Content-type", "text/html;charset=UTF-8");
+                String data = "文件下载失败";
+                OutputStream ps = response.getOutputStream();
+                ps.write(data.getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if (uri ==  null){
+                uri = "";
+            }
+            fileName = uri + fileName;
+
+            outputStream = response.getOutputStream();
+            // 获取文件对象
+            inputStream = getObject(bucketName, fileName);
+
+
+            byte[] buf = new byte[1024];
+            int length = 0;
+            response.reset();
+            response.setHeader("Content-Disposition", "attachment;filename=" +
+                    URLEncoder.encode(fileName.substring(fileName.lastIndexOf("/") + 1), StandardCharsets.UTF_8));
+            response.setContentType("application/octet-stream");
+            response.setCharacterEncoding("UTF-8");
+            double percentage = 0.0;
+            int total = 9378 * 1024;
+            // 输出文件
+            while ((length = inputStream.read(buf)) > 0) {
+                outputStream.write(buf, 0, length);
+                percentage = percentage + (length * 1.0) / total;
+            }
+            inputStream.close();
+        } catch (Throwable ex) {
+            ex.printStackTrace();
+            response.setHeader("Content-type", "text/html;charset=UTF-8");
+            String data = "文件下载失败";
+            try {
+                OutputStream ps = response.getOutputStream();
+                ps.write(data.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        } finally {
+            try {
+                outputStream.close();
+                if (inputStream != null) {
+                    inputStream.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
 
 
