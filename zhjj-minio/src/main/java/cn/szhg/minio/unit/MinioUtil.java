@@ -2,6 +2,7 @@ package cn.szhg.minio.unit;
 
 import cn.hutool.core.date.DateUtil;
 import cn.szhg.minio.config.MinioProperties;
+import cn.szhg.minio.domain.constant.Constant;
 import cn.szhg.minio.entity.CommonsMultipartFile;
 import cn.szhg.minio.entity.UploadResponse;
 import io.minio.*;
@@ -22,6 +23,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Random;
 
 /**
@@ -56,11 +58,33 @@ public class MinioUtil {
                 uri = "";
             }
             fileName = uri + fileName;
-            GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName).method(Method.GET).build();
-            return minioClient.getPresignedObjectUrl(urlArgs);
+            GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName)
+                    .method(Method.GET).expiry(24 * 60 * 60).build();
+            String ObjectUrl = minioClient.getPresignedObjectUrl(urlArgs);
+            // 1. Base64 编码
+            String base64Encoded = Base64.getEncoder()
+                    .encodeToString(ObjectUrl.getBytes(StandardCharsets.UTF_8));
+
+            // 2. URL 编码（兼容 JavaScript 的 encodeURIComponent）
+            String urlEncoded = URLEncoder.encode(base64Encoded, StandardCharsets.UTF_8)
+                    .replace("+", "%20"); // 将加号替换为 %20，与 JS 行为一致
+            // 3. 拼接完整 URL
+            return Constant.BUCKET_NAME + urlEncoded;
         } catch (Exception e) {
             throw new Exception("获取预览链接失败" + e.getMessage());
         }
+    }
+
+    public String getDownloadObjectUrl(String bucketName, String fileName) {
+        int expiry = 24 * 60 * 60;
+        try {
+            GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName)
+                    .method(Method.GET).expiry(expiry).build();
+            return minioClient.getPresignedObjectUrl(urlArgs);
+        }catch (Exception e) {
+            log.error(e.getMessage());
+        }
+        return null;
     }
 
     /**
@@ -356,21 +380,5 @@ public class MinioUtil {
     }
 
 
-    public String getPresignedObjectUrl(String bucketName, String objectName, String uri) {
-        String presignedObjectUrl = "";
-        long expiry = 24 * 60 * 60;
-        try {
-            objectName = uri + objectName;
-            presignedObjectUrl = minioClient.getPresignedObjectUrl(
-                    GetPresignedObjectUrlArgs.builder()
-                            .method(Method.GET)  // HTTP方法：GET
-                            .bucket(bucketName)
-                            .object(objectName)
-                            .expiry((int) expiry)
-                            .build());
-        }catch (Exception e) {
-            log.error(e.getMessage());
-        }
-        return presignedObjectUrl;
-    }
+
 }

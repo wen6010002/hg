@@ -91,15 +91,21 @@ public class MinioController {
      * 生成文件下载链接（预签名URL）
      *
      * @param bucketName 桶名
-     * @param objectName 文件名（含路径）
+     * @param fileName 文件名（含路径）
      * @param uri 路径
      * @return 下载链接
      * @throws Exception 生成失败时抛出异常
      */
     @GetMapping("/getDownloadUrl")
-    public String generateDownloadUrl(String bucketName, String objectName,String uri) throws Exception {
-        // 生成预签名URL，默认有效期7天
-        return minioUtil.getPresignedObjectUrl(bucketName, objectName,uri);
+    public String generateDownloadUrl(@RequestParam(value = "bucketName")String bucketName,
+                                      @RequestParam(value = "fileName")String fileName,
+                                      @RequestParam(value = "uri")  String uri){
+        // 生成预签名URL，默认有效期1天
+        if (uri == null){
+            uri = "";
+        }
+        fileName = uri + fileName;
+        return minioUtil.getDownloadObjectUrl(bucketName, fileName);
     }
 
 }
