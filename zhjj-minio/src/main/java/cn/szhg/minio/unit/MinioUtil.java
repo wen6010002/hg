@@ -356,8 +356,21 @@ public class MinioUtil {
     }
 
 
-
-
-
-
+    public String getPresignedObjectUrl(String bucketName, String objectName, String uri) {
+        String presignedObjectUrl = "";
+        long expiry = 24 * 60 * 60;
+        try {
+            objectName = uri + objectName;
+            presignedObjectUrl = minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.GET)  // HTTP方法：GET
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .expiry((int) expiry)
+                            .build());
+        }catch (Exception e) {
+            log.error(e.getMessage());
+        }
+        return presignedObjectUrl;
+    }
 }

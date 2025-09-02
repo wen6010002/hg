@@ -4,7 +4,6 @@ package cn.szhg.minio.controller;
 import cn.szhg.minio.entity.UploadResponse;
 import cn.szhg.minio.unit.MinioUtil;
 import cn.szhg.web.vo.Result;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -47,20 +46,20 @@ public class MinioController {
         return Result.success(response);
     }
 
-
-    /**
-     *  单文件下载
-     * @param fileName 文件
-     * @param bucketName  桶名
-     */
-    @GetMapping("/download")
-    // @LogRecord
-    public void download(@RequestParam(value = "fileName") String fileName,
-                         @RequestParam(value = "bucketName") String bucketName,
-                         @RequestParam(value = "uri") String uri,
-                         HttpServletResponse response) {
-        minioUtil.fileDownload(fileName, bucketName,uri, response);
-    }
+//
+//    /**
+//     *  单文件下载
+//     * @param fileName 文件
+//     * @param bucketName  桶名
+//     */
+//    @GetMapping("/download")
+//    // @LogRecord
+//    public void download(@RequestParam(value = "fileName") String fileName,
+//                         @RequestParam(value = "bucketName") String bucketName,
+//                         @RequestParam(value = "uri") String uri,
+//                         HttpServletResponse response) {
+//        minioUtil.fileDownload(fileName, bucketName,uri, response);
+//    }
 
 
     /**
@@ -83,9 +82,24 @@ public class MinioController {
      */
     @GetMapping("/remove")
     public Result<?> deleteFile(@RequestParam(value = "fileName") String fileName,
-                             @RequestParam(value = "bucketName") String bucketName,
-                             @RequestParam(value = "uri") String uri) throws  Exception {
+                                @RequestParam(value = "bucketName") String bucketName,
+                                @RequestParam(value = "uri") String uri) throws  Exception {
         return Result.success(minioUtil.removeObject(fileName,uri, bucketName));
+    }
+
+    /**
+     * 生成文件下载链接（预签名URL）
+     *
+     * @param bucketName 桶名
+     * @param objectName 文件名（含路径）
+     * @param uri 路径
+     * @return 下载链接
+     * @throws Exception 生成失败时抛出异常
+     */
+    @GetMapping("/getDownloadUrl")
+    public String generateDownloadUrl(String bucketName, String objectName,String uri) throws Exception {
+        // 生成预签名URL，默认有效期7天
+        return minioUtil.getPresignedObjectUrl(bucketName, objectName,uri);
     }
 
 }
