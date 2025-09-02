@@ -39,19 +39,27 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
         return graph;
 
     }
+    private static String getSortedEdgeId(String a, String b) {
+        return (a.compareTo(b) < 0) ? a + b : b + a;
+    }
     /**
      * 添加地铁线路到图中
      */
     private static void addLine(List<CommonTraderObject> commonTraderObjects, Graph graph) {
         commonTraderObjects.forEach(commonTraderObject -> {
-            if (StrUtil.isNotBlank(commonTraderObject.getTradingCounterpartyName())){
-                // 当共同交易对手不为空时需要添加两条边
-                graph.addEdge(commonTraderObject.getName() +commonTraderObject.getTradingCounterpartyName(),commonTraderObject.getName(),commonTraderObject.getTradingCounterpartyName());
-                graph.addEdge(commonTraderObject.getName2() +commonTraderObject.getTradingCounterpartyName(),commonTraderObject.getName2(),commonTraderObject.getTradingCounterpartyName());
-            }else {
-                graph.addEdge(commonTraderObject.getName()+commonTraderObject.getName2(), commonTraderObject.getName(), commonTraderObject.getName2());
+            String counterparty = commonTraderObject.getTradingCounterpartyName();
+            if (StrUtil.isNotBlank(counterparty)) {
+                // 添加 name 与交易对手的边
+                String edgeId1 = getSortedEdgeId(commonTraderObject.getName(), counterparty);
+                graph.addEdge(edgeId1, commonTraderObject.getName(), counterparty);
+                // 添加 name2 与交易对手的边
+                String edgeId2 = getSortedEdgeId(commonTraderObject.getName2(), counterparty);
+                graph.addEdge(edgeId2, commonTraderObject.getName2(), counterparty);
+            } else {
+                // 添加 name 与 name2 的边
+                String edgeId = getSortedEdgeId(commonTraderObject.getName(), commonTraderObject.getName2());
+                graph.addEdge(edgeId, commonTraderObject.getName(), commonTraderObject.getName2());
             }
-
         });
     }
 

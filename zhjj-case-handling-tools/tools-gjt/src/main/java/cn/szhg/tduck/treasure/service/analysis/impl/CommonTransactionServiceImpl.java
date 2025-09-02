@@ -293,14 +293,14 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         if (Objects.isNull(vo) || Objects.isNull(vo.getNames()) || vo.getNames().size() < 2) {
             return Collections.emptyMap();
         }
-
+        List<String> waypoints = vo.getNames();
         List<CommonTraderObject> list = getCommonTraderObjects(vo);
 
         // 构建图
         Graph graph = GraphUtil.generateGraph(list);
-
+        //vo.setName(null);
         // 查找最短路径
-        List<String> nShortestPaths = GraphUtil.findShortestPath(graph, vo.getNames());
+        List<String> nShortestPaths = GraphUtil.findShortestPath(graph, waypoints);
         List<String> allNames = transactionInfoService.queryAllBenNames(vo.getCaseId());
 
         // 处理节点标签
@@ -346,6 +346,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         // 1.1 获取所有的本方交易集合
         List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId(),vo.getTradingTimeSlotStart(),vo.getTradingTimeSlotEnd());
         // 1.2 获取所有的共同交易对手交易集合
+        vo.setNames(null);
         Page<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
         List<CommonTraderObject>  list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
             CommonTraderObject commonTraderObject = new CommonTraderObject();
