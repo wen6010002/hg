@@ -70,8 +70,15 @@ public class MinioController {
     @GetMapping("/getPreviewUrl")
     public Result<String> getPreviewUrl(@RequestParam(value = "fileName") String fileName,
                                         @RequestParam(value = "bucketName") String bucketName,
-                                        @RequestParam(value = "uri") String uri) throws  Exception {
-        return  Result.success(minioUtil.getPreviewUrl(fileName,uri, bucketName));
+                                        @RequestParam(value = "uri") String uri) {
+        String response = null;
+        try {
+            response = minioUtil.getPreviewUrl(fileName,uri, bucketName);
+        } catch (Exception e) {
+            log.error("获取预览链接失败" + e);
+            return Result.error("500","获取预览链接失败");
+        }
+        return  Result.success(response);
     }
 
 
@@ -97,15 +104,17 @@ public class MinioController {
      * @throws Exception 生成失败时抛出异常
      */
     @GetMapping("/getDownloadUrl")
-    public String generateDownloadUrl(@RequestParam(value = "bucketName")String bucketName,
+    public Result<?> generateDownloadUrl(@RequestParam(value = "bucketName")String bucketName,
                                       @RequestParam(value = "fileName")String fileName,
                                       @RequestParam(value = "uri")  String uri){
         // 生成预签名URL，默认有效期1天
         if (uri == null){
             uri = "";
         }
+        if(fileName == null || fileName.isEmpty())return Result.error("500", "生成下载链接失败！文件名不能为空");
+        if(bucketName == null || bucketName.length() < 3 || bucketName.length() > 63)return Result.error("500", "生成下载链接失败！bucketName长度小于3或大于63");
         fileName = uri + fileName;
-        return minioUtil.getDownloadObjectUrl(bucketName, fileName);
+        return Result.success(minioUtil.getDownloadObjectUrl(bucketName, fileName));
     }
 
 }

@@ -192,7 +192,7 @@ public class MinioUtil {
      * @param objectName ⽂件名称
      * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
      */
-    public Boolean removeObject(String bucketName,String uri, String objectName)  {
+    public Boolean removeObject(String objectName,String uri, String bucketName)  {
         objectName = uri+objectName;
         log.info("删除桶 {} 下的 {} 文件", bucketName,objectName);
         try {
