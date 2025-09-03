@@ -1,9 +1,7 @@
 package cn.szhg.oa.service.dflj.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
@@ -11,7 +9,6 @@ import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
-import cn.szhg.oa.domain.enums.dflj.type.DfljTypeEnum;
 import cn.szhg.oa.infrastructure.mysql.mapper.DfljTableMapper;
 import cn.szhg.oa.service.common.SysProcessService;
 import cn.szhg.oa.service.dflj.DfljTablePersonService;
@@ -23,6 +20,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,11 +64,12 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
 
     @Override
     public IPage<DfljTable> queryPageForLianzheng(DfljTablePageQueryRequest request) {
-        Page<DfljTable> page=new Page<>(request.getCurrentPage(), request.getPageSize());
-
-        LambdaQueryWrapper<DfljTable> queryWrapper = new LambdaQueryWrapper<>();
-
-        queryWrapper
+//        Page<DfljTable> page=new Page<>(request.getCurrentPage(), request.getPageSize());
+//
+//        LambdaQueryWrapper<DfljTable> queryWrapper = new LambdaQueryWrapper<>();
+//
+//        queryWrapper
+        return null;
     }
 
     @Override

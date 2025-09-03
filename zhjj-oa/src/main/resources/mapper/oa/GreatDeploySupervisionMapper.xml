@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.GreatDeploySupervisionMapper">
+
+    <resultMap id="BaseResultMap" type="cn.szhg.oa.domain.entity.zbbs.GreatDeploySupervision">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="supervisionUnitName" column="supervision_unit_name" jdbcType="LONGVARCHAR"/>
+        <result property="supervisionTime" column="supervision_time" jdbcType="VARCHAR"/>
+        <result property="bySupervisionUnitName" column="by_supervision_unit_name" jdbcType="LONGVARCHAR"/>
+        <result property="supervisionContent" column="supervision_content" jdbcType="LONGVARCHAR"/>
+        <result property="specificIssueCircumstance" column="specific_issue_circumstance" jdbcType="LONGVARCHAR"/>
+        <result property="supervisionProjectReport" column="supervision_project_report" jdbcType="LONGVARCHAR"/>
+        <result property="flag" column="flag" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="createDate" column="create_date" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="updateDate" column="update_date" jdbcType="TIMESTAMP"/>
+        <result property="attribute01" column="attribute01" jdbcType="VARCHAR"/>
+        <result property="attribute02" column="attribute02" jdbcType="VARCHAR"/>
+        <result property="attribute03" column="attribute03" jdbcType="VARCHAR"/>
+        <result property="attribute04" column="attribute04" jdbcType="VARCHAR"/>
+        <result property="attribute05" column="attribute05" jdbcType="VARCHAR"/>
+        <result property="attribute06" column="attribute06" jdbcType="VARCHAR"/>
+        <result property="attribute07" column="attribute07" jdbcType="VARCHAR"/>
+        <result property="attribute08" column="attribute08" jdbcType="VARCHAR"/>
+        <result property="attribute09" column="attribute09" jdbcType="VARCHAR"/>
+        <result property="attribute10" column="attribute10" jdbcType="VARCHAR"/>
+        <result property="newassessingId" column="newassessing_id" jdbcType="VARCHAR"/>
+        <result property="newassessingName" column="newassessing_name" jdbcType="VARCHAR"/>
+        <result property="auditFlag" column="audit_flag" jdbcType="VARCHAR"/>
+        <result property="currentUserId" column="currentUserId" jdbcType="VARCHAR"/>
+        <result property="delFlag" column="del_flag" jdbcType="VARCHAR"/>
+        <result property="supervisionStartTime" column="supervisionStartTime" jdbcType="LONGVARCHAR"/>
+        <result property="supervisionEndTime" column="supervisionEndTime" jdbcType="LONGVARCHAR"/>
+        <result property="file" column="file" jdbcType="LONGVARCHAR"/>
+        <result property="auditDate" column="audit_date" jdbcType="TIMESTAMP"/>
+        <result property="createDeptId" column="create_dept_id" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, supervision_unit_name, supervision_time, by_supervision_unit_name, supervision_content,
+        specific_issue_circumstance, supervision_project_report, flag, create_by, create_date,
+        update_by, update_date, attribute01, attribute02, attribute03, attribute04, attribute05,
+        attribute06, attribute07, attribute08, attribute09, attribute10, newassessing_id,
+        newassessing_name, audit_flag, currentUserId, del_flag, supervisionStartTime,
+        supervisionEndTime, file, audit_date, create_dept_id, update_time, create_time, version
+    </sql>
+
+</mapper>
