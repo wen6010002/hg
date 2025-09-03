@@ -34,7 +34,7 @@ public class FourFormController {
      *
      * @param unitName 单位名称
      */
-    @GetMapping("/firstFormInfo")
+    @GetMapping("/getFirstFormInfo")
     public Result<?> firstFormInfo(String unitName) {
         return Result.success(fourFormService.firstFormInfo(unitName));
     }
@@ -45,7 +45,7 @@ public class FourFormController {
      *
      * @param unitName 单位名称
      */
-    @GetMapping("/secondFormInfo")
+    @GetMapping("/getSecondFormInfo")
     public Result<?> secondFormInfo(String unitName) {
         return Result.success(fourFormService.secondFormInfo(unitName));
     }
@@ -56,7 +56,7 @@ public class FourFormController {
      *
      * @param unitName 单位名称
      */
-    @GetMapping("/thirdFormInfo")
+    @GetMapping("/getThirdFormInfo")
     public Result<?> thirdFormInfo(String unitName) {
         return Result.success(fourFormService.thirdFormInfo(unitName));
     }
@@ -67,7 +67,7 @@ public class FourFormController {
      *
      * @param unitName 单位名称
      */
-    @GetMapping("/fourthFormInfo")
+    @GetMapping("/getFourthFormInfo")
     public Result<?> fourthFormInfo(String unitName) {
         return Result.success(fourFormService.fourthFormInfo(unitName));
     }

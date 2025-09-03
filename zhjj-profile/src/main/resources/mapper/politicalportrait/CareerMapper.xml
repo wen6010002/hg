@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.CareerMapper">
 
-    <select id="getDeptNameByCustomName" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
+    <select id="getDeptNameByCustomName" resultType="cn.szhg.profile.politicalPortrait.vo.career.CareerVO">
         select CAREER career, ASSIGN_DEPT_NAME dept_name
         from career
         where CUSTOMS_CODE = #{customName}
@@ -13,20 +13,17 @@
     <select id="queryCareerBarChartData" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
         select MONTH,
         <choose>
-            <when test="request.groupBy == 'RESULT'">RESULT,</when>
-            <when test="request.groupBy == 'ROLE'">ROLE,</when>
-            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME,</when>
-            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE,</when>
+            <when test="request.groupBy == 'RESULT'">RESULT as result,</when>
+            <when test="request.groupBy == 'ROLE'">ROLE as role,</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME as deptName,</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE as customsCode,</when>
             <otherwise>RESULT,</otherwise>
         </choose>
         ifnull(sum(WORKLOAD), 0) as CAREER_NUM
         from career
         where 1=1
-        <if test="request.startTime != null and request.startTime != ''">
-            and left(MONTH, 7) >= #{request.startTime}
-        </if>
-        <if test="request.rangeTime != null and request.rangeTime != ''">
-            and left(MONTH,7) = #{request.rangeTime}
+        <if test="request.beginTime != null and request.beginTime != ''">
+            and left(MONTH, 7) >= #{request.beginTime}
         </if>
         <if test="request.endTime != null and request.endTime != ''">
             and left(MONTH, 7) &lt;= #{request.endTime}
@@ -34,7 +31,7 @@
         <if test="request.career != null and request.career != ''">
             and CAREER = #{request.career}
         </if>
-        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
             and CUSTOMS_CODE = #{request.custom}
         </if>
         <if test="request.ieFlag != null and request.ieFlag != ''">
@@ -60,7 +57,7 @@
 
 
     <select id="getTraceUnitPersonBarChartOption" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
-        select PERSON_CODE, IFNULL(sum(WORKLOAD),0) as CAREER_NUM
+        select PERSON_CODE as personCode, IFNULL(sum(WORKLOAD),0) as CAREER_NUM
         from career
         where 1 = 1
         <if test="request.rangeTime != null and request.rangeTime != ''">
@@ -93,18 +90,15 @@
         <choose>
             <when test="request.groupBy == 'RESULT'">RESULT,</when>
             <when test="request.groupBy == 'ROLE'">ROLE,</when>
-            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME,</when>
-            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE,</when>
+            <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME as deptName,</when>
+            <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE as customsCode,</when>
             <otherwise>RESULT,</otherwise>
         </choose>
         ifnull(sum(WORKLOAD)/count(distinct PERSON_CODE) ,0) as CAREER_NUM
         from career
         where 1 = 1
-        <if test="request.startTime != null and request.startTime != ''">
-            and left(MONTH, 7) >= #{request.startTime}
-        </if>
-        <if test="request.rangeTime != null and request.rangeTime != ''">
-            and left(MONTH,7) = #{request.rangeTime}
+        <if test="request.beginTime != null and request.beginTime != ''">
+            and left(MONTH, 7) >= #{request.beginTime}
         </if>
         <if test="request.endTime != null and request.endTime != ''">
             and left(MONTH, 7) &lt;= #{request.endTime}
@@ -112,7 +106,7 @@
         <if test="request.career != null and request.career != ''">
             and CAREER = #{request.career}
         </if>
-        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
             and CUSTOMS_CODE = #{request.custom}
         </if>
         <if test="request.ieFlag != null and request.ieFlag != ''">
@@ -120,9 +114,6 @@
         </if>
         <if test="request.deptName != null and request.deptName != ''">
             AND ASSIGN_DEPT_NAME = #{request.deptName}
-        </if>
-        <if test="request.role != null and request.role != ''">
-            and career.ROLE = #{request.role}
         </if>
         group by MONTH,
         <choose>

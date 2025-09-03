@@ -18,9 +18,4 @@ public class ThreeReportVO implements Serializable {
      * 文件名
      */
     private String fileName;
-
-    /**
-     * 操作
-     */
-    private String operation;
 }

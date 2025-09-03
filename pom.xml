@@ -41,8 +41,8 @@
         <module>zhjj-smart-brain</module>
         <module>zhjj-profile</module>
         <module>zhjj-oa</module>
-        <module>zhjj-minio</module>
         <module>zhjj-neo4j</module>
+        <module>zhjj-minio</module>
     </modules>
 
     <dependencyManagement>

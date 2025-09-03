@@ -15,11 +15,6 @@ public class EducationRecordVO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 人员代号
-     */
-    private String code;
-
-    /**
      * 入学日期
      */
     private String inDate;
@@ -37,7 +32,7 @@ public class EducationRecordVO implements Serializable {
     /**
      * 毕业院校名称
      */
-    private String colleagueName;
+    private String schoolName;
 
     /**
      * 所属系统（如：教育部直属等）
@@ -65,8 +60,8 @@ public class EducationRecordVO implements Serializable {
     private String degree;
 
     /**
-     * 是否全日制（1: 是，0: 否）
+     * 是否全日制（是， 否）
      */
-    private Integer fullTime;
+    private String fullTime;
 
 }

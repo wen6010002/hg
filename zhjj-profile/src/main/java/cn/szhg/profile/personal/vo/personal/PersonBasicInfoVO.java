@@ -33,6 +33,11 @@ public class PersonBasicInfoVO implements Serializable {
     private String age;
 
     /**
+     * 头像
+     */
+    private String avater;
+
+    /**
      * 学历
      */
     private String fullAcademic;

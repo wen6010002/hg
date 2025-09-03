@@ -5,7 +5,7 @@ spring:
     import: classpath:mysql.yaml,classpath:cache.yml
 
 server:
-  port: 9001
+  port: 9010
   tomcat:
     uri-encoding: utf-8
   error:

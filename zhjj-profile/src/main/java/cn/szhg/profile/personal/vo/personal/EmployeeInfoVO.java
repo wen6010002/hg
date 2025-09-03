@@ -13,23 +13,18 @@ public class EmployeeInfoVO implements Serializable {
 
     @Serial
     private final static long serialVersionUID = 1L;
+
     /**
-     * 籍贯
+     * 身份证号码
      */
-    @TableField("hometown")
-    private String hometown;
+    @TableField("id_card_no")
+    private String idCardNo;
 
     /**
      * 出生年月
      */
     @TableField("birth")
     private String birth;
-
-    /**
-     * 出生地
-     */
-    @TableField("birthplace")
-    private String birthplace;
 
     /**
      * 行政职务
@@ -43,13 +38,6 @@ public class EmployeeInfoVO implements Serializable {
     @TableField("server_date")
     private String serverDate;
 
-
-    /**
-     * 身份证号码
-     */
-    @TableField("id_card_no")
-    private String idCardNo;
-
     /**
      * 全日制教育学历
      */
@@ -57,10 +45,10 @@ public class EmployeeInfoVO implements Serializable {
     private String fullEducation;
 
     /**
-     * 全日制教育学位
+     * 全日制教育毕业院校
      */
-    @TableField("full_degree")
-    private String fullDegree;
+    @TableField("full_graduation")
+    private String fullGraduation;
 
     /**
      * 全日制教育所学专业
@@ -69,10 +57,10 @@ public class EmployeeInfoVO implements Serializable {
     private String fullProfession;
 
     /**
-     * 全日制教育毕业院校
+     * 全日制教育学位
      */
-    @TableField("full_graduation")
-    private String fullGraduation;
+    @TableField("full_degree")
+    private String fullDegree;
 
     /**
      * 在职教育学历
@@ -99,6 +87,18 @@ public class EmployeeInfoVO implements Serializable {
     private String workGraduation;
 
     /**
+     * 籍贯
+     */
+    @TableField("hometown")
+    private String hometown;
+
+    /**
+     * 出生地
+     */
+    @TableField("birthplace")
+    private String birthplace;
+
+    /**
      * 政治面貌
      */
     @TableField("political")
@@ -110,4 +110,14 @@ public class EmployeeInfoVO implements Serializable {
      */
     @TableField("marriage")
     private String marriage;
+
+    /**
+     * 家庭住址
+     */
+    private String homeAddress;
+
+    /**
+     * 移动电话
+     */
+    private String mobilePhone;
 }

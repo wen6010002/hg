@@ -1,4 +1,4 @@
-package cn.szhg.profile.politicalPortrait.domain.dto.career;
+package cn.szhg.profile.politicalPortrait.domain.entity.career;
 
 import lombok.Data;
 
@@ -9,7 +9,7 @@ import java.io.Serializable;
  * 行权痕迹-请求参数 vo
  */
 @Data
-public class CareerRequestDTO implements Serializable {
+public class CareerRequest implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -42,7 +42,7 @@ public class CareerRequestDTO implements Serializable {
     /**
      * 开始时间 格式（2020-02)
      */
-    private String startTime;
+    private String beginTime;
 
     /**
      * 所在时间
@@ -61,7 +61,7 @@ public class CareerRequestDTO implements Serializable {
 
 
     /**
-     * 分组类型，值为 "RESULT" 或 "ROLE"
+     * 分组类型
      */
     private String groupBy;
 }

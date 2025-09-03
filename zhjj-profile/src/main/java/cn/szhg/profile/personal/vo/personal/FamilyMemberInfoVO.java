@@ -6,7 +6,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * @author wangtiefu
+ * @author jinwuang
  */
 @Data
 public class FamilyMemberInfoVO implements Serializable {
@@ -48,4 +48,8 @@ public class FamilyMemberInfoVO implements Serializable {
      */
     private String familyMemberSituation;
 
+    /**
+     * 家庭住址
+     */
+    private String homeAddress;
 }

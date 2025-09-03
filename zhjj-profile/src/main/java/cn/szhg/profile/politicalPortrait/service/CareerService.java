@@ -1,9 +1,8 @@
 package cn.szhg.profile.politicalPortrait.service;
 
-import cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity;
+import cn.szhg.profile.politicalPortrait.domain.entity.career.CareerRequest;
 import cn.szhg.profile.politicalPortrait.domain.entity.career.EchartOption;
-import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
-import cn.szhg.profile.politicalPortrait.utils.FieldGetter;
+import cn.szhg.profile.politicalPortrait.vo.career.CareerVO;
 
 import java.util.List;
 
@@ -20,7 +19,7 @@ public interface CareerService {
      *
      * @param customName 关区名称
      */
-    List<CareerEntity> getDeptNameByCustomName(String customName);
+    List<CareerVO> getDeptNameByCustomName(String customName);
 
     /**
      * 获取单位作业量趋势行权痕迹柱状图数据
@@ -28,7 +27,7 @@ public interface CareerService {
      * @param request 请求参数
      * @return 柱状图数据
      */
-    EchartOption<?> getTraceUnitBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitBarChartOption(CareerRequest request);
 
 
     /**
@@ -36,21 +35,21 @@ public interface CareerService {
      *
      * @param request 请求参数
      */
-    EchartOption<?> getTraceUnitDeptBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitDeptBarChartOption(CareerRequest request);
 
     /**
      * 获取单位关区作业量趋势行权痕迹柱状图数据
      *
      * @param request 请求参数
      */
-    EchartOption<?> getTraceUnitCustomBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitCustomBarChartOption(CareerRequest request);
 
     /**
      * 获取单位人员作业量趋势行权痕迹柱状图数据
      *
      * @param request 请求参数
      */
-    EchartOption<?> getTraceUnitPersonBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitPersonBarChartOption(CareerRequest request);
 
 
     /**
@@ -59,7 +58,7 @@ public interface CareerService {
      * @param request 请求参数
      * @return 柱状图数据
      */
-    EchartOption<?> getTraceUnitWorkIndexBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitWorkIndexBarChartOption(CareerRequest request);
 
 
     /**
@@ -67,20 +66,12 @@ public interface CareerService {
      *
      * @param request 请求参数
      */
-    EchartOption<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequestDTO request);
+    EchartOption<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequest request);
 
     /**
      * 获取单位关区工作强度指标画像数据
      *
      * @param request 请求参数
      */
-    EchartOption<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequestDTO request);
-
-
-    /**
-     * 获取行权痕迹柱状图数据
-     *
-     * @param request 请求参数
-     */
-    EchartOption<?> queryCareerBarChartDataGroup(CareerRequestDTO request, FieldGetter<CareerEntity> fieldGetter);
+    EchartOption<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequest request);
 }

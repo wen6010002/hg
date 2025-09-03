@@ -17,7 +17,7 @@
                  left join sys_user_syn syn on emp.code = syn.code
         where emp.code = #{code}
           and syn.del_flag = 0
-        group by emp.code
+        limit 1
     </select>
 
     <!--诚信档案-->
@@ -53,8 +53,8 @@
                ifnull(ds.hometown, emp.hometown) hometown,
                emp.birthplace,
                ifnull(ds.marriage, emp.marriage) marriage,
-               addi.home_address,
-               addi.mobile_phone
+               addi.home_address as home_address,
+               addi.mobile_phone as mobile_phone
         from employee_info emp
                  left join addition addi
                            on emp.code = addi.code
@@ -79,10 +79,13 @@
                family_member_unit,
                family_member_post,
                family_member_political,
-               family_member_situation
+               family_member_situation,
+               addi.home_address as home_address
         from employee_info emp
                  inner join family_members fam
                             on emp.code = fam.code
+                 left join addition addi
+                           on emp.code = addi.code
         where emp.code = #{code}
     </select>
 
@@ -90,7 +93,7 @@
         select in_date,
                out_date,
                education,
-               colleague_name,
+               colleague_name as school_name,
                `system`,
                profession,
                edu_time,

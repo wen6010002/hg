@@ -1,6 +1,7 @@
 package cn.szhg.profile.personal.service.impl;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
@@ -12,6 +13,7 @@ import cn.szhg.profile.personal.service.PersonalService;
 import cn.szhg.profile.personal.vo.personal.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +34,12 @@ public class PersonalServiceImpl implements PersonalService {
 
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
-        return personalMapper.getBasicInfo(code);
+        PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
+        if(ObjectUtil.isNotNull(basicInfo)){
+            String avatarUrl = PersonalConstant.AVATAR_BASE_PATH + code + PersonalConstant.AVATAR_SUFFIX;
+            basicInfo.setAvater(avatarUrl);
+        }
+        return basicInfo;
     }
 
     @Override
@@ -52,10 +59,10 @@ public class PersonalServiceImpl implements PersonalService {
         for (XfProblemInfo problem : list) {
             ProblemMainDataVO problemMainData = new ProblemMainDataVO();
             if(StrUtil.isNotBlank(problem.getHandTime())){
-                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getHandTime()), "yyyy-MM-dd"));
+                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getHandTime()), PersonalConstant.LOCAL_DATE_FORMAT));
             }
             else if(StrUtil.isNotBlank(problem.getCreateDate())){
-                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getCreateDate()), "yyyy-MM-dd"));
+                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getCreateDate()), PersonalConstant.LOCAL_DATE_FORMAT));
             }
             problemMainData.setProblemType(problem.getProblemType());
             problemMainData.setProblemDetail(problem.getProblemDesc());
@@ -79,14 +86,22 @@ public class PersonalServiceImpl implements PersonalService {
     }
 
     @Override
-    public Object organizationalOpinions(String code) {
-        return null;
+    public List<OrganizationalVO> organizationalOpinions(String code) {
+        List<OrganizationalVO> ans = new ArrayList<>();
+        ans.add(new OrganizationalVO("获取党组织评价意见1"));
+        ans.add(new OrganizationalVO("获取党组织评价意见2"));
+        ans.add(new OrganizationalVO("获取党组织评价意见3"));
+        ans.add(new OrganizationalVO("获取党组织评价意见4"));
+
+        return ans;
     }
 
     @Override
     public List<ThreeReportVO> getThreeReport(String code) {
         //todo 没有实表
         ThreeReportVO threeReportVO = new ThreeReportVO();
+        threeReportVO.setTime("2020-01-01");
+        threeReportVO.setFileName("xxx.docx");
         List<ThreeReportVO> threeReportVOList = new ArrayList<>();
         threeReportVOList.add(threeReportVO);
         return threeReportVOList;
@@ -120,6 +135,6 @@ public class PersonalServiceImpl implements PersonalService {
     @Override
     public ScoreVO getScore(String code) {
         //todo 没有实表
-        return new ScoreVO(0, 0, 0, 0, 0, 0);
+        return new ScoreVO(89, 78, 80, 90, 88, 69);
     }
 }

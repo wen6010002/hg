@@ -66,7 +66,7 @@ public interface PersonalService {
     /**
      * 数字画像-获取党组织和派驻纪检组评价意见
      */
-    Object organizationalOpinions(String code);
+    List<OrganizationalVO> organizationalOpinions(String code);
 
     /**
      * 三述报告

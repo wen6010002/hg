@@ -1,6 +1,6 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
-import cn.szhg.profile.politicalPortrait.domain.dto.career.CareerRequestDTO;
+import cn.szhg.profile.politicalPortrait.domain.entity.career.CareerRequest;
 import cn.szhg.profile.politicalPortrait.service.CareerService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
@@ -40,8 +40,8 @@ public class CareerController {
      * @param request 请求参数
      * custom、career、ieFlag、deptName、StartTime、endTime
      */
-    @GetMapping("/getTraceUnitBarChartOption")
-    public Result<?> getTraceUnitBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getTraceUnitEChart")
+    public Result<?> getTraceUnitBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitBarChartOption(request));
     }
 
@@ -52,8 +52,8 @@ public class CareerController {
      *
      * @param request 请求参数
      */
-    @GetMapping("/getTraceUnitDeptBarChartOption")
-    public Result<?> getTraceUnitDeptBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getDeptTraceUnitEChart")
+    public Result<?> getTraceUnitDeptBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitDeptBarChartOption(request));
     }
 
@@ -62,8 +62,8 @@ public class CareerController {
      * 政治生态画像-行权画像
      * 获取单位关区作业量趋势行权痕迹柱状图数据
      */
-    @GetMapping("/getTraceUnitCustomBarChartOption")
-    public Result<?> getTraceUnitCustomBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getCustomTraceUnitEChart")
+    public Result<?> getTraceUnitCustomBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitCustomBarChartOption(request));
     }
 
@@ -74,8 +74,8 @@ public class CareerController {
      * @param request 请求参数
      * custom、career、ieFlag、deptName、startTime、role、pageSize
      */
-    @GetMapping("/getTraceUnitPersonBarChartOption")
-    public Result<?> getTraceUnitPersonBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getPersonEChart")
+    public Result<?> getTraceUnitPersonBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitPersonBarChartOption(request));
     }
 
@@ -83,8 +83,8 @@ public class CareerController {
      * 政治生态画像-工作强度指标
      * 获取单位工作强度指标画像柱状图详情
      */
-    @GetMapping("/getTraceUnitWorkIndexBarChartOption")
-    public Result<?> getTraceUnitWorkIndexBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getWorkIndexEChart")
+    public Result<?> getTraceUnitWorkIndexBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitWorkIndexBarChartOption(request));
     }
 
@@ -92,8 +92,8 @@ public class CareerController {
      * 政治生态画像-工作强度指标
      * 获取单位科室工作强度指标画像数据
      */
-    @GetMapping("/getTraceUnitDeptWorkIndexBarChartOption")
-    public Result<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getDeptWorkIndexEChart")
+    public Result<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitDeptWorkIndexBarChartOption(request));
     }
 
@@ -101,8 +101,8 @@ public class CareerController {
      * 政治生态画像-工作强度指标
      * 获取单位关区工作强度指标画像数据
      */
-    @GetMapping("/getTraceUnitCustomWorkIndexBarChartOption")
-    public Result<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequestDTO request) {
+    @GetMapping("/getCustomWorkIndexEChart")
+    public Result<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequest request) {
         return Result.success(careerService.getTraceUnitCustomWorkIndexBarChartOption(request));
     }
 }
