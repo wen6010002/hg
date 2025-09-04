@@ -1563,7 +1563,7 @@
         current_count,
         amount,
         trading_time,
-        NULL AS trading_time_slot_start,
+        trading_time_slot_start,
         trading_counterparty_name,
         remarks,
         '支出' AS transaction_type,
