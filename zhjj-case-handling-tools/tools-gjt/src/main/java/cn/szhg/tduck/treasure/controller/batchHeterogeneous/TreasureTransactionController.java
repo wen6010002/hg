@@ -401,6 +401,25 @@ public class TreasureTransactionController {
 
 
 
+    @Operation(summary = "重点消费（大额消费）-交易对方名称远程搜索")
+    @GetMapping("/page/search/tradingCounterpartyName")
+    public Result<?> listTradingCounyerpartyName(TransactionLargeScaleConsumptionVO vo){
+        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+        }
+        String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);
+        String resourceWrapper;
+        if (ObjectUtil.equals(vo.getResourceType(), TreasureFilterTypeEnum.CASH.getCode())) {
+            resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
+            if (StrUtil.isBlank(resourceWrapper)) {
+                return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
+            }
+            return Result.success(treasureTransactionService.listPeople(vo,null,largeScaleConsumptionWrapper, resourceWrapper));
+        }
+        return null;
+    }
+
+
 
 
 

@@ -461,4 +461,5 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TreasureTransactionEntity> listQueryLegitimateIncome(@Param("caseId") String caseId, @Param("yesWrapper") String yesWrapper);
 
 
+    List<String> listPeople(@Param("entity") TransactionLargeScaleConsumptionVO vo,@Param("shieldFlag") Boolean shieldFlag,@Param("yesWrapper") String largeScaleConsumptionWrapper, @Param("noWrapper") String resourceWrapper);
 }

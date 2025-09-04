@@ -335,4 +335,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     void addStatementAttributesForBank(String caseId);
 
     void addStatementAttributesForLargeCosummary(String caseId);
+
+
+    List<String> listPeople(TransactionLargeScaleConsumptionVO vo, Boolean shieldFlag, String largeScaleConsumptionWrapper, String resourceWrapper);
 }

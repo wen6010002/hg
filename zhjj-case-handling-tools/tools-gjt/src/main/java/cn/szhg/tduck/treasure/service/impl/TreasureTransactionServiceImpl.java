@@ -86,6 +86,11 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     }
 
     @Override
+    public List<String> listPeople(TransactionLargeScaleConsumptionVO vo, Boolean shieldFlag, String largeScaleConsumptionWrapper, String resourceWrapper) {
+        return baseMapper.listPeople(vo, shieldFlag, largeScaleConsumptionWrapper, resourceWrapper);
+    }
+
+    @Override
     @Async("asyncExecutor")
     public void addStatementAttributesForLargeCosummary(String caseId) {
         String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(caseId, TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);

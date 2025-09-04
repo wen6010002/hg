@@ -692,6 +692,8 @@
         </where>
     </select>
 
+
+
     <!--    收支汇总(理财)-饼图-查询收入支出(理财)数据-饼图-收入有划分 -->
     <select id="selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome"
             parameterType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity"
@@ -1592,12 +1594,9 @@
     </select>
 
 
-
-    <!--    重点消费（大额消费）-图谱关系图 -->
-    <select id="selectQueryLargeScaleConsumptionGraphRelation"
-            parameterType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO"
-            resultType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO">
-        <include refid="selectLargeScaleConsumptionVo"/>
+    <select id="listPeople" resultType="java.lang.String">
+        select treasure_transaction.trading_counterparty_name
+        from treasure_transaction
         WHERE
         (treasure_transaction.del_flag = '0'
         AND treasure_transaction.borrow_flag = '进'
@@ -1625,6 +1624,50 @@
         )
         <if test="entity.id != null and entity.id != ''">
             OR treasure_transaction.id = #{entity.id}
+        </if>
+    </select>
+
+
+    <!--    重点消费（大额消费）-图谱关系图 -->
+    <select id="selectQueryLargeScaleConsumptionGraphRelation"
+            parameterType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO"
+            resultType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO">
+        <include refid="selectLargeScaleConsumptionVo"/>
+        WHERE
+        (treasure_transaction.del_flag = '0'
+        AND treasure_transaction.borrow_flag = '进'
+        <if test="entity.caseId != null and entity.caseId != ''">
+            AND treasure_transaction.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.name != null ">
+            AND treasure_transaction.`name` = #{entity.name}
+        </if>
+        <if test="entity.currentCount != null  ">
+            AND treasure_transaction.current_count = #{entity.currentCount}
+        </if>
+        <if test="entity.tradingTime != null  ">
+            AND treasure_transaction.trading_time &lt;= #{entity.tradingTime}
+        </if>
+        <if test="entity.tradingTimeSlotStart != null  ">
+            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
+        </if>
+        <if test="shieldFlag">
+            AND treasure_transaction.rule_code_str != '1'
+        </if>
+        <if test="entity.tradingCounterpartyName !=null and entity.tradingCounterpartyName!=''">
+            AND treasure_transaction.trading_counterparty_name != #{entity.tradingCounterpartyName}
+        </if>
+        <if test="noWrapper != null and noWrapper != ''">
+            ${noWrapper}
+        </if>
+        )
+        <if test="entity.id != null and entity.id != ''">
+            OR (
+            treasure_transaction.id = #{entity.id}
+            <if test="entity.tradingCounterpartyName !=null and entity.tradingCounterpartyName!=''">
+                AND treasure_transaction.trading_counterparty_name != #{entity.tradingCounterpartyName}
+            </if>
+            )
         </if>
         ORDER BY
        /* CASE WHEN treasure_transaction.borrow_flag = '出' THEN 0 ELSE 1 END,*/
