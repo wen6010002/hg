@@ -668,6 +668,16 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
 
     @Override
+    public void updateAllVaildBlankBankAccount(List<TreasureAccountEntity> entity,String caseId) {
+         baseMapper.updateAllVaildBlankBankAccount(entity,caseId);
+    }
+
+    @Override
+    public List<TreasureAccountEntity> selectAllInValidBlankBankAccount(String caseId) {
+        return baseMapper.selectAllInValidBlankBankAccount(caseId);
+    }
+
+    @Override
     public void saveTreasureAccount(String caseId) {
         // 用于存储账号/卡号 -> 姓名的映射
         Map<String, String> accountNameMap = new HashMap<>();

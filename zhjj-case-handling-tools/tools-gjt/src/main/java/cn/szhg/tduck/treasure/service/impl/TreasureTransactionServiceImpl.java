@@ -87,7 +87,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     @Override
     public List<String> listPeople(TransactionLargeScaleConsumptionVO vo, Boolean shieldFlag, String largeScaleConsumptionWrapper, String resourceWrapper) {
-        return baseMapper.listPeople(vo, shieldFlag, largeScaleConsumptionWrapper, resourceWrapper);
+       return baseMapper.listPeople(vo, shieldFlag, largeScaleConsumptionWrapper, resourceWrapper);
     }
 
     @Override
@@ -764,8 +764,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, Boolean shieldFlag,
-                                                                                                  String yesWrapper, String noWrapper) {
-        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldFlag, yesWrapper, noWrapper);
+                                                                                                  String yesWrapper, String noWrapper,List<String> tradingName) {
+        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldFlag, yesWrapper, noWrapper,tradingName);
     }
 
 

@@ -289,7 +289,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity,
                                                                                            Boolean shieldFlag,
-                                                                                           String yesWrapper, String noWrapper);
+                                                                                           String yesWrapper, String noWrapper,List<String> tradingName);
 
     /**
      * 根据专案id物理删除数据*

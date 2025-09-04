@@ -1595,7 +1595,7 @@
 
 
     <select id="listPeople" resultType="java.lang.String">
-        select treasure_transaction.trading_counterparty_name
+        SELECT DISTINCT treasure_transaction.trading_counterparty_name
         from treasure_transaction
         WHERE
         (treasure_transaction.del_flag = '0'
@@ -1654,8 +1654,11 @@
         <if test="shieldFlag">
             AND treasure_transaction.rule_code_str != '1'
         </if>
-        <if test="entity.tradingCounterpartyName !=null and entity.tradingCounterpartyName!=''">
-            AND treasure_transaction.trading_counterparty_name != #{entity.tradingCounterpartyName}
+        <if test="tradingName != null and tradingName.size() > 0">
+            AND treasure_transaction.trading_counterparty_name IN
+            <foreach item="item" index="index" collection="tradingName" open="(" separator="," close=")">
+                #{item}
+            </foreach>
         </if>
         <if test="noWrapper != null and noWrapper != ''">
             ${noWrapper}
@@ -1664,8 +1667,11 @@
         <if test="entity.id != null and entity.id != ''">
             OR (
             treasure_transaction.id = #{entity.id}
-            <if test="entity.tradingCounterpartyName !=null and entity.tradingCounterpartyName!=''">
-                AND treasure_transaction.trading_counterparty_name != #{entity.tradingCounterpartyName}
+            <if test="tradingName != null and tradingName.size() > 0">
+                AND treasure_transaction.trading_counterparty_name IN
+                <foreach item="item" index="index" collection="tradingName" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
             )
         </if>

@@ -271,7 +271,8 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(@Param("entity") TransactionLargeScaleConsumptionVO entity,
                                                                                            @Param("shieldFlag") Boolean shieldFlag,
                                                                                            @Param("yesWrapper") String yesWrapper,
-                                                                                           @Param("noWrapper") String noWrapper);
+                                                                                           @Param("noWrapper") String noWrapper,
+                                                                                           @Param("tradingName")List<String> tradingName);
 
 
 

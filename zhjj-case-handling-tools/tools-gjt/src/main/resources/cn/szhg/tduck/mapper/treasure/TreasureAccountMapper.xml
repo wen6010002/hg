@@ -39,7 +39,12 @@
                         `name`
         FROM (
                  SELECT DISTINCT current_count AS account_number,
-        current_card AS card_number,
+        case
+        when (current_count is null  or current_count = '') and
+        (current_card is null  or current_card = '')
+        then query_card_number
+        else current_card
+        END AS card_number,
         `name`
         FROM treasure_transaction
         UNION ALL
@@ -107,4 +112,98 @@
             #{id}
         </foreach>
     </delete>
+
+    <select id="selectAllInValidBlankBankAccount" resultMap="TreasureAccountResult">
+        SELECT DISTINCT account_number,
+                        card_number,
+                        `name`
+        FROM (
+                 SELECT DISTINCT current_count AS account_number,
+                                case
+                                when (current_count is null  or current_count = '') and
+                                     (current_card is null  or current_card = '')
+                                    then query_card_number
+                                    else current_card
+                                END AS card_number,
+                                 `name`
+                 FROM treasure_transaction
+                 UNION ALL
+                 SELECT DISTINCT trading_counterparty_count AS account_number,
+                                 trading_counterparty_card AS card_number,
+                                 trading_counterparty_name AS `name`
+                 FROM treasure_transaction
+             ) T1
+        WHERE `name` = ''
+    </select>
+
+    <update id="updateAllVaildBlankBankAccount" parameterType="cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity">
+        <foreach item="entity" collection="entities" separator=";">
+            UPDATE treasure_transaction
+            SET
+            name = CASE
+            WHEN current_count = #{entity.accountNumber}
+            AND (name IS NULL OR name = '')
+            THEN #{entity.name}
+            <if test="entity.cardNumber != null and entity.cardNumber != ''">
+                WHEN current_card = #{entity.cardNumber}
+                AND (current_count IS NULL OR current_count = '')
+                AND (name IS NULL OR name = '')
+                THEN #{entity.name}
+                WHEN query_card_number = #{entity.cardNumber}
+                AND (current_count IS NULL OR current_count = '')
+                AND (current_card IS NULL OR current_card = '')
+                AND (name IS NULL OR name = '')
+                THEN #{entity.name}
+            </if>
+            ELSE name
+            END,
+            trading_counterparty_name = CASE
+            WHEN trading_counterparty_count = #{entity.accountNumber}
+            AND (trading_counterparty_name IS NULL OR trading_counterparty_name = '')
+            THEN #{entity.name}
+            <if test="entity.cardNumber != null and entity.cardNumber != ''">
+                WHEN trading_counterparty_card = #{entity.cardNumber}
+                AND (trading_counterparty_count IS NULL OR trading_counterparty_count = '')
+                AND (trading_counterparty_name IS NULL OR trading_counterparty_name = '')
+                THEN #{entity.name}
+            </if>
+            ELSE trading_counterparty_name
+            END
+            WHERE del_flag = '0'
+            <if test="caseId != null and caseId != ''">
+                AND case_id = #{caseId}
+            </if>
+            AND (
+            <!-- 本方匹配条件 -->
+            (
+            current_count = #{entity.accountNumber}
+            <if test="entity.cardNumber != null and entity.cardNumber != ''">
+                OR (
+                current_card = #{entity.cardNumber}
+                AND (current_count IS NULL OR current_count = '')
+                )
+                OR (
+                query_card_number = #{entity.cardNumber}
+                AND (current_count IS NULL OR current_count = '')
+                AND (current_card IS NULL OR current_card = '')
+                )
+            </if>
+            )
+            AND (name IS NULL OR name = '')
+            <!-- 对方匹配条件 -->
+            OR (
+            trading_counterparty_count = #{entity.accountNumber}
+            <if test="entity.cardNumber != null and entity.cardNumber != ''">
+                OR (
+                trading_counterparty_card = #{entity.cardNumber}
+                AND (trading_counterparty_count IS NULL OR trading_counterparty_count = '')
+                )
+            </if>
+            )
+            AND (trading_counterparty_name IS NULL OR trading_counterparty_name = '')
+            )
+        </foreach>
+    </update>
+
+
 </mapper>

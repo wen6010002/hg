@@ -21,6 +21,7 @@ import cn.szhg.tduck.treasure.dto.TreasureTransactionDto;
 import cn.szhg.tduck.treasure.entity.KeyDatesEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.service.*;
 import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
@@ -39,6 +40,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -103,10 +105,10 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
-               /* .thenComposeAsync(unused -> {
+                .thenComposeAsync(unused -> {
                     log.info("开始执行数据补全处理，caseId:{}", caseId);
                     return performDataCompletion(caseId);
-                }, asyncExecutor)*/
+                }, asyncExecutor)
                 .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenComposeAsync(unused -> {
@@ -143,9 +145,47 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
     }
 
-
-
     private CompletableFuture<Void> performDataCompletion(String caseId) {
+        return CompletableFuture.runAsync(() -> {
+            long startTime = System.currentTimeMillis();
+            try {
+                // 1. 分批处理有效账户
+                List<TreasureAccountEntity> vaildaccountList = treasureAccountService.selectAllValidBlankBankAccount(caseId, null);
+                int batchSize = 100; // 每批处理100条
+                for (int i = 0; i < vaildaccountList.size(); i += batchSize) {
+                    List<TreasureAccountEntity> batch = vaildaccountList.subList(i, Math.min(i + batchSize, vaildaccountList.size()));
+                    treasureAccountService. updateAllVaildBlankBankAccount(batch, caseId);
+                }
+
+                // 2. 处理无效账户
+                List<TreasureAccountEntity> accountList = treasureAccountService.selectAllInValidBlankBankAccount(caseId);
+                AtomicInteger counter = new AtomicInteger(0);
+                for (int i = 0; i < accountList.size(); i += batchSize) {
+                    List<TreasureAccountEntity> batch = accountList.subList(i, Math.min(i + batchSize, accountList.size()));
+                    batch.forEach(entity -> {
+                        if (StrUtil.isBlank(entity.getName())) {
+                            entity.setName("匿名用户" + counter.incrementAndGet());
+                        }
+                    });
+                    treasureAccountService. updateAllVaildBlankBankAccount(batch, caseId);
+                }
+
+                treasureAccountService.saveTreasureAccount(caseId);
+
+
+                long endTime = System.currentTimeMillis();
+                System.out.println("数据补全处理完成，caseId:" + caseId + "，总耗时:" + (endTime - startTime) / 1000 + "s");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }, asyncExecutor);
+    }
+
+
+
+
+
+   /* private CompletableFuture<Void> performDataCompletion(String caseId) {
         return CompletableFuture.runAsync(() -> {
             long startTime = System.currentTimeMillis();
             try {
@@ -190,7 +230,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 log.info("数据补全缓存已清理");
             }
         }, asyncExecutor);
-    }
+    }*/
 
     /**
      * 处理剩余的空姓名记录，进行匿名化处理

@@ -59,4 +59,8 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
     boolean updateByMyself(TreasureAccountEntity treasureAccount);
 
     void saveTreasureAccount(String caseId);
+
+    List<TreasureAccountEntity> selectAllInValidBlankBankAccount(String caseId);
+
+    void updateAllVaildBlankBankAccount(List<TreasureAccountEntity> entity,String caseId);
 }
