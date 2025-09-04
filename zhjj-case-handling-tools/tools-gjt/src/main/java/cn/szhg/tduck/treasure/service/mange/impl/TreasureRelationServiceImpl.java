@@ -73,8 +73,6 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                 continue;
             }
 
-
-            String fileId = treasureFile.getId();
             String filePath = treasureFile.getFilePath();
             if (StrUtil.isBlank(filePath)) {
                 treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_CONTENT_EMPTY, "未获取到表头，请检查该文件是否正确！");
