@@ -100,6 +100,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             chain = chain.thenComposeAsync(unused -> processBatch(batch), asyncExecutor);
         }
 
+
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
                /* .thenComposeAsync(unused -> {
@@ -108,7 +109,11 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 }, asyncExecutor)*/
                 .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
-                .thenRunAsync(() -> this.postProcessing(caseId), asyncExecutor)
+                .thenComposeAsync(unused -> {
+                    CompletableFuture<Void> task1=CompletableFuture.runAsync(() -> this.postProcessing(caseId), asyncExecutor);
+
+                    return CompletableFuture.allOf(task1);
+                },asyncExecutor)
                 .thenApply(unused -> {
                     long endTime = System.currentTimeMillis();
                     long duration = endTime - startTime;
@@ -135,6 +140,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                     result.put("message", "处理失败: " + ex.getMessage());
                     return result;
                 });
+
     }
 
 

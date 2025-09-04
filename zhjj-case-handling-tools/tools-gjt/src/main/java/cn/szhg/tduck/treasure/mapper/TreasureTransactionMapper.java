@@ -451,5 +451,14 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                                                    @Param("globalWrapper") String globalWrapper);
 
 
+    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumption(Page<TransactionLargeScaleConsumptionVO> page,
+                                                                            @Param("entity") TransactionLargeScaleConsumptionVO vo,
+                                                                            @Param("yesWrapper") String largeScaleConsumptionWrapper,
+                                                                            @Param("shieldFlag") Boolean shieldFlag,
+                                                                            @Param("noWrapper") String resourceWrapper,
+                                                                            @Param("globalWrapper") String globalWrapper);
+
+    List<TreasureTransactionEntity> listQueryLegitimateIncome(@Param("caseId") String caseId, @Param("yesWrapper") String yesWrapper);
+
 
 }

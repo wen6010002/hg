@@ -330,6 +330,9 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     int queryDuplicateCount(String caseId, String currentFileId);
 
 
+    void addStatementAttributesForCash(String caseId);
 
+    void addStatementAttributesForBank(String caseId);
 
+    void addStatementAttributesForLargeCosummary(String caseId);
 }
