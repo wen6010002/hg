@@ -1,0 +1,32 @@
+package cn.szhg.api.minio.service;
+
+import cn.szhg.base.response.SingleResponse;
+
+/**
+ * MinIO文件服务Facade接口
+ * 
+ * @author skipper
+ * @since 2025-09-04
+ */
+public interface MinioFacadeService {
+
+    /**
+     * 获取文件预览路径
+     * 
+     * @param fileName 文件名
+     * @param bucketName 桶名称
+     * @param uri 文件路径
+     * @return 预览URL
+     */
+    SingleResponse<String> getPreviewUrl(String fileName, String bucketName, String uri);
+
+    /**
+     * 获取文件下载路径
+     * 
+     * @param fileName 文件名
+     * @param bucketName 桶名称
+     * @param uri 文件路径
+     * @return 下载URL
+     */
+    SingleResponse<String> getDownloadUrl(String fileName, String bucketName, String uri);
+}

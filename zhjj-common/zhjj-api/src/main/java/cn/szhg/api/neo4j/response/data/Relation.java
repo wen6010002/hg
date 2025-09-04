@@ -35,7 +35,7 @@ public class Relation implements Serializable {
     /**
      * 头像
      */
-    private String avater;
+    private String avatar;
 
     /**
      * 是否能够进入画像
