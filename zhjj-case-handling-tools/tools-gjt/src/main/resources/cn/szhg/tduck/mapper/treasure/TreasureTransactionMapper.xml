@@ -1626,6 +1626,9 @@
         <if test="entity.id != null and entity.id != ''">
             OR treasure_transaction.id = #{entity.id}
         </if>
+        ORDER BY
+        CASE WHEN treasure_transaction.borrow_flag = '出' THEN 0 ELSE 1 END,
+        treasure_transaction.trading_time ASC
     </select>
 
 
