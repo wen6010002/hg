@@ -11,6 +11,14 @@ import lombok.Data;
  */
 @Data
 public class ControlDeleteOrderVo extends ModelHomeVo {
+    /** 报关单号*/
+    @TableField(value = "entry_id")
+    private String entryId;
+
+    /** 查验任务单号*/
+    @TableField(value = "inspection_record_no")
+    private String inspectionRecordNo;
+
 
     /** 申报企业*/
     @TableField(value = "agent_name")

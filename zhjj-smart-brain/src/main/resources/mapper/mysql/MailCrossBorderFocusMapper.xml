@@ -9,6 +9,8 @@
         <result property="checkDept" column="check_dept" jdbcType="VARCHAR"/>
         <result property="checkMan" column="check_man" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
         <result property="operator" column="operator" jdbcType="VARCHAR"/>
         <result property="totalMailCount" column="total_mail_count" jdbcType="VARCHAR"/>
@@ -24,7 +26,7 @@
 
 
     <sql id="selectMailCrossBorderFocusVo">
-        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,operator,
+        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,operator,start_time,end_time
             mail_object,check_dept,check_man,total_mail_count,total_catch_count,mail_count,catch_count,concentration,check_score,risk_type,
             concat(DATE(start_time),'~',DATE(end_time)) as problem_time
         from zhjj_analysis_result.mail_chk_focus_clue
