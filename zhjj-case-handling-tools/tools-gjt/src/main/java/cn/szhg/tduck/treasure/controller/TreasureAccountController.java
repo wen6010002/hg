@@ -168,7 +168,7 @@ public class TreasureAccountController {
          TreasureAccountEntity treasureAccountById = treasureAccountService.getById(accountId);
          String cardNumber = treasureAccountById.getCardNumber();
          String accountNumber = treasureAccountById.getAccountNumber();
-         LambdaQueryWrapper<TreasureAccountEntity> wrapper = new LambdaQueryWrapper();
+         LambdaQueryWrapper<TreasureAccountEntity> wrapper = new LambdaQueryWrapper<TreasureAccountEntity>();
          wrapper
                 .eq(StrUtil.isNotBlank(accountNumber),TreasureAccountEntity::getAccountNumber,accountNumber)
                 .or().eq(StrUtil.isNotBlank(accountNumber),TreasureAccountEntity::getCardNumber,cardNumber);

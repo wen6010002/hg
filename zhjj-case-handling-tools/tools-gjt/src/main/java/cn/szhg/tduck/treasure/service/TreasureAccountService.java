@@ -24,43 +24,26 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
     List<TreasureAccountEntity> selectAllValidBlankBankAccount(String caseId, String anonymousName);
 
 
-//    /**
-//     * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
-//     *
-//     * @param caseId 专案id
-//     * @return 是否处理成功
-//     */
-//    boolean handleCompleteInvalidNameData(String caseId);
-
-
-    /**
-     *
-     * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
-     * @param caseId 专案id
-     * @param infoLists 流水数据
-     * @return 补全后的数据
-     */
-    List<TreasureTransactionEntity>  handleCompleteInvalidNameDataByZzh(String caseId, List<TreasureTransactionEntity> infoLists);
-
     /**
      * 保存数据
-     * @param treasureAccount
-     * @return
+     * @param treasureAccount 账户信息
+     * @return 是否存入成功
      */
 
     boolean saveByMyself(TreasureAccountEntity treasureAccount);
 
     /**
      * 更新数据
-     * @param treasureAccount
-     * @return
+     * @param treasureAccount 账户信息
+     * @return 是否跟新成功
      */
 
     boolean updateByMyself(TreasureAccountEntity treasureAccount);
 
-    void saveTreasureAccount(String caseId);
+    /**
+     * 存储银行账户信息
+     * @param list 数组
+     */
+    void saveTreasureAccount(List<TreasureTransactionEntity> list);
 
-    List<TreasureAccountEntity> selectAllInValidBlankBankAccount(String caseId);
-
-    void updateAllVaildBlankBankAccount(List<TreasureAccountEntity> entity,String caseId);
 }
