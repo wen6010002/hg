@@ -78,6 +78,7 @@ public class TreasureRelationController {
     @Operation(summary = "修改")
     @PostMapping("/update")
     public Result<Boolean> update(@RequestBody TreasureRelationEntity treasureRelation) {
+        treasureRelation.buildGroupName();
         return Result.success(treasureRelationService.updateById(treasureRelation));
     }
 

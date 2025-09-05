@@ -2,7 +2,10 @@ package cn.szhg.tduck.adapter.bankStream;
 
 
 import cn.hutool.extra.spring.SpringUtil;
+import cn.szhg.tduck.adapter.bankStream.impl.NingBoFileTemplateAdapter;
+import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
@@ -30,6 +33,9 @@ public class FilterManager {
     // 用于存储排序后的过滤器对象
     private final List<BankStreamTemplateAdapter> filters = new ArrayList<>();
 
+ /*   @Resource
+    private CaffeineUtils caffeineUtils;
+*/
 
 
     // 构造函数：自动加载所有 BankStreamTemplateAdapter 的实现类并排序
@@ -67,22 +73,28 @@ public class FilterManager {
 
         for (BankStreamTemplateAdapter BankStreamTemplateAdapter : filters) {
             try {
-                List<TreasureTransactionEntity> infoList = BankStreamTemplateAdapter.matchTemplate(treasureFile);
-                if (infoList != null && !infoList.isEmpty()) {
+                boolean matchExcelHead = BankStreamTemplateAdapter.matchTemplate(treasureFile);
+                if (matchExcelHead== true) {
                     log.info("匹配成功，使用过滤器: {}", BankStreamTemplateAdapter.getClass().getSimpleName());
-                    //补全字段
-                    infoList.forEach(item -> {
-                        item.setSourceId(treasureFile.getId());
-                        item.setCaseId(treasureFile.getCaseId());
-                        item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
-                    });
+                    System.out.println("匹配成功,使用过滤器"+ BankStreamTemplateAdapter.getClass().getSimpleName()+"文件名字"+treasureFile.getSheetName());
+                  /*  if(BankStreamTemplateAdapter.getClass().equals(NingBoFileTemplateAdapter.class)&& CaffeineConstants.ADAPTER+treasureFile.getId()==null){
+                        return true;
+                    }*/
+//                    System.out.println("匹配成功,使用过滤器"+ BankStreamTemplateAdapter.getClass().getSimpleName()+"文件名字"+treasureFile.getSheetName());
+//                    //补全字段
+//                    infoList.forEach(item -> {
+//                        item.setSourceId(treasureFile.getId());
+//                        item.setCaseId(treasureFile.getCaseId());
+//                        item.setStatementAttributes(treasureRuleFilterService.getStatementAttributes(item, attributeRuleList));
+//                    });
                     return false;
                 }
             } catch (Exception e) {
+//                System.out.println("执行过滤器出错: " + BankStreamTemplateAdapter.getClass().getSimpleName());
                 log.error("执行过滤器出错: {}", BankStreamTemplateAdapter.getClass().getSimpleName(), e);
             }
         }
-
+//        System.out.println("未找到匹配的过滤器规则，文件ID: " + treasureFile.getId());
         log.warn("未找到匹配的过滤器规则，文件ID: {}", treasureFile.getId());
         return true;
     }

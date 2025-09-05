@@ -36,8 +36,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
+import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -47,9 +49,15 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2003L;
+import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2007U;
 
 
 /**
@@ -284,7 +292,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                         // 3.没有数据重复的文件，则更新文件数据状态
                         TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
                         treasureFileEntity.setId(fileId);
-                        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+                        LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
+                        wrapper1.eq(TreasureTransactionEntity::getSourceId,fileId);
+                        wrapper1.eq(TreasureTransactionEntity::getDelFlag,0);
+                        long successCount = transactionInfoService.count(wrapper1);
+                        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"数据插入成功，共 " + successCount + " 条");
                     }
                 }, executor))
                 .toList();
@@ -296,7 +308,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         if (StrUtil.isNotBlank(currentFileId) && transactionInfoService.queryDuplicateCount(caseId, currentFileId) < 1){
             TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
             treasureFileEntity.setId(currentFileId);
-            updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+            LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
+            wrapper1.eq(TreasureTransactionEntity::getSourceId,currentFileId);
+            wrapper1.eq(TreasureTransactionEntity::getDelFlag,0);
+            long successCount = transactionInfoService.count(wrapper1);
+            updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"数据插入成功，共 " + successCount + " 条");
         }
 
     }
@@ -309,7 +325,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
      * @param fileId 文件id
      * @param hashCodeStr 同组全选的hashCodeStr
      */
-
     @Override
     public Boolean merge(String caseId,List<String> ids,String fileId,List<String> hashCodeStr) {
         // 1.删除ids对应的数据
@@ -318,7 +333,15 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             LambdaQueryWrapper<TreasureTransactionEntity> transactionEntityLambdaQueryWrapper = new LambdaQueryWrapper<TreasureTransactionEntity>()
                     .eq(TreasureTransactionEntity::getCaseId, caseId)
                     .in(TreasureTransactionEntity::getId, ids);
+
+            TreasureFileEntity treasureFile = getById(fileId);
             transactionInfoService.remove(transactionEntityLambdaQueryWrapper);
+            LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(TreasureTransactionEntity::getSourceId,treasureFile.getId());
+            wrapper.eq(TreasureTransactionEntity::getDelFlag,0);
+            long successCount = transactionInfoService.count(wrapper);
+            treasureFile.setRemarks("数据插入成功，共 " + successCount + " 条");
+            updateById(treasureFile);
         }
         // 2. 这里比较复杂，需要修改全部保留的数据的codeStr来解除文件重复。
         // 2.1 查询所有hashCodeStr对应的 ID 然后按照hashCodeStr进行分组
@@ -357,7 +380,11 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 1.修改本文件的文件重复状态
         TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
         treasureFileEntity.setId(fileId);
-        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
+        wrapper1.eq(TreasureTransactionEntity::getSourceId,fileId);
+        wrapper1.eq(TreasureTransactionEntity::getDelFlag,0);
+        long successCount = transactionInfoService.count(wrapper1);
+        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"数据插入成功，共 " + successCount + " 条");
         // 2.检验其他文件的数据重复是否存在，不存在则修改文件状态
         try{
             checkAllFileStatus(caseId,fileId);
@@ -377,7 +404,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 1.修改本文件的文件重复状态
         TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
         treasureFileEntity.setId(fileId);
-        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"提取成功");
+
+
         // 2.获取本文件中的所有重复数据
         TreasureTransactionEntity treasureTransactionEntity = new TreasureTransactionEntity();
         treasureTransactionEntity.setSourceId(fileId);
@@ -389,6 +417,12 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<String> idsToDelete = collect.stream().map(TreasureTransactionEntity::getId).distinct().toList();
         LambdaQueryWrapper<TreasureTransactionEntity> in = new LambdaQueryWrapper<TreasureTransactionEntity>().in(TreasureTransactionEntity::getId, idsToDelete);
         transactionInfoService.remove(in);
+
+        LambdaQueryWrapper<TreasureTransactionEntity> wrapper1 = new LambdaQueryWrapper<>();
+        wrapper1.eq(TreasureTransactionEntity::getSourceId,fileId);
+        wrapper1.eq(TreasureTransactionEntity::getDelFlag,0);
+        long successCount = transactionInfoService.count(wrapper1);
+        updateTreasureFileStatus(treasureFileEntity,TreasureFileStatusEnum.FILE_EXTRACTION_SUCCESS,"数据插入成功，共 " + successCount + " 条");
         // 4.检验其他文件的数据重复是否存在，不存在则修改文件状态
         try{
             checkAllFileStatus(caseId,fileId);
@@ -443,6 +477,44 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     }
 
+    private synchronized void getUpload2003L(InputStream inputStream,TreasureFileEntity treasureFile,List<TreasureFileEntity> treasureFileEntities){
+        try(Workbook workbook=new HSSFWorkbook(inputStream)){
+            int numberOfSheets = workbook.getNumberOfSheets();
+            //利用雪花算法生成file_id
+            String fileId = snowflakeGenerator.next().toString();
+            for (int i = 0; i < numberOfSheets; i++) {
+                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
+                treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileId);
+                treasureFileEntity.setSheetName(workbook.getSheetName(i));
+                save(treasureFileEntity);
+                treasureFileEntities.add(treasureFileEntity);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
+    private synchronized void getUpload2007L(InputStream inputStream,TreasureFileEntity treasureFile,List<TreasureFileEntity> treasureFileEntities){
+        try(ReadableWorkbook workbook=new ReadableWorkbook(inputStream)){
+            int numberOfSheets = workbook.getSheets().collect(Collectors.toList()).size();
+            //利用雪花算法生成file_id
+            String fileId = snowflakeGenerator.next().toString();
+            for (int i = 0; i < numberOfSheets; i++) {
+                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
+                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
+                treasureFileEntity.setSheetNum(i);
+                treasureFileEntity.setFileId(fileId);
+                treasureFileEntity.setSheetName(workbook.getSheets().collect(Collectors.toList()).get(i).getName());
+                save(treasureFileEntity);
+                treasureFileEntities.add(treasureFileEntity);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
 
 
 
@@ -459,32 +531,21 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 .setStatus(TreasureFileStatusEnum.FILE_EXTRACTION_ING.getCode())
                 .setTransformStatus(TreasureFileTransformStatusEnum.FILE_TRANSITION_NO.getCode());
         //获取文件的信息:
-        Workbook workbook = null;
         InputStream inputStream = null;
         List<TreasureFileEntity> treasureFileEntities = new ArrayList<>();
         try{
             inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
-            workbook = TransactionExcelUtils.getWorkbook(inputStream, treasureFile.getFileName());
             //获取其有几个sheet
-            int numberOfSheets = workbook.getNumberOfSheets();
-            //利用雪花算法生成file_id
-            String fileId = snowflakeGenerator.next().toString();
-            for (int i = 0; i < numberOfSheets; i++) {
-                TreasureFileEntity treasureFileEntity = new TreasureFileEntity();
-                BeanUtil.copyProperties(treasureFile,treasureFileEntity);
-                treasureFileEntity.setSheetNum(i);
-                treasureFileEntity.setFileId(fileId);
-                treasureFileEntity.setSheetName(workbook.getSheetName(i));
-                save(treasureFileEntity);
-                treasureFileEntities.add(treasureFileEntity);
+            String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
+            if(EXCEL_2003L.equals(fileType)){
+                getUpload2003L(inputStream, treasureFile, treasureFileEntities);
+            }else if(EXCEL_2007U.equals(fileType)){
+                getUpload2007L(inputStream, treasureFile, treasureFileEntities);
             }
 
         } finally {
             if (inputStream != null) {
                 inputStream.close();
-            }
-            if(ObjectUtil.isNotNull(workbook)){
-                workbook.close();
             }
         }
         return treasureFileEntities;
@@ -494,12 +555,38 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     @Override
     public Map<String, Object> batchAdd(List<TreasureFileEntity> fileList) {
+        // 使用 CountDownLatch 等待Excel数据保存完成
+        CountDownLatch latch = new CountDownLatch(1);
+
         bankStreamHandle.saveAllExcelData(fileList)
-                .thenAccept(result ->
-                    System.out.println("最终结果: " + result)
-                );
+                .thenAccept(result -> {
+                    System.out.println("最终结果: " + result);
+                    latch.countDown(); // 释放锁
+                });
+
+        try {
+            latch.await(); // 等待Excel数据保存完成
+            System.out.println("Excel数据保存完成");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("等待Excel数据保存时被中断", e);
+        }
+
+        String caseId = fileList.getFirst().getCaseId();
+
+        // 创建串行任务
+        transactionInfoService.addStatementAttributesForCash(caseId);
+        transactionInfoService.addStatementAttributesForBank(caseId);
+        transactionInfoService.addStatementAttributesForLargeCosummary(caseId);
+
+
+        System.out.println("111111111");
+
         return new HashMap<>();
     }
+
+
+
 
     @Override
     public Map<String, TreasureFileEntity> queryFileProgress(String caseId) {

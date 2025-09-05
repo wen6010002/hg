@@ -11,4 +11,5 @@ public class CommonTraderObject {
     private String name;
     private String name2;
     private String tradingCounterpartyName;
+    private String relation;
 }

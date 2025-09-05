@@ -17,4 +17,26 @@ public interface CaffeineConstants {
     // 节假日
     String VACATION = "vacation";
 
+    String MODEL = "model";
+
+    String ADAPTER = "adapter";
+
+    String EXCEL_HEAD_DTO="excelHeadDto";
+
+    String JIANGSU="JiangSu";
+
+    String SHENZHEN_NONGSHANG="ShenZhenNongShang";
+
+    String PINGAN="PingAn";
+
+    String MINGSHENG="MingSheng";
+
+    String NINGBO="NingBo";
+
+    String NANYUE="Nanyue";
+
+    String JIANGSHE="JiangShe";
+
+    String PANDUAN="Panduan";
+
 }

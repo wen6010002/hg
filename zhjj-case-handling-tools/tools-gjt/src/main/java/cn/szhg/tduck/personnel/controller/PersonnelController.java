@@ -36,4 +36,19 @@ public class PersonnelController {
         }
         return Result.success(treasureRelationService.readRelationByExcel(fileList));
     }
+
+//    /**
+//     *  Census导入
+//     * @param fileList 文件列表
+//     * @return Census信息
+//     */
+//    @Operation(summary = "户籍关系导入")
+//    @PostMapping("/readCenusByExcel")
+//    public  Result<?> readCenusByExcel(@RequestBody List<TreasureFileEntity> fileList){
+//        if(!(!fileList.isEmpty() && StrUtil.isNotBlank(fileList.getFirst().getCaseId()))){
+//            return Result.failed("需要携带专案id");
+//        }
+//        return Result.success(treasureRelationService.readCenusByExcel(fileList));
+//    }
+
 }

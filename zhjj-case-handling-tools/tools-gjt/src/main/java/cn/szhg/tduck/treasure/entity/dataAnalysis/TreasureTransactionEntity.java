@@ -57,7 +57,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
      * 是否符合各种规则1为命中规则、0为未命中(屏蔽规则为最后一位)
      */
     @Schema(description = "规则标志")
-    private String ruleCodeStr;
+    private String ruleCodeStr;//todo 这里改为Integer方便操作
 
 
 
@@ -487,6 +487,7 @@ public class TreasureTransactionEntity extends TreasureBaseEntity<TreasureTransa
      * 名称组合（通过排序后将名称组合用于连表查询，索引）
      */
     @Schema(description = "名称组合")
+    @TableField("group_name")
     public String groupName;
 
 

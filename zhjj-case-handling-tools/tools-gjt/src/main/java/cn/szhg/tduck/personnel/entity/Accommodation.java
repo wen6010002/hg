@@ -16,6 +16,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 同住址
+ */
 @Data
 @TableName("accommodation")
 @AllArgsConstructor
@@ -133,7 +136,7 @@ public class Accommodation {
 
   public Long getHashMix(){
     if(ObjectUtil.isNull(this.hashMix)){
-      return HashUtil.mixHash(this.hotelCode+this.room);
+      return HashUtil.mixHash(this.hotelCode);
     }
     return this.hashMix;
   }

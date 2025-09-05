@@ -271,7 +271,8 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(@Param("entity") TransactionLargeScaleConsumptionVO entity,
                                                                                            @Param("shieldFlag") Boolean shieldFlag,
                                                                                            @Param("yesWrapper") String yesWrapper,
-                                                                                           @Param("noWrapper") String noWrapper);
+                                                                                           @Param("noWrapper") String noWrapper,
+                                                                                           @Param("tradingName")List<String> tradingName);
 
 
 
@@ -391,6 +392,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      * @param noWrapper     无理财规则
      * @return 查询结果
      */
+    //todo 待完善
     List<TransactionRevenueExpenseVO> selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome(@Param("entity") TransactionRevenueExpenseVO entity,
                                                                                                     @Param("shieldFlag") Boolean shieldFlag,
                                                                                                     @Param("yesWrapper") String yesWrapper,
@@ -450,5 +452,15 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
                                                                                    @Param("globalWrapper") String globalWrapper);
 
 
+    Page<TransactionLargeScaleConsumptionVO> pageQueryLargeScaleConsumption(Page<TransactionLargeScaleConsumptionVO> page,
+                                                                            @Param("entity") TransactionLargeScaleConsumptionVO vo,
+                                                                            @Param("yesWrapper") String largeScaleConsumptionWrapper,
+                                                                            @Param("shieldFlag") Boolean shieldFlag,
+                                                                            @Param("noWrapper") String resourceWrapper,
+                                                                            @Param("globalWrapper") String globalWrapper);
 
+    List<TreasureTransactionEntity> listQueryLegitimateIncome(@Param("caseId") String caseId, @Param("yesWrapper") String yesWrapper);
+
+
+    List<String> listPeople(@Param("entity") TransactionLargeScaleConsumptionVO vo,@Param("shieldFlag") Boolean shieldFlag,@Param("yesWrapper") String largeScaleConsumptionWrapper, @Param("noWrapper") String resourceWrapper);
 }

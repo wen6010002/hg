@@ -49,6 +49,7 @@ public interface TreasureAccountMapper extends BaseMapper<TreasureAccountEntity>
     int deleteTreasureAccountByIds(@Param("id") String id);
 
 
+    List<TreasureAccountEntity> selectAllInValidBlankBankAccount(String caseId);
 
-
+    void updateAllVaildBlankBankAccount(@Param("entities")List<TreasureAccountEntity> batcj,@Param("caseId") String caseId);
 }

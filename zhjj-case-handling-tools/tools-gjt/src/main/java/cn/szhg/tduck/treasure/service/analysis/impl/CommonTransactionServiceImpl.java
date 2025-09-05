@@ -9,11 +9,14 @@ import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.treasure.constants.enums.commonTransaction.NameType;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureRelationEntity;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import cn.szhg.tduck.treasure.service.analysis.CommonTransactionService;
+import cn.szhg.tduck.treasure.service.mange.TreasureRelationService;
 import cn.szhg.tduck.treasure.vo.commonTrader.CommonTraderObject;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import cn.szhg.tduck.util.GraphUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +24,7 @@ import org.graphstream.graph.Graph;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -33,6 +37,8 @@ import java.util.stream.Stream;
 public class CommonTransactionServiceImpl implements CommonTransactionService {
 
     private final TreasureTransactionService transactionInfoService;
+
+    private final TreasureRelationService treasureRelationService;
 
     private final CaffeineUtils caffeineUtils;
 
@@ -65,8 +71,26 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
             }
         }
 
+
+
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
             return new Page<>();
+        }else{
+            jointTransactionVoList.stream().forEach(item->{
+                item.buildGroupName();
+                String groupName=item.getGroupName();
+                if(groupName!=null||!groupName.isEmpty()){
+                    TreasureRelationEntity relationEntity=treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
+                            .eq(TreasureRelationEntity::getCaseId,vo.getCaseId())
+                            .eq(TreasureRelationEntity::getGroupName,item.getGroupName()));
+                    if(relationEntity!=null&&!StrUtil.isNotBlank(relationEntity.getRemarks())){
+                        item.setRelation(relationEntity.getRelation()+"-"+relationEntity.getRemarks());
+                    }
+                    if(relationEntity!=null&&StrUtil.isBlank(relationEntity.getRemarks())){
+                        item.setRelation(relationEntity.getRelation());
+                    }
+                }
+            });
         }
 
         // 2. 开始按条件过滤
@@ -174,6 +198,10 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         List<TransactionJointVO> jointTransactionVoList = pageQueryJointTransactionSummary(null,vo).getRecords();
         ExcelUtils.exportExcel(jointTransactionVoList, "银行流水交易信息数据-共同交易", TransactionJointVO.class);
     }
+
+
+
+    //todo 补充关系
     public List<TransactionJointVO> getTransactionJointVOS(TransactionJointVO vo) {
         List<TransactionJointVO> jointTransactionVoList;
         // 1. 获取屏蔽规则 & 查询交易数据
@@ -253,7 +281,6 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
                     dto.setTradeSumAmount(totalAmount);
                     dto.setTradingTimeSlotStart(earliest);
                     dto.setTradingTimeSlotEnd(latest);
-                    dto.buildGroupName();
                     jointTransactionVoList.add(dto);
                 }
             }
@@ -262,36 +289,70 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     }
 
     @Override
-    public List<String> listQueryJointTransactionGraph(TransactionJointVO vo) {
-        if (Objects.isNull(vo ) || Objects.isNull(vo.getNames()) || vo.getNames().size() <2){
-            return null;
+    public Map<String, Object> listQueryJointTransactionGraph(TransactionJointVO vo) {
+        if (Objects.isNull(vo) || Objects.isNull(vo.getNames()) || vo.getNames().size() < 2) {
+            return Collections.emptyMap();
         }
-
+        List<String> waypoints = vo.getNames();
         List<CommonTraderObject> list = getCommonTraderObjects(vo);
-        // 3.构建图
+
+        // 构建图
         Graph graph = GraphUtil.generateGraph(list);
-        // 赛选路线
-        List<String> nShortestPaths = GraphUtil.findShortestPath(graph, vo.getNames());
+        //vo.setName(null);
+        // 查找最短路径
+        List<String> nShortestPaths = GraphUtil.findShortestPath(graph, waypoints);
         List<String> allNames = transactionInfoService.queryAllBenNames(vo.getCaseId());
 
-        return  nShortestPaths.stream().map(item -> {
+        // 处理节点标签
+        List<String> labeledPaths = nShortestPaths.stream().map(item -> {
             if (allNames.contains(item)) {
                 return item + "（本）";
             } else {
                 return item + "（共）";
             }
         }).toList();
+
+
+        // 提取关系信息（去重）
+        List<Map<String, String>> relations = list.stream()
+                .filter(obj -> obj.getRelation() != null && !obj.getRelation().isEmpty())
+                .map(obj -> {
+                    Map<String, String> relationMap = new HashMap<>();
+                    String from = obj.getName();
+                    String to = obj.getName2();
+                    if (from.compareTo(to) > 0) {
+                        String temp = from;
+                        from = to;
+                        to = temp;
+                    }
+                    relationMap.put("from", from);
+                    relationMap.put("to", to);
+                    relationMap.put("relation", obj.getRelation());
+                    return relationMap;
+                })
+                .distinct() // 如果需要去重可使用 distinct()
+                .collect(Collectors.toList()); // 直接收集为 List
+
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("paths", labeledPaths);
+        result.put("relations", relations);
+
+        return result;
     }
+
     private List<CommonTraderObject> getCommonTraderObjects(TransactionJointVO vo) {
         // 1.查询所有节点
         // 1.1 获取所有的本方交易集合
-        List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId());
+        List<CommonTraderObject> traderObject = transactionInfoService.getTraderObject(vo.getCaseId(),vo.getTradingTimeSlotStart(),vo.getTradingTimeSlotEnd());
         // 1.2 获取所有的共同交易对手交易集合
+        vo.setNames(null);
         Page<TransactionJointVO> transactionJointVOJointPageVo = this.pageQueryJointTransactionSummary(null, vo);
         List<CommonTraderObject>  list = transactionJointVOJointPageVo.getRecords().stream().map(transactionJointVO -> {
             CommonTraderObject commonTraderObject = new CommonTraderObject();
             commonTraderObject.setName(transactionJointVO.getName());
             commonTraderObject.setName2(transactionJointVO.getName2());
+            commonTraderObject.setRelation(transactionJointVO.getRelation());
             commonTraderObject.setTradingCounterpartyName(transactionJointVO.getTradingCounterpartyName());
             return commonTraderObject;
         }).collect(Collectors.toList());

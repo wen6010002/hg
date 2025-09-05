@@ -666,6 +666,45 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 //        return true;
 //    }
 
+
+    @Override
+    public void updateAllVaildBlankBankAccount(List<TreasureAccountEntity> entity,String caseId) {
+         baseMapper.updateAllVaildBlankBankAccount(entity,caseId);
+    }
+
+    @Override
+    public List<TreasureAccountEntity> selectAllInValidBlankBankAccount(String caseId) {
+        return baseMapper.selectAllInValidBlankBankAccount(caseId);
+    }
+
+    @Override
+    public void saveTreasureAccount(String caseId) {
+        // 用于存储账号/卡号 -> 姓名的映射
+        Map<String, String> accountNameMap = new HashMap<>();
+        Map<String, String> cardNameMap = new HashMap<>();
+
+        // 用于卡号 -> 账号的映射（辅助匿名命名）
+        Map<String, String> accountCardMap = new HashMap<>();
+
+        // 存储需要新增的有效账户
+        Set<TreasureAccountEntity> validAndDistinctAccountSet = new HashSet<>();
+
+
+        // Step 1: 加载已有账户信息，构建姓名映射
+        loadAccountNameMappings(accountNameMap, cardNameMap);
+
+        // Step 2: 加载案件相关的有效银行账户，扩展映射并收集新账户
+        List<TreasureAccountEntity> validBankAccounts = selectAllValidBlankBankAccount(caseId, TreasureConstants.ANONYMOUS_USER_NAME);
+        updateMappingsAndCollectNewAccounts(validBankAccounts, accountNameMap, cardNameMap, validAndDistinctAccountSet);
+
+
+        if (!validAndDistinctAccountSet.isEmpty()) {
+            saveBatch(validAndDistinctAccountSet);
+        }
+
+    }
+
+
     @Override
     public boolean saveByMyself(TreasureAccountEntity treasureAccount) {
          List<TreasureAccountEntity> list = list();
