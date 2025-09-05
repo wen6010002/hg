@@ -51,6 +51,11 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     }
 
     @Override
+    public List<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto) {
+        return travelFacadeMapper.selectTravelHallInspection(travelHallDetailDto);
+    }
+
+    @Override
     public PageResponse<SearchTrajectoryDetailVo> searchTrajectory(SearchTrajectoryDetailRequestDto searchTrajectoryDetailRequestDto) {
         Page<SearchTrajectoryDetailRequestDto> page = new Page<>(searchTrajectoryDetailRequestDto.getCurrentPage(), searchTrajectoryDetailRequestDto.getPageSize());
         Page<PassengerIeUnique> passengerIeUniquePage = travelFacadeMapper.searchTrajectory(page,searchTrajectoryDetailRequestDto);
