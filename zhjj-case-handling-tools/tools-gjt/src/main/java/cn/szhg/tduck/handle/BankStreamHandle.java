@@ -28,6 +28,8 @@ import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -105,11 +107,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
-                .thenComposeAsync(unused -> {
-                    log.info("开始执行数据补全处理，caseId:{}", caseId);
-                    return performDataCompletion(caseId);
-                }, asyncExecutor)
-                .thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
+                //.thenRunAsync(()->treasureAccountService.saveTreasureAccount(null),asyncExecutor)
+                .thenRunAsync(()->performDataCompletion(caseId),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
                 .thenComposeAsync(unused -> {
                     CompletableFuture<Void> task1=CompletableFuture.runAsync(() -> this.postProcessing(caseId), asyncExecutor);
@@ -145,43 +144,165 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
     }
 
-    private CompletableFuture<Void> performDataCompletion(String caseId) {
-        return CompletableFuture.runAsync(() -> {
-            long startTime = System.currentTimeMillis();
-            try {
-                // 1. 分批处理有效账户
-                List<TreasureAccountEntity> vaildaccountList = treasureAccountService.selectAllValidBlankBankAccount(caseId, null);
-                int batchSize = 100; // 每批处理100条
-                for (int i = 0; i < vaildaccountList.size(); i += batchSize) {
-                    List<TreasureAccountEntity> batch = vaildaccountList.subList(i, Math.min(i + batchSize, vaildaccountList.size()));
-                    treasureAccountService. updateAllVaildBlankBankAccount(batch, caseId);
-                }
+//    private Map<String, TreasureAccountEntity> generateDictMap(String caseId, String type){
+//        // 查询 数据 todo 分账号和卡号进行查询
+//        List<TreasureAccountEntity> dictList = treasureAccountService.selectAllValidBlankBankAccount(caseId, null);
+//        Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
+//        Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
+//        for (TreasureAccountEntity entry : dictList) {
+//            cardMap.put(entry.getCardNumber(), entry);
+//            accountMap.put(entry.getAccountNumber(), entry);
+//        }
+//
+//
+//        return accountMap;
+//
+//    }
 
-                // 2. 处理无效账户
-                List<TreasureAccountEntity> accountList = treasureAccountService.selectAllInValidBlankBankAccount(caseId);
-                AtomicInteger counter = new AtomicInteger(0);
-                for (int i = 0; i < accountList.size(); i += batchSize) {
-                    List<TreasureAccountEntity> batch = accountList.subList(i, Math.min(i + batchSize, accountList.size()));
-                    batch.forEach(entity -> {
-                        if (StrUtil.isBlank(entity.getName())) {
-                            entity.setName("匿名用户" + counter.incrementAndGet());
-                        }
-                    });
-                    treasureAccountService. updateAllVaildBlankBankAccount(batch, caseId);
-                }
-
-                treasureAccountService.saveTreasureAccount(caseId);
-
-
-                long endTime = System.currentTimeMillis();
-                System.out.println("数据补全处理完成，caseId:" + caseId + "，总耗时:" + (endTime - startTime) / 1000 + "s");
-            } catch (Exception e) {
-                e.printStackTrace();
+    /**
+     * 填充本方信息
+     */
+    private void fillOurInfo(TreasureTransactionEntity tx,
+                             Map<String, TreasureAccountEntity> accountMap,
+                             Map<String, TreasureAccountEntity> cardMap) {
+        // 如果本方账号不为空且未填充
+        if (StrUtil.isNotBlank(tx.getCurrentCount()) &&
+                (StrUtil.isBlank(tx.getName()) ||
+                        StrUtil.isBlank(tx.getCurrentCard()))) {
+            TreasureAccountEntity account = accountMap.get(tx.getCurrentCount());
+            if (account != null) {
+                tx.setName(account.getName());
+                tx.setCurrentCard(account.getCardNumber());
             }
-        }, asyncExecutor);
+        }
+
+        // 如果本方卡号不为空且未填充
+        if (StrUtil.isNotBlank(tx.getCurrentCard()) &&
+                (StrUtil.isBlank(tx.getName()) ||
+                        StrUtil.isBlank(tx.getCurrentCount()))) {
+            TreasureAccountEntity card = cardMap.get(tx.getCurrentCard());
+            if (card != null) {
+                tx.setName(card.getName());
+                tx.setCurrentCount(card.getAccountNumber());
+            }
+        }
     }
 
+    /**
+     * 填充对方信息
+     */
+    private void fillTheirInfo(TreasureTransactionEntity tx,
+                               Map<String, TreasureAccountEntity> accountMap,
+                               Map<String, TreasureAccountEntity> cardMap) {
+        // 如果对方账号不为空且未填充
+        if (StrUtil.isNotBlank(tx.getTradingCounterpartyCount()) &&
+                (StrUtil.isBlank(tx.getTradingCounterpartyName()) ||
+                        StrUtil.isBlank(tx.getTradingCounterpartyCard()))) {
+            TreasureAccountEntity account = accountMap.get(tx.getTradingCounterpartyCount());
+            if (account != null) {
+                tx.setTradingCounterpartyName(account.getName());
+                tx.setTradingCounterpartyCard(account.getCardNumber());
+            }
+        }
 
+        // 如果对方卡号不为空且未填充
+        if (StrUtil.isNotBlank(tx.getTradingCounterpartyCard()) &&
+                (StrUtil.isBlank(tx.getTradingCounterpartyName()) ||
+                        StrUtil.isBlank(tx.getTradingCounterpartyCount()))) {
+            TreasureAccountEntity card = cardMap.get(tx.getTradingCounterpartyCard());
+            if (card != null) {
+                tx.setTradingCounterpartyName(card.getName());
+                tx.setTradingCounterpartyCount(card.getAccountNumber());
+            }
+        }
+    }
+
+//    private CompletableFuture<Void> performDataCompletion(String caseId) {
+//        return CompletableFuture.runAsync(() -> {
+//            long startTime = System.currentTimeMillis();
+//            try {
+//
+//                } catch (Exception e) {
+//                e.printStackTrace();
+//            }
+//        }, asyncExecutor);
+//    }
+
+    private void performDataCompletion(String caseId){
+        long startTime = System.currentTimeMillis();
+
+        // 构建查询条件
+        LambdaQueryWrapper<TreasureTransactionEntity> countWrapper = new LambdaQueryWrapper<>();
+        countWrapper.eq(TreasureTransactionEntity::getCaseId, caseId).isNotNull(TreasureTransactionEntity::getTradingCounterpartyCount);
+
+
+        // 查询总记录数
+        long totalRecords = transactionInfoService.count(countWrapper);
+        int expectedCountSize = (int) (totalRecords / 0.75f) + 1;
+
+        LambdaQueryWrapper<TreasureTransactionEntity> carWrapper = new LambdaQueryWrapper<>();
+        carWrapper.eq(TreasureTransactionEntity::getCaseId, caseId).isNotNull(TreasureTransactionEntity::getTradingCounterpartyCount);
+
+
+        // 查询总记录数
+        long totalCarRecords = transactionInfoService.count(carWrapper);
+        int expectedCardSize = (int) (totalCarRecords / 0.75f) + 1;
+
+        // 1. 构建补全字典
+        List<TreasureAccountEntity> dictList = treasureAccountService.selectAllValidBlankBankAccount(caseId, null);
+
+        // 使用账号和卡号构建双射映射关系
+        Map<String, TreasureAccountEntity> accountMap = new HashMap<>(expectedCountSize);
+        Map<String, TreasureAccountEntity> cardMap = new HashMap<>(expectedCardSize);
+
+        for (TreasureAccountEntity entry : dictList) {
+            if (StrUtil.isNotBlank(entry.getAccountNumber())) {
+                accountMap.put(entry.getAccountNumber(), entry);
+            }
+            if (StrUtil.isNotBlank(entry.getCardNumber())) {
+                cardMap.put(entry.getCardNumber(), entry);
+            }
+        }
+
+        // 2. 分页处理流水数据
+        // 每批次处理5000条数据，共4个批次
+        int batchSize = 5000;
+        int totalBatches = 4;
+        for (int currentPage = 1; currentPage <= totalBatches; currentPage++) {
+            // 1. 分页查询未补全的流水数据
+            Page<TreasureTransactionEntity> page = new Page<>(currentPage, batchSize);
+            LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
+
+            IPage<TreasureTransactionEntity> resultPage = transactionInfoService.page(page, queryWrapper);
+            List<TreasureTransactionEntity> txList = resultPage.getRecords();
+
+            if (txList.isEmpty()) break;
+
+            // 2. 并行处理当前批次的数据
+            List<CompletableFuture<Void>> futures = new ArrayList<>();
+
+            // 每个批次的数据作为一个整体，提交到线程池中处理
+            futures.add(CompletableFuture.runAsync(() -> {
+                txList.forEach(tx -> {
+                    // 补全本方信息
+                    fillOurInfo(tx, accountMap, cardMap);
+                    // 补全对方信息
+                    fillTheirInfo(tx, accountMap, cardMap);
+                });
+            }, asyncExecutor));
+
+            // 3. 等待当前批次的所有任务完成
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+            // 4. 批量更新数据库
+            transactionInfoService.updateBatchById(txList);
+        }
+
+        long endTime = System.currentTimeMillis();
+        System.out.println("数据补全处理完成，caseId:" + caseId + "，总耗时:" + (endTime - startTime) / 1000 + "s");
+
+    }
 
 
 
@@ -1078,8 +1199,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         for (TreasureFileEntity file : batch) {
             String fileId = file.getId();
             CompletableFuture<Void> future = CompletableFuture
-                    .runAsync(() -> this.queryExcelHeadRule(file), asyncExecutor)
-                    .thenApplyAsync(unused -> this.readExcel(file), asyncExecutor)
+                    .runAsync(() -> queryExcelHeadRule(file), asyncExecutor)
+                    .thenApplyAsync(unused -> readExcel(file), asyncExecutor)
                     .thenApplyAsync(this::postProcessAfterDataRead, asyncExecutor)
                     .thenAccept(this::saveBatchExcelData)
                     .exceptionally(ex -> {
@@ -1630,16 +1751,12 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         try{
             saveData(treasureFile, infoList);
+            treasureAccountService.saveTreasureAccount(infoList);
         }catch (Exception e){
             e.printStackTrace();
         }
-
         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.SEVENTY);
-        //updateGlobalTimeCache(fileId);
-
-
         log.info("【{}】开始执行数据重复处理", fileId);
-        //removeFileFromTimeCache(fileId);
         updateFileStatus(treasureFile);
         caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.EIGHTY_FIVE);
     }
