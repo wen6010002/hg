@@ -16,6 +16,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 同住址
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

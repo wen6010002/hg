@@ -26,10 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -401,17 +398,9 @@ public class TreasureTransactionController {
 
 
 
-
-
-
-
-
-    /**
-     * 重点消费（大额消费）--关系图谱
-     */
-    @Operation(summary = "重点消费（大额消费）-资金来源为他人转账-关系图谱")
-    @GetMapping("/select/largeScaleConsumption/relation")
-    public Result<?> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO vo) {
+    @Operation(summary = "重点消费（大额消费）-交易对方名称远程搜索")
+    @GetMapping("/page/search/tradingCounterpartyName")
+    public Result<?> listTradingCounyerpartyName(TransactionLargeScaleConsumptionVO vo){
         if (ObjectUtil.isNull(vo.getIntervalDays())) {
             vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
         }
@@ -422,10 +411,42 @@ public class TreasureTransactionController {
             if (StrUtil.isBlank(resourceWrapper)) {
                 return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
             }
-            return Result.success(treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper));
+            return Result.success(treasureTransactionService.listPeople(vo,null,largeScaleConsumptionWrapper, resourceWrapper));
+        }
+        return null;
+    }
+
+
+
+
+
+
+
+    /**
+     * 重点消费（大额消费）--关系图谱
+     */
+    @Operation(summary = "重点消费（大额消费）-资金来源为他人转账-关系图谱")
+    @GetMapping("/select/largeScaleConsumption/relation")
+    public Result<?> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO vo,@RequestParam(required = false) String [] tradingName) {
+        List<String> tradingNameList = new ArrayList<>();
+        if(tradingName!=null){
+             tradingNameList = Arrays.asList(tradingName);
+        }
+        System.out.println(tradingNameList);
+        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+        }
+        String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);
+        String resourceWrapper;
+        if (ObjectUtil.equals(vo.getResourceType(), TreasureFilterTypeEnum.CASH.getCode())) {
+            resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true);
+            if (StrUtil.isBlank(resourceWrapper)) {
+                return Result.failed("现金规则为空！请在“现金规则管理”页面添加规则！");
+            }
+            return Result.success(treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper,tradingNameList));
         } else {
             resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.OTHER_TRANSFER, false);
-            List<TransactionLargeScaleConsumptionVO> transactionLargeScaleConsumptionVOS = treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper);
+            List<TransactionLargeScaleConsumptionVO> transactionLargeScaleConsumptionVOS = treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper,tradingNameList);
             List<String> noPeopleName = new ArrayList<>();
             noPeopleName.add("微信");
             noPeopleName.add("支付宝");
@@ -509,7 +530,11 @@ public class TreasureTransactionController {
      */
     @Operation(summary = "导出银行流水交易信息列表-重点消费（大额消费）--关系图谱")
     @PostMapping("/export/largeScaleConsumption/relation")
-    public void exportLargeScaleConsumptionGraphRelation(@RequestBody TransactionLargeScaleConsumptionVO vo) {
+    public void exportLargeScaleConsumptionGraphRelation(@RequestBody TransactionLargeScaleConsumptionVO vo,@RequestParam(required = false) String[] tradingName) {
+        List<String> tradingNameList = new ArrayList<>();
+        if(tradingName!=null){
+            tradingNameList = Arrays.asList(tradingName);
+        }
         if (ObjectUtil.isNull(vo.getIntervalDays())) {
             vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
         }
@@ -520,7 +545,7 @@ public class TreasureTransactionController {
         } else {
             resourceWrapper = TreasureConstants.TRANSFER_OTHER + treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.OTHER_TRANSFER, false);
         }
-        List<TransactionLargeScaleConsumptionVO> list = treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper);
+        List<TransactionLargeScaleConsumptionVO> list = treasureTransactionService.selectQueryLargeScaleConsumptionGraphRelation(vo, null, largeScaleConsumptionWrapper, resourceWrapper,tradingNameList);
         ExcelUtils.exportExcel(list, "银行流水交易信息数据-重点消费（大额消费）-关系图谱", TransactionLargeScaleConsumptionVO.class);
     }
 

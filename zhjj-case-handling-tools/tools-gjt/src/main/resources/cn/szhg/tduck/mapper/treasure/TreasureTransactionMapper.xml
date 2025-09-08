@@ -156,7 +156,8 @@
             treasure_transaction.company_name,
             treasure_transaction.remarks,
             treasure_transaction.statement_attributes,
-            treasure_transaction.case_id
+            treasure_transaction.case_id,
+            treasure_transaction.group_name
         from treasure_transaction
         WHERE treasure_transaction.del_flag = '0'
         <if test="entity!=null">
@@ -677,6 +678,21 @@
         GROUP BY
         trading_flag
     </select>
+
+    <select id="listQueryLegitimateIncome" resultMap="TransactionInfoResult">
+        select * from treasure_transaction
+        <where>
+                treasure_transaction.del_flag = '0' and treasure_transaction.borrow_flag = '进'
+        <if test="caseId != null and caseId != ''">
+            AND treasure_transaction.case_id = #{caseId}
+        </if>
+        <if test="yesWrapper != null and yesWrapper != ''">
+            ${yesWrapper}
+        </if>
+        </where>
+    </select>
+
+
 
     <!--    收支汇总(理财)-饼图-查询收入支出(理财)数据-饼图-收入有划分 -->
     <select id="selectQueryRevenueExpenseWithFinanceSummaryPieChartWithIncome"
@@ -1459,13 +1475,128 @@
         resource_trade_count DESC
     </select>
 
-
-
-    <!--    重点消费（大额消费）-图谱关系图 -->
-    <select id="selectQueryLargeScaleConsumptionGraphRelation"
-            parameterType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO"
+    <select id="pageQueryLargeScaleConsumption"  parameterType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO"
             resultType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO">
-        <include refid="selectLargeScaleConsumptionVo"/>
+        WITH all_pay AS (
+        SELECT
+        treasure_transaction.id,
+        treasure_transaction.`name`,
+        treasure_transaction.current_count,
+        treasure_transaction.amount,
+        treasure_transaction.trading_time,
+        DATEADD(day, -${entity.intervalDays}, treasure_transaction.trading_time) AS trading_time_slot_start,
+        treasure_transaction.trading_counterparty_name,
+        treasure_transaction.remarks
+        FROM
+        treasure_transaction
+        WHERE
+        treasure_transaction.del_flag = '0'
+        AND treasure_transaction.borrow_flag = '出'
+        <if test="entity.caseId != null and entity.caseId != ''">
+            AND treasure_transaction.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.name != null ">
+            AND treasure_transaction.`name` like concat('%', #{entity.name}, '%')
+        </if>
+        <if test="entity.currentCount != null  ">
+            AND treasure_transaction.current_count like concat('%', #{entity.currentCount}, '%')
+        </if>
+        <if test="entity.tradingCounterpartyName != null ">
+            AND treasure_transaction.trading_counterparty_name like concat('%', #{entity.tradingCounterpartyName}, '%')
+        </if>
+        <if test="entity.amount != null ">
+            AND treasure_transaction.amount &gt;= #{entity.amount}
+        </if>
+        <if test="entity.params != null and entity.params.beginTime != null and entity.params.beginTime != ''">
+            <!-- 开始时间检索 -->
+            AND treasure_transaction.trading_time &gt;= #{entity.params.beginTime}
+        </if>
+        <if test="entity.params != null and entity.params.endTime != null and entity.params.endTime != ''">
+            <!-- 结束时间检索 -->
+            AND treasure_transaction.trading_time &lt;= #{entity.params.endTime}
+        </if>
+        <if test="shieldFlag">
+            AND treasure_transaction.rule_code_str != '1'
+        </if>
+        <if test="yesWrapper != null and yesWrapper != ''">
+            ${yesWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            and ${globalWrapper}
+        </if>
+        )
+       <!-- all_resource AS (
+        SELECT
+        treasure_transaction.id,
+        treasure_transaction.`name`,
+        treasure_transaction.current_count,
+        treasure_transaction.amount,
+        treasure_transaction.trading_time,
+        treasure_transaction.trading_counterparty_name,
+        treasure_transaction.remarks
+        FROM
+        treasure_transaction
+        WHERE
+        treasure_transaction.del_flag = '0'
+        AND treasure_transaction.borrow_flag = '进'
+        <if test="entity.caseId != null and entity.caseId != ''">
+            AND treasure_transaction.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.name != null ">
+            AND treasure_transaction.`name` like concat('%', #{entity.name}, '%')
+        </if>
+        <if test="entity.currentCount != null  ">
+            AND treasure_transaction.current_count like concat('%', #{entity.currentCount}, '%')
+        </if>
+        <if test="shieldFlag">
+            AND treasure_transaction.rule_code_str != '1'
+        </if>
+        <if test="noWrapper != null and noWrapper != ''">
+            ${noWrapper}
+        </if>
+        <if test="globalWrapper != null and globalWrapper != ''">
+            and ${globalWrapper}
+        </if>
+        )-->
+
+        SELECT
+        id,
+        `name`,
+        current_count,
+        amount,
+        trading_time,
+        trading_time_slot_start,
+        trading_counterparty_name,
+        remarks,
+        '支出' AS transaction_type,
+        NULL AS resource_name,
+        NULL AS resource_trade_sum_amount,
+        NULL AS resource_trade_count
+        FROM all_pay
+        ORDER BY amount DESC
+
+        /*UNION ALL
+
+        SELECT
+        id,
+        name,
+        current_count,
+        amount,
+        trading_time,
+        NULL AS trading_time_slot_start,
+        trading_counterparty_name,
+        remarks,
+        '收入' AS transaction_type,
+        NULL AS resource_name,
+        NULL AS resource_trade_sum_amount,
+        NULL AS resource_trade_count
+        FROM all_resource*/
+    </select>
+
+
+    <select id="listPeople" resultType="java.lang.String">
+        SELECT DISTINCT treasure_transaction.trading_counterparty_name
+        from treasure_transaction
         WHERE
         (treasure_transaction.del_flag = '0'
         AND treasure_transaction.borrow_flag = '进'
@@ -1494,6 +1625,59 @@
         <if test="entity.id != null and entity.id != ''">
             OR treasure_transaction.id = #{entity.id}
         </if>
+    </select>
+
+
+    <!--    重点消费（大额消费）-图谱关系图 -->
+    <select id="selectQueryLargeScaleConsumptionGraphRelation"
+            parameterType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO"
+            resultType="cn.szhg.tduck.treasure.vo.TransactionLargeScaleConsumptionVO">
+        <include refid="selectLargeScaleConsumptionVo"/>
+        WHERE
+        (treasure_transaction.del_flag = '0'
+        AND treasure_transaction.borrow_flag = '进'
+        <if test="entity.caseId != null and entity.caseId != ''">
+            AND treasure_transaction.case_id = #{entity.caseId}
+        </if>
+        <if test="entity.name != null ">
+            AND treasure_transaction.`name` = #{entity.name}
+        </if>
+        <if test="entity.currentCount != null  ">
+            AND treasure_transaction.current_count = #{entity.currentCount}
+        </if>
+        <if test="entity.tradingTime != null  ">
+            AND treasure_transaction.trading_time &lt;= #{entity.tradingTime}
+        </if>
+        <if test="entity.tradingTimeSlotStart != null  ">
+            AND treasure_transaction.trading_time &gt;= #{entity.tradingTimeSlotStart}
+        </if>
+        <if test="shieldFlag">
+            AND treasure_transaction.rule_code_str != '1'
+        </if>
+        <if test="tradingName != null and tradingName.size() > 0">
+            AND treasure_transaction.trading_counterparty_name IN
+            <foreach item="item" index="index" collection="tradingName" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="noWrapper != null and noWrapper != ''">
+            ${noWrapper}
+        </if>
+        )
+        <if test="entity.id != null and entity.id != ''">
+            OR (
+            treasure_transaction.id = #{entity.id}
+            <if test="tradingName != null and tradingName.size() > 0">
+                AND treasure_transaction.trading_counterparty_name IN
+                <foreach item="item" index="index" collection="tradingName" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            )
+        </if>
+        ORDER BY
+       /* CASE WHEN treasure_transaction.borrow_flag = '出' THEN 0 ELSE 1 END,*/
+        treasure_transaction.trading_time desc
     </select>
 
 
@@ -1531,12 +1715,12 @@
 
 <!--    </select>-->
 <!--    -->
-    <select id="listQueryCash" resultType="cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity">
+    <select id="listQueryCash" resultMap="TransactionInfoResult">
         SELECT
          *
         FROM
             treasure_transaction
-        WHERE
+        <where>
             treasure_transaction.del_flag = '0'
             and treasure_transaction.trading_counterparty_name is not null
             and treasure_transaction.amount >= '1000'
@@ -1567,6 +1751,7 @@
             <if test="globalWrapper != null and globalWrapper != ''">
                 and ${globalWrapper}
             </if>
+        </where>
     </select>
 
 
@@ -1703,30 +1888,30 @@
                 AND (
                 (
                 treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%') AND
-                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name2}, '%')
+                treasure_transaction.trading_counterparty_name= #{entity.name2}
                 )
                 OR
                 (
                 treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%') AND
-                treasure_transaction.trading_counterparty_name LIKE CONCAT('%', #{entity.name}, '%')
+                treasure_transaction.trading_counterparty_name=#{entity.name}
                 )
                 )
             </when>
             <otherwise>
                 <if test="entity.tradingCounterpartyName != null and entity.tradingCounterpartyName != ''  ">
-                    AND treasure_transaction.trading_counterparty_name like concat('%',#{entity.tradingCounterpartyName},'%')
+                    AND treasure_transaction.trading_counterparty_name=#{entity.tradingCounterpartyName}
                 </if>
                 <if test="(entity.name != null and entity.name != '') or (entity.name2 != null and entity.name2 != '')">
                     <trim prefix="AND" prefixOverrides="AND |OR ">
                         (
                         <if test="entity.name != null and entity.name != ''">
-                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name}, '%')
+                            treasure_transaction.`name` = #{entity.name}
                             <if test="entity.name2 != null and entity.name2 != ''">
                                 OR
                             </if>
                         </if>
                         <if test="entity.name2 != null and entity.name2 != ''">
-                            treasure_transaction.`name` LIKE CONCAT('%', #{entity.name2}, '%')
+                            treasure_transaction.`name` = #{entity.name2}
                         </if>
                         )
                     </trim>

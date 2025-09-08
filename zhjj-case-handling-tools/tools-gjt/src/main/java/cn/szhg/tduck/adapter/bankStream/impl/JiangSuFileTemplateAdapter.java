@@ -3,9 +3,11 @@ package cn.szhg.tduck.adapter.bankStream.impl;
 import cn.hutool.core.util.ObjectUtil;
 
 import cn.szhg.tduck.adapter.bankStream.BankStreamTemplateAdapter;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.storage.cloud.OssStorageFactory;
 import cn.szhg.tduck.treasure.annotation.Order;
+import cn.szhg.tduck.treasure.constants.CaffeineConstants;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.dto.ExcelHeadDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
@@ -346,6 +348,8 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),CaffeineConstants.JIANGSU);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             inputStream.close(); // 手动关闭资源
                             return excelHeadDto;
                         }
@@ -401,13 +405,18 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                     }
 
                     // 4. 读取当前行的单元格值
+                    // 4. 读取当前行的单元格值
                     List<String> rowList = new ArrayList<>();
                     for (int cellNum = 0; cellNum < row.getCellCount(); cellNum++) {
                         org.dhatim.fastexcel.reader.Cell cell = row.getCell(cellNum);
                         if (cell != null) {
-                            rowList.add(cell.asString());
+                            // 修复：安全地处理不同类型的单元格
+                            rowList.add(cell.getText());
+                        } else {
+                            rowList.add("");
                         }
                     }
+
 
                     if (isStart) {
                         if (excelHeader.size() != rowList.size()) {
@@ -445,6 +454,8 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
                             excelHeadDto.setStartCell(startCell);
                             excelHeadDto.setIsMatch(true);
                             excelHeadDto.setRuleName(treasureRuleTransformEntity.getName());
+                            caffeineUtils.put(CaffeineConstants.ADAPTER +treasureFile.getId(),CaffeineConstants.JIANGSU);
+                            caffeineUtils.put(CaffeineConstants.EXCEL_HEAD_DTO+treasureFile.getId(),excelHeadDto);
                             inputStream.close(); // 手动关闭资源
                             return excelHeadDto;
                         }
@@ -483,48 +494,48 @@ public class JiangSuFileTemplateAdapter extends BankStreamTemplateAdapter {
 
 
     @Override
-    public List<TreasureTransactionEntity> matchTemplate(TreasureFileEntity treasureFile) throws IOException {
+    public boolean matchTemplate(TreasureFileEntity treasureFile) throws IOException {
         // 1. 获取Excel头信息
         ExcelHeadDto excelHeadDto = sniffing(treasureFile);
         if (ObjectUtil.isNull(excelHeadDto)) {
-            return null;
+            return false;
         }
+        return true;
 
-        // 2. 获取匹配的规则配置
-        TreasureRuleTransformEntity matchedRule = super.getMatchedRule(excelHeadDto, "江苏");
-        if (matchedRule == null) {
-            return null;
-        }
-
-        // 3. 构建列映射关系
-        Map<String, String> ruleMap = matchedRule.getRuleDict();
-        Map<String, List<Integer>> dictReflectMap = TransactionExcelUtils.getDictReflectMap(
-                ruleMap,
-                excelHeadDto.getExcelHeadMap()
-        );
-
-        // 4. 读取Excel数据并转换
-        try (InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())) {
-            List<TreasureTransactionEntity> transactionList = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(
-                    inputStream,
-                    treasureFile.getFileName(),
-                    dictReflectMap,
-                    excelHeadDto.getStartCell(),
-                    null
-            );
-
-            // 5. 填充账户信息
-            fillAccountInfo(transactionList, ruleMap, excelHeadDto.getConstantHeadMap());
-
-            return transactionList;
-        }
+//        // 2. 获取匹配的规则配置
+//        TreasureRuleTransformEntity matchedRule = super.getMatchedRule(excelHeadDto, "江苏");
+//        if (matchedRule == null) {
+//            return null;
+//        }
+//
+//        // 3. 构建列映射关系
+//        Map<String, String> ruleMap = matchedRule.getRuleDict();
+//        Map<String, List<Integer>> dictReflectMap = TransactionExcelUtils.getDictReflectMap(
+//                ruleMap,
+//                excelHeadDto.getExcelHeadMap()
+//        );
+//
+//        // 4. 读取Excel数据并转换
+//        try (InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath())) {
+//            List<TreasureTransactionEntity> transactionList = TransactionExcelUtils.getTransactionInfoListByReadExcelMultiple1(
+//                    inputStream,
+//                    treasureFile.getFileName(),
+//                    dictReflectMap,
+//                    excelHeadDto.getStartCell(),
+//                    null
+//            );
+//
+//            // 5. 填充账户信息
+//            fillAccountInfo(transactionList, ruleMap, excelHeadDto.getConstantHeadMap());
+//
+//            return transactionList;
     }
 
 
     /**
      * 填充账户信息到交易数据中
      */
-    private void fillAccountInfo(
+    public void fillAccountInfo(
             List<TreasureTransactionEntity> transactionList,
             Map<String, String> ruleMap,
             Map<String, String> constantMap

@@ -10,7 +10,9 @@ import java.util.concurrent.CompletableFuture;
 
 public interface ExcelStreamHandle {
 
-
+    /**
+     * excel处理入口
+     */
     CompletableFuture<Map<String, Object>> saveAllExcelData(List<TreasureFileEntity> fileList);
 
     /**

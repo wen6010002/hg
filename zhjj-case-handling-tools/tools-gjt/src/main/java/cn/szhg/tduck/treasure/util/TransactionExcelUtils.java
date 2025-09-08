@@ -5,22 +5,16 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import com.github.pjfanning.xlsx.StreamingReader;
-import com.github.pjfanning.xlsx.impl.StreamingSheet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.util.IOUtils;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.dhatim.fastexcel.reader.ReadableWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
-
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,14 +45,7 @@ public class TransactionExcelUtils {
      * 2007- 版本的excel
      */
    public final static String EXCEL_2007U = ".xlsx";
-//    /**
-//     * 数字 0*
-//     */
-//    private final static String NUMBER_ZERO = "0";
-//    /**
-//     * 数字 NaN*
-//     */
-//    private final static String NUMBER_NAN = "NaN";
+
     /**
      * 字符串 null*
      */
@@ -88,33 +75,7 @@ public class TransactionExcelUtils {
 
 
 
-//    /**
-//     * 已知表头行读取表头
-//     * @param excelHeadMap 映射字典
-//     * @param rowHead 表头行
-//     * @return 映射字典
-//     */
-//    public static Map<String, Integer> getStringIntegerMap(Map<String, Integer> excelHeadMap, Row rowHead) {
-//        if (ObjectUtil.isNotNull(rowHead)) {
-//            //列数
-//            Cell cell;
-//            if (ObjectUtil.isNotNull(rowHead.getFirstCellNum())) {
-//                for (int j = rowHead.getFirstCellNum(); j< rowHead.getLastCellNum(); j++) {
-//                    cell = rowHead.getCell(j);
-//                    if (ObjectUtil.isNotNull(cell)) {
-//                        // 正则表达式,去除空白字符串、换行符、制表符
-//                        String regex = "\\s*|\t|\r|\n";
-//                        Pattern p = Pattern.compile(regex);
-//                        Matcher m = p.matcher(cell.getStringCellValue());
-//                        String tableHeadStr = m.replaceAll("");
-//                        excelHeadMap.put(tableHeadStr, j);
-//                    }
-//                }
-//            }
-//            return excelHeadMap;
-//        }
-//        return null;
-//    }
+
 
     /**
      * 已知表头行读取表头，返回字段名 -> 列索引 映射
@@ -169,9 +130,7 @@ public class TransactionExcelUtils {
 
         int firstCellNum = rowHead.iterator().hasNext() ? rowHead.iterator().next().getColumnIndex() : 0;
         int lastCellNum = 0;
-        Iterator<org.dhatim.fastexcel.reader.Cell> cellIterator = rowHead.iterator();
-        while (cellIterator.hasNext()) {
-            org.dhatim.fastexcel.reader.Cell cell = cellIterator.next();
+        for (org.dhatim.fastexcel.reader.Cell cell : rowHead) {
             if (cell.getColumnIndex() >= lastCellNum) {
                 lastCellNum = cell.getColumnIndex() + 1;
             }
@@ -517,11 +476,6 @@ public class TransactionExcelUtils {
                                                               Map<String, Integer> excelHeadMap,
                                                               List<TreasureTransactionEntity> infoList) throws Exception {
         try(Workbook workbook=new HSSFWorkbook(in)) {
-            if (workbook == null) {
-                log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
-                return;
-            }
-
             org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
             if (sheet == null) {
                 log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
@@ -541,7 +495,7 @@ public class TransactionExcelUtils {
                 }
                 // 处理当前行
                 try {
-                    TreasureTransactionEntity extracted = extracted(reflectMap, infoList, row, excelHeadMap);
+                    TreasureTransactionEntity extracted = extracted(reflectMap, row, excelHeadMap);
                     infoList.add(extracted);
                 } catch (Exception e) {
                     System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage());
@@ -551,19 +505,12 @@ public class TransactionExcelUtils {
             }
         }
     }
-
-
     public static void getTransactionInfoListByReadExcel2007U(InputStream in,
                                                               TreasureFileEntity treasureFile,
                                                               Map<String, List<Integer>> reflectMap,
                                                               Map<String, Integer> excelHeadMap,
                                                               List<TreasureTransactionEntity> infoList) throws Exception {
         try (ReadableWorkbook workbook =new ReadableWorkbook(in)) {
-            if (workbook == null) {
-                log.warn("Excel工作薄为空，文件名: {}", treasureFile.getFileName());
-                return ;
-            }
-
             org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(treasureFile.getSheetNum()).orElse(null);
             if (sheet == null) {
                 log.warn("工作表为空，sheet编号: {}", treasureFile.getSheetNum());
@@ -584,7 +531,7 @@ public class TransactionExcelUtils {
                 }
                 // 处理当前行
                 try {
-                    TreasureTransactionEntity extracted = extracted(reflectMap, infoList, row, excelHeadMap);
+                    TreasureTransactionEntity extracted = extracted(reflectMap, row, excelHeadMap);
                     infoList.add(extracted);
                 } catch (Exception e) {
                     System.out.println("解析Excel行失败，行号:"+row.getRowNum()+"错误"+e.getMessage());
@@ -620,17 +567,14 @@ public class TransactionExcelUtils {
             Map<String, List<Integer>> reflectMap,
             Map<String, Integer> excelHeadMap) throws Exception {
         List<TreasureTransactionEntity> infoList = new ArrayList<>();
-        //new ReadableWorkbook(in)
         String fileType = treasureFile.getFileName().substring(treasureFile.getFileName().lastIndexOf(".")).toLowerCase();
         if(EXCEL_2003L.equals(fileType)){
             getTransactionInfoListByReadExcel2003L(in, treasureFile, reflectMap, excelHeadMap, infoList);
-        }
-        else if(EXCEL_2007U.equals(fileType)){
+        } else if(EXCEL_2007U.equals(fileType)){
             getTransactionInfoListByReadExcel2007U(in, treasureFile, reflectMap, excelHeadMap, infoList);
         }else{
             log.warn("不支持的文件类型: {}", fileType);
         }
-
 
         return infoList;
     }
@@ -639,25 +583,17 @@ public class TransactionExcelUtils {
                                                                 String fileName,
                                                                 Map<String, List<Integer>> reflectMap,
                                                                 Integer startRow, Integer endRow,
-                                                              List<TreasureTransactionEntity> infoList) throws Exception {
+                                                              List<TreasureTransactionEntity> infoList,Integer sheetIndex) throws Exception {
         try (InputStream is = in;
              Workbook workbook = new HSSFWorkbook(is)) {
-            if (workbook == null) {
-                log.warn("Excel workbook is null for file: {}", fileName);
-                return;
-            }
 
-            int sheetCount = workbook.getNumberOfSheets();
 
-            for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
-                org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(sheetIndex);
-                if (sheet == null) {
-                    continue;
-                }
+            org.apache.poi.ss.usermodel.Sheet sheet = workbook.getSheetAt(sheetIndex);
+
 
                 List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
                 infoList.addAll(sheetData);
-            }
+
 
         }catch (IOException | IllegalArgumentException e) {
             log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
@@ -669,7 +605,7 @@ public class TransactionExcelUtils {
                                                                 String fileName,
                                                                 Map<String, List<Integer>> reflectMap,
                                                                 Integer startRow, Integer endRow,
-                                                              List<TreasureTransactionEntity> infoList) throws Exception {
+                                                                List<TreasureTransactionEntity> infoList,Integer index) throws Exception {
 
         try (InputStream is = in;
              ReadableWorkbook workbook = new ReadableWorkbook(is)) {
@@ -679,18 +615,16 @@ public class TransactionExcelUtils {
                 return;
             }
 
-            int sheetCount = Math.toIntExact(workbook.getSheets().count());
 
 
-            for (int sheetIndex = 0; sheetIndex < sheetCount; sheetIndex++) {
-                org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(sheetIndex).orElse( null);
-                if (sheet == null) {
-                    continue;
-                }
+
+
+                org.dhatim.fastexcel.reader.Sheet sheet = workbook.getSheet(index).orElse( null);
+
 
                 List<TreasureTransactionEntity> sheetData = processSheet(sheet, reflectMap, startRow, endRow);
                 infoList.addAll(sheetData);
-            }
+
 
         } catch (IOException | IllegalArgumentException e) {
             log.error("Error occurred while reading Excel file: {}", e.getMessage(), e);
@@ -712,7 +646,7 @@ public class TransactionExcelUtils {
             InputStream in,
             String fileName,
             Map<String, List<Integer>> reflectMap,
-            Integer startRow, Integer endRow) {
+            Integer startRow, Integer endRow,Integer sheetIndex) {
 
         log.info("==> getTransactionInfoListByReadExcelMultiple");
 
@@ -725,7 +659,7 @@ public class TransactionExcelUtils {
         String fileType = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         if(EXCEL_2003L.equals(fileType)){
             try {
-                getTransactionInfoListByReadExcel2003L1(in, fileName, reflectMap, startRow,endRow, infoList);
+                getTransactionInfoListByReadExcel2003L1(in, fileName, reflectMap, startRow,endRow, infoList,sheetIndex);
             } catch (Exception e) {
                 log.error("读取 Excel 2003 文件失败: {}", e.getMessage(), e);
                 throw new RuntimeException("Excel 2003 文件读取失败", e);
@@ -733,7 +667,7 @@ public class TransactionExcelUtils {
         }
         else if(EXCEL_2007U.equals(fileType)){
             try {
-                getTransactionInfoListByReadExcel2007U1(in, fileName, reflectMap, startRow,endRow, infoList);
+                getTransactionInfoListByReadExcel2007U1(in, fileName, reflectMap, startRow,endRow, infoList,sheetIndex);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -767,7 +701,7 @@ public class TransactionExcelUtils {
         for (int i = startRow + 1; i < realEndRow; i++) {
             Row row = sheet.getRow(i);
             if (row != null) {
-                TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
+                TreasureTransactionEntity entity=extracted(reflectMap, row, null);
                 result.add(entity);
             }
         }
@@ -796,14 +730,7 @@ public class TransactionExcelUtils {
                 break; // 到达结束行则停止
             }
             if (row != null) {
-                TreasureTransactionEntity entity=extracted(reflectMap, result, row, null);
-                if(ObjectUtil.isEmpty(entity.getBorrowFlag()) ||
-                        ObjectUtil.isEmpty(entity.getAmount()) ||
-                        ObjectUtil.isEmpty(entity.getTradingTime()) ||
-                        ObjectUtil.isEmpty(entity.getTradingCounterpartyCount()) ||
-                        ObjectUtil.isEmpty(entity.getRemarks())){
-                    continue;
-                }
+                TreasureTransactionEntity entity = extracted(reflectMap, row, null);
                 result.add(entity);
             }
         }
@@ -812,10 +739,9 @@ public class TransactionExcelUtils {
     /**
      * 读取excel 已知表头行获取银行流水交易信息对象集合*
      * @param reflectMap 映射行字典
-     * @param infoList 存储excel行对象集合
      * @param rowOne 读取的行
      */
-    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, Row rowOne, Map<String, Integer> excelHeadMap) {
+    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, Row rowOne, Map<String, Integer> excelHeadMap) {
         // 创建对象用来存行数据
         TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
 
@@ -893,13 +819,6 @@ public class TransactionExcelUtils {
                 .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
                 .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
                 .setCompanyName(companyName).setRemarks(remarks);
-//        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
-//                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
-//                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
-//                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
-//                ObjectUtil.isEmpty(infoEntity.getRemarks())){
-//            return null;
-//        }
         return infoEntity;
     }
 
@@ -907,10 +826,9 @@ public class TransactionExcelUtils {
     /**
      * 读取excel 已知表头行获取银行流水交易信息对象集合*
      * @param reflectMap 映射行字典
-     * @param infoList 存储excel行对象集合
      * @param rowOne 读取的行
      */
-    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, List<TreasureTransactionEntity> infoList, org.dhatim.fastexcel.reader.Row rowOne, Map<String, Integer> excelHeadMap) {
+    public static TreasureTransactionEntity extracted(Map<String, List<Integer>> reflectMap, org.dhatim.fastexcel.reader.Row rowOne, Map<String, Integer> excelHeadMap) {
         // 创建对象用来存行数据
         TreasureTransactionEntity infoEntity = new TreasureTransactionEntity();
 
@@ -988,13 +906,6 @@ public class TransactionExcelUtils {
                 .setTradingCounterpartyBalance(tradingCounterpartyBalance).setTradingCounterpartyBank(tradingCounterpartyBank)
                 .setTransactionProxyName(transactionProxyName).setTransactionAddress(transactionAddress)
                 .setCompanyName(companyName).setRemarks(remarks);
-//        if(ObjectUtil.isEmpty(infoEntity.getBorrowFlag()) ||
-//                ObjectUtil.isEmpty(infoEntity.getAmount()) ||
-//                ObjectUtil.isEmpty(infoEntity.getTradingTime()) ||
-//                ObjectUtil.isEmpty(infoEntity.getTradingCounterpartyCount()) ||
-//                ObjectUtil.isEmpty(infoEntity.getRemarks())){
-//            return null;
-//        }
         return infoEntity;
     }
 
@@ -1206,7 +1117,7 @@ public class TransactionExcelUtils {
         int lastCellNum = row.getCellCount();
         for (int c = 0; c <lastCellNum ; c++) {
             org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
-            if (cell != null && !"".equals(cell.asString())) {
+            if (cell != null && !"".equals(cell.getText())) {
                 return false;
             }
         }
@@ -1235,33 +1146,60 @@ public class TransactionExcelUtils {
         int lastCount=row.getCellCount();
         for (int c = 0; c < lastCount; c++) {
             org.dhatim.fastexcel.reader.Cell cell = row.getCell(c);
-            if (cell != null && !"".equals(cell.asString())) {
+            if (cell != null && !"".equals(cell.getText())) {
                 count++;
             }
         }
         return count;
     }
 
+//    private static String extractField(Map<String, List<Integer>> reflectMap, Row rowOne, String fieldKey) {
+//        if (!reflectMap.containsKey(fieldKey)) {
+//            return "";
+//        }
+//        try {
+//            List<Integer> colList = reflectMap.get(fieldKey);
+//            if (colList.isEmpty()) {
+//                return "";
+//            }
+//            List<String> strList = new ArrayList<>();
+//            for (Integer col : colList) {
+//                strList.add(getCellValueStrSafe(rowOne.getCell(col)));
+//            }
+//            return strList.stream()
+//                    .map(String::valueOf).filter(StrUtil::isNotBlank)
+//                    .collect(Collectors.joining(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR));
+//        } catch (Exception e) {
+//            return "";
+//        }
+//    }
+
     private static String extractField(Map<String, List<Integer>> reflectMap, Row rowOne, String fieldKey) {
         if (!reflectMap.containsKey(fieldKey)) {
             return "";
         }
+
+        List<Integer> colList = reflectMap.get(fieldKey);
+        if (colList.isEmpty()) {
+            return "";
+        }
+
         try {
-            List<Integer> colList = reflectMap.get(fieldKey);
-            if (colList.isEmpty()) {
-                return "";
-            }
-            List<String> strList = new ArrayList<>();
-            for (Integer col : colList) {
-                strList.add(getCellValueStrSafe(rowOne.getCell(col)));
-            }
-            return strList.stream()
-                    .map(String::valueOf).filter(StrUtil::isNotBlank)
+            return colList.stream()
+                    .map(col -> {
+                        String rawVal = getCellValueStrSafe(rowOne.getCell(col));
+                        // 去除末尾的 ".00" 或科学计数法表示
+                        return rawVal.replaceAll("\\.00$", "")
+                                .replaceAll("([0-9]+)\\.0+$", "$1");
+                    })
+                    .filter(StrUtil::isNotBlank)
                     .collect(Collectors.joining(TreasureTransformRuleConstants.REMARK_SEPARATOR_STR));
         } catch (Exception e) {
             return "";
         }
     }
+
+
 
 
     private static String extractField(Map<String, List<Integer>> reflectMap, org.dhatim.fastexcel.reader.Row rowOne, String fieldKey) {
@@ -1405,7 +1343,8 @@ public class TransactionExcelUtils {
 
     private static String getCellValueStrSafe(Cell cell) {
         try {
-            return getCellValueStr(cell);
+            return getCellValueStr(cell).replaceAll("\\.00$", "")
+                    .replaceAll("([0-9]+)\\.0+$", "$1");
         } catch (Exception e) {
             return "";
         }
@@ -1413,7 +1352,8 @@ public class TransactionExcelUtils {
 
     private static String getCellValueStrSafe(org.dhatim.fastexcel.reader.Cell cell) {
         try {
-            return getCellValueStr(cell);
+            return getCellValueStr(cell).replaceAll("\\.00$", "")
+                    .replaceAll("([0-9]+)\\.0+$", "$1");
         } catch (Exception e) {
             return "";
         }

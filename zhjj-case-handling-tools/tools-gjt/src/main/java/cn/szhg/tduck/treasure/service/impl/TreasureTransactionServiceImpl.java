@@ -38,16 +38,21 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Nullable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -72,12 +77,215 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     private final CaffeineUtils caffeineUtils;
 
+    @Resource(name="asyncExecutor")
+    private Executor asyncExecutor;
+
     @Override
     public int queryDuplicateCount(String caseId, String currentFileId) {
         return baseMapper.queryDuplicateCount(caseId, currentFileId);
     }
 
+    @Override
+    public List<String> listPeople(TransactionLargeScaleConsumptionVO vo, Boolean shieldFlag, String largeScaleConsumptionWrapper, String resourceWrapper) {
+       return baseMapper.listPeople(vo, shieldFlag, largeScaleConsumptionWrapper, resourceWrapper);
+    }
 
+    @Override
+    @Async("asyncExecutor")
+    public void addStatementAttributesForLargeCosummary(String caseId) {
+        String largeScaleConsumptionWrapper = treasureRuleFilterService.getFilterWrapper(caseId, TreasureFilterTypeEnum.LARGE_SCALE_CONSUMPTION, true);
+        List<TreasureTransactionEntity> transactions=baseMapper.listQueryLegitimateIncome(caseId, largeScaleConsumptionWrapper);
+        System.out.println("重点消费规则："+transactions.size());
+        List<CompletableFuture<Void>>tasks=transactions.stream()
+                .map(entity->CompletableFuture.runAsync(()->{
+                    String currentAttributes = entity.getStatementAttributes();
+                    String ruleText = "重点消费规则";
+                    String ruleText2 = "其它";
+
+                    // 如果已经包含现金存取规则，则跳过
+                    if(currentAttributes.contains(ruleText)){
+                        return;
+                    }
+
+                    // 移除"其它"标签
+                    String cleanedAttributes = currentAttributes;
+                    if (currentAttributes.contains(ruleText2)) {
+                        // 如果只有"其它"，则直接替换为现金存取规则
+                        if (currentAttributes.trim().equals(ruleText2)) {
+                            cleanedAttributes = ruleText;
+                        }
+                        // 如果"其它"在开头
+                        else if (currentAttributes.startsWith(ruleText2 + ";")) {
+                            cleanedAttributes = currentAttributes.replace(ruleText2 + ";", "");
+                            cleanedAttributes = cleanedAttributes.isEmpty() ? ruleText : ruleText + ";" + cleanedAttributes;
+                        }
+                        // 如果"其它"在结尾
+                        else if (currentAttributes.endsWith(";" + ruleText2)) {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2, "");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                        // 如果"其它"在中间
+                        else {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2 + ";", ";");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                    } else {
+                        // 原本没有"其它"的情况
+                        cleanedAttributes = StrUtil.isBlank(cleanedAttributes)
+                                ? ruleText
+                                : cleanedAttributes + ";" + ruleText;
+                    }
+
+                    entity.setStatementAttributes(cleanedAttributes);
+                },asyncExecutor)).collect(Collectors.toList());
+
+        // 等待所有任务完成
+        CompletableFuture.allOf(tasks.toArray(new CompletableFuture[0])).join();
+
+        System.out.println("重点消费开始更新");
+        // 所有异步任务完成后，批量更新数据库
+        updateBatchById(transactions);
+        System.out.println("重点消费规则更新结束");
+    }
+
+    @Override
+    @Async("asyncExecutor")
+    public void addStatementAttributesForBank(String caseId) {
+        String yesWrapper = treasureRuleFilterService.getFilterWrapper(caseId, TreasureFilterTypeEnum.LEGITIMATE_INCOME, true);
+        List<TreasureTransactionEntity> transactions=baseMapper.listQueryLegitimateIncome(caseId, yesWrapper);
+        System.out.println("正当收入规则："+transactions.size());
+        List<CompletableFuture<Void>>tasks=transactions.stream()
+                .map(entity->CompletableFuture.runAsync(()->{
+                    String currentAttributes = entity.getStatementAttributes();
+                    String ruleText = "正当收入规则";
+                    String ruleText2 = "其它";
+
+                    // 如果已经包含现金存取规则，则跳过
+                    if(currentAttributes.contains(ruleText)){
+                        return;
+                    }
+
+                    // 移除"其它"标签
+                    String cleanedAttributes = currentAttributes;
+                    if (currentAttributes.contains(ruleText2)) {
+                        // 如果只有"其它"，则直接替换为现金存取规则
+                        if (currentAttributes.trim().equals(ruleText2)) {
+                            cleanedAttributes = ruleText;
+                        }
+                        // 如果"其它"在开头
+                        else if (currentAttributes.startsWith(ruleText2 + ";")) {
+                            cleanedAttributes = currentAttributes.replace(ruleText2 + ";", "");
+                            cleanedAttributes = cleanedAttributes.isEmpty() ? ruleText : ruleText + ";" + cleanedAttributes;
+                        }
+                        // 如果"其它"在结尾
+                        else if (currentAttributes.endsWith(";" + ruleText2)) {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2, "");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                        // 如果"其它"在中间
+                        else {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2 + ";", ";");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                    } else {
+                        // 原本没有"其它"的情况
+                        cleanedAttributes = StrUtil.isBlank(cleanedAttributes)
+                                ? ruleText
+                                : cleanedAttributes + ";" + ruleText;
+                    }
+
+                    entity.setStatementAttributes(cleanedAttributes);
+                },asyncExecutor)).collect(Collectors.toList());
+        // 等待所有任务完成
+        CompletableFuture.allOf(tasks.toArray(new CompletableFuture[0])).join();
+
+
+        System.out.println("正当收入开始更新");
+        // 所有异步任务完成后，批量更新数据库
+        updateBatchById(transactions);
+        System.out.println("正当收入规则更新结束");
+
+    }
+
+    @Override
+    @Async("asyncExecutor")
+    public void addStatementAttributesForCash(String caseId) {
+        TransactionCashVO vo=new TransactionCashVO();
+        vo.setCaseId(caseId);
+        if (ObjectUtil.isNull(vo.getIntervalDays())) {
+            vo.setIntervalDays(TreasureConstants.DEFAULT_INTERVAL_DAYS);
+        }
+        //走过滤规则组名
+        String name = "现金支取;现金存入";
+        String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true, name);
+        String addressWrapper = null;
+        // 区域规则
+        if (StrUtil.isNotBlank(vo.getAddress())) {
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);//remark=所属区域名称
+        }
+        if (StrUtil.isBlank(cashWrapper)) {
+            return ;
+        }
+        // 获取全局规则
+        String globalWrapper = "";
+        if (Boolean.TRUE.equals(caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS_FLAG + vo.getCaseId()))){
+            globalWrapper = (String) caffeineUtils.get(CacheConstants.GLOBAL_CONDITIONS+ vo.getCaseId());
+        }
+        // 现金数据
+        List<TreasureTransactionEntity> transactions = baseMapper.listQueryCash(null, vo, null, cashWrapper, addressWrapper,globalWrapper);
+        // 为每个实体创建异步任务并等待完成
+        System.out.println("现金存取规则："+transactions.size());
+        List<CompletableFuture<Void>>tasks=transactions.stream()
+                .map(entity->CompletableFuture.runAsync(()->{
+                    String currentAttributes = entity.getStatementAttributes();
+                    String ruleText = "现金存取规则";
+                    String ruleText2 = "其它";
+
+                    // 如果已经包含现金存取规则，则跳过
+                    if(currentAttributes.contains(ruleText)){
+                        return;
+                    }
+
+                    // 移除"其它"标签
+                    String cleanedAttributes = currentAttributes;
+                    if (currentAttributes.contains(ruleText2)) {
+                        // 如果只有"其它"，则直接替换为现金存取规则
+                        if (currentAttributes.trim().equals(ruleText2)) {
+                            cleanedAttributes = ruleText;
+                        }
+                        // 如果"其它"在开头
+                        else if (currentAttributes.startsWith(ruleText2 + ";")) {
+                            cleanedAttributes = currentAttributes.replace(ruleText2 + ";", "");
+                            cleanedAttributes = cleanedAttributes.isEmpty() ? ruleText : ruleText + ";" + cleanedAttributes;
+                        }
+                        // 如果"其它"在结尾
+                        else if (currentAttributes.endsWith(";" + ruleText2)) {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2, "");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                        // 如果"其它"在中间
+                        else {
+                            cleanedAttributes = currentAttributes.replace(";" + ruleText2 + ";", ";");
+                            cleanedAttributes = cleanedAttributes + ";" + ruleText;
+                        }
+                    } else {
+                        // 原本没有"其它"的情况
+                        cleanedAttributes = StrUtil.isBlank(cleanedAttributes)
+                                ? ruleText
+                                : cleanedAttributes + ";" + ruleText;
+                    }
+
+                    entity.setStatementAttributes(cleanedAttributes);
+                },asyncExecutor)).collect(Collectors.toList());
+
+
+        // 等待所有任务完成
+        CompletableFuture.allOf(tasks.toArray(new CompletableFuture[0])).join();
+        System.out.println("现金存取开始更新");
+        // 所有异步任务完成后，批量更新数据库
+        updateBatchById(transactions);
+        System.out.println("现金存取规则更新结束");
+    }
 
     /***
      * 分页查询数据宝典-对象
@@ -92,12 +300,14 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (ObjectUtil.isNotEmpty(request.getConditionList()) && CollectionUtil.isNotEmpty(request.getConditionList().getConditionList())){
             // 获取全局规则(自定义过滤规则)
             wrapper = getQueryWrapper(request);
+//            System.out.println(wrapper);
             // 共享全局过滤规则
             caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
 
         }
 
         List<TreasureTransactionEntity> treasureTransactionEntities = baseMapper.pageQueryCustom(page, wrapper, request.getEnableShield(), request);
+
         Set<String> collect = treasureTransactionEntities.stream().map(TreasureTransactionEntity::getGroupName).collect(Collectors.toSet());
 
         // 查询关系信息
@@ -109,6 +319,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 TreasureRelationEntity::getRelation,
                 (existing, replacement) -> existing
         ));
+
         // 将关系数据根据GroupName匹配到treasureTransactionEntities中
         for (TreasureTransactionEntity entity : treasureTransactionEntities) {
             String groupName = entity.getGroupName();
@@ -496,7 +707,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
             if (StrUtil.isBlank(resourceWrapper)) {
                 return null;
             }
-            return baseMapper.pageQueryLargeScaleConsumptionSummary(page, vo, null, largeScaleConsumptionWrapper, resourceWrapper,globalWrapper);
+            return baseMapper.pageQueryLargeScaleConsumption(page, vo, largeScaleConsumptionWrapper,null, resourceWrapper,globalWrapper);
+            /*return baseMapper.pageQueryLargeScaleConsumptionSummary(page, vo, null, largeScaleConsumptionWrapper, resourceWrapper,globalWrapper);*/
         } else {
             resourceWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.OTHER_TRANSFER, false);
             Page<TransactionLargeScaleConsumptionVO> transactionLargeScaleConsumptionVOPage = baseMapper.pageQueryLargeScaleConsumptionSummary(page, vo, null, largeScaleConsumptionWrapper, resourceWrapper,globalWrapper);
@@ -552,8 +764,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
      */
     @Override
     public List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity, Boolean shieldFlag,
-                                                                                                  String yesWrapper, String noWrapper) {
-        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldFlag, yesWrapper, noWrapper);
+                                                                                                  String yesWrapper, String noWrapper,List<String> tradingName) {
+        return baseMapper.selectQueryLargeScaleConsumptionGraphRelation(entity, shieldFlag, yesWrapper, noWrapper,tradingName);
     }
 
 
@@ -680,10 +892,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     /*----------------------------------------------------共同交易------------------------------------------------------------------------*/
 
-
-
     @Override
-    public List<CommonTraderObject> getTraderObject(String caseId) {
+    public List<CommonTraderObject> getTraderObject(String caseId, LocalDateTime start, LocalDateTime end) {
         if (StrUtil.isBlank(caseId)) {
             return Collections.emptyList();
         }
@@ -708,6 +918,8 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
                 .in(TreasureTransactionEntity::getTradingCounterpartyName, nameSet)
                 .eq(TreasureTransactionEntity::getCaseId, caseId)
                 .apply("name <> trading_counterparty_name")
+                .ge(ObjectUtil.isNotNull(start),TreasureTransactionEntity::getTradingTime,start)
+                .le(ObjectUtil.isNotNull(end),TreasureTransactionEntity::getTradingTime,end)
                 .select(TreasureTransactionEntity::getName, TreasureTransactionEntity::getTradingCounterpartyName));
 
         if (list2.isEmpty()) {
@@ -738,6 +950,11 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return result;
     }
 
+//    @Override
+//    public List<CommonTraderObject> getTraderObject(String caseId) {
+//
+//    }
+//
 
 
     /**
@@ -794,7 +1011,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         // 构建 addressWrapper
         String addressWrapper = null;
         if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);//remark=getAddress
         }
         // 获取全局规则
         String globalWrapper = "";
@@ -893,7 +1110,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         String addressWrapper = null;
         // 区域规则
         if (StrUtil.isNotBlank(vo.getAddress())) {
-            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);
+            addressWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), vo.getAddress(), TreasureFilterTypeEnum.ADDRESS, true);//remark=所属区域名称
         }
         if (StrUtil.isBlank(cashWrapper)) {
             return null;

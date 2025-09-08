@@ -41,4 +41,6 @@ public interface CacheConstants {
      * 共同交易对手列表
      */
     String JOINT_TRANSACTION_CACHE_KEY = "redis:topic";
+
+
 }

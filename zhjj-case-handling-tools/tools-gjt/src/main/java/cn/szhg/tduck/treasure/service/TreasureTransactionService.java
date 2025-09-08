@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -113,7 +114,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @param caseId          专案id
      * @return 分页查询结果
      */
-    List<CommonTraderObject> getTraderObject(String caseId);
+    List<CommonTraderObject> getTraderObject(String caseId, LocalDateTime start,LocalDateTime end);
 
     /*----------------------------------------------------共同交易end------------------------------------------------------------------------*/
 
@@ -288,7 +289,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     List<TransactionLargeScaleConsumptionVO> selectQueryLargeScaleConsumptionGraphRelation(TransactionLargeScaleConsumptionVO entity,
                                                                                            Boolean shieldFlag,
-                                                                                           String yesWrapper, String noWrapper);
+                                                                                           String yesWrapper, String noWrapper,List<String> tradingName);
 
     /**
      * 根据专案id物理删除数据*
@@ -329,6 +330,12 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
     int queryDuplicateCount(String caseId, String currentFileId);
 
 
+    void addStatementAttributesForCash(String caseId);
+
+    void addStatementAttributesForBank(String caseId);
+
+    void addStatementAttributesForLargeCosummary(String caseId);
 
 
+    List<String> listPeople(TransactionLargeScaleConsumptionVO vo, Boolean shieldFlag, String largeScaleConsumptionWrapper, String resourceWrapper);
 }
