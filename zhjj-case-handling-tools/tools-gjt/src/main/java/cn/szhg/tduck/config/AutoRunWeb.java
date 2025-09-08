@@ -2,9 +2,7 @@ package cn.szhg.tduck.config;
 
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.event.EventListener;
 
 import java.io.IOException;
 
@@ -22,7 +20,7 @@ public class AutoRunWeb {
 
 
 
-    @EventListener({ApplicationReadyEvent.class})
+    //@EventListener({ApplicationReadyEvent.class})
     void applicationReadyEvent() {
         System.out.println("应用已经准备就绪");
         String url="http://localhost:"+port+"/tduck-api/dist/index.html";

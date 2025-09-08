@@ -93,29 +93,6 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
 
 
 
-//    /**
-//     * 提取数据方法，用于处理文件数据提取逻辑
-//     *
-//     * @param treasureFileEntity 文件对象
-//     */
-//    void extractData(TreasureFileEntity treasureFileEntity) throws IOException;
-//
-
-
-
-//    /**
-//     * 异步治理数据*
-//     *
-//     * @param processKey processKey
-//     * @param treasureFile        文件id
-//     */
-//    RepeatDto asyncGovernData(String processKey, TreasureFileEntity treasureFile);
-//
-
-
-
-
-
     /**
      * 批量进行数据处理
      *

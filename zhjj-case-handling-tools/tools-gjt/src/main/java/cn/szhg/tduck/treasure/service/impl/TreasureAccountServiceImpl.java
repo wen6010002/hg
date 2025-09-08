@@ -1,26 +1,19 @@
 package cn.szhg.tduck.treasure.service.impl;
 
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.util.CaffeineUtils;
-import cn.szhg.tduck.treasure.constants.TreasureConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
-import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
+import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureAccountMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
-import cn.szhg.tduck.treasure.service.TreasureTransactionService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -36,7 +29,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
 //    private final TreasureTransactionService treasureTransactionService;
 
-    private final CaffeineUtils caffeineUtils;
+//    private final CaffeineUtils caffeineUtils;
 
 //    private Map<String, String> accountCard;
 //
@@ -58,11 +51,11 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
         return baseMapper.selectAllValidBlankBankAccount(caseId, anonymousName);
     }
 
-
-    private boolean isAllZeros(String str) {
-        if (StrUtil.isBlank(str)) return false;
-        return str.matches("^0+$"); // 匹配全0字符串，如 "0", "0000"
-    }
+//
+//    private boolean isAllZeros(String str) {
+//        if (StrUtil.isBlank(str)) return false;
+//        return str.matches("^0+$"); // 匹配全0字符串，如 "0", "0000"
+//    }
 
 //    /**
 //     * 数据补全名称无效数据,用来对名称和交易对方名称缺失的数据进行补全
@@ -120,206 +113,215 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 //            throw new RuntimeException("处理交易数据失败", e);
 //        }
 //    }
-    private void loadAccountNameMappings(Map<String, String> accountNameMap, Map<String, String> cardNameMap) {
-        List<TreasureAccountEntity> accountList = list();
-        for (TreasureAccountEntity account : accountList) {
-            String accountNum = account.getAccountNumber();
-            String cardNum = account.getCardNumber();
-            String name = account.getName();
+//    private void loadAccountNameMappings(Map<String, String> accountNameMap, Map<String, String> cardNameMap) {
+//        List<TreasureAccountEntity> accountList = list();
+//        for (TreasureAccountEntity account : accountList) {
+//            String accountNum = account.getAccountNumber();
+//            String cardNum = account.getCardNumber();
+//            String name = account.getName();
+//
+//            if (StrUtil.isNotBlank(accountNum)) {
+//                accountNameMap.put(accountNum, name);
+//            }
+//            if (StrUtil.isNotBlank(cardNum)) {
+//                cardNameMap.put(cardNum, name);
+//            }
+//        }
+//    }
+//    private void updateMappingsAndCollectNewAccounts(
+//            List<TreasureAccountEntity> accounts,
+//            Map<String, String> accountNameMap,
+//            Map<String, String> cardNameMap,
+//            Set<TreasureAccountEntity> newAccountSet
+//    ) {
+//        for (TreasureAccountEntity account : accounts) {
+//            String accountNum = account.getAccountNumber();
+//            String cardNum = account.getCardNumber();
+//            String name = account.getName();
+//
+//            boolean isNew = false;
+//
+//            if (StrUtil.isNotBlank(accountNum)) {
+//                if (!accountNameMap.containsKey(accountNum)) {
+//                    isNew = true;
+//                }
+//                accountNameMap.put(accountNum, name);
+//            }
+//
+//            if (StrUtil.isNotBlank(cardNum)) {
+//                if (!cardNameMap.containsKey(cardNum)) {
+//                    isNew = true;
+//                }
+//                cardNameMap.put(cardNum, name);
+//            }
+//
+//            if (isNew) {
+//                newAccountSet.add(account);
+//            }
+//        }
+//    }
 
-            if (StrUtil.isNotBlank(accountNum)) {
-                accountNameMap.put(accountNum, name);
-            }
-            if (StrUtil.isNotBlank(cardNum)) {
-                cardNameMap.put(cardNum, name);
-            }
-        }
-    }
-    private void updateMappingsAndCollectNewAccounts(
-            List<TreasureAccountEntity> accounts,
-            Map<String, String> accountNameMap,
-            Map<String, String> cardNameMap,
-            Set<TreasureAccountEntity> newAccountSet
-    ) {
-        for (TreasureAccountEntity account : accounts) {
-            String accountNum = account.getAccountNumber();
-            String cardNum = account.getCardNumber();
-            String name = account.getName();
+//    private void processNameField(
+//            List<TreasureTransactionEntity> transactions,
+//            Map<String, String> accountNameMap,
+//            Map<String, String> cardNameMap,
+//            Map<String, String> accountCardMap,
+//            String cacheKey,
+//            List<TreasureTransactionEntity> output
+//    ) {
+//        // 先构建 accountCard 映射
+//        buildAccountCardMapping(transactions, accountCardMap);
+//
+//        List<TreasureTransactionEntity> invalidList = transactions.stream()
+//                .filter(t -> StrUtil.isBlank(t.getName()))
+//                .toList();
+//
+//        List<TreasureTransactionEntity> validList = transactions.stream()
+//                .filter(t -> !StrUtil.isBlank(t.getName()))
+//                .toList();
+//
+//        for (TreasureTransactionEntity t : invalidList) {
+//            String name = resolveName(
+//                    t.getCurrentCount(),
+//                    t.getCurrentCard(),
+//                    accountNameMap,
+//                    cardNameMap,
+//                    accountCardMap,
+//                    cacheKey
+//            );
+//            if (name != null) {
+//                t.setName(name);
+//                output.add(t);
+//            }
+//        }
+//        output.addAll(validList);
+//    }
 
-            boolean isNew = false;
+//    private void processCounterpartyNameField(
+//            List<TreasureTransactionEntity> transactions,
+//            Map<String, String> accountNameMap,
+//            Map<String, String> cardNameMap,
+//            Map<String, String> accountCardMap,
+//            String cacheKey,
+//            List<TreasureTransactionEntity> output
+//    ) {
+//        // 重建 accountCard 映射（基于交易对手信息）
+//        buildAccountCardMappingForCounterparty(transactions, accountCardMap);
+//
+//        List<TreasureTransactionEntity> invalidList = transactions.stream()
+//                .filter(t -> StrUtil.isBlank(t.getTradingCounterpartyName()))
+//                .toList();
+//
+//        List<TreasureTransactionEntity> validList = transactions.stream()
+//                .filter(t -> !StrUtil.isBlank(t.getTradingCounterpartyName()))
+//                .toList();
+//
+//        for (TreasureTransactionEntity t : invalidList) {
+//            String name = resolveName(
+//                    t.getTradingCounterpartyCount(),//交易对方账号
+//                    t.getTradingCounterpartyCard(),//交易对方卡号
+//                    accountNameMap,// 用于存储账号 -> 姓名的映射
+//                    cardNameMap,//用于存储卡号 -> 姓名的映射
+//                    accountCardMap,// 用于卡号 -> 账号的映射（辅助匿名命名）
+//                    cacheKey
+//            );
+//            if (name != null) {
+//                t.setTradingCounterpartyName(name);
+//                output.add(t);
+//            }
+//        }
+//        output.addAll(validList);
+//    }
 
-            if (StrUtil.isNotBlank(accountNum)) {
-                if (!accountNameMap.containsKey(accountNum)) {
-                    isNew = true;
-                }
-                accountNameMap.put(accountNum, name);
-            }
+//    private void buildAccountCardMapping(List<TreasureTransactionEntity> transactions, Map<String, String> accountCardMap) {
+//        for (TreasureTransactionEntity t : transactions) {
+//            if (StrUtil.isNotBlank(t.getCurrentCount()) && StrUtil.isNotBlank(t.getCurrentCard())) {
+//                accountCardMap.putIfAbsent(t.getCurrentCard(), t.getCurrentCount());
+//            }
+//        }
+//    }
 
-            if (StrUtil.isNotBlank(cardNum)) {
-                if (!cardNameMap.containsKey(cardNum)) {
-                    isNew = true;
-                }
-                cardNameMap.put(cardNum, name);
-            }
+//    private void buildAccountCardMappingForCounterparty(List<TreasureTransactionEntity> transactions, Map<String, String> accountCardMap) {
+//        accountCardMap.clear(); // 避免污染
+//        for (TreasureTransactionEntity t : transactions) {
+//            if (StrUtil.isNotBlank(t.getTradingCounterpartyCount()) && StrUtil.isNotBlank(t.getTradingCounterpartyCard())) {
+//                accountCardMap.putIfAbsent(t.getTradingCounterpartyCard(), t.getTradingCounterpartyCount());
+//            }
+//        }
+//    }
 
-            if (isNew) {
-                newAccountSet.add(account);
-            }
-        }
-    }
-
-    private void processNameField(
-            List<TreasureTransactionEntity> transactions,
-            Map<String, String> accountNameMap,
-            Map<String, String> cardNameMap,
-            Map<String, String> accountCardMap,
-            String cacheKey,
-            List<TreasureTransactionEntity> output
-    ) {
-        // 先构建 accountCard 映射
-        buildAccountCardMapping(transactions, accountCardMap);
-
-        List<TreasureTransactionEntity> invalidList = transactions.stream()
-                .filter(t -> StrUtil.isBlank(t.getName()))
-                .toList();
-
-        List<TreasureTransactionEntity> validList = transactions.stream()
-                .filter(t -> !StrUtil.isBlank(t.getName()))
-                .toList();
-
-        for (TreasureTransactionEntity t : invalidList) {
-            String name = resolveName(
-                    t.getCurrentCount(),
-                    t.getCurrentCard(),
-                    accountNameMap,
-                    cardNameMap,
-                    accountCardMap,
-                    cacheKey
-            );
-            if (name != null) {
-                t.setName(name);
-                output.add(t);
-            }
-        }
-        output.addAll(validList);
-    }
-
-    private void processCounterpartyNameField(
-            List<TreasureTransactionEntity> transactions,
-            Map<String, String> accountNameMap,
-            Map<String, String> cardNameMap,
-            Map<String, String> accountCardMap,
-            String cacheKey,
-            List<TreasureTransactionEntity> output
-    ) {
-        // 重建 accountCard 映射（基于交易对手信息）
-        buildAccountCardMappingForCounterparty(transactions, accountCardMap);
-
-        List<TreasureTransactionEntity> invalidList = transactions.stream()
-                .filter(t -> StrUtil.isBlank(t.getTradingCounterpartyName()))
-                .toList();
-
-        List<TreasureTransactionEntity> validList = transactions.stream()
-                .filter(t -> !StrUtil.isBlank(t.getTradingCounterpartyName()))
-                .toList();
-
-        for (TreasureTransactionEntity t : invalidList) {
-            String name = resolveName(
-                    t.getTradingCounterpartyCount(),//交易对方账号
-                    t.getTradingCounterpartyCard(),//交易对方卡号
-                    accountNameMap,// 用于存储账号 -> 姓名的映射
-                    cardNameMap,//用于存储卡号 -> 姓名的映射
-                    accountCardMap,// 用于卡号 -> 账号的映射（辅助匿名命名）
-                    cacheKey
-            );
-            if (name != null) {
-                t.setTradingCounterpartyName(name);
-                output.add(t);
-            }
-        }
-        output.addAll(validList);
-    }
-
-    private void buildAccountCardMapping(List<TreasureTransactionEntity> transactions, Map<String, String> accountCardMap) {
-        for (TreasureTransactionEntity t : transactions) {
-            if (StrUtil.isNotBlank(t.getCurrentCount()) && StrUtil.isNotBlank(t.getCurrentCard())) {
-                accountCardMap.putIfAbsent(t.getCurrentCard(), t.getCurrentCount());
-            }
-        }
-    }
-
-    private void buildAccountCardMappingForCounterparty(List<TreasureTransactionEntity> transactions, Map<String, String> accountCardMap) {
-        accountCardMap.clear(); // 避免污染
-        for (TreasureTransactionEntity t : transactions) {
-            if (StrUtil.isNotBlank(t.getTradingCounterpartyCount()) && StrUtil.isNotBlank(t.getTradingCounterpartyCard())) {
-                accountCardMap.putIfAbsent(t.getTradingCounterpartyCard(), t.getTradingCounterpartyCount());
-            }
-        }
-    }
-
-
-    private String resolveName(
-            String accountNum,//账户
-            String cardNum,//卡号
-            Map<String, String> accountNameMap,//账户->姓名的映射
-            Map<String, String> cardNameMap,//卡号->姓名的映射
-            Map<String, String> accountCardMap,//账户->卡号的银蛇
-            String cacheKey
-    ) {
-        // 条件1：空账号/卡号 -> 直接可更新（标记为已处理）
-        if (StrUtil.isBlank(accountNum) && StrUtil.isBlank(cardNum)) {
-            return ""; // 保留空，但标记为已处理
-        }
-
-        // 条件2：匹配已有姓名
-        if (StrUtil.isNotBlank(accountNum) && accountNameMap.containsKey(accountNum)) {
-            return accountNameMap.get(accountNum);
-        }
-        if (StrUtil.isNotBlank(cardNum) && cardNameMap.containsKey(cardNum)) {
-            return cardNameMap.get(cardNum);
-        }
-
-        // 条件3：全0或空账号，不生成匿名名
-        if ((StrUtil.isBlank(accountNum) || isAllZeros(accountNum)) && StrUtil.isBlank(cardNum)) {
-            return null; // 跳过
-        }
-
-        // 构造 key
-        String key;
-        if (StrUtil.isNotBlank(accountNum)) {
-            key = accountNum;
-        } else if (StrUtil.isNotBlank(cardNum) && accountCardMap.containsKey(cardNum)) {
-            key = accountCardMap.get(cardNum);
-        } else {
-            key = cardNum;
-        }
-
-        if (StrUtil.isBlank(key)) {
-            return null;
-        }
-
-        // 从缓存获取编号映射
-        @SuppressWarnings("unchecked")
-        Map<String, Integer> map = (Map<String, Integer>) caffeineUtils.get(cacheKey, Map.class);
-        Map<String, Integer> newMap = new ConcurrentHashMap<>();
-        if (map != null) {
-            newMap.putAll(map);
-        }
-
-        Integer number = newMap.computeIfAbsent(key, k -> newMap.size() + 1);
-
-        caffeineUtils.put(cacheKey, newMap);
-        return TreasureConstants.ANONYMOUS_USER_NAME + number;
-    }
+//
+//    private String resolveName(
+//            String accountNum,//账户
+//            String cardNum,//卡号
+//            Map<String, String> accountNameMap,//账户->姓名的映射
+//            Map<String, String> cardNameMap,//卡号->姓名的映射
+//            Map<String, String> accountCardMap,//账户->卡号的银蛇
+//            String cacheKey
+//    ) {
+//        // 条件1：空账号/卡号 -> 直接可更新（标记为已处理）
+//        if (StrUtil.isBlank(accountNum) && StrUtil.isBlank(cardNum)) {
+//            return ""; // 保留空，但标记为已处理
+//        }
+//
+//        // 条件2：匹配已有姓名
+//        if (StrUtil.isNotBlank(accountNum) && accountNameMap.containsKey(accountNum)) {
+//            return accountNameMap.get(accountNum);
+//        }
+//        if (StrUtil.isNotBlank(cardNum) && cardNameMap.containsKey(cardNum)) {
+//            return cardNameMap.get(cardNum);
+//        }
+//
+//        // 条件3：全0或空账号，不生成匿名名
+//        if ((StrUtil.isBlank(accountNum) || isAllZeros(accountNum)) && StrUtil.isBlank(cardNum)) {
+//            return null; // 跳过
+//        }
+//
+//        // 构造 key
+//        String key;
+//        if (StrUtil.isNotBlank(accountNum)) {
+//            key = accountNum;
+//        } else if (StrUtil.isNotBlank(cardNum) && accountCardMap.containsKey(cardNum)) {
+//            key = accountCardMap.get(cardNum);
+//        } else {
+//            key = cardNum;
+//        }
+//
+//        if (StrUtil.isBlank(key)) {
+//            return null;
+//        }
+//
+//        // 从缓存获取编号映射
+//        @SuppressWarnings("unchecked")
+//        Map<String, Integer> map = (Map<String, Integer>) caffeineUtils.get(cacheKey, Map.class);
+//        Map<String, Integer> newMap = new ConcurrentHashMap<>();
+//        if (map != null) {
+//            newMap.putAll(map);
+//        }
+//
+//        Integer number = newMap.computeIfAbsent(key, k -> newMap.size() + 1);
+//
+//        caffeineUtils.put(cacheKey, newMap);
+//        return TreasureConstants.ANONYMOUS_USER_NAME + number;
+//    }
 
 
 
 
     public List<TreasureAccountEntity> buildDictionary(List<TreasureTransactionEntity> transactions) {
+        // 1. 从数据库加载已有的账户和卡信息
+        List<TreasureAccountEntity> existingAccounts = this.list();
         Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
         Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
+        for (TreasureAccountEntity account : existingAccounts) {
+            if (account.getAccountNumber() != null){
+                // 假设 accountName 是 accountMap 的键
+                accountMap.put(account.getAccountNumber(), account);
+            }else if (account.getCardNumber() != null){
+                cardMap.put(account.getCardNumber(), account);
+            }
+        }
         List<TreasureAccountEntity> dictionary = new ArrayList<>();
-
         for (TreasureTransactionEntity tx : transactions) {
             // 处理本方账户
             processAccount(
@@ -327,6 +329,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                     tx.getCurrentCount(),
                     tx.getCurrentCard(),
                     tx.getFeedbackUnit(),
+                    tx.getIdCard(),
                     accountMap,
                     cardMap
             );
@@ -337,6 +340,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                     tx.getTradingCounterpartyCount(),
                     tx.getTradingCounterpartyCard(),
                     tx.getTradingCounterpartyBank(),
+                    tx.getTradingCounterpartyIdCard(),
                     accountMap,
                     cardMap
             );
@@ -352,20 +356,25 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             String accountNo,
             String cardNo,
             String feedbackUnit,
+            String idCard,
             Map<String, TreasureAccountEntity> accountMap,
             Map<String, TreasureAccountEntity> cardMap) {
         if(StrUtil.isBlank(accountNo) && StrUtil.isBlank(cardNo)){
             return;
         }
-        if (StrUtil.isNotBlank(accountNo )) {
+        if (StrUtil.isNotBlank(accountNo)) {
             TreasureAccountEntity existing = accountMap.get(accountNo);
             if (existing != null) {
+
                 // 存在该账户号，尝试更新其他字段
                 if (StrUtil.isNotBlank(name) && StrUtil.isBlank(existing.getName())) {
                     existing.setName(name);
                 }
                 if (StrUtil.isNotBlank(feedbackUnit) && StrUtil.isBlank(existing.getBankName())) {
                     existing.setBankName(feedbackUnit);
+                }
+                if (StrUtil.isNotBlank(idCard)&& StrUtil.isBlank(existing.getIdCard())) {
+                    existing.setIdCard(idCard);
                 }
                 if (StrUtil.isNotBlank(cardNo) && StrUtil.isBlank(existing.getCardNumber())) {
                     existing.setCardNumber(cardNo);
@@ -374,27 +383,30 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                 return;
             }
         }
-
         if (StrUtil.isNotBlank(cardNo)) {
             TreasureAccountEntity existing = cardMap.get(cardNo);
             if (existing != null) {
-                // 存在该卡号，尝试更新其他字段
-                if (StrUtil.isNotBlank(accountNo)  && StrUtil.isBlank(existing.getAccountNumber())) {
-                    existing.setAccountNumber(accountNo);
-                    accountMap.put(accountNo, existing);
-                }
                 if (StrUtil.isNotBlank(name) && StrUtil.isBlank(existing.getName())) {
                     existing.setName(name);
                 }
                 if (StrUtil.isNotBlank(feedbackUnit)&& StrUtil.isBlank(existing.getBankName())) {
                     existing.setBankName(feedbackUnit);
                 }
+                if (StrUtil.isNotBlank(idCard)&& StrUtil.isBlank(existing.getIdCard())) {
+                    existing.setIdCard(idCard);
+                }
+                // 存在该卡号，尝试更新其他字段
+                if (StrUtil.isNotBlank(accountNo)  && StrUtil.isBlank(existing.getAccountNumber())) {
+                    existing.setAccountNumber(accountNo);
+                    accountMap.put(accountNo, existing);
+                }
                 return;
             }
         }
 
         // 两者都不存在，创建新实体
-        TreasureAccountEntity newAccount = new TreasureAccountEntity(name, feedbackUnit, cardNo, accountNo, null, null, null);
+        TreasureAccountEntity newAccount = new TreasureAccountEntity(name, feedbackUnit, accountNo, cardNo, idCard, null, null);
+
         if (accountNo != null) {
             accountMap.put(accountNo, newAccount);
         }
@@ -404,19 +416,36 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
     }
 
 
+
     @Override
     public void saveTreasureAccount(List<TreasureTransactionEntity> transactions) {
-        System.out.println("流水数量"+transactions.size());
         // 假设 transactions 是从某处获取的交易列表
         List<TreasureAccountEntity> allAccounts = buildDictionary(transactions);
-
         int batchSize = 10000;
         for (int i = 0; i < allAccounts.size(); i += batchSize) {
             int end = Math.min(i + batchSize, allAccounts.size());
             List<TreasureAccountEntity> batch = allAccounts.subList(i, end);
-            this.saveBatch(batch);
+            this.saveOrUpdateBatch(batch);
         }
+    }
 
+
+    @Override
+    public void fillAnonymousNames() {
+        // 查询所有 name 为空的记录
+        List<TreasureAccountEntity> accounts = this.list(
+                new LambdaQueryWrapper<TreasureAccountEntity>()
+                        .isNull(TreasureAccountEntity::getName)
+                        .or()                                   // 或者
+                        .eq(TreasureAccountEntity::getName, "")
+        );
+        int sequence = 1;
+        for (TreasureAccountEntity account : accounts) {
+            account.setName("匿名" + sequence);
+            sequence++;
+            // 更新单个账户
+            this.updateById(account);
+        }
     }
 
 

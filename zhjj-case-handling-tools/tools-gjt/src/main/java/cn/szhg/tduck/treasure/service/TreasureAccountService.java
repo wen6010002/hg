@@ -46,4 +46,9 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
      */
     void saveTreasureAccount(List<TreasureTransactionEntity> list);
 
+    /**
+     * 填充匿名用户名称
+     */
+    void fillAnonymousNames();
+
 }
