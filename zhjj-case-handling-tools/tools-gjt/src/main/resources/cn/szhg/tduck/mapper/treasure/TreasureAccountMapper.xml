@@ -33,31 +33,13 @@
         from treasure_account
     </sql>
 
-    <select id="selectAllValidBlankBankAccount" parameterType="java.lang.String" resultMap="TreasureAccountResult">
-        SELECT DISTINCT account_number,
-                        card_number,
-                        `name`
-        FROM (
-                 SELECT DISTINCT current_count AS account_number,
-        case
-        when (current_count is null  or current_count = '') and
-        (current_card is null  or current_card = '')
-        then query_card_number
-        else current_card
-        END AS card_number,
-        `name`
-        FROM treasure_transaction
-        UNION ALL
-        SELECT DISTINCT trading_counterparty_count AS account_number,
-        trading_counterparty_card AS card_number,
-        trading_counterparty_name AS `name`
-        FROM treasure_transaction
-        ) T1
-        WHERE `name` != ''
-      <!--  <if test="anonymousName!= null and anonymousName != ''">
-            AND `name` not like concat(#{anonymousName},'%')
-        </if>-->
-    </select>
+<!--     <select id="selectAllValidBlankBankAccount" parameterType="java.lang.String" resultMap="TreasureAccountResult"> -->
+<!--         SELECT DISTINCT account_number, -->
+<!--                         card_number, -->
+<!--                         `name` -->
+<!--         FROM treasure_transaction -->
+<!--         WHERE `name` != '' or account_number != ''  -->
+<!--     </select> -->
 
     <select id="selectAllValidAndDistinctBlankBankAccount" parameterType="java.lang.String"
             resultMap="TreasureAccountResult">

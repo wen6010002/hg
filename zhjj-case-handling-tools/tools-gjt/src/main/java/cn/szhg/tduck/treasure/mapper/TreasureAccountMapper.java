@@ -14,14 +14,14 @@ import java.util.List;
  * @date 2024-03-25 14:05:53
  */
 public interface TreasureAccountMapper extends BaseMapper<TreasureAccountEntity> {
-    /**
-     * 获取所有有效的银行账号信息数据列表*
-     *
-     * @param anonymousName 匿名用户名称
-     * @param caseId        专案id
-     * @return 有效数据列表
-     */
-    List<TreasureAccountEntity> selectAllValidBlankBankAccount(@Param("caseId") String caseId, @Param("anonymousName") String anonymousName);
+//    /**
+//     * 获取所有有效的银行账号信息数据列表*
+//     *
+//     * @param anonymousName 匿名用户名称
+//     * @param caseId        专案id
+//     * @return 有效数据列表
+//     */
+//    List<TreasureAccountEntity> selectAllValidBlankBankAccount(@Param("caseId") String caseId, @Param("anonymousName") String anonymousName);
 
     /**
      * 获取所有有效和不同的银行账号信息数据列表*

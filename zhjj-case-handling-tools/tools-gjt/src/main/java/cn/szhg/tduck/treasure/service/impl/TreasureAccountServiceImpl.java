@@ -2,7 +2,6 @@ package cn.szhg.tduck.treasure.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
@@ -29,38 +28,14 @@ import java.util.stream.Collectors;
 public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMapper, TreasureAccountEntity> implements TreasureAccountService {
 
 
-    private final CaffeineUtils caffeineUtils;
 
-    /**
-     * 获取所有有效的银行账号信息数据列表*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户名称
-     * @return 有效数据列表
-     */
-    @Override
-    public List<TreasureAccountEntity> selectAllValidBlankBankAccount(String caseId, String anonymousName) {
-        return baseMapper.selectAllValidBlankBankAccount(caseId, anonymousName);
-    }
+    private Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
+    private Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
 
-
-
-
-    @SuppressWarnings("unchecked")
     public List<TreasureAccountEntity> buildDictionary(List<TreasureTransactionEntity> transactions) {
         // 1. 从数据库加载已有的账户和卡信息
         List<TreasureAccountEntity> existingAccounts = this.list();
-        // 1. 加载缓存中的 accountMap 和 cardMap
-        Object accObj = caffeineUtils.get("accountMap");
-        Object cardObj = caffeineUtils.get("cardMap");
-        Map<String, TreasureAccountEntity> accountMap = (accObj instanceof Map) ? (Map<String, TreasureAccountEntity>) accObj : new HashMap<>();
-        Map<String, TreasureAccountEntity> cardMap = (cardObj instanceof Map) ? (Map<String, TreasureAccountEntity>) cardObj : new HashMap<>();
-        if (ObjectUtil.isEmpty(accountMap)){
-            accountMap = new HashMap<>();
-        }
-        if (ObjectUtil.isEmpty(cardMap)){
-            cardMap = new HashMap<>();
-        }
+
         for (TreasureAccountEntity account : existingAccounts) {
             if (account.getAccountNumber() != null){
                 // 假设 accountName 是 accountMap 的键
@@ -96,8 +71,6 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
         // 将所有唯一实体收集到结果列表中
         dictionary.addAll(accountMap.values());
-        caffeineUtils.put("accountMap", accountMap);
-        caffeineUtils.put("cardMap", cardMap);
         return dictionary;
     }
 
@@ -182,9 +155,8 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
     @Override
     public void fillAnonymousNames() {
-        // 删除缓存
-        caffeineUtils.delete("accountMap");
-        caffeineUtils.delete("cardMap");
+        accountMap = null;
+        cardMap = null;
         // 查询所有 name 为空的记录
         List<TreasureAccountEntity> accounts = this.list(
                 new LambdaQueryWrapper<TreasureAccountEntity>()

@@ -201,24 +201,22 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         long startTime = System.currentTimeMillis();
 
         // 构建查询条件
-        LambdaQueryWrapper<TreasureTransactionEntity> countWrapper = new LambdaQueryWrapper<>();
-        countWrapper.eq(TreasureTransactionEntity::getCaseId, caseId).isNotNull(TreasureTransactionEntity::getTradingCounterpartyCount);
+        LambdaQueryWrapper<TreasureAccountEntity> countWrapper = new LambdaQueryWrapper<>();
+        countWrapper.isNotNull(TreasureAccountEntity::getAccountNumber).ne(TreasureAccountEntity::getAccountNumber, "");
 
 
         // 查询总记录数
-        long totalRecords = transactionInfoService.count(countWrapper);
+        long totalRecords = treasureAccountService.count(countWrapper);
         int expectedCountSize = (int) (totalRecords / 0.75f) + 1;
-
-        LambdaQueryWrapper<TreasureTransactionEntity> carWrapper = new LambdaQueryWrapper<>();
-        carWrapper.eq(TreasureTransactionEntity::getCaseId, caseId).isNotNull(TreasureTransactionEntity::getTradingCounterpartyCount);
-
+        LambdaQueryWrapper<TreasureAccountEntity> carWrapper = new LambdaQueryWrapper<>();
+        carWrapper.isNotNull(TreasureAccountEntity::getCardNumber).ne(TreasureAccountEntity::getCardNumber, "");
 
         // 查询总记录数
-        long totalCarRecords = transactionInfoService.count(carWrapper);
+        long totalCarRecords = treasureAccountService.count(carWrapper);
         int expectedCardSize = (int) (totalCarRecords / 0.75f) + 1;
 
         // 1. 构建补全字典
-        List<TreasureAccountEntity> dictList = treasureAccountService.selectAllValidBlankBankAccount(caseId, null);
+        List<TreasureAccountEntity> dictList = treasureAccountService.list();
 
         // 使用账号和卡号构建双射映射关系
         Map<String, TreasureAccountEntity> accountMap = new HashMap<>(expectedCountSize);
@@ -235,23 +233,31 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 2. 分页处理流水数据
         // 每批次处理5000条数据，共4个批次
-        int batchSize = 5000;
-        int totalBatches = 4;
-        for (int currentPage = 1; currentPage <= totalBatches; currentPage++) {
-            // 1. 分页查询未补全的流水数据
-            Page<TreasureTransactionEntity> page = new Page<>(currentPage, batchSize);
-            LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
+        int batchSize = 10000;
 
+        // 构建查询条件
+        LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
+
+        // 获取总记录数
+        long total = transactionInfoService.count(queryWrapper);
+
+        // 计算总页数
+        int totalPages = (int) ((total + batchSize - 1) / batchSize);
+
+        // 遍历每一页进行处理
+        for (int currentPage = 1; currentPage <= totalPages; currentPage++) {
+            Page<TreasureTransactionEntity> page = new Page<>(currentPage, batchSize);
             IPage<TreasureTransactionEntity> resultPage = transactionInfoService.page(page, queryWrapper);
             List<TreasureTransactionEntity> txList = resultPage.getRecords();
 
-            if (txList.isEmpty()) break;
+            if (txList.isEmpty()) {
+                continue; // 当前页无数据，跳过
+            }
 
             // 2. 并行处理当前批次的数据
             List<CompletableFuture<Void>> futures = new ArrayList<>();
 
-            // 每个批次的数据作为一个整体，提交到线程池中处理
             futures.add(CompletableFuture.runAsync(() -> {
                 txList.forEach(tx -> {
                     // 补全本方信息
