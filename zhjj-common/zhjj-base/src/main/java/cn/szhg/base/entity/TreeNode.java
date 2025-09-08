@@ -16,5 +16,7 @@ public class TreeNode implements Serializable {
 
     private String label;
 
+    private String type;
+
     private List<TreeNode> children;
 }

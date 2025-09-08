@@ -36,5 +36,14 @@ public class CacheNameConstant {
     public static final String USER_MENHU_INFO_BY_USER_ID = ":user:menhu_info_by_user_id:";
     public static final int USER_MENHU_INFO_CACHE_EXPIRE = 60 * 60;
 
+    /**
+     * 树节点类型dept
+     */
+    public static final String TREE_NODE_TYPE_DEPT = "dept";
+
+    /**
+     * 树节点类型user
+     */
+    public static final String TREE_NODE_TYPE_USER = "user";
 
 }

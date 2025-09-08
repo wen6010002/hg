@@ -1,8 +1,10 @@
 package cn.szhg.admin.facade;
 
-import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
-import cn.szhg.admin.domain.service.*;
+import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
+import cn.szhg.admin.domain.service.SysRolePermissionService;
+import cn.szhg.admin.domain.service.SysUserRoleService;
+import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.PermissionInfo;
@@ -13,10 +15,9 @@ import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,13 +30,14 @@ import java.util.stream.Collectors;
  * @since 2025-04-14 15:05
  */
 @DubboService(version = "1.0.0")
+@RequiredArgsConstructor
 public class SysUserFacadeServiceImpl implements SysUserFacadeService {
-    @Autowired
-    private SysUserService sysUserService;
-    @Autowired
-    private SysRolePermissionService sysRolePermissionService;
-    @Autowired
-    private SysUserRoleService sysUserRoleService;
+
+    private final SysUserService sysUserService;
+
+    private final SysRolePermissionService sysRolePermissionService;
+
+    private final SysUserRoleService sysUserRoleService;
 
     @Override
     public SingleResponse<UserInfo> getUserInfoByUserId(String userId) {
@@ -94,6 +96,11 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
         String modelCode=userModelCustomInfo.getModelId();
         System.out.println(modelCode);
         return sysUserService.getUserInfo(customCode,modelCode);
+    }
+
+    @Override
+    public SingleResponse<UserInfo> getUserInfoByUsernameOrRealName(String keyWord) {
+        return SingleResponse.of(convertor(sysUserService.getUserInfoByUsernameOrRealName(keyWord)));
     }
 
     @Override

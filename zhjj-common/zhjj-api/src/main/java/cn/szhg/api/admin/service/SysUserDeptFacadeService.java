@@ -1,12 +1,10 @@
 package cn.szhg.api.admin.service;
 
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.UserDeptInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
-import cn.szhg.base.response.PageResponse;
-import cn.szhg.base.response.SingleResponse;
 
 import java.util.List;
 
@@ -24,5 +22,12 @@ public interface SysUserDeptFacadeService {
 
 
     MultiResponse<UserDeptInfo> getUserDeptsByDeptIds(List<String> deptIds);
+
+
+    /**
+     * @param userId 用户的id
+     * @return 审批结构树
+     */
+    MultiResponse<TreeNode> getCheckUser(String userId);
 
 }

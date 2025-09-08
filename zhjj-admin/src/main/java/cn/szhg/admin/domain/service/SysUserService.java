@@ -2,9 +2,7 @@ package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
-import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.base.response.PageResponse;
-import cn.szhg.base.response.SingleResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -47,4 +45,11 @@ public interface SysUserService extends IService<SysUser> {
      * @return
      */
     List<Map<String, String>> getUserInfo(String customCode, String modelCode);
+
+    /**
+     * 根据用户名或真实名获取用户信息
+     * @param keyWord 用户名或真实名
+     * @return 用户信息
+     */
+    SysUser getUserInfoByUsernameOrRealName(String keyWord);
 }

@@ -6,13 +6,16 @@ import cn.szhg.admin.domain.entity.SysUserDept;
 import cn.szhg.admin.domain.entity.convertor.SysDeptConvertor;
 import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.convertor.SysUserDeptConvertor;
-import cn.szhg.admin.domain.service.*;
+import cn.szhg.admin.domain.service.SysRolePermissionService;
+import cn.szhg.admin.domain.service.SysUserDeptService;
+import cn.szhg.admin.domain.service.SysUserRoleService;
 import cn.szhg.api.admin.response.data.*;
 import cn.szhg.api.admin.service.SysUserDeptFacadeService;
+import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,14 +28,14 @@ import java.util.stream.Collectors;
  * @since 2025-04-14 15:03
  */
 @DubboService(version = "1.0.0")
+@RequiredArgsConstructor
 public class SysUserDeptFacadeServiceImpl implements SysUserDeptFacadeService {
 
-    @Autowired
-    private SysUserDeptService userDeptService;
-    @Autowired
-    private SysRolePermissionService sysRolePermissionService;
-    @Autowired
-    private SysUserRoleService sysUserRoleService;
+    private final SysUserDeptService userDeptService;
+
+    private final SysRolePermissionService sysRolePermissionService;
+
+    private final SysUserRoleService sysUserRoleService;
 
     @Override
     public MultiResponse<DeptInfo> getDeptsByUserId(String userId) {
@@ -61,6 +64,11 @@ public class SysUserDeptFacadeServiceImpl implements SysUserDeptFacadeService {
         }
         List<SysUserDept> sysUserDepts = userDeptService.getUserDeptsByDeptIds(deptIds);
         return MultiResponse.of(SysUserDeptConvertor.INSTANCE.mapToVo(sysUserDepts));
+    }
+
+    @Override
+    public MultiResponse<TreeNode> getCheckUser(String userId) {
+        return MultiResponse.of(userDeptService.getCheckUser(userId));
     }
 
 

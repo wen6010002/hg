@@ -36,7 +36,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
     public List<TreeNode> buildTree(List<SysDept> treeNodes) {
         Map<String, TreeNode> map = new HashMap<>();
         for (SysDept treeNode : treeNodes) {
-            map.put(treeNode.getId(), new TreeNode(treeNode.getId(), treeNode.getName(), new ArrayList<>()));
+            map.put(treeNode.getId(), new TreeNode(treeNode.getId(), treeNode.getName(), "dept", new ArrayList<>()));
         }
         List<TreeNode> root = new ArrayList<>();
         for (SysDept treeNode : treeNodes) {

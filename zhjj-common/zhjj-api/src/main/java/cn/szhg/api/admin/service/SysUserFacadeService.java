@@ -60,4 +60,11 @@ public interface SysUserFacadeService {
 
 
     List<Map<String, String>> getUserInfo(UserModelCustomInfo userModelCustomInfo);
+
+    /**
+     * 根据用户名或真实名获取用户信息
+     * @param keyWord 用户名或真实名
+     * @return 用户信息
+     */
+    SingleResponse<UserInfo> getUserInfoByUsernameOrRealName(String keyWord);
 }

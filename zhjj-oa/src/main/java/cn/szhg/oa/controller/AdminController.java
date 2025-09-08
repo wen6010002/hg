@@ -1,16 +1,15 @@
 package cn.szhg.oa.controller;
 
 
-import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.service.SysUserDeptFacadeService;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 用户结构信息查询控制器
@@ -22,15 +21,16 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
 
+    private final SysUserDeptFacadeService sysUserDeptFacadeService;
 
+    private final SysUserFacadeService sysUserFacadeService;
     /**
      * @param userId 用户id
      * @return 部门信息
      */
     @GetMapping("/dept/{userId}")
-    public Result<List<DeptInfo>> getDeptInfoByUserId(@PathVariable String userId) {
-        // todo rpc调用远程  获取当前用户所在的部门
-        return Result.success(null);
+    public Result<?> getDeptInfoByUserId(@PathVariable String userId) {
+        return Result.success(sysUserDeptFacadeService.getDeptsByUserId(userId).getDatas());
     }
 
 
@@ -41,8 +41,7 @@ public class AdminController {
      */
     @GetMapping("/user/{keyWord}")
     public Result<UserInfo> getUserInfoByUsernameOrRealName(@PathVariable String keyWord) {
-        // todo rpc调用远程  username like or realName like
-        return Result.success(null);
+        return Result.success(sysUserFacadeService.getUserInfoByUsernameOrRealName(keyWord).getData());
     }
 
 
@@ -52,9 +51,8 @@ public class AdminController {
      * @return 审批结构树
      */
     @GetMapping("/check/{userId}")
-    public Result<UserInfo> getCheckUser(@PathVariable String userId) {
-        // todo rpc调用远程调用获取审批数状结构
-        return Result.success(null);
+    public Result<?> getCheckUser(@PathVariable String userId) {
+        return Result.success(sysUserDeptFacadeService.getCheckUser(userId).getDatas());
     }
 
 

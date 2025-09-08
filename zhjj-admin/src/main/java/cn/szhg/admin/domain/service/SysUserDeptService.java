@@ -3,9 +3,7 @@ package cn.szhg.admin.domain.service;
 import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.SysUserDept;
-import cn.szhg.api.admin.request.DeptPageQueryRequest;
-import cn.szhg.api.admin.response.data.UserDeptInfo;
-import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.entity.TreeNode;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -40,4 +38,11 @@ public interface SysUserDeptService extends IService<SysUserDept> {
      * @return 用户-部门信息列表
      */
     List<SysUserDept> getUserDeptsByDeptIds(List<String> deptIds);
+
+    /**
+     * @param userId 用户的id
+     * @return 审批结构树
+     */
+    List<TreeNode> getCheckUser(String userId);
+
 }

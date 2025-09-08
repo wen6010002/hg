@@ -1,30 +1,16 @@
 package cn.szhg.admin.domain.service.impl;
 
-import cn.szhg.admin.domain.constant.CacheNameConstant;
-import cn.szhg.admin.domain.entity.SysUserDept;
-import cn.szhg.admin.domain.entity.convertor.SysUserConvertor;
 import cn.szhg.admin.domain.entity.SysUser;
-import cn.szhg.admin.domain.service.SysPermissionService;
-import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.base.response.PageResponse;
-import com.alicp.jetcache.Cache;
-import com.alicp.jetcache.CacheManager;
-import com.alicp.jetcache.anno.CacheType;
-import com.alicp.jetcache.anno.Cached;
-import com.alicp.jetcache.template.QuickConfig;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.annotation.PostConstruct;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +23,7 @@ import java.util.Map;
 @Service
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         implements SysUserService {
+
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
         if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
@@ -73,6 +60,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
     @Override
     public List<Map<String, String>> getUserInfo(String customCode, String modelCode) {
         return baseMapper.getUserInfo(customCode, modelCode);
+    }
+
+    @Override
+    public SysUser getUserInfoByUsernameOrRealName(String keyWord) {
+        // 使用 MyBatis-Plus 查询
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(SysUser::getUsername, keyWord)
+                .or()
+                .like(SysUser::getRealname, keyWord);
+
+        return this.getOne(wrapper);
     }
 }
 
