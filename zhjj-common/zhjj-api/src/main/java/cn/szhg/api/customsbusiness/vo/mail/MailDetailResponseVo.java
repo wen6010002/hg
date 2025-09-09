@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * 邮件查验回参
@@ -31,13 +32,13 @@ public class MailDetailResponseVo implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
-    private String iEDate;
+    private LocalDateTime iEDate;
 
     /** 申报时间 */
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
-    private String createDate;
+    private LocalDateTime createDate;
 
     /** 进出境标志 */
     private String flag;
@@ -76,7 +77,7 @@ public class MailDetailResponseVo implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
-    private String checkDate;
+    private LocalDateTime checkDate;
 
     /** 查验结果 */
     private String checkResult;

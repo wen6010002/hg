@@ -26,7 +26,7 @@
 
 
     <sql id="selectMailCrossBorderFocusVo">
-        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,operator,start_time,end_time
+        select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,operator,start_time,end_time,
             mail_object,check_dept,check_man,total_mail_count,total_catch_count,mail_count,catch_count,concentration,check_score,risk_type,
             concat(DATE(start_time),'~',DATE(end_time)) as problem_time
         from zhjj_analysis_result.mail_chk_focus_clue

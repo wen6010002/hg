@@ -2,8 +2,7 @@ package cn.szhg.smartbrain.modeling.service;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -46,7 +45,7 @@ public interface MailCrossBorderFocusService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 邮件查验回参
      */
-    List<MailDetailResponseVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<MailDetailResponseLocalVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 邮件查验集中度总览页-查验/审批统计

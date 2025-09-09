@@ -346,8 +346,7 @@
             TRAF_MODE_CN AS trafModeCn,
             MAN_CHK_DEPT_NAME AS dutyDept,
             CF_CREATE_TIME AS cfCreateTime,
-            CASE
-                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            CASE WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
             ELSE CF_CHECK_TYPE
@@ -388,8 +387,7 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
+            ELSE '无法确定'
         END AS macCheckResult
     FROM head_manifest_exam
     WHERE
@@ -438,8 +436,7 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
+            ELSE '无法确定'
         END AS macCheckResult,
 
         CASE
@@ -606,8 +603,7 @@
             CASE
                 WHEN CHECK_RESULT = '0' THEN '未见异常'
                 WHEN CHECK_RESULT = '1' THEN '发现异常'
-                WHEN CHECK_RESULT = '2' THEN '无法确定'
-                ELSE CHECK_RESULT
+                ELSE '无法确定'
             END AS macCheckResult,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -725,9 +721,8 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
-        END AS checkResult
+            ELSE '无法确定'
+        END AS macCheckResult
     FROM head_manifest_exam
     WHERE
         ENTRY_ID = #{entryId}
