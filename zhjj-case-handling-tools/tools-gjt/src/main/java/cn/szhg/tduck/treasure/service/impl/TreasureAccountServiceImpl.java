@@ -1,5 +1,6 @@
 package cn.szhg.tduck.treasure.service.impl;
 
+import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
@@ -28,23 +29,28 @@ import java.util.stream.Collectors;
 public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMapper, TreasureAccountEntity> implements TreasureAccountService {
 
 
+    private final SnowflakeGenerator snowflakeGenerator;
 
-    private Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
-    private Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
+    /**
+     * 账户信息
+     */
+    private final Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
+    /**
+     * 卡号信息
+     */
+    private final Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
 
-    public List<TreasureAccountEntity> buildDictionary(List<TreasureTransactionEntity> transactions) {
+    public void buildDictionary(List<TreasureTransactionEntity> transactions) {
         // 1. 从数据库加载已有的账户和卡信息
         List<TreasureAccountEntity> existingAccounts = this.list();
-
         for (TreasureAccountEntity account : existingAccounts) {
             if (account.getAccountNumber() != null){
-                // 假设 accountName 是 accountMap 的键
                 accountMap.put(account.getAccountNumber(), account);
             }else if (account.getCardNumber() != null){
                 cardMap.put(account.getCardNumber(), account);
             }
         }
-        List<TreasureAccountEntity> dictionary = new ArrayList<>();
+        //2.补全
         for (TreasureTransactionEntity tx : transactions) {
             // 处理本方账户
             processAccount(
@@ -68,12 +74,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                     cardMap
             );
         }
-
-        // 将所有唯一实体收集到结果列表中
-        dictionary.addAll(accountMap.values());
-        return dictionary;
     }
-
     private void processAccount(
             String name,
             String accountNo,
@@ -82,81 +83,99 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             String idCard,
             Map<String, TreasureAccountEntity> accountMap,
             Map<String, TreasureAccountEntity> cardMap) {
-        if(StrUtil.isBlank(accountNo) && StrUtil.isBlank(cardNo)){
+
+        // 如果 accountNo 和 cardNo 都为空，直接返回
+        if (StrUtil.isBlank(accountNo) && StrUtil.isBlank(cardNo)) {
             return;
         }
+        TreasureAccountEntity entity = null;
+        // 1. 尝试通过 accountNo 查找实体
         if (StrUtil.isNotBlank(accountNo)) {
-            TreasureAccountEntity existing = accountMap.get(accountNo);
-            if (existing != null) {
+            entity = accountMap.get(accountNo);
+        }
 
-                // 存在该账户号，尝试更新其他字段
-                if (StrUtil.isNotBlank(name) && StrUtil.isBlank(existing.getName())) {
-                    existing.setName(name);
-                }
-                if (StrUtil.isNotBlank(feedbackUnit) && StrUtil.isBlank(existing.getBankName())) {
-                    existing.setBankName(feedbackUnit);
-                }
-                if (StrUtil.isNotBlank(idCard)&& StrUtil.isBlank(existing.getIdCard())) {
-                    existing.setIdCard(idCard);
-                }
-                if (StrUtil.isNotBlank(cardNo) && StrUtil.isBlank(existing.getCardNumber())) {
-                    existing.setCardNumber(cardNo);
-                    cardMap.put(cardNo, existing);
-                }
-                return;
-            }
+        // 2. 如果账号为空或accountMap中不包含这个accountNo，尝试通过 cardNo 查找实体
+        if (entity == null && StrUtil.isNotBlank(cardNo)) {
+            entity = cardMap.get(cardNo);
+        }
+
+        // 3. 如果找到实体，更新字段并返回
+        if (entity != null) {
+            updateEntityFields(entity, name, feedbackUnit, idCard, accountNo, cardNo, accountMap, cardMap);
+            return;
+        }
+
+        // 4. 两者都不存在，创建新实体并添加到 Map 中
+        entity = new TreasureAccountEntity(name, feedbackUnit, accountNo, cardNo, idCard, null, null);
+        entity.setId(snowflakeGenerator.next().toString());
+
+        if (StrUtil.isNotBlank(accountNo)) {
+            accountMap.put(accountNo, entity);
         }
         if (StrUtil.isNotBlank(cardNo)) {
-            TreasureAccountEntity existing = cardMap.get(cardNo);
-            if (existing != null) {
-                if (StrUtil.isNotBlank(name) && StrUtil.isBlank(existing.getName())) {
-                    existing.setName(name);
-                }
-                if (StrUtil.isNotBlank(feedbackUnit)&& StrUtil.isBlank(existing.getBankName())) {
-                    existing.setBankName(feedbackUnit);
-                }
-                if (StrUtil.isNotBlank(idCard)&& StrUtil.isBlank(existing.getIdCard())) {
-                    existing.setIdCard(idCard);
-                }
-                // 存在该卡号，尝试更新其他字段
-                if (StrUtil.isNotBlank(accountNo)  && StrUtil.isBlank(existing.getAccountNumber())) {
-                    existing.setAccountNumber(accountNo);
-                    accountMap.put(accountNo, existing);
-                }
-                return;
-            }
-        }
-
-        // 两者都不存在，创建新实体
-        TreasureAccountEntity newAccount = new TreasureAccountEntity(name, feedbackUnit, accountNo, cardNo, idCard, null, null);
-
-        if (accountNo != null) {
-            accountMap.put(accountNo, newAccount);
-        }
-        if (cardNo != null) {
-            cardMap.put(cardNo, newAccount);
+            cardMap.put(cardNo, entity);
         }
     }
 
+    /**
+     * 更新实体字段，确保只填充空字段，避免覆盖已有数据
+     */
+    private void updateEntityFields(
+            TreasureAccountEntity existing,
+            String name,
+            String feedbackUnit,
+            String idCard,
+            String accountNo,
+            String cardNo,
+            Map<String, TreasureAccountEntity> accountMap,
+            Map<String, TreasureAccountEntity> cardMap) {
 
+        if (StrUtil.isNotBlank(name) && StrUtil.isBlank(existing.getName())) {
+            existing.setName(name);
+        }
+        if (StrUtil.isNotBlank(feedbackUnit) && StrUtil.isBlank(existing.getBankName())) {
+            existing.setBankName(feedbackUnit);
+        }
+        if (StrUtil.isNotBlank(idCard) && StrUtil.isBlank(existing.getIdCard())) {
+            existing.setIdCard(idCard);
+        }
+
+        // 更新 accountNo 并同步到 accountMap
+        if (StrUtil.isNotBlank(accountNo) && StrUtil.isBlank(existing.getAccountNumber())) {
+            existing.setAccountNumber(accountNo);
+            accountMap.put(accountNo, existing);
+            // 删除 cardMap中的值 因为已经转移到 accountMap 中了
+            cardMap.remove(existing.getAccountNumber());
+        }else if (StrUtil.isNotBlank(cardNo) && StrUtil.isBlank(existing.getCardNumber())) {
+            // 更新 cardNo 并同步到 cardMap
+            existing.setCardNumber(cardNo);
+            cardMap.put(cardNo, existing);
+        }
+    }
 
     @Override
-    public void saveTreasureAccount(List<TreasureTransactionEntity> transactions) {
-        // 假设 transactions 是从某处获取的交易列表
-        List<TreasureAccountEntity> allAccounts = buildDictionary(transactions);
+    public void saveTreasureAccountToMap(List<TreasureTransactionEntity> transactions) {
+        buildDictionary(transactions);
+    }
+
+    @Override
+    public void saveTreasureAccountToDb() {
+        ArrayList<TreasureAccountEntity> allAccounts = new ArrayList<>(accountMap.values());
+        allAccounts.addAll(cardMap.values());
         int batchSize = 10000;
         for (int i = 0; i < allAccounts.size(); i += batchSize) {
             int end = Math.min(i + batchSize, allAccounts.size());
             List<TreasureAccountEntity> batch = allAccounts.subList(i, end);
-            this.saveOrUpdateBatch(batch);
+            saveOrUpdateBatch(batch);
         }
+        // 清除缓存
+        accountMap.clear();
+        cardMap.clear();
     }
 
 
     @Override
     public void fillAnonymousNames() {
-        accountMap = null;
-        cardMap = null;
         // 查询所有 name 为空的记录
         List<TreasureAccountEntity> accounts = this.list(
                 new LambdaQueryWrapper<TreasureAccountEntity>()

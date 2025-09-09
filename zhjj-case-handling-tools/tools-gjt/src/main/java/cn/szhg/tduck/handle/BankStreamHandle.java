@@ -99,6 +99,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 所有批次完成后，执行最终的 postProcessing 和 duplicateWithSql
         return chain
+                .thenRunAsync(treasureAccountService::saveTreasureAccountToDb,asyncExecutor)
                 .thenRunAsync(treasureAccountService::fillAnonymousNames,asyncExecutor)
                 .thenRunAsync(() -> performDataCompletion(caseId),asyncExecutor)
                 .thenRunAsync(() -> repeatListener.duplicateWithSql(caseId, null), asyncExecutor)
@@ -821,7 +822,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         try{
             saveData(treasureFile, infoList);
             // 存入账户信息
-            treasureAccountService.saveTreasureAccount(infoList);
+            treasureAccountService.saveTreasureAccountToMap(infoList);
         }catch (Exception e){
             e.printStackTrace();
         }

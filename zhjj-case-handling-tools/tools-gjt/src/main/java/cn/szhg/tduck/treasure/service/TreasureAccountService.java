@@ -14,15 +14,6 @@ import java.util.List;
  * @date 2024-03-25 14:05:53
  */
 public interface TreasureAccountService extends IService<TreasureAccountEntity> {
-//    /**
-//     * 获取所有有效的银行账号信息数据列表*
-//     *
-//     * @param caseId        专案id
-//     * @param anonymousName 匿名用户名称
-//     * @return 有效数据列表
-//     */
-//    List<TreasureAccountEntity> selectAllValidBlankBankAccount(String caseId, String anonymousName);
-
 
     /**
      * 保存数据
@@ -41,10 +32,16 @@ public interface TreasureAccountService extends IService<TreasureAccountEntity> 
     boolean updateByMyself(TreasureAccountEntity treasureAccount);
 
     /**
-     * 存储银行账户信息
+     * 存储银行账户信息到内存中
      * @param list 数组
      */
-    void saveTreasureAccount(List<TreasureTransactionEntity> list);
+    void saveTreasureAccountToMap(List<TreasureTransactionEntity> list);
+
+
+    /**
+     * 存储银行账户信息
+     */
+    void saveTreasureAccountToDb();
 
     /**
      * 填充匿名用户名称
