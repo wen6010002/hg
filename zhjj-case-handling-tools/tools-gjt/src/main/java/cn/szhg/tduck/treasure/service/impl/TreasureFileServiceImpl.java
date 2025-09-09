@@ -20,14 +20,12 @@ import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureFileEntity;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
-import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureRuleTransformEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureFileMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
 import cn.szhg.tduck.treasure.service.TreasureFileService;
 import cn.szhg.tduck.treasure.service.TreasureRuleTransformService;
 import cn.szhg.tduck.treasure.service.TreasureTransactionService;
-import cn.szhg.tduck.treasure.util.TransactionExcelUtils;
 import cn.szhg.tduck.treasure.vo.PageVo;
 import cn.szhg.tduck.util.FilePathUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -38,7 +36,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.util.IOUtils;
 import org.dhatim.fastexcel.reader.ReadableWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -52,8 +49,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static cn.szhg.tduck.treasure.util.TransactionExcelUtils.EXCEL_2003L;
@@ -612,17 +607,10 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         LambdaQueryWrapper<TreasureFileEntity>  wrappers = new LambdaQueryWrapper<TreasureFileEntity>()
                 .eq(TreasureFileEntity::getCaseId,caseId);
         // 查询所有的 文件路径
-
-       /* List<String> filePaths = this.list(wrappers).stream().map(TreasureFileEntity::getUrl).toList();
-        filePaths.forEach(filePath ->
-            OssStorageFactory.getStorageService().delete(filePath)
-        );*/
-
         OssStorageFactory.getStorageService().delete(caseId);
         remove(wrappers);
         // 清空 账号信息 treasure_account
-        LambdaQueryWrapper<TreasureAccountEntity> treasureAccountEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        treasureAccountService.remove(treasureAccountEntityLambdaQueryWrapper);
+        treasureAccountService.truncateTable();
         return transactionInfoService.deleteTransactionByCaseId(caseId);
     }
 

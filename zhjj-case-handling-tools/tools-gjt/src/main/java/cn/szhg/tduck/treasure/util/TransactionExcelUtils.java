@@ -775,7 +775,7 @@ public class TransactionExcelUtils {
                 if (!colList.isEmpty()) {
                     if (ObjectUtil.equals(colList.size(), 2)) {
                         BigDecimal incomeTmpValue = BigDecimal.ZERO;
-                        String incomeTmpStr = getCellValueStrSafe(rowOne.getCell(colList.get(0)));
+                        String incomeTmpStr = getCellValueStrSafe(rowOne.getCell(colList.getFirst()));
                         if (StrUtil.isNotBlank(incomeTmpStr)) {
                             incomeTmpValue = getExcelCellNumberValue(incomeTmpStr);
                         }

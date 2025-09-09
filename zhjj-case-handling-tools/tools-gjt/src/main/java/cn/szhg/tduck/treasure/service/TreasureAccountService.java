@@ -16,6 +16,10 @@ import java.util.List;
 public interface TreasureAccountService extends IService<TreasureAccountEntity> {
 
 
+    /**
+     * 清空数据库中的数据
+     */
+    void truncateTable();
 
     /**
      * 加载数据库中的账户信息（在存入账户数据之前触发）

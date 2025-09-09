@@ -40,20 +40,29 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
      */
     private final Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
 
+    private final HashSet<String> cardSet;
+
+    @Override
+    public void truncateTable() {
+        baseMapper.truncateTable();
+    }
+
     public void loadDbAccount() {
         // 1. 从数据库加载已有的账户和卡信息
         List<TreasureAccountEntity> existingAccounts = this.list();
         for (TreasureAccountEntity account : existingAccounts) {
             if (account.getAccountNumber() != null){
                 accountMap.put(account.getAccountNumber(), account);
-            }else if (account.getCardNumber() != null){
+            }
+            if (account.getCardNumber() != null){
                 cardMap.put(account.getCardNumber(), account);
             }
         }
+        // 2.清空数据库
+//        this.truncateTable();
     }
 
     public void buildDictionary(List<TreasureTransactionEntity> transactions) {
-
         //2.补全
         for (TreasureTransactionEntity tx : transactions) {
             // 处理本方账户
@@ -66,7 +75,6 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                     accountMap,
                     cardMap
             );
-
             // 处理对方账户
             processAccount(
                     tx.getTradingCounterpartyName(),
@@ -108,7 +116,6 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             updateEntityFields(entity, name, feedbackUnit, idCard, accountNo, cardNo, accountMap, cardMap);
             return;
         }
-
         // 4. 两者都不存在，创建新实体并添加到 Map 中
         entity = new TreasureAccountEntity(name, feedbackUnit, accountNo, cardNo, idCard, null, null);
         entity.setId(snowflakeGenerator.next().toString());
@@ -148,9 +155,8 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
         if (StrUtil.isNotBlank(accountNo) && StrUtil.isBlank(existing.getAccountNumber())) {
             existing.setAccountNumber(accountNo);
             accountMap.put(accountNo, existing);
-            // 删除 cardMap中的值 因为已经转移到 accountMap 中了
-            cardMap.remove(existing.getAccountNumber());
-        }else if (StrUtil.isNotBlank(cardNo) && StrUtil.isBlank(existing.getCardNumber())) {
+        }
+        if (StrUtil.isNotBlank(cardNo) && StrUtil.isBlank(existing.getCardNumber())) {
             // 更新 cardNo 并同步到 cardMap
             existing.setCardNumber(cardNo);
             cardMap.put(cardNo, existing);

@@ -2,8 +2,8 @@ package cn.szhg.tduck.treasure.mapper;
 
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -48,7 +48,10 @@ public interface TreasureAccountMapper extends BaseMapper<TreasureAccountEntity>
      */
     int deleteTreasureAccountByIds(@Param("id") String id);
 
-
-
-
+    /**
+     *  清空表
+     *
+     */
+    @Update("TRUNCATE TABLE treasure_account")
+    void truncateTable();
 }
