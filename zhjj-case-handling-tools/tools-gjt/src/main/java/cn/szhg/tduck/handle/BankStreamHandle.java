@@ -41,7 +41,11 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -198,28 +202,25 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
 
 
-    private void performDataCompletion(String caseId){
+    private void performDataCompletion(String caseId) {
         long startTime = System.currentTimeMillis();
 
         // 构建查询条件
         LambdaQueryWrapper<TreasureAccountEntity> countWrapper = new LambdaQueryWrapper<>();
         countWrapper.isNotNull(TreasureAccountEntity::getAccountNumber).ne(TreasureAccountEntity::getAccountNumber, "");
 
-
         // 查询总记录数
         long totalRecords = treasureAccountService.count(countWrapper);
         int expectedCountSize = (int) (totalRecords / 0.75f) + 1;
-        LambdaQueryWrapper<TreasureAccountEntity> carWrapper = new LambdaQueryWrapper<>();
-        carWrapper.isNotNull(TreasureAccountEntity::getCardNumber).ne(TreasureAccountEntity::getCardNumber, "");
+        LambdaQueryWrapper<TreasureAccountEntity> cardWrapper = new LambdaQueryWrapper<>();
+        cardWrapper.isNotNull(TreasureAccountEntity::getCardNumber).ne(TreasureAccountEntity::getCardNumber, "");
 
-        // 查询总记录数
-        long totalCarRecords = treasureAccountService.count(carWrapper);
+        long totalCarRecords = treasureAccountService.count(cardWrapper);
         int expectedCardSize = (int) (totalCarRecords / 0.75f) + 1;
 
-        // 1. 构建补全字典
+        // 构建补全字典
         List<TreasureAccountEntity> dictList = treasureAccountService.list();
 
-        // 使用账号和卡号构建双射映射关系
         Map<String, TreasureAccountEntity> accountMap = new HashMap<>(expectedCountSize);
         Map<String, TreasureAccountEntity> cardMap = new HashMap<>(expectedCardSize);
 
@@ -232,52 +233,70 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             }
         }
 
-        // 2. 分页处理流水数据
-        // 每批次处理5000条数据，共4个批次
+        // 分页处理流水数据
         int batchSize = 10000;
 
-        // 构建查询条件
         LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
 
-        // 获取总记录数
         long total = transactionInfoService.count(queryWrapper);
-
-        // 计算总页数
         int totalPages = (int) ((total + batchSize - 1) / batchSize);
 
-        // 遍历每一页进行处理
         for (int currentPage = 1; currentPage <= totalPages; currentPage++) {
             Page<TreasureTransactionEntity> page = new Page<>(currentPage, batchSize);
             IPage<TreasureTransactionEntity> resultPage = transactionInfoService.page(page, queryWrapper);
             List<TreasureTransactionEntity> txList = resultPage.getRecords();
 
             if (txList.isEmpty()) {
-                continue; // 当前页无数据，跳过
+                continue;
             }
 
-            // 2. 并行处理当前批次的数据
+            // 并行处理当前批次的数据
             List<CompletableFuture<Void>> futures = new ArrayList<>();
 
             futures.add(CompletableFuture.runAsync(() -> {
+                List<TreasureTransactionEntity> modifiedTxs = new ArrayList<>();
+
                 txList.forEach(tx -> {
-                    // 补全本方信息
+                    // 保存原始字段值
+                    String originalName = tx.getName();
+                    String originalCurrentCard = tx.getCurrentCard();
+                    String originalCurrentCount = tx.getCurrentCount();
+                    String originalTradingCounterpartyName = tx.getTradingCounterpartyName();
+                    String originalTradingCounterpartyCard = tx.getTradingCounterpartyCard();
+                    String originalTradingCounterpartyCount = tx.getTradingCounterpartyCount();
+
+                    // 填充本方信息
                     fillOurInfo(tx, accountMap, cardMap);
-                    // 补全对方信息
+                    // 填充对方信息
                     fillTheirInfo(tx, accountMap, cardMap);
+
+                    // 判断是否被修改
+                    boolean isModified = !Objects.equals(originalName, tx.getName()) ||
+                            !Objects.equals(originalCurrentCard, tx.getCurrentCard()) ||
+                            !Objects.equals(originalCurrentCount, tx.getCurrentCount()) ||
+                            !Objects.equals(originalTradingCounterpartyName, tx.getTradingCounterpartyName()) ||
+                            !Objects.equals(originalTradingCounterpartyCard, tx.getTradingCounterpartyCard()) ||
+                            !Objects.equals(originalTradingCounterpartyCount, tx.getTradingCounterpartyCount());
+
+                    if (isModified) {
+                        modifiedTxs.add(tx);
+                    }
                 });
+
+                // 只更新被修改的记录
+                if (!modifiedTxs.isEmpty()) {
+                    transactionInfoService.updateBatchById(modifiedTxs);
+                }
+
             }, asyncExecutor));
 
-            // 3. 等待当前批次的所有任务完成
+            // 等待当前批次任务完成
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-
-            // 4. 批量更新数据库
-            transactionInfoService.updateBatchById(txList);
         }
 
         long endTime = System.currentTimeMillis();
         System.out.println("数据补全处理完成，caseId:" + caseId + "，总耗时:" + (endTime - startTime) / 1000 + "s");
-
     }
 
 
@@ -291,23 +310,30 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
     }
 
 
-//    6227007200380299216
-
-
-
 
     /**
      * 处理单个批次的文件（并行处理）
      */
     private CompletableFuture<Void> processBatch(List<TreasureFileEntity> batch) {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
+        // 每个批次一个标志，确保“开始事件”只触发一次
+        AtomicBoolean firstSave = new AtomicBoolean(true);
+
+        // 定义要触发的“首次事件”
+        Runnable onFirstSave = treasureAccountService::loadDbAccount;
         for (TreasureFileEntity file : batch) {
             String fileId = file.getId();
             CompletableFuture<Void> future = CompletableFuture
                     .runAsync(() -> queryExcelHeadRule(file), asyncExecutor)
                     .thenApplyAsync(unused -> readExcel(file), asyncExecutor)
                     .thenApplyAsync(this::postProcessAfterDataRead, asyncExecutor)
-                    .thenAccept(this::saveBatchExcelData)
+                    .thenAccept(result -> {
+                        // 确保只在第一次调用时触发事件
+                        if (firstSave.getAndSet(false)) {
+                            onFirstSave.run(); // 触发一次
+                        }
+                        saveBatchExcelData(result); // 正常保存
+                    })
                     .exceptionally(ex -> {
                         log.error("单个文件处理失败，fileId: {}", fileId, ex);
                         LambdaUpdateWrapper<TreasureFileEntity> updateWrapper = new LambdaUpdateWrapper<TreasureFileEntity>()
@@ -463,7 +489,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             }
         }
         // 补全名称无效数据
-//        entities = treasureAccountService.handleCompleteInvalidNameDataByZzh(null, entities);
         repeatDto.setInfoList(entities);
 
         return repeatDto;
@@ -818,7 +843,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         String fileId = repeatDto.getFileId();
         TreasureFileEntity treasureFile = treasureFileService.getById(fileId);
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
-
         try{
             saveData(treasureFile, infoList);
             // 存入账户信息

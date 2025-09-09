@@ -40,7 +40,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
      */
     private final Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
 
-    public void buildDictionary(List<TreasureTransactionEntity> transactions) {
+    public void loadDbAccount() {
         // 1. 从数据库加载已有的账户和卡信息
         List<TreasureAccountEntity> existingAccounts = this.list();
         for (TreasureAccountEntity account : existingAccounts) {
@@ -50,6 +50,10 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                 cardMap.put(account.getCardNumber(), account);
             }
         }
+    }
+
+    public void buildDictionary(List<TreasureTransactionEntity> transactions) {
+
         //2.补全
         for (TreasureTransactionEntity tx : transactions) {
             // 处理本方账户

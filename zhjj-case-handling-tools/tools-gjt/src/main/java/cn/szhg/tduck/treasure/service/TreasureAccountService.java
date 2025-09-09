@@ -15,12 +15,18 @@ import java.util.List;
  */
 public interface TreasureAccountService extends IService<TreasureAccountEntity> {
 
+
+
+    /**
+     * 加载数据库中的账户信息（在存入账户数据之前触发）
+     */
+    void loadDbAccount();
+
     /**
      * 保存数据
      * @param treasureAccount 账户信息
      * @return 是否存入成功
      */
-
     boolean saveByMyself(TreasureAccountEntity treasureAccount);
 
     /**
