@@ -1,7 +1,7 @@
-package cn.szhg.facade.machine;
+package cn.szhg.facade;
 
 
-import cn.szhg.api.customsbusiness.service.machine.MachineFacadeService;
+import cn.szhg.api.customsbusiness.service.MachineFacadeService;
 import cn.szhg.base.response.SingleResponse;
 import cn.szhg.infrastructure.clickhouse.mapper.MachineFacadeMapper;
 import lombok.RequiredArgsConstructor;
