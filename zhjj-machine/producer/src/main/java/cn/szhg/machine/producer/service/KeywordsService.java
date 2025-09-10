@@ -7,17 +7,10 @@ import java.util.Set;
 
 public interface KeywordsService {
 
-    Boolean addKeywords(String keywords);
-
-    Boolean delKeywords(String keywords);
-
-    Set<String> getKeywords();
     
-    Set<String> getKeywordsByType(String type);
-    
+
     Boolean addKeywordsByType(String keywords, String type);
-    
-    Boolean delKeywordsByType(String keywords, String type);
+
     
     /**
      * 从MySQL数据库根据类型查询关键字
@@ -35,4 +28,6 @@ public interface KeywordsService {
      * @return 关键字传输对象列表
      */
     List<KeywordDTO> getAllKeywordsDTO();
+
+    Integer getcredit(String name);
 }

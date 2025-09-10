@@ -1,15 +1,12 @@
 package cn.szhg.machine.producer.service.impl;
 
-import cn.szhg.machine.producer.constant.MachineConstant;
+import cn.szhg.api.customsbusiness.service.MachineFacadeService;
 import cn.szhg.machine.producer.domain.entity.Keyword;
 import cn.szhg.machine.producer.domain.entity.KeywordDTO;
 import cn.szhg.machine.producer.infrastructure.mysql.KeywordMapper;
 import cn.szhg.machine.producer.service.KeywordsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RSet;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -20,38 +17,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class KeywordsServiceImpl implements KeywordsService {
 
-    @Autowired
-    private RedissonClient redissonClient;
-    
-    @Autowired
-    private KeywordMapper keywordMapper;
+
+    private final KeywordMapper keywordMapper;
+
+    private final MachineFacadeService machineFacadeService;
 
 
-    @Override
-    public Boolean addKeywords(String keywords) {
-        // 在redis的 set中添加值
-        RSet<String> redisSet = redissonClient.getSet(MachineConstant.MACHINE_KEY);
-        return redisSet.add(keywords);
-    }
 
-    @Override
-    public Boolean delKeywords(String keywords) {
-        RSet<String> redisSet = redissonClient.getSet(MachineConstant.MACHINE_KEY);
-        return redisSet.remove(keywords);
-    }
 
-    @Override
-    public Set<String> getKeywords() {
-        RSet<String> redisSet = redissonClient.getSet(MachineConstant.MACHINE_KEY);
-        return redisSet;
-    }
-    
-    @Override
-    public Set<String> getKeywordsByType(String type) {
-        String redisKey = getRedisKeyByType(type);
-        RSet<String> redisSet = redissonClient.getSet(redisKey);
-        return redisSet.readAll();
-    }
     
     @Override
     public Boolean addKeywordsByType(String keywords, String type) {
@@ -74,18 +47,6 @@ public class KeywordsServiceImpl implements KeywordsService {
             return result > 0;
         } catch (Exception e) {
             log.error("添加关键字失败: type={}, keywords={}", type, keywords, e);
-            return false;
-        }
-    }
-    
-    @Override
-    public Boolean delKeywordsByType(String keywords, String type) {
-        try {
-            int result = keywordMapper.deleteByTypeAndKeywords(type, keywords);
-            log.info("从数据库删除关键字: type={}, keywords={}, result={}", type, keywords, result > 0);
-            return result > 0;
-        } catch (Exception e) {
-            log.error("删除关键字失败: type={}, keywords={}", type, keywords, e);
             return false;
         }
     }
@@ -130,17 +91,10 @@ public class KeywordsServiceImpl implements KeywordsService {
             return new ArrayList<>();
         }
     }
-    
-    private String getRedisKeyByType(String type) {
-        switch (type.toLowerCase()) {
-            case "cheat":
-                return MachineConstant.CHEAT_KEYWORDS_KEY;
-            case "country":
-                return MachineConstant.COUNTRY_KEYWORDS_KEY;
-            case "remarks":
-                return MachineConstant.REMARKS_KEYWORDS_KEY;
-            default:
-                throw new IllegalArgumentException("不支持的关键字类型: " + type);
-        }
+
+    @Override
+    public Integer getcredit(String name) {
+        return machineFacadeService.getTradeNameCredit( name).getData();
     }
+
 }

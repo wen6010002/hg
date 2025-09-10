@@ -24,32 +24,12 @@ public class KeywordsController {
 
     private final KeywordsService keywordsService;
 
-    @GetMapping("/add")
-    public Result<Boolean> addKeywords(@RequestParam("keywords") String keywords, @RequestParam("type")String type) {
-        return Result.success(keywordsService.addKeywordsByType(keywords, type)) ;
-    }
-
-
-    @GetMapping("/del")
-    public Result<Boolean> delKeywords(@RequestParam("keywords") String keywords, @RequestParam("type")String type) {
-        return Result.success(keywordsService.delKeywordsByType(keywords, type)) ;
-    }
-
-    @GetMapping("/list")
-    public Result<Set<String>> getKeywords(@RequestParam("type")String type) {
-        return Result.success(keywordsService.getKeywords());
-    }
-
-    @GetMapping("/listByType")
-    public Result<Set<String>> getKeywordsByType(@RequestParam("type")String type) {
-        return Result.success(keywordsService.getKeywordsByType(type));
-    }
 
     /**
      * 从MySQL数据库根据类型查询关键字
      * 返回包含type和keywords字段的对象给Python程序
      */
-    @GetMapping("/listByTypeFromDB")
+    @GetMapping("/list")
     public Result<KeywordDTO> getKeywordsDTOByType(@RequestParam("type")String type) {
         log.info("从数据库查询关键字请求: type={}", type);
         KeywordDTO result = keywordsService.getKeywordsDTOByType(type);
@@ -80,6 +60,19 @@ public class KeywordsController {
         Boolean result = keywordsService.addKeywordsByType(keyword, type);
         return Result.success(result);
     }
+
+
+    /**
+     * 更新关键词
+     * @param name 企业名称
+     * @return 更新结果
+     */
+    @PostMapping("/credit")
+    public Result<Integer> insertKeyword(@RequestParam("name") String name) {
+        log.info("企业名称: name={}", name);
+        return Result.success(keywordsService.getcredit(name));
+    }
+
 
 
 }

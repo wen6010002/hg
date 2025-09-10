@@ -1,4 +1,4 @@
-package cn.szhg.api.customsbusiness.service.machine;
+package cn.szhg.api.customsbusiness.service;
 
 
 import cn.szhg.base.response.SingleResponse;

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.machine.producer.infrastructure.mysql.KeywordMapper">
+
+    <resultMap id="KeywordResultMap" type="cn.szhg.machine.producer.domain.entity.Keyword">
+        <id column="id" property="id"/>
+        <result column="type" property="type"/>
+        <result column="keywords" property="keywords"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据类型查询关键字列表 -->
+    <select id="selectByType" parameterType="string" resultMap="KeywordResultMap">
+        SELECT id, type, keywords, create_time, update_time
+        FROM keyword
+        WHERE type = #{type}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询所有关键字 -->
+    <select id="selectAll" resultMap="KeywordResultMap">
+        SELECT id, type, keywords, create_time, update_time
+        FROM keyword
+        ORDER BY type, create_time DESC
+    </select>
+
+    <!-- 插入关键字 -->
+    <insert id="insert" parameterType="cn.szhg.machine.producer.domain.entity.Keyword" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO keyword (type, keywords, create_time, update_time)
+        VALUES (#{type}, #{keywords}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据类型和关键字删除 -->
+    <delete id="deleteByTypeAndKeywords">
+        DELETE FROM keyword
+        WHERE type = #{type} AND keywords = #{keywords}
+    </delete>
+
+    <!-- 检查关键字是否存在 -->
+    <select id="countByTypeAndKeywords" resultType="int">
+        SELECT COUNT(*)
+        FROM keyword
+        WHERE type = #{type} AND keywords = #{keywords}
+    </select>
+
+</mapper>
