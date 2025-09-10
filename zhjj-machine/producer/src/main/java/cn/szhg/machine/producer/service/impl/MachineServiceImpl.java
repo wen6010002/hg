@@ -2,12 +2,12 @@ package cn.szhg.machine.producer.service.impl;
 
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.machine.producer.constant.MachineConstant;
-
-import cn.szhg.machine.producer.domain.entity.*;
+import cn.szhg.machine.producer.domain.entity.HeadManifestExam;
+import cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery;
+import cn.szhg.machine.producer.domain.entity.MessageEntity;
+import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.producer.service.MachineService;
-import cn.szhg.stream.producer.StreamProducer;
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +21,10 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +33,6 @@ public class MachineServiceImpl implements MachineService {
 
     private final RestTemplate restTemplate;
 
-    private final StreamProducer streamProducer;
 
     @Autowired
     private RedissonClient redissonClient;
@@ -40,13 +42,6 @@ public class MachineServiceImpl implements MachineService {
 
     @Override
     public Boolean promptMessage(MqRequestDTO mqRequestDTO) {
-        // 存入到mq中
-        try {
-            streamProducer.send("Machine", "xml", JSON.toJSONString(mqRequestDTO));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-//
 
         // 1. 从 Redis 获取 Set<String>
         RSet<String> redisSet = redissonClient.getSet(MachineConstant.MACHINE_KEY);

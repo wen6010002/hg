@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 
 /**
- * 认证相关接口
+ * 关键字接口
  *
  * @author szdx Hollis
  */
@@ -24,18 +24,18 @@ public class KeywordsController {
     private final KeywordsService keywordsService;
 
     @GetMapping("/add")
-    public Result<Boolean> addKeywords(String keywords) {
+    public Result<Boolean> addKeywords(@RequestParam("keywords") String keywords, @RequestParam("type")String type) {
         return Result.success(keywordsService.addKeywords(keywords)) ;
     }
 
 
     @GetMapping("/del")
-    public Result<Boolean> delKeywords(String keywords) {
+    public Result<Boolean> delKeywords(@RequestParam("keywords") String keywords, @RequestParam("type")String type) {
         return Result.success(keywordsService.delKeywords(keywords)) ;
     }
 
-    @GetMapping("/get")
-    public Result<Set<String>> getKeywords() {
+    @GetMapping("/list")
+    public Result<Set<String>> getKeywords(@RequestParam("type")String type) {
         return Result.success(keywordsService.getKeywords());
     }
 

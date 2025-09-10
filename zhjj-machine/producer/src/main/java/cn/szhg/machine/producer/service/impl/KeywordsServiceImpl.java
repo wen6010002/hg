@@ -2,13 +2,11 @@ package cn.szhg.machine.producer.service.impl;
 
 import cn.szhg.machine.producer.constant.MachineConstant;
 import cn.szhg.machine.producer.service.KeywordsService;
-import cn.szhg.stream.producer.StreamProducer;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RSet;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.Set;
 
@@ -16,9 +14,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class KeywordsServiceImpl implements KeywordsService {
 
-    private final RestTemplate restTemplate;
-
-    private final StreamProducer streamProducer;
 
     @Autowired
     private RedissonClient redissonClient;
