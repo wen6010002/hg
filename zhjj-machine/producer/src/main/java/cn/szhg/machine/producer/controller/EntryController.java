@@ -1,15 +1,15 @@
 package cn.szhg.machine.producer.controller;
 
 
-import cn.szhg.base.response.PageResponse;
-import cn.szhg.machine.producer.domain.entity.HeadManifestExam;
-import cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery;
 import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.producer.service.MachineService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 认证相关接口
@@ -33,12 +33,6 @@ public class EntryController {
     }
 
 
-    // 分页查询
-    @GetMapping("/page")
-    public Result<PageResponse<HeadManifestExam>> page(@RequestParam(defaultValue = "1") Integer page, @RequestParam(defaultValue = "10") Integer size, HeadManifestExamQuery headManifestExam) {
-        PageResponse<HeadManifestExam> pageResponse = machineService.page(page, size, headManifestExam);
-        return Result.success(pageResponse);
-    }
 
 
 }

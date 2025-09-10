@@ -8,6 +8,5 @@ public interface KeywordsService {
 
     Boolean delKeywords(String keywords);
 
-
     Set<String> getKeywords();
 }

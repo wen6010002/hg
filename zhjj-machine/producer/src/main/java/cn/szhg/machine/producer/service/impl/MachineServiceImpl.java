@@ -1,14 +1,10 @@
 package cn.szhg.machine.producer.service.impl;
 
-import cn.szhg.base.response.PageResponse;
 import cn.szhg.machine.producer.constant.MachineConstant;
-import cn.szhg.machine.producer.domain.entity.HeadManifestExam;
-import cn.szhg.machine.producer.domain.entity.HeadManifestExamQuery;
 import cn.szhg.machine.producer.domain.entity.MessageEntity;
 import cn.szhg.machine.producer.domain.entity.MqRequestDTO;
 import cn.szhg.machine.producer.infrastructure.clickhouse.HeadManifestExamMapper;
 import cn.szhg.machine.producer.service.MachineService;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RSet;
@@ -135,11 +131,6 @@ public class MachineServiceImpl implements MachineService {
         // 获取发货人名称并查询企业信用等级
         for (Map<String, Object> data : dataList) {
             Object consignorNameObj = data.get("CONSIGNOR_NAME");
-            System.out.println("consignorNameObj");
-            System.out.println(consignorNameObj);
-            System.out.println(consignorNameObj);
-            System.out.println(consignorNameObj);
-            System.out.println(consignorNameObj);
             if (consignorNameObj != null) {
                 String consignorName = consignorNameObj.toString();
                 // 查询企业信用等级
@@ -178,21 +169,5 @@ public class MachineServiceImpl implements MachineService {
         return response.getStatusCode();
     }
 
-    @Override
-    public PageResponse<HeadManifestExam> page(Integer page, Integer size, HeadManifestExamQuery query) {
-        // 分页查询
-        // rediscent  get in ()
-        RSet<String> accStainCSet = redissonClient.getSet(MachineConstant.ACC_STAIN_C_KEY);
 
-        if (accStainCSet.isEmpty()) {
-            return PageResponse.empty();
-        }
-        Set<String> entrySets = accStainCSet.readAll();
-        List<String> entryIds = entrySets.stream().toList();
-        System.out.println("entryIds:" + entryIds);
-        query.setEntryIds(entryIds);
-        Page<HeadManifestExam> result = headManifestExamMapper.selectList(new Page<>(page, size), query);
-        return PageResponse.of(result.getRecords(), (int) result.getTotal(), size, page);
-
-    }
 }
