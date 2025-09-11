@@ -4,8 +4,8 @@ spring:
     time-zone: UTC
   datasource:
     driver-class-name: org.h2.Driver
-#    url: jdbc:h2:file:./db/mydb1;MODE=MYSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false;CACHE_SIZE=131072;MV_STORE=TRUE;CACHE_TYPE=SOFT_LRU;
-    url: jdbc:h2:~/db/mydb1;MODE=MYSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false;CACHE_SIZE=131072;MV_STORE=TRUE;CACHE_TYPE=SOFT_LRU;
+    url: jdbc:h2:file:./db/mydb1;MODE=MYSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false;CACHE_SIZE=131072;MV_STORE=TRUE;CACHE_TYPE=SOFT_LRU;
+#    url: jdbc:h2:~/db/mydb1;MODE=MYSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false;CACHE_SIZE=131072;MV_STORE=TRUE;CACHE_TYPE=SOFT_LRU;
     username: root
     password: test
     hikari:

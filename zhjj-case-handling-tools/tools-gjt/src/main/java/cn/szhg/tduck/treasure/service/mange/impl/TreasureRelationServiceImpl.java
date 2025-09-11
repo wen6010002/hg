@@ -105,7 +105,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
 
             try{
                 if(index==1){
-                    List<TreasureRelationEntity> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,headMap,TreasureRelationEntity.class);
+                    List<TreasureRelationEntity> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,TreasureRelationEntity.class);
                     temp.forEach(item->{
                         item.setCaseId(caseId);
                         item.buildGroupName();
@@ -113,7 +113,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
                     infoList.addAll(temp);
                 }
                 else if(index==2){
-                    List<PersonnelInformation> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,headMap,PersonnelInformation.class);
+                    List<PersonnelInformation> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,PersonnelInformation.class);
                     temp.forEach(item->{
                         item.setId(snowflakeGenerator.next().toString());
                     });
@@ -122,7 +122,7 @@ public class TreasureRelationServiceImpl extends ServiceImpl<TreasureRelationMap
 
                 }
                 else if(index==3){
-                    List<Accommodation> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,headMap,Accommodation.class);
+                    List<Accommodation> temp=TransactionExcelUtils.getTreasureRelationListByReadExcel(inputStream,treasureFile,reflectMap,Accommodation.class);
                     temp.forEach(item->{
                         item.setId(snowflakeGenerator.next().toString());
                     });

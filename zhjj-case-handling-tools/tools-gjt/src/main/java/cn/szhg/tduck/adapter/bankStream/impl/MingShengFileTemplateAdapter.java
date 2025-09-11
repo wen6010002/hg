@@ -245,7 +245,7 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
         return constants;
     }
 
-    private ExcelHeadDto sniffing2(TreasureFileEntity treasureFile) throws Exception {
+ /*   private ExcelHeadDto sniffing2(TreasureFileEntity treasureFile) throws Exception {
         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
         // 1.读取到 excel表格
         InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
@@ -254,7 +254,7 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
         Sheet sheet = workbook.getSheetAt(treasureFile.getSheetNum());
         List<TreasureRuleTransformEntity> fileTransformList =
                 treasureRuleTransformService.list().stream().filter(item -> {
-                    /*System.out.println(item);*/
+                    *//*System.out.println(item);*//*
                     return  item.getName().contains("地方-民生");}).collect(Collectors.toList());
 
         //怎么读取rule json字符串的key value
@@ -335,7 +335,7 @@ public class MingShengFileTemplateAdapter extends BankStreamTemplateAdapter {
 
         return null;
 
-    }
+    }*/
 
     @Override
     public boolean matchTemplate(TreasureFileEntity treasureFile) throws Exception {

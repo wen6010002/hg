@@ -266,7 +266,7 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
         }
     }
 
-    private ExcelHeadDto sniffing2(TreasureFileEntity treasureFile) throws IOException {
+   /* private ExcelHeadDto sniffing2(TreasureFileEntity treasureFile) throws IOException {
         ExcelHeadDto excelHeadDto = new ExcelHeadDto();
         // 1.读取到 excel表格
         InputStream inputStream = OssStorageFactory.getStorageService().downloadInputStream(treasureFile.getFilePath());
@@ -351,7 +351,7 @@ public class NanYueAdapter extends BankStreamTemplateAdapter {
         return null;
 
     }
-
+*/
     @Override
     public boolean matchTemplate(TreasureFileEntity treasureFile) throws Exception {
         ExcelHeadDto excelHeadDto = sniffing(treasureFile);
