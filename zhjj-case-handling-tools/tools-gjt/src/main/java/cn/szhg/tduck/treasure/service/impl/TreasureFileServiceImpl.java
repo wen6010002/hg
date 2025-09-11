@@ -574,9 +574,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         transactionInfoService.addStatementAttributesForBank(caseId);
         transactionInfoService.addStatementAttributesForLargeCosummary(caseId);
 
-
         System.out.println("111111111");
-
         return new HashMap<>();
     }
 

@@ -25,19 +25,19 @@ public class AutoFillMetaInfoHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         this.setFieldValByName(BaseEntity.Fields.createTime, LocalDateTime.now(), metaObject);
-        this.setFieldValByName(BaseEntity.Fields.updateTime, LocalDateTime.now(), metaObject);
+        //this.setFieldValByName(BaseEntity.Fields.updateTime, LocalDateTime.now(), metaObject);
         this.setFieldValByName(SysBaseEntity.Fields.createBy, SecurityUtils.getUserId(), metaObject);
-        this.setFieldValByName(SysBaseEntity.Fields.updateBy, SecurityUtils.getUserId(),metaObject);
+        //this.setFieldValByName(SysBaseEntity.Fields.updateBy, SecurityUtils.getUserId(),metaObject);
         this.setFieldValByName(SysRelationBaseEntity.Fields.createBy, SecurityUtils.getUserId(), metaObject);
-        this.setFieldValByName(SysRelationBaseEntity.Fields.updateBy, SecurityUtils.getUserId(), metaObject);
+        //this.setFieldValByName(SysRelationBaseEntity.Fields.updateBy, SecurityUtils.getUserId(), metaObject);
         this.setFieldValByName(SysBaseEntity.Fields.delFlag, CommonConstants.FLAG_NO, metaObject);
-        this.setFieldValByName(SysBaseEntity.Fields.version, CommonConstants.VERSION_INIT, metaObject);
+        //this.setFieldValByName(SysBaseEntity.Fields.version, CommonConstants.VERSION_INIT, metaObject);
     }
 
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.setFieldValByName(BaseEntity.Fields.updateTime, LocalDateTime.now(), metaObject);
-        this.setFieldValByName(SysBaseEntity.Fields.updateBy, SecurityUtils.getUserIdNotEx(), metaObject);
-        this.setFieldValByName(SysRelationBaseEntity.Fields.updateBy, SecurityUtils.getUserIdNotEx(), metaObject);
+//        this.setFieldValByName(BaseEntity.Fields.updateTime, LocalDateTime.now(), metaObject);
+//        this.setFieldValByName(SysBaseEntity.Fields.updateBy, SecurityUtils.getUserIdNotEx(), metaObject);
+//        this.setFieldValByName(SysRelationBaseEntity.Fields.updateBy, SecurityUtils.getUserIdNotEx(), metaObject);
     }
 }

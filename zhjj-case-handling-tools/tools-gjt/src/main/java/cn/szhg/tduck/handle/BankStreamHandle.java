@@ -149,13 +149,13 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                              Map<String, TreasureAccountEntity> accountMap,
                              Map<String, TreasureAccountEntity> cardMap) {
         // 如果本方账号不为空且未填充
-        if (StrUtil.isNotBlank(tx.getCurrentCount()) &&
-                (StrUtil.isBlank(tx.getName()) ||
-                        StrUtil.isBlank(tx.getCurrentCard()))) {
+        if (StrUtil.isNotBlank(tx.getCurrentCount()) && (StrUtil.isBlank(tx.getName()) || StrUtil.isBlank(tx.getCurrentCard()))
+        ) {
             TreasureAccountEntity account = accountMap.get(tx.getCurrentCount());
             if (account != null) {
                 tx.setName(account.getName());
                 tx.setCurrentCard(account.getCardNumber());
+                return;
             }
         }
 
@@ -179,12 +179,12 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                                Map<String, TreasureAccountEntity> cardMap) {
         // 如果对方账号不为空且未填充
         if (StrUtil.isNotBlank(tx.getTradingCounterpartyCount()) &&
-                (StrUtil.isBlank(tx.getTradingCounterpartyName()) ||
-                        StrUtil.isBlank(tx.getTradingCounterpartyCard()))) {
+                (StrUtil.isBlank(tx.getTradingCounterpartyName()) || StrUtil.isBlank(tx.getTradingCounterpartyCard()))) {
             TreasureAccountEntity account = accountMap.get(tx.getTradingCounterpartyCount());
             if (account != null) {
                 tx.setTradingCounterpartyName(account.getName());
                 tx.setTradingCounterpartyCard(account.getCardNumber());
+                return;
             }
         }
 
@@ -220,7 +220,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
         // 构建补全字典
         List<TreasureAccountEntity> dictList = treasureAccountService.list();
-
         Map<String, TreasureAccountEntity> accountMap = new HashMap<>(expectedCountSize);
         Map<String, TreasureAccountEntity> cardMap = new HashMap<>(expectedCardSize);
 
@@ -237,9 +236,18 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         int batchSize = 10000;
 
         LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(TreasureTransactionEntity::getCaseId, caseId);
+        queryWrapper
+                .eq(TreasureTransactionEntity::getCaseId, caseId);
+
 
         long total = transactionInfoService.count(queryWrapper);
+        queryWrapper.select(TreasureTransactionEntity::getId,
+                TreasureTransactionEntity::getName,
+                TreasureTransactionEntity::getCurrentCount,
+                TreasureTransactionEntity::getCurrentCard,
+                TreasureTransactionEntity::getTradingCounterpartyName,
+                TreasureTransactionEntity::getTradingCounterpartyCard,
+                TreasureTransactionEntity::getTradingCounterpartyCount);
         int totalPages = (int) ((total + batchSize - 1) / batchSize);
 
         for (int currentPage = 1; currentPage <= totalPages; currentPage++) {
@@ -286,6 +294,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
 
                 // 只更新被修改的记录
                 if (!modifiedTxs.isEmpty()) {
+                    System.out.println("修改了：" + modifiedTxs.size() + " 条");
                     transactionInfoService.updateBatchById(modifiedTxs);
                 }
 

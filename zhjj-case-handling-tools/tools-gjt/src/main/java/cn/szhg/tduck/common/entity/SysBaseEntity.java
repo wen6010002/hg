@@ -2,8 +2,6 @@ package cn.szhg.tduck.common.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.Version;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -28,13 +26,13 @@ public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 乐观锁 注解开启
-     */
-    @Schema(description = "乐观锁，注解开启")
-    @TableField(fill = FieldFill.INSERT)
-    @Version
-    Integer version;
+//    /**
+//     * 乐观锁 注解开启
+//     */
+//    @Schema(description = "乐观锁，注解开启")
+//    @TableField(fill = FieldFill.INSERT)
+//    @Version
+//    Integer version;
     /**
      * 创建者id
      */

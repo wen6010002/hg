@@ -8,6 +8,7 @@ import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureAccountMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
+import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 /**
@@ -29,16 +32,20 @@ import java.util.stream.Collectors;
 public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMapper, TreasureAccountEntity> implements TreasureAccountService {
 
 
+    private final Executor asyncExecutor;
+
     private final SnowflakeGenerator snowflakeGenerator;
+
+    private final TreasureTransactionService transactionInfoService;
 
     /**
      * 账户信息
      */
-    private final Map<String, TreasureAccountEntity> accountMap = new HashMap<>();
+    private final ConcurrentHashMap<String, TreasureAccountEntity> accountMap = new ConcurrentHashMap<>();
     /**
      * 卡号信息
      */
-    private final Map<String, TreasureAccountEntity> cardMap = new HashMap<>();
+    private final ConcurrentHashMap<String, TreasureAccountEntity> cardMap = new ConcurrentHashMap<>();
 
     private final HashSet<String> cardSet;
 
@@ -179,8 +186,8 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             saveOrUpdateBatch(batch);
         }
         // 清除缓存
-        accountMap.clear();
-        cardMap.clear();
+//        accountMap.clear();
+//        cardMap.clear();
     }
 
 
@@ -201,6 +208,10 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             this.updateById(account);
         }
     }
+
+
+
+
 
 
     @Override
