@@ -228,27 +228,19 @@ public class ModelPublicServiceImpl implements ModelPublicService {
     }
 
     /**
-     * 报关单流程
-     */
-    @Override
-    public PageResponse<CheckSplashedFlowVo> getWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return  checkFacadeService.selectWorkFlow(PageResponse,checkDetailRequestDto);
-    }
-
-    /**
      * 布控基本情况表
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationInstr(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationInstr(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationInstr(checkDetailRequestDto);
     }
 
     /**
      * 查验记录单表头
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationExam(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationExam(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationExam(checkDetailRequestDto);
     }
 
     /**

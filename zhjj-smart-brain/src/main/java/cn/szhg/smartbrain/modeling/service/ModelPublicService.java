@@ -113,28 +113,18 @@ public interface ModelPublicService {
     PageResponse<CheckDetailResponseVo> getDeclarationBody(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
-     * 报关单流程
-     * @param PageResponse 分页参数
-     * @param checkDetailRequestDto  报关单请求入参
-     * @return 流程日志回参
-     */
-    PageResponse<CheckSplashedFlowVo> getWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
-
-    /**
      * 布控基本情况表
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto  报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> getDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> getDeclarationInstr(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      *查验记录单表头
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> getDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> getDeclarationExam(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      *改派单记录

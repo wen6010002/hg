@@ -800,24 +800,7 @@
         ORDER BY tradeTotal DESC
     </select>
 
-    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckSplashedFlowVo">
-        SELECT ENTRY_ID as entryId,
-        STEP_NAME AS taskType,
-        toString(CREATE_TIME) AS createTime,
-        FULL_PROC_ER as actionPerson,
-        PROC_RESULT as procResult,
-        RECHK_MARK as rechkMark,
-        RECHK_COMM as rechkComm,
-        FROM workflow
-        <where>
-        <if test="dto.manfestId != null and dto.manfestId != ''">
-            AND ENTRY_ID = #{dto.entryId}
-        </if>
-    </where>
-        ORDER BY createTime
-    </select>
-
-    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT
             case when STATES = 'B' then '前置事中'
                     when STATES = 'M' then '口岸事中'
@@ -948,7 +931,7 @@
         <include refid="selectFreightInspectionListVo"/>
     </select>
 
-    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT ENTRY_ID as entryId,
                MAN_CHK_NOTES as checkNotes,
                toString(DISTRIBUTE_TIME) as distributeTime,

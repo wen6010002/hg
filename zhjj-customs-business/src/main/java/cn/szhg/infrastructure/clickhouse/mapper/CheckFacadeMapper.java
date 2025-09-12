@@ -6,7 +6,6 @@ import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
-import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
@@ -57,15 +56,13 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     Page<HeadManifestExam> selectDeclarationBody(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkRequestDto);
 
-    PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, @Param("dto") CheckSplashedRequestDto checkRequestDto);
-
-    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
+    Page<HeadManifestExam> selectDeclarationInstr(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
     List<HeadManifestExam> selectFreightInspection(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<HeadManifestExam> selectFreightInspection5316(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
-    PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
+    Page<HeadManifestExam> selectDeclarationExam(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectChangPending(@Param("dto") CheckSplashedRequestDto checkDetailRequestDto);
 

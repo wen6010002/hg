@@ -195,18 +195,27 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkRequestDto ) {
-        return checkFacadeMapper.selectWorkFlow(PageResponse,checkRequestDto);
+    public PageResponse<CheckDetailResponseVo> selectDeclarationInstr(CheckSplashedRequestDto checkRequestDto) {
+        Page<CheckSplashedRequestDto> page = new Page<>(checkRequestDto.getCurrentPage(), checkRequestDto.getPageSize());
+        Page<HeadManifestExam> checkDetailResponseVoPage = checkFacadeMapper.selectDeclarationInstr(page,checkRequestDto);
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoPage.getRecords()),
+                (int) checkDetailResponseVoPage.getTotal(),
+                checkRequestDto.getPageSize(),
+                checkRequestDto.getCurrentPage()
+        );
     }
 
     @Override
-    public PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDeclarationInstr(PageResponse,checkDetailRequestDto);
-    }
-
-    @Override
-    public PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDeclarationExam(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> selectDeclarationExam(CheckSplashedRequestDto checkRequestDto) {
+        Page<CheckSplashedRequestDto> page = new Page<>(checkRequestDto.getCurrentPage(), checkRequestDto.getPageSize());
+        Page<HeadManifestExam> checkDetailResponseVoPage = checkFacadeMapper.selectDeclarationExam(page,checkRequestDto);
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoPage.getRecords()),
+                (int) checkDetailResponseVoPage.getTotal(),
+                checkRequestDto.getPageSize(),
+                checkRequestDto.getCurrentPage()
+        );
     }
 
     @Override

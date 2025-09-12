@@ -161,28 +161,18 @@ public interface CheckFacadeService {
     PageResponse<CheckDetailResponseVo> selectDeclarationBody(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
-     * 获取报关单流程详细数据
-     * @param PageResponse 分页参数
-     * @param checkDetailRequestDto 报关单请求入参
-     * @return 流程日志回参
-     */
-    PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
-
-    /**
      * 布控基本情况表
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto  报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 查验记录单
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationExam(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 改派单
