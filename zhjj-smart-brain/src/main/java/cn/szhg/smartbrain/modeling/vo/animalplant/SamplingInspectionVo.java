@@ -27,9 +27,11 @@ public class SamplingInspectionVo extends ModelHomeVo {
     @TableField(value = "check_dept_name")
     private String checkDeptName;
 
-    /** 查验人 */
-    @TableField(value = "check_person")
-    private String checkPerson;
+    /** 监管对象主体类型 */
+    private String personType;
+
+    /** 监管主体中文拼接 */
+    private String personName;
 
     /** 主体名称 */
     @TableField(value = "entity_name")

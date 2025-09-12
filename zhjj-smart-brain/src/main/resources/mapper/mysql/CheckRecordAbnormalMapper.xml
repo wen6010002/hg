@@ -6,6 +6,7 @@
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
         <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="inspection_record_no" jdbcType="VARCHAR"/>
         <result property="manChkDeptName" column="man_chk_dept_name" jdbcType="VARCHAR"/>
         <result property="manChkPerson1" column="man_chk_person1" jdbcType="VARCHAR"/>
         <result property="manChkPerson2" column="man_chk_person2" jdbcType="VARCHAR"/>
@@ -17,7 +18,7 @@
 
 
     <sql id="selectCheckRecordAbnormalVo">
-        select id, i_e_flag, DATE(create_time) as create_time, man_chk_dept_name, man_chk_person1,man_chk_person2,
+        select id, i_e_flag, DATE(create_time) as create_time, man_chk_dept_name, man_chk_person1,man_chk_person2,entry_id,inspection_record_no,
             chief,customs_code,active,man_chk_time_start,operator
         from zhjj_analysis_result.check_record_abnormal_clue
     </sql>

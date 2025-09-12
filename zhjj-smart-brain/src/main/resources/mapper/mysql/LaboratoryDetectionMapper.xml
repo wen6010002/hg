@@ -5,6 +5,7 @@
     <resultMap id="LaboratoryDetectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.politics.LaboratoryDetectionVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
         <result property="genralName" column="genral_name" jdbcType="VARCHAR"/>
         <result property="tradeCountryCn" column="trade_country_cn" jdbcType="VARCHAR"/>
         <result property="inspectDeptName" column="inspect_dept_name" jdbcType="VARCHAR"/>
@@ -19,7 +20,7 @@
 
 
     <sql id="selectLaboratoryDetectionVo">
-        select id, DATE(create_time) as create_time,customs_code,active,operator,
+        select id, DATE(create_time) as create_time,customs_code,active,operator,i_e_flag,
             entry_id,genral_name,trade_country_cn,inspect_dept_name,d_date,create_by_name,test_org_name
         from zhjj_analysis_result.laboratory_detection_clue
     </sql>

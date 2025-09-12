@@ -1,7 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.TravelFacadeMapper">
+    <resultMap id="Trajectory" type="cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique">
+        <result property="customsName" column="customs_name"/>
+        <result property="locationName" column="location_name"/>
+        <result property="flag" column="i_e_flag"/>
+        <result property="passName" column="pass_name"/>
+        <result property="birthDate" column="birth_date"/>
+        <result property="certNo" column="cert_no"/>
+        <result property="certType" column="cert_type"/>
+        <result property="passTime" column="pass_time"/>
+        <result property="dutyDept" column="duty_dept"/>
+        <result property="idFrom" column="id_from"/>
+        <result property="uniquePassId" column="unique_pass_id"/>
+        <result property="passId" column="pass_id"/>
+        <result property="chkId" column="chk_id"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="isCaught" column="is_caught"/>
+        <result property="passInfo" column="pass_info"/>
+        <result property="passDate" column="pass_date"/>
+    </resultMap>
 
+    <resultMap id="LaneList" type="cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle">
+        <result property="divisionname" column="DIVISIONNAME"/>
+        <result property="flag" column="I_E_FLAG"/>
+        <result property="travelChkDeptName" column="DEPARTMENTNAME"/>
+        <result property="licence" column="DOMESTIC_LISENCE_NO"/>
+        <result property="inspectionInfoNo" column="INSPECTIONINFONO"/>
+        <result property="iETime" column="I_E_TIME"/>
+        <result property="opinion" column="OPINION"/>
+        <result property="inspectionResult" column="INSPECTIONRESULT"/>
+        <result property="inspectionUserFirst" column="INSPECT_PERSON1"/>
+        <result property="inspectionUserSecond" column="INSPECT_PERSON2"/>
+        <result property="chief" column="CHIEF"/>
+    </resultMap>
 
     <select id="selectLicense" resultType="java.lang.String">
         select
@@ -50,17 +82,7 @@
         order by pass_name
     </select>
 
-    <resultMap id="Trajectory" type="cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique">
-        <result property="customsName" column="customs_name"/>
-        <result property="locationName" column="location_name"/>
-        <result property="flag" column="i_e_flag"/>
-        <result property="passName" column="pass_name"/>
-        <result property="birthDate" column="birth_date"/>
-        <result property="certNo" column="cert_no"/>
-        <result property="certType" column="cert_type"/>
-        <result property="passTime" column="pass_time"/>
-        <result property="dutyDept" column="duty_dept"/>
-    </resultMap>
+
 
     <select id="searchTrajectory" resultMap="Trajectory">
         select distinct
@@ -98,19 +120,7 @@
         order by pass_time desc
     </select>
 
-    <resultMap id="LaneList" type="cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle">
-        <result property="divisionname" column="DIVISIONNAME"/>
-        <result property="flag" column="I_E_FLAG"/>
-        <result property="travelChkDeptName" column="DEPARTMENTNAME"/>
-        <result property="licence" column="DOMESTIC_LISENCE_NO"/>
-        <result property="inspectionInfoNo" column="INSPECTIONINFONO"/>
-        <result property="iETime" column="I_E_TIME"/>
-        <result property="opinion" column="OPINION"/>
-        <result property="inspectionResult" column="INSPECTIONRESULT"/>
-        <result property="inspectionUserFirst" column="INSPECT_PERSON1"/>
-        <result property="inspectionUserSecond" column="INSPECT_PERSON2"/>
-        <result property="chief" column="CHIEF"/>
-    </resultMap>
+
 
     <select id="getLaneList" resultMap="LaneList">
         select distinct DIVISIONNAME,
@@ -207,6 +217,44 @@
                 and INSPECTIONRESULT is not null
             </if>
         </where>
+    </select>
+    <select id="selectTravelHallInspection"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique" resultMap="Trajectory">
+        select distinct
+            customs_name,location_name,i_e_flag,concat(pass_name, '_', toString(birth_date)) as pass_info,
+            id_from,unique_pass_id,pass_id,pass_name,birth_date,cert_no,cert_type,pass_time,duty_dept,pass_time as pass_date,
+            chk_id,check_time,is_caught
+        from gbase.passenger_ie_unique
+        <where>
+            <if test="dto.members != null and dto.members != '' ">
+                and concat(pass_name, '_', toString(birth_date)) in
+                <foreach item="item" index="index" collection="dto.members.split(',')" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.customsName != null and dto.customsName != '' and dto.isPeer == 0">
+                and customs_name = #{dto.customsName}
+            </if>
+            <if test="dto.locationName != null and dto.locationName != '' and dto.isPeer == 0">
+                and location_name = #{dto.locationName}
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and pass_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and pass_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.flag != null and dto.flag != '' and dto.isPeer == 0">
+                and i_e_flag = #{dto.flag}
+            </if>
+            <if test="dto.isPeer == 0">
+                and is_repeat = 0
+            </if>
+            <if test="dto.isPeer == 0">
+                and duty_dept is not null
+            </if>
+        </where>
+        order by pass_time
     </select>
 
 

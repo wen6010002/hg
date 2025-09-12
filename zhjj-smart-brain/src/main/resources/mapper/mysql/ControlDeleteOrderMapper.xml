@@ -5,6 +5,8 @@
     <resultMap id="ControlDeleteOrderVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.ControlDeleteOrderVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="inspection_record_no" jdbcType="VARCHAR"/>
         <result property="agentName" column="agent_name" jdbcType="VARCHAR"/>
         <result property="tradeName" column="trade_name" jdbcType="VARCHAR"/>
         <result property="cfCreateTime" column="cf_create_time" jdbcType="VARCHAR"/>
@@ -20,7 +22,7 @@
 
     <sql id="selectControlDeleteOrderVo">
         select id, i_e_flag, DATE(create_time) as create_time, agent_name, trade_name,customs_code,active,
-            release_time,op_time,operator,
+            release_time,op_time,operator,entry_id,inspection_record_no,
             concat(user_code,' ',user_name) as handel_user_name
         from zhjj_analysis_result.control_delete_orders_clue
     </sql>

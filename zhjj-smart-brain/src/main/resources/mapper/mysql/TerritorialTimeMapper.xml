@@ -5,6 +5,7 @@
     <resultMap id="TerritorialTimeVoResultMap" type="cn.szhg.smartbrain.modeling.vo.check.TerritorialTimeVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
+        <result property="inspectionRecordNo" column="record_no" jdbcType="VARCHAR"/>
         <result property="manChkTimeEnd" column="man_chk_time_end" jdbcType="VARCHAR"/>
         <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
         <result property="maxCompleteOn" column="max_complete_on" jdbcType="VARCHAR"/>
@@ -18,7 +19,7 @@
 
     <sql id="selectTerritorialTimeVo">
         select id, i_e_flag, DATE(create_time) as create_time,customs_code,active,check_dept_name,max_complete_on,
-            operator,check_process_time,man_chk_time_end
+            operator,check_process_time,man_chk_time_end,record_no
         from zhjj_analysis_result.territorial_work_clue
     </sql>
 

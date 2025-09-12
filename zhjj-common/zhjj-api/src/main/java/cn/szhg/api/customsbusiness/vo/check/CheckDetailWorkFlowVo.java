@@ -36,6 +36,5 @@ public class CheckDetailWorkFlowVo implements Serializable {
     /** 执行时间 */
     private String createTime;
 
-
 }
 

@@ -2,8 +2,7 @@ package cn.szhg.smartbrain.modeling.controller.mail;
 
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
-
-import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
+import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
@@ -13,7 +12,6 @@ import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
 import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,7 +55,7 @@ public class MailCrossBorderFocusController {
      * @return 邮件查验回参
      */
     @PostMapping ("/queryMailCrossBorderFocusDetail")
-    public ResponseEntity<List<MailDetailResponseVo>> queryMailCrossBorderFocusDetail(@Validated @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+    public ResponseEntity<List<MailDetailResponseLocalVo>> queryMailCrossBorderFocusDetail(@Validated @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(mailCrossBorderFocusService.queryMailCrossBorderFocusDetail(checkDetailRequestDto));
     }
 

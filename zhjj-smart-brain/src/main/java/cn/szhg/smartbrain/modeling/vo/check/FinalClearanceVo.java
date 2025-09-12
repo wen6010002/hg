@@ -10,6 +10,13 @@ import lombok.Data;
  */
 @Data
 public class FinalClearanceVo extends ModelHomeVo {
+    /** 报关单号*/
+    @TableField(value = "entry_id")
+    private String entryId;
+
+    /** 查验任务单号*/
+    @TableField(value = "record_no")
+    private String inspectionRecordNo;
 
 
     /** 派单科室*/

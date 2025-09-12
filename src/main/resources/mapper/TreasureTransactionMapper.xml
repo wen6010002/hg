@@ -1,0 +1,4 @@
+// 修改前: entity.name != null and entity.name != '' and entity.name1 != null and entity.name1 != ''
+// 修改后: 仅保留存在的字段 entity.name
+if (entity.name != null and entity.name != '') {
+}

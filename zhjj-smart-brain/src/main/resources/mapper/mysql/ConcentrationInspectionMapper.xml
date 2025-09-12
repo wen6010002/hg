@@ -5,12 +5,15 @@
     <resultMap id="ConcentrationInspectionVoResultMap" type="cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="codeTs" column="code_ts" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
         <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
         <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
         <result property="dutyDept" column="duty_dept" jdbcType="VARCHAR"/>
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
         <result property="continuousDays" column="continuous_days" jdbcType="VARCHAR"/>
         <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
         <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
         <result property="active" column="active" jdbcType="VARCHAR"/>
@@ -20,7 +23,7 @@
 
 
     <sql id="selectConcentrationInspectionVo">
-        select id, DATE(create_time) as create_time,customs_code,active,operator,
+        select id, DATE(create_time) as create_time,customs_code,active,operator,start_time,end_time,i_e_flag,
             code_ts,code_name,country_cn,duty_dept,continuous_days,entity_name,entity_type,
             concat(start_time,' ',end_time) as problem_time
         from zhjj_analysis_result.animal_plant_concentration_clue

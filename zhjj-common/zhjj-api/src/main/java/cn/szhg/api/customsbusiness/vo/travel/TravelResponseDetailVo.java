@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * todo
+ * 旅检查验通用实体
  */
 @Data
 @AllArgsConstructor
