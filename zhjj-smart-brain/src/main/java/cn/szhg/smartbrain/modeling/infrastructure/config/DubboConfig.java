@@ -17,30 +17,30 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class DubboConfig {
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private SysMenuFacadeService sysMenuFacadeService;
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private CheckFacadeService checkFacadeService;
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private TravelFacadeService travelFacadeService;
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private MailFacadeService mailFacadeService;
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private CrossFacadeService crossFacadeService;
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private AnimalPlantFacadeService animalPlantFacadeService;
 
-    @DubboReference(version = "1.0.0")
+    @DubboReference(version = "1.0.0",timeout = 10000)
     private CompanyFacadeService companyFacadeService;
 
     @Bean
-    @ConditionalOnMissingBean(name = "checkFacadeService")
+    @ConditionalOnMissingBean(name = "checkFacadeService" )
     public CheckFacadeService checkFacadeService() {
         return checkFacadeService;
     }

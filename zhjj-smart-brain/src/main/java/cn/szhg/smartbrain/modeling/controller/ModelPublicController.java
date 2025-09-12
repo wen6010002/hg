@@ -114,8 +114,8 @@ public class ModelPublicController {
      * @return 报关单流程日志统一回参
      */
     @PostMapping ("/getDetailEntryWorkflow")
-    public ResponseEntity<PageResponse<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryEntryWorkflowDetail(PageResponse,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailEntryWorkFlowVo>> queryEntryWorkflowDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryEntryWorkflowDetail(checkDetailRequestDto));
     }
 
 
@@ -124,8 +124,8 @@ public class ModelPublicController {
      * @return 申报统一回参
      */
     @PostMapping ("/getDetailGoods")
-    public ResponseEntity<PageResponse<CheckDetailGoodsVo>> queryGoodsDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryGoodsDetail(PageResponse,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailGoodsVo>> queryGoodsDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryGoodsDetail(checkDetailRequestDto));
     }
 
 
@@ -134,8 +134,8 @@ public class ModelPublicController {
      * @return 实验室信息统一回参
      */
     @PostMapping ("/getDetailLab")
-    public ResponseEntity<PageResponse<CheckDetailLabVo>> queryLabDetail(PageResponse<CheckDetailRequestDto> PageResponse, @RequestBody CheckDetailRequestDto checkDetailRequestDto) {
-        return ResponseEntity.ok(modelPublicService.queryLabDetail(PageResponse,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailLabVo>> queryLabDetail(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
+        return ResponseEntity.ok(modelPublicService.queryLabDetail(checkDetailRequestDto));
     }
 
     /**
@@ -152,13 +152,12 @@ public class ModelPublicController {
 
     /**
      * 报关单表体
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
     @PostMapping("/getDeclarationBody")
-    public ResponseEntity<PageResponse<CheckDetailResponseVo>> getDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, @RequestBody CheckSplashedRequestDto checkDetailRequestDto){
-        return ResponseEntity.ok(modelPublicService.getDeclarationBody(PageResponse,checkDetailRequestDto));
+    public ResponseEntity<PageResponse<CheckDetailResponseVo>> getDeclarationBody(@RequestBody CheckSplashedRequestDto checkDetailRequestDto){
+        return ResponseEntity.ok(modelPublicService.getDeclarationBody(checkDetailRequestDto));
     }
 
     /**

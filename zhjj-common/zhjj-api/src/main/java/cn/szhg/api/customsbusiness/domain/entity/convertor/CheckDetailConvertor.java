@@ -1,11 +1,7 @@
 package cn.szhg.api.customsbusiness.domain.entity.convertor;
 
-import cn.szhg.api.customsbusiness.domain.entity.CheckDetailWorkFlow;
-import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
-import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-import cn.szhg.api.customsbusiness.vo.check.CheckDetailWorkFlowVo;
-import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
+import cn.szhg.api.customsbusiness.domain.entity.*;
+import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
@@ -47,6 +43,11 @@ public interface CheckDetailConvertor {
      List<CheckDetailResponseVo> mapCheckDetailToVo(List<HeadManifestExam> request);
 
      List<CheckDetailWorkFlowVo> mapCheckWorkFlowToVo(List<CheckDetailWorkFlow> request);
+
+    List<CheckDetailEntryWorkFlowVo> mapCheckDetailEntryWorkToVo(List<CheckDetailEntryWorkFlow> request);
+
+    List<CheckDetailLabVo> mapCheckDetailLabToVo(List<CheckDetailLab> request);
+
 
      List<MailDetailResponseLocalVo> mapMailCheckDetailToVo(List<MailDetailResponseVo> request);
 

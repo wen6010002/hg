@@ -550,7 +550,7 @@
         WHERE ENTRY_ID = #{dto.entryId}
     </select>
 
-    <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo">
+    <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailLab">
         select COMPLETE_ON as completeTime,
                SERVICE_TYPE_NAME as serviceType,
                CREATE_DPT as deptName,
@@ -659,7 +659,7 @@
         </where>
     </select>
     <select id="selectDetailEntryWorkflow"
-            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailEntryWorkFlowVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailEntryWorkFlow">
         SELECT STEP_NAME as stepName, CREATE_TIME as createTime
         FROM workflow
         WHERE ENTRY_ID = #{entryId}
@@ -763,7 +763,7 @@
          LIMIT 1
     </select>
 
-    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT ENTRY_ID as entryId,
                CODE_TS as codeTs,
                 G_NAME as goodsName,

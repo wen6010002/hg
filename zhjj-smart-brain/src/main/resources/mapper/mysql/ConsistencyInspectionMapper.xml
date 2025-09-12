@@ -10,8 +10,9 @@
         <result property="trafModeCn" column="traf_mode_cn" jdbcType="VARCHAR"/>
         <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
-        <result property="supervisoryObject" column="supervisory_object" jdbcType="VARCHAR"/>
         <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
         <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
         <result property="recordTotal" column="record_total" jdbcType="VARCHAR"/>
         <result property="quarantineSeizureRate" column="quarantine_seizure_rate" jdbcType="VARCHAR"/>
@@ -25,8 +26,8 @@
 
 
     <sql id="selectConsistencyInspectionVo">
-        select id, DATE(create_time) as create_time,customs_code,active,operator,traf_mode_cn,
-            code_ts,code_name,country_cn,check_dept_name,supervisory_object,difference,
+        select id, DATE(create_time) as create_time,customs_code,active,operator,traf_mode_cn,start_time,end_time,
+            code_ts,code_name,country_cn,check_dept_name,supervisory_object as personName,difference,supervisory_object_type as personType,
             entity_name,entity_type,record_total,quarantine_seizure_rate,quarantine_average,
             concat(start_time,' ',end_time) as problem_time
         from zhjj_analysis_result.animal_plant_inspection_clue

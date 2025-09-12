@@ -5,6 +5,7 @@
     <resultMap id="ProhibitedRestrictedGoodsVoResultMap" type="cn.szhg.smartbrain.modeling.vo.politics.ProhibitedRestrictedGoodsVo">
         <result property="id" column="id" jdbcType="VARCHAR"/>
         <result property="entryId" column="entry_id" jdbcType="VARCHAR"/>
+        <result property="iEFlag" column="i_e_flag" jdbcType="VARCHAR"/>
         <result property="gName" column="g_name" jdbcType="VARCHAR"/>
         <result property="tradeCountryCn" column="trade_country_cn" jdbcType="VARCHAR"/>
         <result property="gModel" column="g_model" jdbcType="VARCHAR"/>
@@ -17,7 +18,7 @@
 
 
     <sql id="selectProhibitedRestrictedGoodsVo">
-        select id, DATE(create_time) as create_time,customs_code,active,operator,
+        select id, DATE(create_time) as create_time,customs_code,active,operator,i_e_flag,
             entry_id,g_name,trade_country_cn,g_model,d_date
         from zhjj_analysis_result.prohibit_restrict_goods_clue
     </sql>

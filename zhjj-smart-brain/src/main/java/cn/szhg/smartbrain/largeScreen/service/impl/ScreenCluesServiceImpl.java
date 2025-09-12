@@ -1,8 +1,6 @@
 package cn.szhg.smartbrain.largeScreen.service.impl;
 
-import cn.szhg.api.customsbusiness.service.CheckFacadeService;
-import cn.szhg.api.customsbusiness.service.TravelFacadeService;
-import cn.szhg.smartbrain.largeScreen.infrastructure.mysql.ScreenCluesMapper;
+import cn.szhg.smartbrain.largeScreen.infrastructure.mysql.mapper.ScreenCluesMapper;
 import cn.szhg.smartbrain.largeScreen.service.ScreenCluesService;
 import cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO;
 import cn.szhg.smartbrain.largeScreen.vo.CluesDataVO;
@@ -22,8 +20,6 @@ import java.util.stream.Collectors;
 public class ScreenCluesServiceImpl implements ScreenCluesService {
 
     private final ScreenCluesMapper screenCluesMapper;
-    private final CheckFacadeService checkFacadeService;
-    private final TravelFacadeService travelFacadeService;
 
     @Override
     public CluesDataVO getCluesData() {

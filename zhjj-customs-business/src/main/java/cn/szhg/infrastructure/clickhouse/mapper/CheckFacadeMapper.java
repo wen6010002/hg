@@ -1,8 +1,6 @@
 package cn.szhg.infrastructure.clickhouse.mapper;
 
-import cn.szhg.api.customsbusiness.domain.entity.CheckDetailWorkFlow;
-import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
-import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
+import cn.szhg.api.customsbusiness.domain.entity.*;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchMachineDetailRequestDto;
@@ -43,21 +41,21 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<CheckDetailResponseVo> selectFinalClearanceDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
 
-    PageResponse<CheckDetailGoodsVo> selectDetailGoods(PageResponse<CheckDetailRequestDto> PageResponse, @Param("entryId") String entryId);
+    Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,  @Param("entryId") String entryId);
 
-    PageResponse<CheckDetailLabVo> selectDetailLab(PageResponse<CheckDetailRequestDto> PageResponse, @Param("entryId") String entryId);
+    Page<CheckDetailLab> selectDetailLab(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectTerritorialTimeDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectImageCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
-    PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(PageResponse<CheckDetailRequestDto> PageResponse,@Param("entryId") String entryId);
+    Page<CheckDetailEntryWorkFlow> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 
     CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectDeclarationHead(@Param("dto") CheckSplashedRequestDto checkRequestDto);
 
-    PageResponse<CheckDetailResponseVo> selectDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, @Param("dto") CheckSplashedRequestDto checkRequestDto);
+    Page<HeadManifestExam> selectDeclarationBody(Page<CheckSplashedRequestDto> page, @Param("dto") CheckSplashedRequestDto checkRequestDto);
 
     PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, @Param("dto") CheckSplashedRequestDto checkRequestDto);
 

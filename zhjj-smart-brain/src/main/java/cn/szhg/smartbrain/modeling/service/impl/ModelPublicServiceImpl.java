@@ -191,22 +191,24 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 申报商品信息
      */
     @Override
-    public PageResponse<CheckDetailGoodsVo> queryGoodsDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailGoods(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailGoodsVo> queryGoodsDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailGoods(checkDetailRequestDto);
     }
 
     /**
      * 实验室报告信息
      */
     @Override
-    public PageResponse<CheckDetailLabVo> queryLabDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailLab(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailLabVo> queryLabDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailLab(checkDetailRequestDto);
     }
 
-
+    /**
+     * 报关单流程日志信息
+     */
     @Override
-    public PageResponse<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailEntryWorkflow(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailEntryWorkflow(checkDetailRequestDto);
     }
 
     /**
@@ -221,8 +223,8 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 报关单表体
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationBody(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationBody(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationBody(checkDetailRequestDto);
     }
 
     /**

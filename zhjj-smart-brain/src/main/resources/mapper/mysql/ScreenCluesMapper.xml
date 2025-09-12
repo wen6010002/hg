@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.smartbrain.largeScreen.infrastructure.mysql.ScreenCluesMapper">
+<mapper namespace="cn.szhg.smartbrain.largeScreen.infrastructure.mysql.mapper.ScreenCluesMapper">
 
     <resultMap id="SCREEN_DATA" type="cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO">
         <result property="entryNumber" column="entry_number"/>
