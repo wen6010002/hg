@@ -111,7 +111,7 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
                 System.out.println("两个点之间没有交易");
             }
 
-            if (paths != null && paths.isEmpty()) {
+            if (paths == null || paths.isEmpty()) {
                 System.out.println("无法找到从 " + start + " 到 " + end + " 的路径");
                 return Collections.emptyList();
             }

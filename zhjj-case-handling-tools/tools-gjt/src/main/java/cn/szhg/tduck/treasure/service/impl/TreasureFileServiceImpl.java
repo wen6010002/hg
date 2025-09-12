@@ -91,28 +91,37 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 1. 设置分页与排序
         PageUtils.setPageOrderByParams(page, treasureFile.getParams());
 
-        // 2. 设置创建人信息
-        treasureFile.setCreateBy(SecurityUtils.getUserId());
+//        // 2. 设置创建人信息
+//        treasureFile.setCreateBy(SecurityUtils.getUserId());
 
-        // 3. 状态转换：如果 status == "5"，表示重复文件，需转换为新的状态码
-        if (ObjectUtil.equals(5, treasureFile.getStatus())) {
-            treasureFile.setStatus(null);
-            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
-        }
+//        // 3. 状态转换：如果 status == "5"，表示重复文件，需转换为新的状态码
+//        if (ObjectUtil.equals(5, treasureFile.getStatus())) {
+//            treasureFile.setStatus(null);
+//            treasureFile.setFileStatus(TreasureFileStatus1Enum.FILE_DUPLICATE.getCode());
+//        }
+
+       /* System.out.println(QueryWrapperUtils.toSimpleQuery(treasureFile));
+*/
+        LambdaQueryWrapper<TreasureFileEntity> treasureFileEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        treasureFileEntityLambdaQueryWrapper
+                .eq(TreasureFileEntity::getCaseId, treasureFile.getCaseId())
+                .eq(ObjectUtil.isNotNull(treasureFile.getFileStatus()), TreasureFileEntity::getFileStatus, treasureFile.getFileStatus())
+                .like(ObjectUtil.isNotNull(treasureFile.getFileName()), TreasureFileEntity::getFileName, treasureFile.getFileName());
+        Page<TreasureFileEntity> fileEntityPage = this.page(page, treasureFileEntityLambdaQueryWrapper);
 
         // 4. 执行分页查询
-        Page<TreasureFileEntity> fileEntityPage = this.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile));
-
+/*        Page<TreasureFileEntity> fileEntityPage = this.page(page, QueryWrapperUtils.toSimpleQuery(treasureFile));*/
         // 5. 数据聚合处理：按 fileId 合并 sheet 数据
         List<TreasureFileEntity> newRecords = groupFileEntities(fileEntityPage.getRecords());
-
         // 6. 更新分页记录
         fileEntityPage.setRecords(newRecords);
-
         // 7. 设置总条数（保持不变）
-        LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>().eq(TreasureFileEntity::getCaseId, treasureFile.getCaseId()).select(TreasureFileEntity::getFileId);
-        long count = this.list(select).stream().map(TreasureFileEntity::getFileId).distinct().count();
-        fileEntityPage.setTotal(count);
+        /*LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>()
+                .eq(TreasureFileEntity::getCaseId, treasureFile.getCaseId())
+                .select(TreasureFileEntity::getFileId);*/
+        /*long count = this.list(select).stream().map(TreasureFileEntity::getFileId).distinct().count();
+        // todo 为什么要重新设置
+        fileEntityPage.setTotal(count);*/
         return fileEntityPage;
     }
     private List<TreasureFileEntity> groupFileEntities(List<TreasureFileEntity> records) {
@@ -493,7 +502,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
 
     private synchronized void getUpload2007L(InputStream inputStream,TreasureFileEntity treasureFile,List<TreasureFileEntity> treasureFileEntities){
         try(ReadableWorkbook workbook=new ReadableWorkbook(inputStream)){
-            int numberOfSheets = workbook.getSheets().collect(Collectors.toList()).size();
+            int numberOfSheets = workbook.getSheets().toList().size();
             //利用雪花算法生成file_id
             String fileId = snowflakeGenerator.next().toString();
             for (int i = 0; i < numberOfSheets; i++) {
@@ -501,7 +510,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
                 BeanUtil.copyProperties(treasureFile,treasureFileEntity);
                 treasureFileEntity.setSheetNum(i);
                 treasureFileEntity.setFileId(fileId);
-                treasureFileEntity.setSheetName(workbook.getSheets().collect(Collectors.toList()).get(i).getName());
+                treasureFileEntity.setSheetName(workbook.getSheets().toList().get(i).getName());
                 save(treasureFileEntity);
                 treasureFileEntities.add(treasureFileEntity);
             }
@@ -573,8 +582,6 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         transactionInfoService.addStatementAttributesForCash(caseId);
         transactionInfoService.addStatementAttributesForBank(caseId);
         transactionInfoService.addStatementAttributesForLargeCosummary(caseId);
-
-        System.out.println("111111111");
         return new HashMap<>();
     }
 

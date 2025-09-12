@@ -443,7 +443,9 @@ public class TransactionExcelUtils {
                 // 处理当前行
                 try {
                     TreasureTransactionEntity extracted = extracted(reflectMap, row, excelHeadMap);
-                    infoList.add(extracted);
+                    if(extracted!=null){
+                        infoList.add(extracted);
+                    }
                 } catch (Exception e) {
                     System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage());
                     System.out.println("解析Excel行失败，行号: " + row.getRowNum() + ", 错误: " + e.getMessage());
@@ -479,7 +481,9 @@ public class TransactionExcelUtils {
                 // 处理当前行
                 try {
                     TreasureTransactionEntity extracted = extracted(reflectMap, row, excelHeadMap);
-                    infoList.add(extracted);
+                    if(extracted!=null){
+                        infoList.add(extracted);
+                    }
                 } catch (Exception e) {
                     System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage());
                     System.out.println("解析Excel行失败，行号: " + row.getRowNum() + ", 错误: " + e.getMessage());
@@ -608,7 +612,9 @@ public class TransactionExcelUtils {
             Row row = sheet.getRow(i);
             if (row != null) {
                 TreasureTransactionEntity entity = extracted(reflectMap, row, null);
-                result.add(entity);
+                if(entity != null){
+                    result.add(entity);
+                }
             }
         }
     }
@@ -633,7 +639,10 @@ public class TransactionExcelUtils {
             }
             if (row != null) {
                 TreasureTransactionEntity entity = extracted(reflectMap, row, null);
-                result.add(entity);
+                if(entity != null){
+                    result.add(entity);
+                }
+
             }
         }
     }

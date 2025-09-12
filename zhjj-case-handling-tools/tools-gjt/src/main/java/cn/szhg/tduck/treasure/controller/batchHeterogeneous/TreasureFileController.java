@@ -1,8 +1,11 @@
 package cn.szhg.tduck.treasure.controller.batchHeterogeneous;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.Result;
 import cn.szhg.tduck.common.validator.group.AddGroup;
+import cn.szhg.tduck.storage.cloud.OssStorageFactory;
+import cn.szhg.tduck.storage.struct.UploadResultStruct;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileStatusEnum;
 import cn.szhg.tduck.treasure.constants.enums.TreasureFileTransformStatusEnum;
 import cn.szhg.tduck.treasure.dto.DuplicateDto;
@@ -39,6 +42,25 @@ import java.util.Map;
 public class TreasureFileController {
 
     private final TreasureFileService treasureFileService;
+
+    /**
+     * 移除
+     *
+     * @param struct 文件
+     * @return 是否成功移除batch/add
+     */
+    @Operation(summary = "移除")
+    @PostMapping("/remove")
+    public Result<?> commonDelete(@RequestBody UploadResultStruct struct) {
+        if (ObjectUtil.isNotNull(struct) && StrUtil.isNotBlank(struct.getUrl())) {
+            System.out.println(struct);
+            System.out.println("删除文件：ystem.out.println"+ struct.getUrl());
+            System.out.println(struct.getUrl());
+            OssStorageFactory.getStorageService().delete(struct.getUrl());
+            return Result.success(true);
+        }
+        return Result.failed("移除文件异常，请联系管理员");
+    }
 
 
     /**

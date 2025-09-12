@@ -66,7 +66,6 @@ public interface TreasureFileService extends IService<TreasureFileEntity> {
      * @param treasureFile TreasureFileEntity对象
      * 分页查询文件列表
      */
-
     Page<TreasureFileEntity> pageTreasureFileEntity(Page<TreasureFileEntity> page,TreasureFileEntity treasureFile);
 
 
