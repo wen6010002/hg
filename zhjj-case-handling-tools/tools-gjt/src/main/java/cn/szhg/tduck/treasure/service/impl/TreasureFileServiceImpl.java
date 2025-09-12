@@ -7,7 +7,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
-import cn.szhg.tduck.common.util.QueryWrapperUtils;
+
 import cn.szhg.tduck.common.util.SecurityUtils;
 import cn.szhg.tduck.handle.BankStreamHandle;
 import cn.szhg.tduck.handle.RepeatListener;
@@ -450,7 +450,7 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         List<TreasureRuleTransformEntity> list = treasureRuleTransformService.queryAllRuleList();
         for (TreasureRuleTransformEntity treasureRuleTransformEntity : list) {
             Map<String, String> ruleMaps = treasureRuleTransformEntity.getRuleDict();
-             List<String> ruleMap = ruleMaps.values().stream().collect(Collectors.toList());
+             List<String> ruleMap = ruleMaps.values().stream().toList();
                 int count=0;
                 int count1=0;
                 //规则表头

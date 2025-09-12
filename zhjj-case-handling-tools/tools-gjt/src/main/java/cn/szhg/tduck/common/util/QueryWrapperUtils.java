@@ -62,6 +62,7 @@ public class QueryWrapperUtils {
         }
         //处理排序
         handleSortColumn(queryWrapper, parameterMap);
+       /* System.out.println(queryWrapper);*/
         return queryWrapper;
     }
 

@@ -8,7 +8,7 @@ import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.SingleGraph;
 
 import java.util.*;
-import java.util.stream.Collectors;
+
 
 import static cn.szhg.tduck.util.PathFinder.findNeighbors;
 
@@ -117,7 +117,7 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
             }
 
             // 取第一条最短路径
-            List<String> segmentPath = paths.get(0);
+            List<String> segmentPath = paths.getFirst();
 
             if (combinedPath.isEmpty()) {
                 combinedPath.addAll(segmentPath);
@@ -133,11 +133,11 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
     /**
      * 给定一系列路径段（如 A->B 的路径集合，B->C 的路径集合），组合出所有可能的完整路径
      */
-    public static List<List<String>> combinePathSegments(List<List<List<String>>> segments) {
+    /*public static List<List<String>> combinePathSegments(List<List<List<String>>> segments) {
         List<List<String>> result = new ArrayList<>();
         combineRecursive(segments, 0, new ArrayList<>(), result);
         return result;
-    }
+    }*/
 
     private static void combineRecursive(List<List<List<String>>> segments, int index,
                                          List<String> current, List<List<String>> result) {
@@ -153,7 +153,7 @@ public static Graph generateGraph(List<CommonTraderObject> commonTraderObjects){
             }
             current.addAll(segment);
             combineRecursive(segments, index + 1, current, result);
-            for (int i = 0; i < segment.size(); i++) current.remove(current.size() - 1);
+            for (int i = 0; i < segment.size(); i++) current.removeLast();
         }
     }
 
