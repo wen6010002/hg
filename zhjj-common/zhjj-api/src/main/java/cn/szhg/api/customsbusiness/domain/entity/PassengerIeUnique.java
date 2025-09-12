@@ -1,11 +1,17 @@
 package cn.szhg.api.customsbusiness.domain.entity;
 
+import cn.hutool.core.date.DatePattern;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 /**
  * todo
@@ -27,17 +33,31 @@ public class PassengerIeUnique implements Serializable {
 
   private String passName;
 
+  private String passInfo;
+
   private String birthDate;
 
   private String certNo;
 
   private String certType;
 
-  private Timestamp passTime;
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private LocalDateTime passTime;
+
+
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private LocalDateTime passDate;
 
   private String chkId;
 
-  private Timestamp checkTime;
+  @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+  @JsonSerialize(using = LocalDateTimeSerializer.class)
+  @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
+  private LocalDateTime checkTime;
 
   private String isCaught;
 

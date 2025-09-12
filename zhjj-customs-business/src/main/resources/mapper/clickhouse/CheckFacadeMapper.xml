@@ -346,8 +346,7 @@
             TRAF_MODE_CN AS trafModeCn,
             MAN_CHK_DEPT_NAME AS dutyDept,
             CF_CREATE_TIME AS cfCreateTime,
-            CASE
-                WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
+            CASE WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
             ELSE CF_CHECK_TYPE
@@ -388,8 +387,7 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
+            ELSE '无法确定'
         END AS macCheckResult
     FROM head_manifest_exam
     WHERE
@@ -438,8 +436,7 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
+            ELSE '无法确定'
         END AS macCheckResult,
 
         CASE
@@ -553,7 +550,7 @@
         WHERE ENTRY_ID = #{dto.entryId}
     </select>
 
-    <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailLabVo">
+    <select id="selectDetailLab" resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailLab">
         select COMPLETE_ON as completeTime,
                SERVICE_TYPE_NAME as serviceType,
                CREATE_DPT as deptName,
@@ -606,8 +603,7 @@
             CASE
                 WHEN CHECK_RESULT = '0' THEN '未见异常'
                 WHEN CHECK_RESULT = '1' THEN '发现异常'
-                WHEN CHECK_RESULT = '2' THEN '无法确定'
-                ELSE CHECK_RESULT
+                ELSE '无法确定'
             END AS macCheckResult,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -663,7 +659,7 @@
         </where>
     </select>
     <select id="selectDetailEntryWorkflow"
-            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailEntryWorkFlowVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CheckDetailEntryWorkFlow">
         SELECT STEP_NAME as stepName, CREATE_TIME as createTime
         FROM workflow
         WHERE ENTRY_ID = #{entryId}
@@ -725,9 +721,8 @@
         CASE
             WHEN CHECK_RESULT = '0' THEN '未见异常'
             WHEN CHECK_RESULT = '1' THEN '发现异常'
-            WHEN CHECK_RESULT = '2' THEN '无法确定'
-            ELSE CHECK_RESULT
-        END AS checkResult
+            ELSE '无法确定'
+        END AS macCheckResult
     FROM head_manifest_exam
     WHERE
         ENTRY_ID = #{entryId}
@@ -768,7 +763,7 @@
          LIMIT 1
     </select>
 
-    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationBody" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT ENTRY_ID as entryId,
                CODE_TS as codeTs,
                 G_NAME as goodsName,
@@ -805,24 +800,7 @@
         ORDER BY tradeTotal DESC
     </select>
 
-    <select id="selectWorkFlow" resultType="cn.szhg.api.customsbusiness.vo.check.CheckSplashedFlowVo">
-        SELECT ENTRY_ID as entryId,
-        STEP_NAME AS taskType,
-        toString(CREATE_TIME) AS createTime,
-        FULL_PROC_ER as actionPerson,
-        PROC_RESULT as procResult,
-        RECHK_MARK as rechkMark,
-        RECHK_COMM as rechkComm,
-        FROM workflow
-        <where>
-        <if test="dto.manfestId != null and dto.manfestId != ''">
-            AND ENTRY_ID = #{dto.entryId}
-        </if>
-    </where>
-        ORDER BY createTime
-    </select>
-
-    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationInstr" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT
             case when STATES = 'B' then '前置事中'
                     when STATES = 'M' then '口岸事中'
@@ -953,7 +931,7 @@
         <include refid="selectFreightInspectionListVo"/>
     </select>
 
-    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT ENTRY_ID as entryId,
                MAN_CHK_NOTES as checkNotes,
                toString(DISTRIBUTE_TIME) as distributeTime,

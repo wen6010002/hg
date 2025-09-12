@@ -31,4 +31,7 @@ public class TravelHallDetailDto implements Serializable {
 
     /** 结束时间 */
     private String endTime;
+
+    /** 是否同行（1是0否） */
+    private Integer isPeer;
 }

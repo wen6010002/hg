@@ -31,4 +31,5 @@ public interface TravelFacadeMapper {
 
     List<PassengerVehicle> selectTravelDetail(@Param("dto") TravelDetailRequestDto travelDetailRequestDto);
 
+    List<PassengerIeUnique> selectTravelHallInspection(@Param("dto") TravelHallDetailDto travelHallDetailDto);
 }

@@ -35,9 +35,11 @@ public class ConsistencyInspectionVo extends ModelHomeVo {
     @TableField(value = "entity_type")
     private String entityType;
 
-    /** 监督单位 */
-    @TableField(value = "supervisory_object")
-    private String supervisoryObject;
+    /** 监管对象主体类型 */
+    private String personType;
+
+    /** 监管主体中文拼接 */
+    private String personName;
 
     /** 主体名称 */
     @TableField(value = "entity_name")

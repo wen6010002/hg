@@ -6,6 +6,8 @@ import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.PeerRelationshipVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelHallSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -45,4 +47,19 @@ public interface TravelHallService {
      */
     List<TravelHallDetailVo> queryTravelHallDetail(TravelHallDetailDto travelHallDetailDto);
 
+
+    /**
+     * 旅检大厅总览-散点
+     * @param travelHallDetailDto 旅检大厅模型详情请求参数
+     * @return  旅检大厅模型散点返回参数
+     */
+    TravelHallSplashedVo queryTravelDrivewaySplashed(TravelHallDetailDto travelHallDetailDto);
+
+
+    /**
+     * 旅检大厅总览-同行关系
+     * @param travelHallDetailDto 旅检大厅模型详情请求参数
+     * @return  旅检大厅模型同行关系返回参数
+     */
+    List<PeerRelationshipVo> queryPeerRelationship(TravelHallDetailDto travelHallDetailDto);
 }

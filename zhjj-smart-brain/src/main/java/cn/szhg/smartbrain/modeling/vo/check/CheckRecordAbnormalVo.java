@@ -14,6 +14,10 @@ public class CheckRecordAbnormalVo extends ModelHomeVo {
     @TableField(value = "entry_id")
     private String entryId;
 
+    /** 查验任务单号*/
+    @TableField(value = "inspection_record_no")
+    private String inspectionRecordNo;
+
     /** 查验科室*/
     @TableField(value = "man_chk_dept_name")
     private String manChkDeptName;

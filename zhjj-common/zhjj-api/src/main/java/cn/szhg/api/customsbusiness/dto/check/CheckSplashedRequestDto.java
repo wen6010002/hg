@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.dto.check;
 
 
+import cn.szhg.base.request.PageRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CheckSplashedRequestDto implements Serializable {
+public class CheckSplashedRequestDto extends PageRequest implements Serializable {
     /**
      * 报关单号
      */

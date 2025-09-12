@@ -1,6 +1,7 @@
 package cn.szhg.api.customsbusiness.service;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.dto.search.SearchLaneDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.search.SearchTrajectoryDetailRequestDto;
@@ -39,6 +40,11 @@ public interface TravelFacadeService {
      */
     List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
 
+    /**
+     *旅检大厅散点
+     * @return 大厅散点数据
+     */
+    List<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto);
 
     /**
      *旅客轨迹详情

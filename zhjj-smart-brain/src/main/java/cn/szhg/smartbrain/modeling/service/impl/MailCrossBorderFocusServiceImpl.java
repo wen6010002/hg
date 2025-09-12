@@ -85,8 +85,8 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
     }
 
     @Override
-    public List<MailDetailResponseVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return mailFacadeService.selectMailFocusDetail(checkDetailRequestDto);
+    public List<MailDetailResponseLocalVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return CheckDetailConvertor.INSTANCE.mapMailCheckDetailToVo(mailFacadeService.selectMailFocusDetail(checkDetailRequestDto));
     }
 
     @Override

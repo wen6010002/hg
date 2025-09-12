@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.largeScreen.infrastructure.mysql.mapper.ScreenCluesMapper">
+
+    <resultMap id="SCREEN_DATA" type="cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO">
+        <result property="entryNumber" column="entry_number"/>
+        <result property="manifestNumber" column="manifest_number"/>
+        <result property="recordNumber" column="record_number"/>
+        <result property="goodsNumber" column="goods_number"/>
+        <result property="entryTrainNumber" column="entry_train_number"/>
+        <result property="exitTrainNumber" column="exit_train_number"/>
+        <result property="carNumber" column="car_number"/>
+        <result property="smugglerNumber" column="smuggler_number"/>
+        <result property="personNumber" column="person_number"/>
+        <result property="officialNumber" column="official_number"/>
+        <result property="gangNumber" column="gang_number"/>
+        <result property="allDataNumber" column="all_data_number"/>
+        <result property="systemNumber" column="system_number"/>
+        <result property="themeNumber" column="theme_number"/>
+    </resultMap>
+
+    <select id="getModelNumber" resultType="java.lang.Integer">
+        select count(model_code) from zhjj_analysis_result.model_info
+    </select>
+    <select id="getTableNames" resultType="java.lang.String">
+        select model_table_name from zhjj_analysis_result.model_info
+    </select>
+    <select id="getCustomsClues" resultType="cn.szhg.smartbrain.largeScreen.vo.CustomsCluesVO">
+        select customs_code as customsCode,count(id) as cluesNumber from zhjj_analysis_result.${tableName} group by customs_code
+    </select>
+    <select id="getClearData" resultType="cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO" resultMap="SCREEN_DATA">
+        select * from screen_clear_data order by create_time desc limit 1
+    </select>
+</mapper>
