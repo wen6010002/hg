@@ -1,14 +1,12 @@
 package cn.szhg.machine.producer.controller;
 
-import cn.szhg.machine.producer.domain.entity.KeywordDTO;
+import cn.szhg.machine.producer.domain.entity.Keyword;
+import cn.szhg.machine.producer.domain.request.PageQueryRequest;
 import cn.szhg.machine.producer.service.KeywordsService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Set;
 
 /**
  * 关键字接口
@@ -21,31 +19,17 @@ import java.util.Set;
 @RequestMapping("/keywords")
 public class KeywordsController {
 
-
     private final KeywordsService keywordsService;
-
 
     /**
      * 从MySQL数据库根据类型查询关键字
      * 返回包含type和keywords字段的对象给Python程序
      */
-    @GetMapping("/list")
-    public Result<KeywordDTO> getKeywordsDTOByType(@RequestParam("type")String type) {
-        log.info("从数据库查询关键字请求: type={}", type);
-        KeywordDTO result = keywordsService.getKeywordsDTOByType(type);
-        return Result.success(result);
+    @GetMapping("/page")
+    public Result<?> getKeywordsByType(PageQueryRequest request) {
+        return Result.success(keywordsService.getPage(request));
     }
 
-    /**
-     * 获取所有类型的关键字
-     * 返回包含type和keywords字段的对象列表给Python程序
-     */
-    @GetMapping("/get")
-    public Result<List<KeywordDTO>> getKeywords() {
-        log.info("查询所有关键字请求");
-        List<KeywordDTO> result = keywordsService.getAllKeywordsDTO();
-        return Result.success(result);
-    }
 
     /**
      * 更新关键词
@@ -53,24 +37,48 @@ public class KeywordsController {
      * @param keyword 关键词内容
      * @return 更新结果
      */
-    @PostMapping("/add")
-    public Result<Boolean> insertKeyword(@RequestParam("type") String type, 
-                                        @RequestParam("keyword") String keyword) {
-        log.info("更新关键词请求: type={}, keyword={}", type, keyword);
-        Boolean result = keywordsService.addKeywordsByType(keyword, type);
-        return Result.success(result);
+    @GetMapping("/add")
+    public Result<String> insertKeyword(@RequestParam("type") String type,
+                                        @RequestParam("keywords") String keyword,
+                                        @RequestParam("describes") String describe
+    ) {
+        return Result.success(keywordsService.addKeywordsByType(keyword, type,describe));
     }
 
 
     /**
-     * 更新关键词
-     * @param name 企业名称
+     * 删除关键词
+     * @param id 主键
      * @return 更新结果
      */
+    @GetMapping("/del")
+    public Result<String> delKeyword(@RequestParam("id") String id
+    ) {
+        return Result.success(keywordsService.delKeywords(id));
+    }
+
+
+
+    /**
+     * 修改关键词
+     * @param keyword 关键字对象
+     * @return 更新结果
+     */
+    @GetMapping("/update")
+    public Result<String> updateKeyword(Keyword keyword) {
+        return Result.success(keywordsService.updateKeywords(keyword));
+    }
+
+
+
+    /**
+     * 查询企业信用
+     * @param name 企业名称
+     * @return 信用等级
+     */
     @PostMapping("/credit")
-    public Result<Integer> insertKeyword(@RequestParam("name") String name) {
-        log.info("企业名称: name={}", name);
-        return Result.success(keywordsService.getcredit(name));
+    public Result<Integer> getCredit(@RequestParam("name") String name) {
+        return Result.success(keywordsService.getCredit(name));
     }
 
 

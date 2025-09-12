@@ -1,5 +1,7 @@
 package cn.szhg.machine.producer.domain.entity;
 
+import cn.szhg.mysql.entity.BaseEntity;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
@@ -8,30 +10,24 @@ import lombok.Data;
  * @author szdx Hollis
  */
 @Data
-public class Keyword {
-    
-    /**
-     * 主键ID
-     */
-    private Long id;
-    
+@TableName(value = "keyword")
+public class Keyword extends BaseEntity {
+
+
     /**
      * 关键字类型 (cheat, country, remarks)
      */
     private String type;
-    
+
     /**
      * 关键字内容
      */
     private String keywords;
-    
+
+
     /**
-     * 创建时间
+     * 描述
      */
-    private java.time.LocalDateTime createTime;
-    
-    /**
-     * 更新时间
-     */
-    private java.time.LocalDateTime updateTime;
+    private String describes;
+
 }
