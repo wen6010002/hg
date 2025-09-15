@@ -71,5 +71,10 @@ public class SysDeptFacadeServiceImpl implements SysDeptFacadeService {
         return MultiResponse.of(SysDeptConvertor.INSTANCE.mapToVo(sysDepts));
     }
 
+    @Override
+    public SingleResponse<String> getDeptIdByName(String name) {
+        return SingleResponse.of(sysDeptService.getDeptIdByName(name));
+    }
+
 
 }

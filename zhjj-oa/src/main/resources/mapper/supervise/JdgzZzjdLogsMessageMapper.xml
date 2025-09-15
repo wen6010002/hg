@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.JdgzZzjdLogsMessageMapper">
+
+    <!--列表查询 政治监督（落实重大决策部署监督）- 性能优化版本-->
+    <select id="listGreatDecision" resultType="cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO">
+        SELECT
+            msg.id,
+            msg.supervise_content AS zxjd_name,
+            msg.subject_person_names AS subject_name,
+            msg.imple_start_date AS start_date,
+            msg.imple_end_date AS end_date
+        FROM bus_jdgz_zzjd_logs_message msg
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON msg.subject_person_ids = dept.id
+        </if>
+        WHERE msg.flag = '200'
+          AND msg.del_flag = '0'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                msg.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+        ORDER BY msg.imple_end_date DESC
+    </select>
+
+    <!--获取政治监督（落实重大决策部署监督）-监督报告的数量-->
+    <select id="getGreatDecisionReportNum" resultType="java.lang.Integer">
+        SELECT
+            IFNULL(COUNT(DISTINCT msg.id), 0)
+        FROM bus_jdgz_zzjd_logs_message msg
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON msg.subject_person_ids = dept.id
+        </if>
+        WHERE msg.flag = '200'
+          AND msg.del_flag = '0'
+          AND msg.is_zfjdjys = '1'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                msg.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+    </select>
+
+    <!--获取政治监督（落实重大决策部署监督）-发现问题的数量-->
+    <select id="getGreatDecisionIssueNum" resultType="java.lang.Integer">
+        SELECT
+            IFNULL(COUNT(DISTINCT issue.id), 0)
+        FROM bus_jdgz_zzjd_logs_message msg
+        LEFT JOIN bus_zzjd_rcjd_logs_issue issue ON msg.id = issue.m_id
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON msg.subject_person_ids = dept.id
+        </if>
+        WHERE msg.flag = '200'
+          AND msg.del_flag = '0'
+          AND issue.del_flag = '0'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                msg.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+    </select>
+
+</mapper>

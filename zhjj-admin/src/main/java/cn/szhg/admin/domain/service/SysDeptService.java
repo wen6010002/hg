@@ -33,4 +33,8 @@ public interface SysDeptService extends IService<SysDept> {
      */
     List<SysDept> getSortByIds(List<String> deptIds);
 
+    /**
+     * 根据部门名称获取id
+     */
+    String getDeptIdByName(String name);
 }
