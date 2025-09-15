@@ -13,7 +13,6 @@
                 if(res.end_date is null or res.end_date='',now(),res.end_date)
             </if>
         </where>
-        group by fir.id
         order by imp_date desc
     </select>
 
@@ -29,7 +28,6 @@
                 if(res.end_date is null or res.end_date='',now(),res.end_date)
             </if>
         </where>
-        group by sec.id
         order by imp_date desc
     </select>
 
@@ -45,7 +43,6 @@
                 if(res.end_date is null or res.end_date='',now(),res.end_date)
             </if>
         </where>
-        group by thi.id
         order by imp_date desc
     </select>
 
@@ -62,7 +59,6 @@
             </if>
 
         </where>
-        group by fou.id
         order by imp_date desc
     </select>
 </mapper>

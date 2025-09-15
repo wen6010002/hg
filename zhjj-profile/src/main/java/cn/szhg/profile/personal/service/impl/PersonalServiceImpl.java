@@ -3,6 +3,7 @@ package cn.szhg.profile.personal.service.impl;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
@@ -32,12 +33,14 @@ public class PersonalServiceImpl implements PersonalService {
 
     private final PersonalMapper personalMapper;
 
+    private final MinioFacadeService minioFacadeService;
+
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
         PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
         if(ObjectUtil.isNotNull(basicInfo)){
             String avatarUrl = PersonalConstant.AVATAR_BASE_PATH + code + PersonalConstant.AVATAR_SUFFIX;
-            basicInfo.setAvater(avatarUrl);
+            basicInfo.setAvatar(avatarUrl);
         }
         return basicInfo;
     }
@@ -72,8 +75,18 @@ public class PersonalServiceImpl implements PersonalService {
     }
 
     @Override
-    public List<BusDfljTable> getDflzData(String code) {
-        return dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH).getDatas();
+    public List<BusDfljTableVO> getDflzData(String code) {
+        List<BusDfljTable> data = dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH).getDatas();
+        List<BusDfljTableVO> ans = new ArrayList<>();
+        for(BusDfljTable busDfljTable : data){
+            BusDfljTableVO busDfljTableVO = new BusDfljTableVO();
+            busDfljTableVO.setDate(busDfljTable.getDate());
+            busDfljTableVO.setContent(busDfljTable.getContent());
+            busDfljTableVO.setPreviewPath(minioFacadeService.getPreviewUrl(busDfljTable.getProfilePath(), busDfljTable.getBucket(), busDfljTable.getDate().getYear() + "/").getData());
+            busDfljTableVO.setDownloadPath(minioFacadeService.getDownloadUrl(busDfljTable.getProfilePath(), busDfljTable.getBucket(), busDfljTable.getDate().getYear() + "/").getData());
+            ans.add(busDfljTableVO);
+        }
+        return ans;
     }
     @Override
     public List<IntegrityInfoVO> getIntegrityInfo(String code) {
@@ -94,17 +107,6 @@ public class PersonalServiceImpl implements PersonalService {
         ans.add(new OrganizationalVO("获取党组织评价意见4"));
 
         return ans;
-    }
-
-    @Override
-    public List<ThreeReportVO> getThreeReport(String code) {
-        //todo 没有实表
-        ThreeReportVO threeReportVO = new ThreeReportVO();
-        threeReportVO.setTime("2020-01-01");
-        threeReportVO.setFileName("xxx.docx");
-        List<ThreeReportVO> threeReportVOList = new ArrayList<>();
-        threeReportVOList.add(threeReportVO);
-        return threeReportVOList;
     }
 
     @Override

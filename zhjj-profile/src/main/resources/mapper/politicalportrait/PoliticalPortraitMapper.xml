@@ -10,7 +10,7 @@
     </select>
 
     <!--    查询文件数量-->
-    <select id="countFiles" resultType="cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile">
+    <select id="countFiles" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.CountFilesVO">
         select file_type, COUNT(id) as file_num
         from collection_file
         where 1 = 1
@@ -33,7 +33,7 @@
     </select>
 
     <select id="listFiles" resultType="cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile">
-        select id, custom_name, file_year, file_name
+        select id, custom_name, file_year, file_name, file_type
         from collection_file
         where 1 = 1
         <if test="request.customName != null and request.customName != 'undefined' and request.customName != ''   and request.customName != '监察室' and request.customName != '总关' and request.customName != '深圳海关'  ">

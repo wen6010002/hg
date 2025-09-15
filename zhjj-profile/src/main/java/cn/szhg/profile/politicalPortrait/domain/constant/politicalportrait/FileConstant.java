@@ -5,7 +5,7 @@ package cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait;
  */
 public final class FileConstant {
 
-    public final static String FILE_NO_EXIST = "文件不存在！";
+    public static final String PROFILE_MINIO_BUCKET = "profile";
 
-    public final static String FILE_DOWNLOAD_FAIL = "文件下载失败";
+    public static final String PROFILE_MINIO_FILE_URI = "file";
 }

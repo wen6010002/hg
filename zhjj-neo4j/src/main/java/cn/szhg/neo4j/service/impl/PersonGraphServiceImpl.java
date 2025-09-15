@@ -212,7 +212,7 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         if (map.containsKey(Neo4jConstant.FIELD_CODE)) {
             String nodeCode = map.get(Neo4jConstant.FIELD_CODE).toString();
             relation.setId(nodeCode);
-            relation.setAvater(getImageAddr(nodeCode));
+            relation.setAvatar(getImageAddr(nodeCode));
             if (code.equals(nodeCode)) {
                 relation.setRelationName(null);
                 relation.setClickEnable(false);
@@ -222,7 +222,7 @@ public class PersonGraphServiceImpl implements PersonGraphService {
             }
         } else {
             relation.setId(Neo4jConstant.DEFAULT_VALUE_NOT_FOUND);
-            relation.setAvater(getImageAddr(Neo4jConstant.DEFAULT_IMAGE_CODE));
+            relation.setAvatar(getImageAddr(Neo4jConstant.DEFAULT_IMAGE_CODE));
             relation.setRelationName(null);
             relation.setClickEnable(false);
         }
@@ -242,7 +242,7 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         mainPerson.setName(map.get(Neo4jConstant.FIELD_NAME) == null ? "" : map.get(Neo4jConstant.FIELD_NAME).toString());
         mainPerson.setRelationName(code.equals(map.get(Neo4jConstant.FIELD_CODE)) ? null : Neo4jConstant.COLLEGE_UNIT);
         mainPerson.setGender(map.get(Neo4jConstant.FIELD_GENDER) == null ? Neo4jConstant.DEFAULT_GENDER : map.get(Neo4jConstant.FIELD_GENDER).toString());
-        mainPerson.setAvater(getImageAddr(map.get(Neo4jConstant.FIELD_CODE).toString()));
+        mainPerson.setAvatar(getImageAddr(map.get(Neo4jConstant.FIELD_CODE).toString()));
         mainPerson.setClickEnable(!code.equals(map.get(Neo4jConstant.FIELD_CODE)));
         mainPerson.setType(Neo4jConstant.RELATION_TYPE_PERSON);
         

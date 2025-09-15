@@ -1,10 +1,10 @@
-package cn.szhg.profile.politicalPortrait.vo.supervise;
+package cn.szhg.api.oa.response.data.supervise;
 
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 /**
  * 巡视巡查 查询结果
@@ -33,7 +33,7 @@ public class XsxcVO implements Serializable {
     /**
      * 创建时间 or 工作时间
      */
-    private LocalDateTime time;
+    private LocalDate time;
 
     /**
      * 监督工作情况
