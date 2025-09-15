@@ -1,6 +1,8 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CrossDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
@@ -35,9 +37,10 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
 
     @Override
     public CrossPrescriptionDetailResponse selectCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
-        List<CrossPrescriptionDetailResponseVo> details = crossFacadeMapper.selectCrossPrescriptionDetail(crossDetailRequestDto);
+        List<CrossPrescriptionDetail> details = crossFacadeMapper.selectCrossPrescriptionDetail(crossDetailRequestDto);
+        List<CrossPrescriptionDetailResponseVo> checkDetailResponseVoList = CrossDetailConvertor.INSTANCE.mapCheckDetailToVo(details);
         Integer total = details.size();
-        return new CrossPrescriptionDetailResponse(details, total);
+        return new CrossPrescriptionDetailResponse(checkDetailResponseVoList, total);
     }
 
     @Override

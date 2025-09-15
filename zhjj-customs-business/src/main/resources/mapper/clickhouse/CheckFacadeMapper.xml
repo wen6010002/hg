@@ -36,6 +36,8 @@
             MAN_CHK_TIME_START AS manChkStartTime,
             MAN_CHK_TIME_END AS manChkEndTime,
             MAN_CHK_NOTES AS checkNotes,
+            CF_CREATE_TIME AS cfCreateTime,
+            I_DATE as approachDate,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
             COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
@@ -133,9 +135,9 @@
             t1.CODE_TS AS codeTs,t1.G_NAME AS goodsName,t2.trafModeCn,t2.tradeModeCn,
             t2.agentName,t2.tradeName,t2.ownerName,
             t2.driveName,t2.veLicense,t2.contaId,
-            t2.declDate,t2.iEDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
+            t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
-            t2.checkResult,t2.checkNotes
+            t2.checkResult,t2.checkNotes,t2.inspectionDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
         from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select entryId FROM head_manifest_exam_selected ))t1
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
@@ -637,7 +639,7 @@
     </select>
 
     <select id="selectImageCheckFocusDetail"
-            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
             ENTRY_ID as entryId,
             INSPECTION_RECORD_NO as inspectionRecordNo,MANIFEST_ID as manifestId,MR_CONTA_ID as contaId,TRAF_MODE_CN as trafModeCn,I_E_FLAG as flag,
@@ -653,7 +655,7 @@
             AND CHECK_CHIEF_CODE is not null
             AND  CHECK_CHIEF_CODE != '9999999'
             AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
-            AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.entityName}
+            AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.endTime}
             AND I_E_FLAG = #{dto.flag}
             AND TRAF_MODE_CN = #{dto.trafMode}
         </where>
@@ -846,10 +848,7 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
                 AND I_E_PORT = #{dto.customsCode}
             </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
-                AND cmCheckCustomsCode = #{dto.customsCode}
-            </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus' or dto.modelCode == 'HitNotCheck')">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">

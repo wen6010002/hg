@@ -34,7 +34,7 @@
                 </foreach>
             </if>
             <if test="dto.id != null and dto.id != ''">
-                 id like concat('%', #{dto.id}, '%')
+                and id like concat('%', #{dto.id}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and start_time <![CDATA[ >= ]]> #{dto.startTime}
@@ -73,7 +73,7 @@
                 </foreach>
             </if>
             <if test="dto.id != null and dto.id != ''">
-                id like concat('%', #{dto.id}, '%')
+                and id like concat('%', #{dto.id}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and start_time <![CDATA[ >= ]]> #{dto.startTime}

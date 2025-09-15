@@ -90,7 +90,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectImageCheckFocusDetail(checkDetailRequestDto);
     }
 

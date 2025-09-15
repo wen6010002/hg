@@ -224,7 +224,7 @@ public class HeadManifestExam implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
-    private String cfCreateTime;
+    private LocalDateTime cfCreateTime;
 
 
     private String checkStatus;

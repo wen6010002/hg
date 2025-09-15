@@ -68,7 +68,7 @@ public interface CheckFacadeService {
     /**
      * 获取审像查验集中度模型详情数据
      */
-    List<CheckDetailResponseVo> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**

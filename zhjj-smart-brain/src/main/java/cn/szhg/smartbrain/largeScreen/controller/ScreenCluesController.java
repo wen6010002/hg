@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.largeScreen.service.ScreenCluesService;
 import cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO;
 import cn.szhg.smartbrain.largeScreen.vo.CluesDataVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,7 +25,7 @@ public class ScreenCluesController {
      * 底部线索导航数据
      * @return Description
      */// TODO: 2025/9/10 需要添加关区数据权限
-    @GetMapping("/getCluesData")
+    @PostMapping("/getCluesData")
     @SaCheckLogin
     public ResponseEntity<CluesDataVO> getCluesData() {
         return ResponseEntity.ok(screenCluesService.getCluesData());
@@ -36,10 +36,21 @@ public class ScreenCluesController {
      * 右侧运输工具、货物情况、官员、水客、团伙数据
      * @return Description
      */
-    @GetMapping("/getClearData")
+    @PostMapping("/getClearData")
     @SaCheckLogin
     public ResponseEntity<ClearCustomsDataVO> getClearData() {
         return ResponseEntity.ok(screenCluesService.getClearData());
+    }
+
+
+    /**
+     * 新增线索曲线图数据
+     * @return Description
+     */// TODO: 2025/9/15 需要添加关区数据权限
+    @PostMapping("/getAddCluesData")
+    @SaCheckLogin
+    public ResponseEntity<CluesDataVO> getAddCluesData() {
+        return ResponseEntity.ok(screenCluesService.getCluesData());
     }
 
 }
