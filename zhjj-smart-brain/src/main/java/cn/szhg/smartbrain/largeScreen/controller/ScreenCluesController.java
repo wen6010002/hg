@@ -4,12 +4,15 @@ package cn.szhg.smartbrain.largeScreen.controller;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.largeScreen.service.ScreenCluesService;
+import cn.szhg.smartbrain.largeScreen.vo.AddCluesDataVO;
 import cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO;
 import cn.szhg.smartbrain.largeScreen.vo.CluesDataVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 大屏线索数据
@@ -49,8 +52,8 @@ public class ScreenCluesController {
      */// TODO: 2025/9/15 需要添加关区数据权限
     @PostMapping("/getAddCluesData")
     @SaCheckLogin
-    public ResponseEntity<CluesDataVO> getAddCluesData() {
-        return ResponseEntity.ok(screenCluesService.getCluesData());
+    public ResponseEntity<List<AddCluesDataVO>> getAddCluesData() {
+        return ResponseEntity.ok(screenCluesService.getAddCluesData());
     }
 
 }

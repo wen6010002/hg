@@ -31,4 +31,11 @@
     <select id="getClearData" resultType="cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO" resultMap="SCREEN_DATA">
         select * from screen_clear_data order by create_time desc limit 1
     </select>
+    <select id="getAddCustomsClues" resultType="cn.szhg.smartbrain.largeScreen.vo.AddCluesDataVO">
+        select DATE_FORMAT(create_time, '%Y-%m') as months, count(id) as cluesNumber from zhjj_analysis_result.${tableName}
+        where
+            create_time between #{startTime} and #{endTime}
+        group by months
+        order by months desc
+    </select>
 </mapper>

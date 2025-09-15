@@ -16,9 +16,9 @@ public interface AnimalPlantFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
 
-    List<CheckDetailResponseVo> selectConcentrationInspectionDetail1(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectConcentrationInspectionDetail1(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
 
-    List<CheckDetailResponseVo> selectConcentrationInspectionDetail2(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectConcentrationInspectionDetail2(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
 
     List<CheckDetailResponseVo> selectConsistencyInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
 

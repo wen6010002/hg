@@ -87,13 +87,16 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
 
     @Override
     public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
     @Override
     public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         if (CollUtil.isNotEmpty(checkDetailResponseVoList)) {
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
             Map<String, Integer> iEPortDutyDeptCountMap = checkDetailResponseVoList.stream()
