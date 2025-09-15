@@ -1,8 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
+import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
@@ -75,9 +75,13 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
     }
 
     @Override
-    public GoodsHandleDetailEntity queryGoodsHandleDetail(TravelDetailRequestDto travelDetailRequestDto) {
-        GoodsHandleDetailEntity goodsHandleDetailEntity = goodsHandleMapper.selectId(travelDetailRequestDto.getId());
-        goodsHandleDetailEntity.setGCategory(GoodsCategoryMapperUtils.getMappingValue(goodsHandleDetailEntity.getGCategory()));
-        return goodsHandleDetailEntity;
+    public List<GoodsHandleDetailEntity> queryGoodsHandleDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        List<GoodsHandleDetailEntity> goodsHandleDetailEntities = goodsHandleMapper.selectId(travelDetailRequestDto.getId());
+        for (GoodsHandleDetailEntity entity : goodsHandleDetailEntities) {
+            String originalCategory = entity.getGCategory();
+            String mappedCategory = GoodsCategoryMapperUtils.getMappingValue(originalCategory);
+            entity.setGCategory(mappedCategory);
+        }
+        return goodsHandleDetailEntities;
     }
 }

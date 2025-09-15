@@ -191,22 +191,24 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 申报商品信息
      */
     @Override
-    public PageResponse<CheckDetailGoodsVo> queryGoodsDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailGoods(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailGoodsVo> queryGoodsDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailGoods(checkDetailRequestDto);
     }
 
     /**
      * 实验室报告信息
      */
     @Override
-    public PageResponse<CheckDetailLabVo> queryLabDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailLab(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailLabVo> queryLabDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailLab(checkDetailRequestDto);
     }
 
-
+    /**
+     * 报关单流程日志信息
+     */
     @Override
-    public PageResponse<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDetailEntryWorkflow(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailEntryWorkFlowVo> queryEntryWorkflowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDetailEntryWorkflow(checkDetailRequestDto);
     }
 
     /**
@@ -221,32 +223,24 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      * 报关单表体
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationBody(PageResponse,checkDetailRequestDto);
-    }
-
-    /**
-     * 报关单流程
-     */
-    @Override
-    public PageResponse<CheckSplashedFlowVo> getWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return  checkFacadeService.selectWorkFlow(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationBody(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationBody(checkDetailRequestDto);
     }
 
     /**
      * 布控基本情况表
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationInstr(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationInstr(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationInstr(checkDetailRequestDto);
     }
 
     /**
      * 查验记录单表头
      */
     @Override
-    public PageResponse<CheckDetailResponseVo> getDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectDeclarationExam(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> getDeclarationExam(CheckSplashedRequestDto checkDetailRequestDto) {
+        return checkFacadeService.selectDeclarationExam(checkDetailRequestDto);
     }
 
     /**

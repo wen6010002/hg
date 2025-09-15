@@ -95,18 +95,22 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     @Override
     public List<CheckDetailResponseVo> queryImageFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 
     @Override
     public List<CheckStatisticsVo> queryImageFocusStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
         /* 筛选当前企业*/
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
             /* 筛选全部企业*/
             checkDetailRequestDto.setEntityName("");
-            List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+            List<HeadManifestExam> headManifestExamAll = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+
+            List<CheckDetailResponseVo> checkDetailAllResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExamAll);
 
             /* 当人员类型是审批科长*/
             if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {

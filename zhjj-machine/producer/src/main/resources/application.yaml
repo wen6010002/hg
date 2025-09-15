@@ -2,18 +2,11 @@ spring:
   application:
     name: zhjj-machine-producer
   config:
-    import: classpath:cache.yml,classpath:stream.yml,classpath:clickhouse.yml
-  cloud:
-    stream:
-      bindings:
-        Machine:
-          content-type: application/json
-          destination: Machine
-          group: machine-group
-          binder: rocketmq
+    import: classpath:cache.yml,classpath:mysql.yaml
+
 
 server:
-  port: 9980
+  port: 9982
   tomcat:
     uri-encoding: utf-8
   error:

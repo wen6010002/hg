@@ -24,12 +24,7 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
-		<!--    Spring Boot Web   -->
 
-		<dependency>
-			<groupId>cn.szhg</groupId>
-			<artifactId>zhjj-mq</artifactId>
-		</dependency>
 
 		<dependency>
 			<groupId>cn.szhg</groupId>
@@ -47,14 +42,28 @@
 
 		<dependency>
 			<groupId>cn.szhg</groupId>
-			<artifactId>zhjj-clickhouse</artifactId>
+			<artifactId>zhjj-mysql</artifactId>
 		</dependency>
+
+
+		<dependency>
+			<groupId>cn.szhg</groupId>
+			<artifactId>zhjj-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>cn.szhg</groupId>
+			<artifactId>zhjj-rpc</artifactId>
+		</dependency>
+
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 
-	</dependencies>
+
+    </dependencies>
 
 </project>

@@ -1,16 +1,15 @@
 package cn.szhg.machine.producer.controller;
 
-
+import cn.szhg.machine.producer.domain.entity.Keyword;
+import cn.szhg.machine.producer.domain.request.PageQueryRequest;
 import cn.szhg.machine.producer.service.KeywordsService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Set;
-
 /**
- * 认证相关接口
+ * 关键字接口
  *
  * @author szdx Hollis
  */
@@ -20,24 +19,68 @@ import java.util.Set;
 @RequestMapping("/keywords")
 public class KeywordsController {
 
-
     private final KeywordsService keywordsService;
 
+    /**
+     * 从MySQL数据库根据类型查询关键字
+     * 返回包含type和keywords字段的对象给Python程序
+     */
+    @GetMapping("/page")
+    public Result<?> getKeywordsByType(PageQueryRequest request) {
+        return Result.success(keywordsService.getPage(request));
+    }
+
+
+    /**
+     * 更新关键词
+     * @param type 关键词类型 (cheat, country, remarks)
+     * @param keyword 关键词内容
+     * @return 更新结果
+     */
     @GetMapping("/add")
-    public Result<Boolean> addKeywords(String keywords) {
-        return Result.success(keywordsService.addKeywords(keywords)) ;
+    public Result<String> insertKeyword(@RequestParam("type") String type,
+                                        @RequestParam("keywords") String keyword,
+                                        @RequestParam("describes") String describe
+    ) {
+        return Result.success(keywordsService.addKeywordsByType(keyword, type,describe));
     }
 
 
+    /**
+     * 删除关键词
+     * @param id 主键
+     * @return 更新结果
+     */
     @GetMapping("/del")
-    public Result<Boolean> delKeywords(String keywords) {
-        return Result.success(keywordsService.delKeywords(keywords)) ;
+    public Result<String> delKeyword(@RequestParam("id") String id
+    ) {
+        return Result.success(keywordsService.delKeywords(id));
     }
 
-    @GetMapping("/get")
-    public Result<Set<String>> getKeywords() {
-        return Result.success(keywordsService.getKeywords());
+
+
+    /**
+     * 修改关键词
+     * @param keyword 关键字对象
+     * @return 更新结果
+     */
+    @GetMapping("/update")
+    public Result<String> updateKeyword(Keyword keyword) {
+        return Result.success(keywordsService.updateKeywords(keyword));
     }
+
+
+
+    /**
+     * 查询企业信用
+     * @param name 企业名称
+     * @return 信用等级
+     */
+    @PostMapping("/credit")
+    public Result<Integer> getCredit(@RequestParam("name") String name) {
+        return Result.success(keywordsService.getCredit(name));
+    }
+
 
 
 }

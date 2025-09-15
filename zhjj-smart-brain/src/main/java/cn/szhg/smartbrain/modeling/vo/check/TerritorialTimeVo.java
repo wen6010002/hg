@@ -11,8 +11,9 @@ import lombok.Data;
 @Data
 public class TerritorialTimeVo extends ModelHomeVo {
 
-
-
+    /** 查验任务单号*/
+    @TableField(value = "record_no")
+    private String inspectionRecordNo;
 
     /** 人工查验结束时间*/
     @TableField(value = "man_chk_time_end")

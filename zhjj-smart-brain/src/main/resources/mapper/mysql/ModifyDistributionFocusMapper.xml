@@ -15,6 +15,8 @@
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
         <result property="personName" column="person_name" jdbcType="VARCHAR"/>
         <result property="personType" column="person_type" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
         <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
         <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
@@ -24,7 +26,7 @@
 
     <sql id="selectModifyDistributionFocus">
         select id, i_e_flag, DATE(create_time) as create_time, traf_mode_cn, rcount_check, rcount_catch,
-               rscount_check, rscount_catch,concentration,customs_code,active,operator,
+               rscount_check, rscount_catch,concentration,customs_code,active,operator,start_time,end_time,
                regulatory_object_name as entity_name,
                regulatory_object_type as entity_type,
                concat(supervisory_object,' ',supervisory_object_name) as person_name,

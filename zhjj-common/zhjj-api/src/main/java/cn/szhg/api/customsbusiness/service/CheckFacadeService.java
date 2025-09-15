@@ -68,7 +68,7 @@ public interface CheckFacadeService {
     /**
      * 获取审像查验集中度模型详情数据
      */
-    List<CheckDetailResponseVo> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
@@ -102,7 +102,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 报关单流程日志统一回参
      */
-    PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(CheckDetailRequestDto checkDetailRequestDto);
     /**
      * 获取查验记录异常模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
@@ -119,19 +119,17 @@ public interface CheckFacadeService {
 
     /**
      * 获取申报商品数据，要分页
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 申报统一回参
      */
-    PageResponse<CheckDetailGoodsVo> selectDetailGoods(PageResponse<CheckDetailRequestDto> PageResponse,CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailGoodsVo> selectDetailGoods(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取实验室报告数据，要分页
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 实验室信息统一回参
      */
-    PageResponse<CheckDetailLabVo> selectDetailLab(PageResponse<CheckDetailRequestDto> PageResponse,CheckDetailRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailLabVo> selectDetailLab(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
@@ -157,35 +155,24 @@ public interface CheckFacadeService {
 
     /**
      * 获取报关单表体详细数据
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> selectDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
-
-    /**
-     * 获取报关单流程详细数据
-     * @param PageResponse 分页参数
-     * @param checkDetailRequestDto 报关单请求入参
-     * @return 流程日志回参
-     */
-    PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationBody(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 布控基本情况表
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto  报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationInstr(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 查验记录单
-     * @param PageResponse 分页参数
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto);
+    PageResponse<CheckDetailResponseVo> selectDeclarationExam(CheckSplashedRequestDto checkDetailRequestDto);
 
     /**
      * 改派单

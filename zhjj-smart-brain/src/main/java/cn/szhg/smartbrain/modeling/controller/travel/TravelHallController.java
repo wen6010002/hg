@@ -8,6 +8,8 @@ import cn.szhg.smartbrain.modeling.dto.travel.TravelHallRequestDto;
 import cn.szhg.smartbrain.modeling.service.TravelHallService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelHallVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.PeerRelationshipVo;
+import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelHallSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -54,5 +56,25 @@ public class TravelHallController {
     @PostMapping ("/queryTravelHallDetail")
     public ResponseEntity<List<TravelHallDetailVo>> queryTravelHallDetail(@RequestBody TravelHallDetailDto travelHallDetailDto) {
         return ResponseEntity.ok(travelHallService.queryTravelHallDetail(travelHallDetailDto));
+    }
+
+
+    /**
+     * 旅检大厅总览页-团伙散点
+     * @return 旅检模型散点回参
+     */
+    @PostMapping ("/queryTravelHallSplashed")
+    public ResponseEntity<TravelHallSplashedVo> queryTravelHallSplashed(@RequestBody TravelHallDetailDto travelHallDetailDto) {
+        return ResponseEntity.ok(travelHallService.queryTravelDrivewaySplashed(travelHallDetailDto));
+    }
+
+
+    /**
+     * 旅检大厅总览页-同行关系
+     * @return 同行关系回参
+     */
+    @PostMapping ("/queryPeerRelationship")
+    public ResponseEntity<List<PeerRelationshipVo>> queryPeerRelationship(@RequestBody TravelHallDetailDto travelHallDetailDto) {
+        return ResponseEntity.ok(travelHallService.queryPeerRelationship(travelHallDetailDto));
     }
 }

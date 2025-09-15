@@ -8,7 +8,6 @@
         <result property="codeName" column="code_name" jdbcType="VARCHAR"/>
         <result property="countryCn" column="country_cn" jdbcType="VARCHAR"/>
         <result property="checkDeptName" column="check_dept_name" jdbcType="VARCHAR"/>
-        <result property="checkPerson" column="check_person" jdbcType="VARCHAR"/>
         <result property="entityName" column="entity_name" jdbcType="VARCHAR"/>
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
         <result property="recordTotal" column="record_total" jdbcType="VARCHAR"/>
@@ -23,7 +22,7 @@
 
 
     <sql id="selectPrescriptionInspectionVo">
-        select id, DATE(create_time) as create_time,customs_code,active,operator,
+        select id, DATE(create_time) as create_time,customs_code,active,operator,supervisory_object_type as personType,supervisory_object as personName,
             code_ts,code_name,country_cn,check_dept_name,check_person,record_total,
             entity_name,entity_type,non_sample_average,non_all_sample_average,non_sample_ratio
         from zhjj_analysis_result.animal_plant_prescription_clue
@@ -57,7 +56,7 @@
                 and entity_type like concat('%', #{dto.entityType}, '%')
             </if>
             <if test="dto.personName != null and dto.personName != ''">
-                and check_person like concat('%', #{dto.personName}, '%')
+                and supervisory_object like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
                 and code_name like concat('%', #{dto.goodsName}, '%')
@@ -98,7 +97,7 @@
                 and entity_type like concat('%', #{dto.entityType}, '%')
             </if>
             <if test="dto.personName != null and dto.personName != ''">
-                and check_person like concat('%', #{dto.personName}, '%')
+                and supervisory_object like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
                 and code_name like concat('%', #{dto.goodsName}, '%')

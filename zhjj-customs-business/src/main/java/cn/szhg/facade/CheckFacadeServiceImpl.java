@@ -1,9 +1,7 @@
 package cn.szhg.facade;
 
 
-import cn.szhg.api.customsbusiness.domain.entity.CheckDetailWorkFlow;
-import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
-import cn.szhg.api.customsbusiness.domain.entity.HitNotCheckInformation;
+import cn.szhg.api.customsbusiness.domain.entity.*;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckSplashedRequestDto;
@@ -92,7 +90,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectImageCheckFocusDetail(checkDetailRequestDto);
     }
 
@@ -124,8 +122,15 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDetailEntryWorkflow(PageResponse,checkDetailRequestDto.getEntryId());
+    public PageResponse<CheckDetailEntryWorkFlowVo> selectDetailEntryWorkflow(CheckDetailRequestDto checkDetailRequestDto) {
+        Page<CheckDetailRequestDto> page = new Page<>(checkDetailRequestDto.getCurrentPage(), checkDetailRequestDto.getPageSize());
+        Page<CheckDetailEntryWorkFlow> checkDetailEntryWorkFlowVoPage = checkFacadeMapper.selectDetailEntryWorkflow(page,checkDetailRequestDto.getRecordNo());
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailEntryWorkToVo(checkDetailEntryWorkFlowVoPage.getRecords()),
+                (int) checkDetailEntryWorkFlowVoPage.getTotal(),
+                checkDetailRequestDto.getPageSize(),
+                checkDetailRequestDto.getCurrentPage()
+        );
     }
 
     @Override
@@ -139,13 +144,27 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public PageResponse<CheckDetailGoodsVo> selectDetailGoods(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDetailGoods(PageResponse,checkDetailRequestDto.getEntryId());
+    public PageResponse<CheckDetailGoodsVo> selectDetailGoods(CheckDetailRequestDto checkDetailRequestDto) {
+        Page<CheckDetailRequestDto> page = new Page<>(checkDetailRequestDto.getCurrentPage(), checkDetailRequestDto.getPageSize());
+        Page<CheckDetailGoodsVo> checkDetailGoodsVoPage = checkFacadeMapper.selectDetailGoods(page,checkDetailRequestDto.getEntryId());
+        return PageResponse.of(
+                checkDetailGoodsVoPage.getRecords(),
+                (int) checkDetailGoodsVoPage.getTotal(),
+                checkDetailRequestDto.getPageSize(),
+                checkDetailRequestDto.getCurrentPage()
+        );
     }
 
     @Override
-    public PageResponse<CheckDetailLabVo> selectDetailLab(PageResponse<CheckDetailRequestDto> PageResponse, CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDetailLab(PageResponse,checkDetailRequestDto.getEntryId());
+    public PageResponse<CheckDetailLabVo> selectDetailLab( CheckDetailRequestDto checkDetailRequestDto) {
+        Page<CheckDetailRequestDto> page = new Page<>(checkDetailRequestDto.getCurrentPage(), checkDetailRequestDto.getPageSize());
+        Page<CheckDetailLab> checkDetailLabVoPage = checkFacadeMapper.selectDetailLab(page,checkDetailRequestDto.getEntryId());
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailLabToVo(checkDetailLabVoPage.getRecords()),
+                (int) checkDetailLabVoPage.getTotal(),
+                checkDetailRequestDto.getPageSize(),
+                checkDetailRequestDto.getCurrentPage()
+        );
     }
 
     @Override
@@ -164,23 +183,39 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public PageResponse<CheckDetailResponseVo> selectDeclarationBody(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkRequestDto) {
-        return checkFacadeMapper.selectDeclarationBody(PageResponse,checkRequestDto);
+    public PageResponse<CheckDetailResponseVo> selectDeclarationBody(CheckSplashedRequestDto checkRequestDto) {
+        Page<CheckSplashedRequestDto> page = new Page<>(checkRequestDto.getCurrentPage(), checkRequestDto.getPageSize());
+        Page<HeadManifestExam> checkDetailResponseVoPage = checkFacadeMapper.selectDeclarationBody(page,checkRequestDto);
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoPage.getRecords()),
+                (int) checkDetailResponseVoPage.getTotal(),
+                checkRequestDto.getPageSize(),
+                checkRequestDto.getCurrentPage()
+        );
     }
 
     @Override
-    public PageResponse<CheckSplashedFlowVo> selectWorkFlow(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkRequestDto ) {
-        return checkFacadeMapper.selectWorkFlow(PageResponse,checkRequestDto);
+    public PageResponse<CheckDetailResponseVo> selectDeclarationInstr(CheckSplashedRequestDto checkRequestDto) {
+        Page<CheckSplashedRequestDto> page = new Page<>(checkRequestDto.getCurrentPage(), checkRequestDto.getPageSize());
+        Page<HeadManifestExam> checkDetailResponseVoPage = checkFacadeMapper.selectDeclarationInstr(page,checkRequestDto);
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoPage.getRecords()),
+                (int) checkDetailResponseVoPage.getTotal(),
+                checkRequestDto.getPageSize(),
+                checkRequestDto.getCurrentPage()
+        );
     }
 
     @Override
-    public PageResponse<CheckDetailResponseVo> selectDeclarationInstr(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDeclarationInstr(PageResponse,checkDetailRequestDto);
-    }
-
-    @Override
-    public PageResponse<CheckDetailResponseVo> selectDeclarationExam(PageResponse<CheckSplashedRequestDto> PageResponse, CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectDeclarationExam(PageResponse,checkDetailRequestDto);
+    public PageResponse<CheckDetailResponseVo> selectDeclarationExam(CheckSplashedRequestDto checkRequestDto) {
+        Page<CheckSplashedRequestDto> page = new Page<>(checkRequestDto.getCurrentPage(), checkRequestDto.getPageSize());
+        Page<HeadManifestExam> checkDetailResponseVoPage = checkFacadeMapper.selectDeclarationExam(page,checkRequestDto);
+        return PageResponse.of(
+                CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoPage.getRecords()),
+                (int) checkDetailResponseVoPage.getTotal(),
+                checkRequestDto.getPageSize(),
+                checkRequestDto.getCurrentPage()
+        );
     }
 
     @Override

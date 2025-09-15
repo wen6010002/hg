@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.MachineFacadeMapper">
+
+
+
+    <select id="selectTradeNameCredit" resultType="java.lang.Integer" parameterType="java.lang.String">
+        select TRADE_NAME_CREDIT from head_manifest_exam where TRADE_NAME = #{tradeName}  and TRADE_NAME_CREDIT is not null  order by I_E_DATE  limit 1
+    </select>
+
+</mapper>

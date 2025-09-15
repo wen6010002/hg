@@ -15,7 +15,7 @@ import java.util.List;
 public interface CheckRecordAbnormalService {
 
     /**
-     * 查验记录异常详情页
+     * 查验记录异常列表页
      * @param page 分页参数
      * @param checkRecordAbnormalRequestDto 检查实体入参
      * @return 检查实体回参

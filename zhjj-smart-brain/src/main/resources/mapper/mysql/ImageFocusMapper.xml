@@ -13,6 +13,8 @@
         <result property="entityType" column="entity_type" jdbcType="VARCHAR"/>
         <result property="personName" column="person_name" jdbcType="VARCHAR"/>
         <result property="personType" column="person_type" jdbcType="VARCHAR"/>
+        <result property="startTime" column="start_time" jdbcType="VARCHAR"/>
+        <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
         <result property="problemTime" column="problem_time" jdbcType="VARCHAR"/>
         <result property="concentration" column="concentration" jdbcType="VARCHAR"/>
         <result property="customsCode" column="customs_code" jdbcType="VARCHAR"/>
@@ -28,6 +30,7 @@
                regulatory_object_type as entity_type,
                concat(supervisory_object,' ',supervisory_object_name) as person_name,
                supervisory_object_type as person_type,
+               start_time,end_time,
                concat(DATE(start_time),'~',DATE(end_time)) as problem_time
         from zhjj_analysis_result.machine_check_focus_clue
     </sql>
