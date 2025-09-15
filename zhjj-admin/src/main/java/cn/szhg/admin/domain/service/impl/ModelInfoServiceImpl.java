@@ -19,4 +19,9 @@ public class ModelInfoServiceImpl extends ServiceImpl<ModelInfoMapper, ModelInfo
     public List<ModelInfoWithMenuId> selectModelInfoWithMenuId() {
         return baseMapper.selectModelInfoWithMenuId();
     }
+
+    @Override
+    public List<String> getModelTableNameList() {
+        return baseMapper.getModelTableNameList();
+    }
 }
