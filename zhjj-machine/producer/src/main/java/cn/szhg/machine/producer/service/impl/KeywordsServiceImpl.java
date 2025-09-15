@@ -1,6 +1,7 @@
 package cn.szhg.machine.producer.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.customsbusiness.service.MachineFacadeService;
 import cn.szhg.machine.producer.domain.entity.Keyword;
 import cn.szhg.machine.producer.domain.request.PageQueryRequest;
 import cn.szhg.machine.producer.infrastructure.mysql.KeywordMapper;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class KeywordsServiceImpl extends ServiceImpl<KeywordMapper, Keyword> implements KeywordsService {
 
-
+    private final MachineFacadeService machineFacadeService;
 
     @Override
     public IPage<Keyword> getPage(PageQueryRequest request) {
@@ -83,8 +84,7 @@ public class KeywordsServiceImpl extends ServiceImpl<KeywordMapper, Keyword> imp
 
     @Override
     public Integer getCredit(String name) {
-        return 5;
-        //return machineFacadeService.getTradeNameCredit( name).getData();
+        return machineFacadeService.getTradeNameCredit( name).getData();
     }
 
 
