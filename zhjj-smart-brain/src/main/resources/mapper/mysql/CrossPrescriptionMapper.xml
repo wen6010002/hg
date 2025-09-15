@@ -102,7 +102,7 @@
                 and (operate_user_one like concat('%', #{dto.checkPerson}, '%') or operate_user_other like concat('%', #{dto.checkPerson}, '%'))
             </if>
             <if test="dto.examMinute != null and dto.examMinute != ''">
-                and examMinute >= #{dto.examMinute}
+                and exam_minute >= #{dto.examMinute}
             </if>
 
             <if test="dto.chkDeptName != null and dto.chkDeptName != ''">

@@ -1,18 +1,19 @@
 package cn.szhg.smartbrain.modeling.controller.travel;
 
 
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
-import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.service.GoodsHandleService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -51,7 +52,7 @@ public class GoodsHandleController {
      * @return  物品处置模型实体
      */
     @PostMapping ("/queryGoodsHandleDetail")
-    public ResponseEntity<GoodsHandleDetailEntity> queryGoodsHandleDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
+    public ResponseEntity<List<GoodsHandleDetailEntity>> queryGoodsHandleDetail(@Validated @RequestBody TravelDetailRequestDto travelDetailRequestDto) {
         return ResponseEntity.ok(goodsHandleService.queryGoodsHandleDetail(travelDetailRequestDto));
     }
 }

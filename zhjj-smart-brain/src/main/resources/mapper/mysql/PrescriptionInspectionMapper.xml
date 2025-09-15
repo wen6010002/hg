@@ -56,7 +56,7 @@
                 and entity_type like concat('%', #{dto.entityType}, '%')
             </if>
             <if test="dto.personName != null and dto.personName != ''">
-                and check_person like concat('%', #{dto.personName}, '%')
+                and supervisory_object like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
                 and code_name like concat('%', #{dto.goodsName}, '%')
@@ -97,7 +97,7 @@
                 and entity_type like concat('%', #{dto.entityType}, '%')
             </if>
             <if test="dto.personName != null and dto.personName != ''">
-                and check_person like concat('%', #{dto.personName}, '%')
+                and supervisory_object like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
                 and code_name like concat('%', #{dto.goodsName}, '%')

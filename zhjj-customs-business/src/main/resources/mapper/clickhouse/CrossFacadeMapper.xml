@@ -26,7 +26,7 @@
         ORDER BY CHECK_DATE;
     </select>
     <select id="selectCrossPrescriptionDetail"
-            resultType="cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail">
         select distinct EBC_NAME as ebcName,LOGISTICS_NAME as logisticsName,INVT_NO as invtNo,CHK_CUSTOMS_CODE as customsCode,
                         PORT_CODE as declCustomsCode,I_E_DATE as iEDate,AGENT_NAME as agentName,TRAF_NAME as trafName,NOTE as notes,
                         BILL_NO as billNo,ARRIVAL_TIME as arrivalTime,OWNER_NAME as ownerName,LAST_MODIFY_DESC as lastModifyDesc,

@@ -20,10 +20,10 @@
     </resultMap>
 
     <select id="getModelNumber" resultType="java.lang.Integer">
-        select count(model_code) from zhjj_analysis_result.model_info
+        select count(model_code) from zhjj_analysis_result.model_info where status != 2
     </select>
     <select id="getTableNames" resultType="java.lang.String">
-        select model_table_name from zhjj_analysis_result.model_info
+        select model_table_name from zhjj_analysis_result.model_info where status != 2
     </select>
     <select id="getCustomsClues" resultType="cn.szhg.smartbrain.largeScreen.vo.CustomsCluesVO">
         select customs_code as customsCode,count(id) as cluesNumber from zhjj_analysis_result.${tableName} group by customs_code

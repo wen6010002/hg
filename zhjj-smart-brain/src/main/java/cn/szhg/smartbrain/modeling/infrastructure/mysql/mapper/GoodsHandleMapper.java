@@ -22,5 +22,5 @@ public interface GoodsHandleMapper extends BaseMapper<GoodsHandleEntity> {
 
     Integer selectCustomsNum();
 
-    GoodsHandleDetailEntity selectId(@Param("id") String id);
+    List<GoodsHandleDetailEntity> selectId(@Param("id") String id);
 }

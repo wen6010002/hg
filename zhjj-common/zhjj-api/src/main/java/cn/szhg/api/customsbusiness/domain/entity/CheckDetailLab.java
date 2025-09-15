@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * 实验室信息统一回参
@@ -43,7 +44,7 @@ public class CheckDetailLab implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonFormat(pattern = DatePattern.NORM_DATETIME_PATTERN)
-    private String completeTime;
+    private LocalDateTime completeTime;
 
 }
 
