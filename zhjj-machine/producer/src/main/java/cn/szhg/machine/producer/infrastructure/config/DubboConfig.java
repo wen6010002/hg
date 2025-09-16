@@ -1,4 +1,4 @@
-package cn.szhg.machine.producer.config;
+package cn.szhg.machine.producer.infrastructure.config;
 
 import cn.szhg.api.customsbusiness.service.MachineFacadeService;
 import org.apache.dubbo.config.annotation.DubboReference;

@@ -16,14 +16,12 @@ import cn.szhg.base.exception.SystemException;
 import cn.szhg.base.response.SingleResponse;
 import cn.szhg.base.utils.IPUtil;
 import cn.szhg.limiter.SlidingWindowRateLimiter;
-import jakarta.annotation.PostConstruct;
-import org.apache.commons.lang3.RandomStringUtils;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
-import org.redisson.client.RedisClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -39,20 +37,21 @@ import static cn.szhg.base.exception.BizErrorCode.SEND_NOTICE_DUPLICATED;
  * @author 30597
  * @since 2025-04-14 17:26
  */
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    @Autowired
-    private RedissonClient redissonClient;
+    private final RedissonClient redissonClient;
 
-    @Autowired
-    private SysUserFacadeService userFacadeService;
+    private final SysUserFacadeService userFacadeService;
 
-    @Autowired
-    private NoticeFacadeService noticeFacadeService;
+    private final NoticeFacadeService noticeFacadeService;
 
-    @Autowired
-    private SlidingWindowRateLimiter slidingWindowRateLimiter;
+    private final SlidingWindowRateLimiter slidingWindowRateLimiter;
+
+    @Value("testFlag")
+    public Boolean testFlag ;
 
 
     /**
@@ -112,10 +111,15 @@ public class AuthServiceImpl implements AuthService {
         RBucket<String> captchaBucket = redissonClient.getBucket(CAPTCHA_KEY + customCode);
         captchaBucket.set(code, Duration.ofSeconds(CAPTCHA_EXPIRE_TIME));
         String value = captchaBucket.get();
-        System.out.println(value);
-
+        log.info("验证码：{}", value);
+        log.info("验证码：{}", value);
+        log.info("验证码：{}", value);
+        log.info("验证码：{}", value);
         //6. 发送验证码
-        boolean b = noticeFacadeService.sendMsg(userInfo.getUserSantongyiId(), customCode, code);
+        boolean b = Boolean.TRUE;
+        if (!testFlag){
+            b = noticeFacadeService.sendMsg(userInfo.getUserSantongyiId(), customCode, code);
+        }
         if (!b) {
             //7. 发送验证码失败，删除验证码
             captchaBucket.delete();

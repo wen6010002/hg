@@ -11,7 +11,14 @@ import cn.szhg.base.response.MultiResponse;
  */
 public interface ModelInfoFacadeService {
 
+
+    /**
+     * 查询所有的模型信息
+     */
     MultiResponse<ModelInfoWithMenuId> selectModelInfoWithMenuId();
 
+    /**
+     * 查询所有的模型信息
+     */
     MultiResponse<String> getModelTableNameList();
 }

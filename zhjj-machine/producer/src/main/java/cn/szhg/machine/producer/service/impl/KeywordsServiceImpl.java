@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,7 +20,9 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class KeywordsServiceImpl extends ServiceImpl<KeywordMapper, Keyword> implements KeywordsService {
 
-    private final MachineFacadeService machineFacadeService;
+
+    @Autowired
+    private MachineFacadeService machineFacadeService;
 
     @Override
     public IPage<Keyword> getPage(PageQueryRequest request) {

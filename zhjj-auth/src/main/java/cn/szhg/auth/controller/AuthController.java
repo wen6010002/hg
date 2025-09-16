@@ -6,15 +6,10 @@ import cn.gov.customs.casp.sdk.h4a.sso.passport.Ticket;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.util.CookieCenter;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.util.PassportManager;
 import cn.szhg.api.admin.response.data.UserInfo;
-import cn.szhg.api.admin.service.SysUserFacadeService;
-import cn.szhg.auth.context.UseContext;
 import cn.szhg.auth.domain.dto.LoginParam;
 import cn.szhg.auth.domain.service.AuthService;
-import cn.szhg.auth.infrastructure.config.LoginConfig;
-import cn.szhg.auth.infrastructure.exception.AuthErrorCode;
-import cn.szhg.auth.infrastructure.exception.AuthException;
 import cn.szhg.auth.domain.vo.LoginVO;
-import cn.szhg.base.response.SingleResponse;
+import cn.szhg.auth.infrastructure.config.LoginConfig;
 import cn.szhg.base.validator.IsCustomsCode;
 import cn.szhg.web.vo.Result;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,9 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.annotation.DubboReference;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -39,12 +31,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthController {
 
-    @Autowired
-    private StringRedisTemplate redisTemplate;
-
-
-    @Autowired
-    private AuthService authService;
+    private final AuthService authService;
 
 
     /**
@@ -69,10 +56,14 @@ public class AuthController {
         return Result.success(null);
     }
 
+    /**
+     * 通过发送验证码
+     *
+     *  @param customsCode 关号
+     */
     @GetMapping("/sendCaptcha")
     public Result<Boolean> sendCaptcha(@IsCustomsCode String customsCode) {
-        boolean b = authService.generateAndSendCaptcha(customsCode);
-        return Result.success(b);
+        return Result.success(authService.generateAndSendCaptcha(customsCode));
     }
 
     /**
