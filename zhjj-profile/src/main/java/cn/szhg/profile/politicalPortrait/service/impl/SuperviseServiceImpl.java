@@ -2,20 +2,25 @@ package cn.szhg.profile.politicalPortrait.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.service.SysDeptFacadeService;
+import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.oa.response.data.supervise.CountStatisticsVO;
+import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
+import cn.szhg.api.oa.response.data.supervise.XsxcVO;
+import cn.szhg.api.oa.service.SuperviseFacadeService;
 import cn.szhg.base.entity.BarChart;
 import cn.szhg.base.entity.CompareNumWithName;
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
 import cn.szhg.profile.politicalPortrait.domain.constant.supervise.SuperviseConstant;
+import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.*;
+import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
+import cn.szhg.profile.politicalPortrait.service.SuperviseService;
 import cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanWenVO;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanwenNumVO;
-import cn.szhg.profile.politicalPortrait.vo.supervise.ProjectEstablishVO;
-import cn.szhg.profile.politicalPortrait.vo.supervise.XsxcVO;
-import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.ModuleTypeEnums;
-import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
-import cn.szhg.profile.politicalPortrait.service.SuperviseService;
+import jodd.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.*;
@@ -33,23 +38,25 @@ public class SuperviseServiceImpl implements SuperviseService {
 
     private final PoliticalPortraitService politicalPortraitService;
 
+    private final SuperviseFacadeService superviseFacadeService;
+
+    private final SysDeptFacadeService sysDeptFacadeService;
+
     @Override
     public List<ProjectEstablishVO> zzjdProjectEstablishment(String module, String unitName, TimeCondition timeCondition) {
         //过滤 监察室和深圳海关
         unitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
 
-//        String groupName = CustomsEnum.getCustomGroupByName(unitName);
-//        String tableName = ModuleTableEnums.getTableByModule(module);
+        String groupName = CustomsEnum.getCustomGroupByName(unitName);
+        String tableName = ModuleTableEnums.getTableByModule(module);
 
-        //todo 查询bus_jdgz_zzjd_logs_message、bus_zzjd_zxjd_project_approval 位于zhjj_oa数据库
-//        List<ProjectEstablishment> collect = new ArrayList<>();
-//        if (StringUtil.equals(tableName, ModuleTableEnums.ZZJD.getTableName())) {
-//            collect = unitMapper.listGreatDecision(unitName, groupName, timeCondition);
-//        } else if (StringUtil.equals(tableName, ModuleTableEnums.ZXJD.getTableName())) {
-//            collect = unitMapper.listPatrol(unitName, groupName, timeCondition);
-//        }
-//        return collect;
-        return null;
+        List<ProjectEstablishVO> collect = new ArrayList<>();
+        if (StringUtil.equals(tableName, ModuleTableEnums.ZZJD.getTableName())) {
+            collect = superviseFacadeService.listGreatDecision(groupName, unitName, timeCondition).getDatas();
+        } else if (StringUtil.equals(tableName, ModuleTableEnums.ZXJD.getTableName())) {
+            collect = superviseFacadeService.listPatrol(groupName, unitName, timeCondition).getDatas();
+        }
+        return collect;
     }
 
     @Override
@@ -85,7 +92,6 @@ public class SuperviseServiceImpl implements SuperviseService {
      * @param timeCondition 时间范围
      * @return 柱状图数据
      */
-
     private BarChart<Integer> getZzjdStatisticSecondBarChart(String module, TimeCondition timeCondition) {
         List<CustomInfoVO> allCustom = politicalPortraitService.getAllCustom();
         List<String> rcjdFileTypeList = CollUtil.newArrayList(ModuleTypeEnums.RCJD_JDJYS.getCode(),
@@ -102,23 +108,22 @@ public class SuperviseServiceImpl implements SuperviseService {
             String unitName = custom.getCustomName();
             String groupName = CustomsEnum.getCustomGroupByName(unitName);
 
-            // todo zhjj_oa 数据库 ，获取各项数量, bus_jdgz_zzjd_logs_message、bus_zzjd_rcjd_logs_issue等表
-//            if (StringUtil.equals(module, ModuleName.ZZJD_JDBG.getCode())) {
-//                //                政治监督立项（落实重大决策部署监督）-监督报告
-//                num = unitMapper.getGreatDecisionReportNum(unitName, groupName, timeCondition);
-//            } else if (StringUtil.equals(module, ModuleName.ZZJD_FXWT.getCode())) {
-//                //                政治监督立项（落实重大决策部署监督）-发现问题
-//                num = unitMapper.getGreatDecisionIssueNum(unitName, groupName, timeCondition);
-//            } else if (StringUtil.equals(module, ModuleName.ZXJD_JDBG.getCode())) {
-//                //                专项监督立项-监督报告
-//                num = unitMapper.getPatrolReportNum(unitName, groupName, timeCondition);
-//            } else if (StringUtil.equals(module, ModuleName.ZXJD_FXWT.getCode())) {
-//                //                专项监督立项-发现问题
-//                num = unitMapper.getPatrolReportIssueNum(unitName, groupName, timeCondition);
-//            } else if (rcjdFileTypeList.contains(module)) {
-//                //                日常监督-文件类型数量
-//                num = unitMapper.getRcjdLogsMessageReportNumByFileType(unitName, groupName, timeCondition, FileTypeEnums.getValueByLikeType(module));
-//            }
+            if (StringUtil.equals(module, ModuleName.ZZJD_JDBG.getCode())) {
+                //                政治监督立项（落实重大决策部署监督）-监督报告
+                num = superviseFacadeService.getGreatDecisionReportNum(groupName, unitName, timeCondition).getData();
+            } else if (StringUtil.equals(module, ModuleName.ZZJD_FXWT.getCode())) {
+                //                政治监督立项（落实重大决策部署监督）-发现问题
+                num = superviseFacadeService.getGreatDecisionIssueNum(groupName, unitName, timeCondition).getData();
+            } else if (StringUtil.equals(module, ModuleName.ZXJD_JDBG.getCode())) {
+                //                专项监督立项-监督报告
+                num = superviseFacadeService.getPatrolReportNum(groupName, unitName, timeCondition).getData();
+            } else if (StringUtil.equals(module, ModuleName.ZXJD_FXWT.getCode())) {
+                //                专项监督立项-发现问题
+                num = superviseFacadeService.getPatrolReportIssueNum(groupName, unitName, timeCondition).getData();
+            } else if (rcjdFileTypeList.contains(module)) {
+                //                日常监督-文件类型数量
+                num = superviseFacadeService.getRcjdLogsMessageReportNumByFileType(FileTypeEnums.getValueByLikeType(module), groupName, unitName, timeCondition).getData();
+            }
             originData.add(new CompareNumWithName<>(custom.getSimpleGroupName(), num));
         });
         Map<String, List<CompareNumWithName<Integer>>> collect = originData.stream().collect(Collectors.groupingBy(CompareNumWithName::getName));
@@ -138,23 +143,72 @@ public class SuperviseServiceImpl implements SuperviseService {
     public List<XsxcVO> listQueryXsxc(String module, String unitName, TimeCondition timeCondition) {
         //过滤 监察室和深圳海关
         unitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
+        List<XsxcVO> collect = new ArrayList<>();
+        //获取所有部门列表
+        List<DeptInfo> deptInfoList = sysDeptFacadeService.getDeptList().getDatas();
+        List<String> deptAndChildrenIds;
+        if(!StrUtil.equals(unitName, PoliticalPortraitConstant.NO_STRING)){
+            //获取包含指定部门ID在内的所有子部门ID（包含自己）
+            String deptIdByName = sysDeptFacadeService.getDeptIdByName(unitName).getData();
+            deptAndChildrenIds = getDeptAndChildrenIds(deptInfoList, deptIdByName);
+        }
+        else deptAndChildrenIds = deptInfoList.stream().map(DeptInfo::getId).toList();
 
-        String groupName = CustomsEnum.getCustomGroupByName(unitName);
+        if (StrUtil.equals(module, XsxcEnums.ZGLS.getCode())) {
+            // 整改落实
+            collect = superviseFacadeService.listRectification(timeCondition, deptAndChildrenIds).getDatas();
+        } else if (StrUtil.equals(module, XsxcEnums.JDRZ.getCode())) {
+            // 监督日志
+            collect = superviseFacadeService.listSuperviseLog(timeCondition, deptAndChildrenIds).getDatas();
+        } else if (StrUtil.equals(module, XsxcEnums.LHDF.getCode())) {
+            // 量化打分
+            collect = superviseFacadeService.listExamine(timeCondition, deptAndChildrenIds).getDatas();
+        }
+        return collect;
+    }
 
-        // todo zhjj_oa 数据库 获取相关信息
-//        List<XsxcEntity> collect = new ArrayList<>();
-//        if (StrUtil.equals(module, XsxcEnums.ZGLS.getCode())) {
-//            // 整改落实
-//            collect = unitMapper.listRectification(unitName, groupName, timeCondition);
-//        } else if (StrUtil.equals(module, XsxcEnums.JDRZ.getCode())) {
-//            // 监督日志
-//            collect = unitMapper.listSuperviseLog(unitName, groupName, timeCondition);
-//        } else if (StrUtil.equals(module, XsxcEnums.LHDF.getCode())) {
-//            // 量化打分
-//            collect = unitMapper.listExamine(unitName, groupName, timeCondition);
-//        }
-//        return collect;
-        return null;
+    /**
+     * 获取包含指定部门ID在内的所有子部门ID（包含自己）
+     *
+     * @param deptInfoList 所有部门列表
+     * @param targetId     目标部门ID
+     * @return 包含自身及所有子部门的ID列表
+     */
+    public static List<String> getDeptAndChildrenIds(List<DeptInfo> deptInfoList, String targetId) {
+        if (deptInfoList == null || targetId == null) {
+            return Collections.emptyList();
+        }
+
+        // 构建 id -> DeptInfo 的映射，便于快速查找
+        Map<String, DeptInfo> deptMap = deptInfoList.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(DeptInfo::getId, dept -> dept, (a, b) -> a));
+
+        // 存储结果 ID
+        Set<String> result = new HashSet<>();
+        // 递归查找
+        findChildren(deptMap, targetId, result);
+        return new ArrayList<>(result);
+    }
+
+    /**
+     * 递归查找所有子节点（包含自己）
+     */
+    private static void findChildren(Map<String, DeptInfo> deptMap, String currentId, Set<String> result) {
+        // 防止重复或空ID
+        if (currentId == null || result.contains(currentId)) {
+            return;
+        }
+
+        // 加入当前ID
+        result.add(currentId);
+
+        // 查找所有 parentId == currentId 的子部门
+        for (DeptInfo dept : deptMap.values()) {
+            if (currentId.equals(dept.getParentId())) {
+                findChildren(deptMap, dept.getId(), result);
+            }
+        }
     }
 
 
@@ -205,16 +259,11 @@ public class SuperviseServiceImpl implements SuperviseService {
     }
 
     @Override
-    public Object zzjdStatistic(String unitName, TimeCondition timeCondition) {
-
+    public List<CountStatisticsVO> zzjdStatistic(String unitName, TimeCondition timeCondition) {
         unitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
-//        String groupName = CustomsEnum.getCustomGroupByName(unitName);
-//        List<Map<String, Object>> collect = unitMapper.getRcjdLogsMessageReportNum(unitName, groupName, timeCondition);
-//        return collect;
+        String groupName = CustomsEnum.getCustomGroupByName(unitName);
 
-        // todo 查zhjj_oa数据库 统计bus_zzjd_rcjd_logs_message表中，按is_zfjdjys字段分组的报告数量
-
-        return null;
+        return superviseFacadeService.getRcjdLogsMessageReportNum(groupName, unitName, timeCondition).getDatas();
     }
 
     /**

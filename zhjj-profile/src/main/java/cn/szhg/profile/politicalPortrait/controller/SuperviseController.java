@@ -1,6 +1,6 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
+import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.profile.politicalPortrait.service.SuperviseService;
 import cn.szhg.web.vo.Result;
 import jakarta.validation.Valid;

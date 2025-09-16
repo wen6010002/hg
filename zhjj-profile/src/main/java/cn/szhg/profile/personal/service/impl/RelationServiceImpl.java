@@ -3,9 +3,12 @@ package cn.szhg.profile.personal.service.impl;
 import cn.szhg.api.neo4j.response.data.Atlas;
 import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
+import cn.szhg.profile.personal.service.PersonalService;
 import cn.szhg.profile.personal.service.RelationService;
+import cn.szhg.profile.personal.vo.personal.PersonBasicInfoVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import cn.szhg.profile.personal.vo.relation.PersonVO;
 
 /**
  * 数字画像-人物关系-业务实现
@@ -17,6 +20,8 @@ import org.springframework.stereotype.Service;
 public class RelationServiceImpl implements RelationService {
 
     private final PersonGraphFacadeService personGraphFacadeService;
+
+    private final PersonalService personalService;
     @Override
     public RelationNum getRelationNum(String code) {
         return personGraphFacadeService.getRelationNum(code).getData();
@@ -38,8 +43,19 @@ public class RelationServiceImpl implements RelationService {
     }
 
     @Override
-    public Atlas getColleagueUnit(String code) {
-        return personGraphFacadeService.getColleagueUnit(code).getData();
+    public PersonVO getColleagueUnit(String code) {
+        PersonBasicInfoVO basicInfo = personalService.getBasicInfo(code);
+        return new PersonVO()
+                .setAge(basicInfo.getAge())
+                .setCode(code)
+                .setGender(basicInfo.getGender())
+                .setDept(basicInfo.getDept())
+                .setAvatar(basicInfo.getAvatar())
+                .setPost(basicInfo.getPost())
+                .setName(basicInfo.getName())
+                .setProfession(basicInfo.getFullAcademic())
+                .setRelationName("共事单位")
+                .setUnitId(basicInfo.getDept());
     }
 
     @Override

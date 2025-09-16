@@ -4,28 +4,25 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.service.ModelInfoFacadeService;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
+import cn.szhg.api.minio.service.MinioFacadeService;
+import cn.szhg.api.smartbrain.response.data.AllClueInfo;
+import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.FileConstant;
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
-import cn.szhg.profile.politicalPortrait.vo.politicalportrait.AnalysisStatisticVO;
-import cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomClueVO;
-import cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO;
-import cn.szhg.profile.politicalPortrait.vo.politicalportrait.ResumeVO;
+import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile;
+import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.PoliticalPortraitMapper;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.*;
-import jakarta.servlet.http.HttpServletResponse;
+import cn.szhg.profile.politicalPortrait.vo.politicalportrait.*;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import java.io.*;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -45,8 +42,12 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
     private final SysDeptFacadeService sysDeptFacadeService;
 
-    @Value("${cj.collectionFileLocation}")
-    private String collectionFileLocation;
+    private final MinioFacadeService minioFacadeService;
+
+    private final ModelInfoFacadeService modelInfoFacadeService;
+
+    private final AllClueFacadeService allClueFacadeService;
+
 
     @Override
     public ResumeVO getReview(String unitName) {
@@ -60,8 +61,8 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     @Override
     public List<CollectionFile> countFiles(String customName, TimeCondition timeCondition) {
         List<String> yearList = new ArrayList<>();
-        if(timeCondition.isNotEmpty()){
-            int startYear = Integer.parseInt(timeCondition.getStartTime().split(PoliticalPortraitConstant.SPLIT)[0]);
+        if (timeCondition.isNotEmpty()) {
+            int startYear = Integer.parseInt(timeCondition.getBeginTime().split(PoliticalPortraitConstant.SPLIT)[0]);
             int endYear = Integer.parseInt(timeCondition.getEndTime().split(PoliticalPortraitConstant.SPLIT)[0]);
             for (int y = startYear; y <= endYear; y++) {
                 yearList.add(String.valueOf(y));
@@ -78,30 +79,28 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
         String customCode = CustomsEnum.getCustomCodeByName(filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING));
 
-//            AtomicInteger suspectedProblemSum = new AtomicInteger(0);
-//            List<String> tableNameList = analysisResultMapper.listAbnormalClueModelTableName();
-//
-//            // 统计异常数据（多表）
-//            int abnormalSum = tableNameList.stream()
-//                    .mapToInt(tableName -> analysisResultMapper.getAbnormalClueSumByTableName(tableName, customCode, timeCondition))
-//                    .sum();
-//            suspectedProblemSum.addAndGet(abnormalSum);
-//
-//            // 疑似线索数
-//            int toClueSum = analysisResultMapper.getToClueSum(customCode, timeCondition);
-//            // 已核实
-//            int verifiedSum = analysisResultMapper.getVerifiedSum(customCode, timeCondition);
-//
-//            return AnalysisStatistic.builder()
-//                    .verifiedSum(verifiedSum)
-//                    .suspectedProblemSum(suspectedProblemSum.get())
-//                    .toClueSum(toClueSum)
-//                    .build();
-        //todo rpc 智慧大脑模块获取数据
-        // 1、获取表名列表
-        // 2. 统计异常数据、疑似线索数、已核实
-        return AnalysisStatisticVO.builder().build();
+        AtomicInteger suspectedProblemSum = new AtomicInteger(0);
+        List<String> tableNameList = modelInfoFacadeService.getModelTableNameList().getDatas();
 
+        // 统计异常数据（多表）
+        int abnormalSum = tableNameList.stream()
+                .mapToInt(tableName -> {
+                    if (StrUtil.isBlank(tableName)) return 0;
+                    return allClueFacadeService.getAbnormalClueSumByTableName(tableName, customCode, timeCondition).getData();
+                }).sum();
+        suspectedProblemSum.addAndGet(abnormalSum);
+
+        // 疑似线索数
+        int toClueSum = allClueFacadeService.getCountClueByStatus(customCode, "3", timeCondition).getData()
+                + allClueFacadeService.getCountClueByStatus(customCode, "5", timeCondition).getData();
+        // 已核实
+        int verifiedSum = allClueFacadeService.getCountClueByStatus(customCode, "2", timeCondition).getData();
+
+        return AnalysisStatisticVO.builder()
+                .verifiedSum(verifiedSum)
+                .suspectedProblemSum(suspectedProblemSum.get())
+                .toClueSum(toClueSum)
+                .build();
     }
 
 
@@ -183,70 +182,18 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     }
 
     @Override
-    public void downloadDocFile(String id, HttpServletResponse response) {
+    public String downloadDocFile(String id) {
         String filePath = politicalPortraitMapper.getFilePathById(id);
-        downloadDocFile(response, collectionFileLocation + filePath);
+        if (StrUtil.isBlank(filePath)) return null;
+        return minioFacadeService.getDownloadUrl(filePath, FileConstant.PROFILE_MINIO_BUCKET, FileConstant.PROFILE_MINIO_FILE_URI).getData();
     }
 
-    /**
-     * 下载doc文件
-     */
-    private void downloadDocFile(HttpServletResponse response, String filePath){
-        try {
-            if (StringUtils.isBlank(filePath)) {
-                response.sendError(500, FileConstant.FILE_NO_EXIST);
-                throw new Exception(FileConstant.FILE_NO_EXIST);
-            }
-            File file = new File(filePath);
-            if (!file.exists()) {
-                response.sendError(500, FileConstant.FILE_NO_EXIST);
-                throw new Exception(FileConstant.FILE_NO_EXIST);
-            }
-            String fileName = URLEncoder.encode(file.getName(), StandardCharsets.UTF_8);
-            try {
-                response.setHeader("Content-disposition", "attachment; filename=" + fileName);
-                response.setContentType("application/msword;charset=utf-8");
-                response.setCharacterEncoding("UTF-8");
-                OutputStream out = response.getOutputStream();
-                BufferedInputStream fin = new BufferedInputStream(new FileInputStream(file));
-                try {
-                    byte[] content = new byte[1024];
-                    int length;
-                    while ((length = fin.read(content, 0, content.length)) != -1) {
-                        out.write(content, 0, length);
-                    }
-                } catch (Exception e) {
-                    response.sendError(500, FileConstant.FILE_DOWNLOAD_FAIL);
-                    throw new RuntimeException(e);
-                } finally {
-                    fin.close();
-                    out.flush();
-                    out.close();
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
     @Override
-    public List<CustomClueVO> getCustomClueList(String unitName, TimeCondition timeCondition) {
+    public List<AllClueInfo> getCustomClueList(String unitName, TimeCondition timeCondition) {
         //调整时间格式
         timeCondition.formatTime();
         unitName = filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
-
-//        List<CustomClue> customClueList = analysisResultMapper.getCustomClueList(CustomsEnum.getCustomCodeByName(unitName), timeCondition);
-//        customClueList.forEach(x -> {
-//            // 通过线索获取路径度uri
-//            String uri = analysisResultMapper.getUriById(x.getId());
-//            x.setUrl(url + uri);
-//            x.setVersion(2);
-//        });
-//
-//        return customClueList;
-        //todo 智慧大脑模块 获取问题线索统计信息 all_clue表，返回List<CustomClue>
-        return null;
+        return allClueFacadeService.getCustomClueList(CustomsEnum.getCustomCodeByName(unitName), timeCondition).getDatas();
     }
 
     @Override
@@ -255,7 +202,7 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     }
 
     @Override
-    public String filterUnitName(String unitName,  String noHaven){
+    public String filterUnitName(String unitName, String noHaven) {
         if (StrUtil.equals(unitName, PoliticalPortraitConstant.CHAIR_MAN_SHIP)
                 || StrUtil.equals(unitName, PoliticalPortraitConstant.SZ_CUSTOM)) {
             unitName = noHaven;

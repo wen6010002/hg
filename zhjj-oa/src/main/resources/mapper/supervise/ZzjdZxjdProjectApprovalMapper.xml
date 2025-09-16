@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.ZzjdZxjdProjectApprovalMapper">
+
+    <!--列表查询 专项监督立项 - 性能优化版本-->
+    <select id="listPatrol" resultType="cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO">
+        SELECT
+            approval.id,
+            approval.zxjd_name,
+            CASE 
+                WHEN approval.zxjd_type = '0' THEN '党委纪检组专项监督' 
+                ELSE '派驻纪检组专项监督' 
+            END AS zxjd_type,
+            approval.subject_person_names AS subject_name,
+            approval.imple_start_date AS start_date,
+            approval.imple_end_date AS end_date
+        FROM bus_zzjd_zxjd_project_approval approval
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON approval.subject_person_ids = dept.id
+        </if>
+        WHERE approval.flag = '200'
+          AND approval.del_flag = '0'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                approval.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (approval.imple_start_date IS NOT NULL AND approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (approval.imple_end_date IS NOT NULL AND approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+        ORDER BY approval.imple_end_date DESC
+    </select>
+
+    <!--获取专项监督立项-监督报告的数量-->
+    <select id="getPatrolReportNum" resultType="java.lang.Integer">
+        SELECT
+            IFNULL(COUNT(DISTINCT detail.id), 0)
+        FROM bus_zzjd_zxjd_project_manage_detail detail
+        LEFT JOIN bus_zzjd_zxjd_project_approval approval ON detail.m_id = approval.id
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON approval.subject_person_ids = dept.id
+        </if>
+        WHERE approval.flag = '200'
+          AND approval.del_flag = '0'
+          AND detail.flag = '200'
+          AND detail.del_flag = '0'
+          AND detail.is_zfjdjys = '1'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                approval.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (approval.imple_start_date IS NOT NULL AND approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (approval.imple_end_date IS NOT NULL AND approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+    </select>
+
+    <!--获取专项监督立项-发现问题的数量-->
+    <select id="getPatrolReportIssueNum" resultType="java.lang.Integer">
+        SELECT
+            IFNULL(COUNT(DISTINCT issue.id), 0)
+        FROM bus_zzjd_zxjd_project_manage_detail detail
+        LEFT JOIN bus_zzjd_zxjd_project_approval approval ON detail.m_id = approval.id
+        LEFT JOIN bus_zzjd_rcjd_logs_issue issue ON detail.id = issue.m_id
+        <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
+        LEFT JOIN sys_dept dept ON approval.subject_person_ids = dept.id
+        </if>
+        WHERE approval.flag = '200'
+          AND approval.del_flag = '0'
+          AND detail.flag = '200'
+          AND detail.del_flag = '0'
+          AND issue.del_flag = '0'
+        <if test="groupName != null and groupName != ''">
+            AND (
+                approval.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+                <if test="unitName != null and unitName != ''">
+                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+                </if>
+            )
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND (
+                (approval.imple_start_date IS NOT NULL AND approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+                OR 
+                (approval.imple_end_date IS NOT NULL AND approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            )
+        </if>
+    </select>
+
+</mapper>

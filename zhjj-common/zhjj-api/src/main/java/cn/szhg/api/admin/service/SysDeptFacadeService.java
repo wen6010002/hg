@@ -56,4 +56,9 @@ public interface SysDeptFacadeService {
      * @return sort字段
      */
     MultiResponse<DeptInfo> getSortByIds(List<String> deptIds);
+
+    /**
+     * 根据部门名称获取id
+     */
+    SingleResponse<String> getDeptIdByName(String name);
 }

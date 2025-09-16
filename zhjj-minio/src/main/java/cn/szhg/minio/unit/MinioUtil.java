@@ -57,6 +57,7 @@ public class MinioUtil {
             if (uri ==  null){
                 uri = "";
             }
+            System.out.println(fileName + "   " + bucketName + "   " + uri);
             fileName = uri + fileName;
             GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName)
                     .method(Method.GET).expiry(24 * 60 * 60).build();

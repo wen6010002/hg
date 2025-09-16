@@ -1,8 +1,6 @@
 package cn.szhg.profile.personal.service;
 
-import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.profile.personal.vo.personal.*;
-
 import java.util.List;
 
 /**
@@ -47,7 +45,7 @@ public interface PersonalService {
      *
      * @param code 关号
      */
-    List<BusDfljTable> getDflzData(String code);
+    List<BusDfljTableVO> getDflzData(String code);
 
     /**
      * 数字画像-诚信档案
@@ -67,12 +65,6 @@ public interface PersonalService {
      * 数字画像-获取党组织和派驻纪检组评价意见
      */
     List<OrganizationalVO> organizationalOpinions(String code);
-
-    /**
-     * 三述报告
-     */
-    List<ThreeReportVO> getThreeReport(String code);
-
 
     /**
      * 个人事项申报不符情况

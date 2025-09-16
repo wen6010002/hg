@@ -1,10 +1,9 @@
 package cn.szhg.profile.politicalPortrait.controller;
 
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile;
+import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
 import cn.szhg.web.vo.Result;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,10 +30,11 @@ public class PoliticalPortraitController {
     public Result<?> getReview(String unitName) {
         return Result.success(politicalPortraitService.getReview(unitName));
     }
+
     /**
      * 政治生态画像-会议材料
      *
-     * @param customName 部门名称
+     * @param customName 单位名称
      * @param timeCondition 时间范围
      */
     @GetMapping("/countFiles")
@@ -57,8 +57,8 @@ public class PoliticalPortraitController {
      * 下载doc文件
      */
     @GetMapping("/downloadDocFile")
-    public void downloadDocFile(String id, HttpServletResponse response){
-        politicalPortraitService.downloadDocFile(id, response);
+    public Result<?> downloadDocFile(String id){
+        return Result.success(politicalPortraitService.downloadDocFile(id));
     }
 
 

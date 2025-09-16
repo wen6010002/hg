@@ -4,6 +4,7 @@ import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper;
 import cn.szhg.base.entity.TreeNode;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -69,6 +70,13 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
     @Override
     public List<SysDept> getSortByIds(List<String> deptIds) {
         return baseMapper.getSortByIds(deptIds);
+    }
+
+    @Override
+    public String getDeptIdByName(String name) {
+        LambdaQueryWrapper<SysDept> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(SysDept::getName, name);
+        return this.getOne(lambdaQueryWrapper).getId();
     }
 
 

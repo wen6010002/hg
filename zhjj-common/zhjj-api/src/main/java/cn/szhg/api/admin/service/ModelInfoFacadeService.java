@@ -1,10 +1,7 @@
 package cn.szhg.api.admin.service;
 
-import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.ModelInfoWithMenuId;
 import cn.szhg.base.response.MultiResponse;
-
-import java.util.List;
 
 /**
  * 模型信息（数据权限）接口
@@ -15,4 +12,6 @@ import java.util.List;
 public interface ModelInfoFacadeService {
 
     MultiResponse<ModelInfoWithMenuId> selectModelInfoWithMenuId();
+
+    MultiResponse<String> getModelTableNameList();
 }

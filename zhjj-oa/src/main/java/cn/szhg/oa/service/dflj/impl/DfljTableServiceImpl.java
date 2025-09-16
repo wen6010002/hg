@@ -93,9 +93,13 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         List<BusDfljTable> busDfljTableList = new ArrayList<>();
         for(DfljTable dfljTable : list){
             BusDfljTable busDfljTable = new BusDfljTable();
-            busDfljTable.setDate(dfljTable.getCreateDate());
+            busDfljTable.setDate(dfljTable.getProfileFinishTime().toLocalDate());
             busDfljTable.setContent(dfljTable.getOriginComment());
+            // todo 改为动态
+            busDfljTable.setBucket("dflj");
+            busDfljTable.setProfilePath(dfljTable.getProfilePdfPath());
             busDfljTableList.add(busDfljTable);
+            System.out.println(busDfljTable);
         }
         return busDfljTableList;
     }

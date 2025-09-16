@@ -1,11 +1,12 @@
 package cn.szhg.profile.politicalPortrait.service;
 
+import cn.szhg.api.oa.response.data.supervise.CountStatisticsVO;
 import cn.szhg.base.entity.BarChart;
-import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.TimeCondition;
+import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanWenVO;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanwenNumVO;
-import cn.szhg.profile.politicalPortrait.vo.supervise.ProjectEstablishVO;
-import cn.szhg.profile.politicalPortrait.vo.supervise.XsxcVO;
+import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
+import cn.szhg.api.oa.response.data.supervise.XsxcVO;
 
 import java.util.List;
 
@@ -80,5 +81,5 @@ public interface SuperviseService {
      * @param timeCondition 时间范围
      * @return 日常监督统计数据
      */
-    Object zzjdStatistic(String unitName, TimeCondition timeCondition);
+    List<CountStatisticsVO> zzjdStatistic(String unitName, TimeCondition timeCondition);
 }

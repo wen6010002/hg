@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.AllClueMapper">
+
+    <!--根据表名统计异常数据数量-->
+    <select id="getAbnormalClueSumByTableName" resultType="java.lang.Integer">
+        SELECT IFNULL(count(*),0)
+        FROM ${tableName}
+        <where>
+            <if test="customCode != null and customCode != ''">
+                and customs_code = #{customCode}
+            </if>
+            <if test="timeCondition != null and timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+                and create_time &gt;= #{timeCondition.beginTime}
+                and create_time &lt;= #{timeCondition.endTime}
+            </if>
+        </where>
+    </select>
+
+    <!--根据状态统计all_clue数据-->
+    <select id="getCountClueByStatus" resultType="java.lang.Integer">
+        SELECT IFNULL(count(*),0)
+        FROM all_clue
+        <where>
+            <if test="customCode != null and customCode != ''">
+                and custom_code = #{customCode}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+                and create_time &gt;= #{timeCondition.beginTime}
+                and create_time &lt;= #{timeCondition.endTime}
+            </if>
+        </where>
+    </select>
+
+    <!--根据状态获取all_clue列表-->
+    <select id="getCustomClueList" resultType="cn.szhg.api.smartbrain.response.data.AllClueInfo">
+        SELECT
+            all_clue.custom_code as dept,
+            all_clue.entity_name,
+            concat('模型-', model_info.model_name) as problem_model,
+            all_clue.start_time as problem_time
+        FROM all_clue
+        left join model_info on all_clue.model_code = model_info.model_code
+        <where>
+            <if test="customCode != null and customCode != ''">
+                and custom_code = #{customCode}
+            </if>
+            <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+                and all_clue.create_time &gt;= #{timeCondition.beginTime}
+                and all_clue.create_time &lt;= #{timeCondition.endTime}
+            </if>
+        </where>
+        ORDER BY all_clue.end_time DESC
+    </select>
+</mapper>

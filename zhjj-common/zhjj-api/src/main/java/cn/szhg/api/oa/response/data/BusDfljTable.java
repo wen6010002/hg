@@ -26,4 +26,14 @@ public class BusDfljTable implements Serializable {
      *  内容
      */
     private String content;
+
+    /**
+     * 桶名
+     */
+    private String bucket;
+
+    /**
+     * 文件名
+     */
+    private String profilePath;
 }

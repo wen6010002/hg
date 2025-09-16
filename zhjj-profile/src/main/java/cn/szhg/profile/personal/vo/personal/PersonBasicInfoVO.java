@@ -35,7 +35,7 @@ public class PersonBasicInfoVO implements Serializable {
     /**
      * 头像
      */
-    private String avater;
+    private String avatar;
 
     /**
      * 学历
@@ -61,5 +61,4 @@ public class PersonBasicInfoVO implements Serializable {
      * 入关时间
      */
     private String joinWorkTime;
-
 }

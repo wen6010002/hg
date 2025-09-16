@@ -125,14 +125,6 @@ public class PersonalController {
     }
 
     /**
-     * 数字画像-三述报告
-     */
-    @GetMapping("/getThreeReport")
-    public Result<?> getThreeReport(String code) {
-        return Result.success(personalService.getThreeReport(code));
-    }
-
-    /**
      * 数字画像-个人事项申报不符情况
      */
     @GetMapping("/personNotMatch")
