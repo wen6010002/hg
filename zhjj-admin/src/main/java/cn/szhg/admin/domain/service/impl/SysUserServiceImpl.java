@@ -69,8 +69,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         wrapper.like(SysUser::getUsername, keyWord)
                 .or()
                 .like(SysUser::getRealname, keyWord);
-
         return this.getOne(wrapper);
+    }
+
+    @Override
+    public Long getCoveredPeopleNumber() {
+        return baseMapper.getCoveredPeopleNumber();
     }
 }
 

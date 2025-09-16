@@ -15,9 +15,11 @@ import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -101,6 +103,24 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
     @Override
     public SingleResponse<UserInfo> getUserInfoByUsernameOrRealName(String keyWord) {
         return SingleResponse.of(convertor(sysUserService.getUserInfoByUsernameOrRealName(keyWord)));
+    }
+
+    @Override
+    public SingleResponse<Long> getCoveredPeopleNumber() {
+        return SingleResponse.of(sysUserService.getCoveredPeopleNumber());
+    }
+
+    @Override
+    public MultiResponse<UserInfo> selectUserInfo() {
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(SysUser::getId, SysUser::getUsername, SysUser::getRealname)
+                .isNotNull(SysUser::getUsername)
+                .isNotNull(SysUser::getRealname)
+                .ne(SysUser::getUsername,"")
+                .ne(SysUser::getRealname,"")
+        ;
+        List<SysUser> sysUsers = sysUserService.list(wrapper);
+        return MultiResponse.of(sysUsers.stream().map(this::convertor).toList());
     }
 
     @Override

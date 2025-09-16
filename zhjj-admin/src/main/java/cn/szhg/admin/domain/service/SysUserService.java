@@ -52,4 +52,11 @@ public interface SysUserService extends IService<SysUser> {
      * @return 用户信息
      */
     SysUser getUserInfoByUsernameOrRealName(String keyWord);
+
+
+    /**
+     * 获取旅检的监管人数
+     * @return 监管人数
+     */
+    Long getCoveredPeopleNumber();
 }

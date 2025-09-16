@@ -16,6 +16,8 @@ import java.util.Map;
 public interface SysUserMapper extends BaseMapper<SysUser> {
 
     List<Map<String, String>> getUserInfo(@Param("customCode") String customCode, @Param("modelCode") String modelCode);
+
+    Long getCoveredPeopleNumber();
 }
 
 
