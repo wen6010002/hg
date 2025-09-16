@@ -11,9 +11,14 @@ import java.io.Serializable;
 public class AddCluesDataVO implements Serializable {
 
     /**
-     * 线索数量
+     * 线索总数量
      */
     private Integer cluesNumber;
+
+    /**
+     * 未处理线索数量
+     */
+    private Integer unprocessedNumber;
 
     /**
      * 所属月份

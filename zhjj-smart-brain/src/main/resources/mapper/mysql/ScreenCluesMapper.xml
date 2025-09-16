@@ -17,6 +17,10 @@
         <result property="allDataNumber" column="all_data_number"/>
         <result property="systemNumber" column="system_number"/>
         <result property="themeNumber" column="theme_number"/>
+        <result property="countryNumber" column="country_number"/>
+        <result property="enterpriseNumber" column="enterprise_number"/>
+        <result property="deptNumber" column="dept_number"/>
+        <result property="checkPersonNumber" column="check_person_number"/>
     </resultMap>
 
     <select id="getModelNumber" resultType="java.lang.Integer">
@@ -32,7 +36,8 @@
         select * from screen_clear_data order by create_time desc limit 1
     </select>
     <select id="getAddCustomsClues" resultType="cn.szhg.smartbrain.largeScreen.vo.AddCluesDataVO">
-        select DATE_FORMAT(create_time, '%Y-%m') as months, count(id) as cluesNumber from zhjj_analysis_result.${tableName}
+        select DATE_FORMAT(create_time, '%Y-%m') as months, count(id) as cluesNumber,SUM(CASE WHEN active = 0 THEN 1 ELSE 0 END) AS unprocessedNumber
+        from zhjj_analysis_result.${tableName}
         where
             create_time between #{startTime} and #{endTime}
         group by months

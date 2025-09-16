@@ -11,45 +11,58 @@ import java.io.Serializable;
 public class ClearCustomsDataVO implements Serializable {
 
     /** 报关单数 */
-    private Integer entryNumber;
+    private String entryNumber;
 
     /** 舱单数 */
-    private Integer manifestNumber;
+    private String manifestNumber;
 
     /** 查验任务单数 */
-    private Integer recordNumber;
+    private String recordNumber;
 
     /** 物品种类 */
-    private Integer goodsNumber;
+    private String goodsNumber;
 
     /** 进关车次 */
-    private Integer entryTrainNumber;
+    private String entryTrainNumber;
 
     /** 出关车次 */
-    private Integer exitTrainNumber;
+    private String exitTrainNumber;
 
     /** 车辆数 */
-    private Integer carNumber;
+    private String carNumber;
 
     /** 水客数 */
-    private Integer smugglerNumber;
+    private String smugglerNumber;
 
     /** 通关人次 */
-    private Integer personNumber;
+    private String personNumber;
 
     /** 官员数 */
-    private Integer officialNumber;
+    private String officialNumber;
 
     /** 团伙数 */
-    private Integer gangNumber;
+    private String gangNumber;
 
     /** 团伙数 */
-    private Integer allDataNumber;
+    private String allDataNumber;
 
     /** 系统数 */
-    private Integer systemNumber;
+    private String systemNumber;
 
     /** 主题数 */
-    private Integer themeNumber;
+    private String themeNumber;
+
+
+    /** 国家数 */
+    private String countryNumber;
+
+    /** 公司数 */
+    private String enterpriseNumber;
+
+    /** 科室数 */
+    private String deptNumber;
+
+    /** 查验人员数 */
+    private String checkPersonNumber;
 
 }
