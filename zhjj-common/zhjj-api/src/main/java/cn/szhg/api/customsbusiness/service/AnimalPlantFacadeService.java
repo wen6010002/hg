@@ -31,7 +31,7 @@ public interface AnimalPlantFacadeService {
      * @param animalPlantDetailRequestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectConcentrationInspectionDetail(animalPlantDetailRequestDto  animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectConcentrationInspectionDetail(animalPlantDetailRequestDto  animalPlantDetailRequestDto);
 
     /**
      * 获取动植检查验能力模型详情数据

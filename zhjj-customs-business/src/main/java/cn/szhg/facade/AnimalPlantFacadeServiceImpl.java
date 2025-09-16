@@ -33,7 +33,7 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public List<HeadManifestExam> selectConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
         String flag=animalPlantDetailRequestDto.getFlag();
         if(flag.equals("I")){
             return animalPlantFacadeMapper.selectConcentrationInspectionDetail1(animalPlantDetailRequestDto);
