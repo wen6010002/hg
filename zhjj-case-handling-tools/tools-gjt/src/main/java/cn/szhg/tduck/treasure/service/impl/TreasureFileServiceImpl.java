@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.tduck.common.constant.CacheConstants;
 import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 
@@ -116,12 +117,12 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         // 6. 更新分页记录
         fileEntityPage.setRecords(newRecords);
         // 7. 设置总条数（保持不变）
-        /*LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>()
+        LambdaQueryWrapper<TreasureFileEntity> select = new LambdaQueryWrapper<TreasureFileEntity>()
                 .eq(TreasureFileEntity::getCaseId, treasureFile.getCaseId())
-                .select(TreasureFileEntity::getFileId);*/
-        /*long count = this.list(select).stream().map(TreasureFileEntity::getFileId).distinct().count();
+                .select(TreasureFileEntity::getFileId);
+        long count = this.list(select).stream().map(TreasureFileEntity::getFileId).distinct().count();
         // todo 为什么要重新设置
-        fileEntityPage.setTotal(count);*/
+        fileEntityPage.setTotal(count);
         return fileEntityPage;
     }
     private List<TreasureFileEntity> groupFileEntities(List<TreasureFileEntity> records) {
@@ -181,6 +182,8 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
             });
 
         }
+        String cacheKey = CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId;
+        caffeineUtils.delete(cacheKey);
         // 2.check文件重复
         try{
             checkAllFileStatus(caseId,null);
@@ -616,6 +619,9 @@ public class TreasureFileServiceImpl extends ServiceImpl<TreasureFileMapper, Tre
         remove(wrappers);
         // 清空 账号信息 treasure_account
         treasureAccountService.truncateTable();
+        String cacheKey = CacheConstants.JOINT_TRANSACTION_CACHE_KEY + caseId;
+        caffeineUtils.delete(cacheKey);
+        /*caffeineUtils.clear();*/
         return transactionInfoService.deleteTransactionByCaseId(caseId);
     }
 

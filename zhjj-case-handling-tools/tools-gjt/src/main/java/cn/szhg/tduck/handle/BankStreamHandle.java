@@ -277,7 +277,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 // 只更新被修改的记录
                 if (!modifiedTxs.isEmpty()) {
                     System.out.println("修改了：" + modifiedTxs.size() + " 条");
-                    System.out.println(modifiedTxs);
+                  /*  System.out.println(modifiedTxs);*/
                     //transactionInfoService.updateBatchByIdMyself(modifiedTxs);
 
                 }
@@ -840,8 +840,8 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         TreasureFileEntity treasureFile = treasureFileService.getById(fileId);
         List<TreasureTransactionEntity> infoList = repeatDto.getInfoList();
         try{
-            System.out.println("infoList");
-            System.out.println(infoList);
+            /*System.out.println("infoList");
+            System.out.println(infoList);*/
             saveData(treasureFile, infoList);
             // 存入账户信息
             treasureAccountService.saveTreasureAccountToMap(infoList);

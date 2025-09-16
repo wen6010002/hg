@@ -66,12 +66,14 @@ public class LocalNoDomainStorageService extends OssStorageService {
 
     @Override
     public void delete(String path) {
+        System.out.println(path);
         if (path.startsWith(config.getDomain())) {
             path = path.replace(config.getDomain(), "");
         }
         if (!path.startsWith(System.getProperty(defaultUserDir) + File.separator + config.getUploadFolder())) {
             path = System.getProperty("user.dir") + File.separator + config.getUploadFolder() + File.separator + path;
         }
+        System.out.println(path);
         log.info("文件删除路径 delete {} ", path);
         FileUtil.del(path);
     }

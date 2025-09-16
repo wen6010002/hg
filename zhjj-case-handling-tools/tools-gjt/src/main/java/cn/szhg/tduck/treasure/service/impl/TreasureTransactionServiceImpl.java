@@ -45,6 +45,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -86,6 +87,14 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if (entityList == null || entityList.isEmpty()) {
             return ;
         }
+        entityList.forEach(entity->{
+            BigDecimal balance =preprocessBalanceFields(entity.getBalance());
+            entity.setBalance(balance);
+        });
+        entityList.forEach(entity -> {
+            BigDecimal amount=preprocessBalanceFields(entity.getAmount());
+            entity.setAmount(amount);
+        });
         int batchSize = TreasureTransformRuleConstants.BATCH_INSERT_NUM;
         int totalSize = entityList.size();
         // 分批插入
@@ -101,6 +110,38 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
     }
 
+    private BigDecimal preprocessBalanceFields(BigDecimal balance) {
+        if (balance == null) {
+            return null;
+        }
+
+        // 1. 设置小数位数为 2，采用向下取整
+        BigDecimal truncated = balance.setScale(2, RoundingMode.DOWN);
+
+        // 2. 转换为无科学计数法的字符串
+        String balanceStr = truncated.stripTrailingZeros().toPlainString();
+
+        // 3. 确保小数部分为 2 位
+        if (!balanceStr.contains(".")) {
+            balanceStr += ".00"; // 补足小数部分
+        } else if (balanceStr.split("\\.")[1].length() < 2) {
+            balanceStr += "0".repeat(2 - balanceStr.split("\\.")[1].length());
+        }
+
+        // 4. 确保总位数 ≤ 20（包括小数点）
+        if (balanceStr.length() > 20) {
+            int decimalIndex = balanceStr.indexOf(".");
+            // 如果小数点前超过 18 位，截断整数部分
+            if (decimalIndex >= 18) {
+                balanceStr = balanceStr.substring(0, 18) + ".00";
+            } else {
+                // 截断整个字符串为 20 位，保留小数点
+                balanceStr = balanceStr.substring(0, 20);
+            }
+        }
+
+        return new BigDecimal(balanceStr);
+    }
     @Override
     public void updateBatchByIdMyself(List<TreasureTransactionEntity> entityList){
         if (CollectionUtils.isEmpty(entityList)) {

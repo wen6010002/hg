@@ -81,6 +81,7 @@ public class TreasureCaseController {
     @Operation(summary = "删除数据宝典-专案")
     @GetMapping("/delete/{ids}")
     public Result<Boolean> delete(@PathVariable("ids") List<String> ids) {
+
         return Result.success(treasureCaseService.removeByIds(ids));
     }
 

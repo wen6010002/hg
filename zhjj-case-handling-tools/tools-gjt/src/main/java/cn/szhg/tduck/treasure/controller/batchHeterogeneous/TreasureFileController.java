@@ -53,9 +53,9 @@ public class TreasureFileController {
     @PostMapping("/remove")
     public Result<?> commonDelete(@RequestBody UploadResultStruct struct) {
         if (ObjectUtil.isNotNull(struct) && StrUtil.isNotBlank(struct.getUrl())) {
-            System.out.println(struct);
+            /*System.out.println(struct);
             System.out.println("删除文件：ystem.out.println"+ struct.getUrl());
-            System.out.println(struct.getUrl());
+            System.out.println(struct.getUrl());*/
             OssStorageFactory.getStorageService().delete(struct.getUrl());
             return Result.success(true);
         }

@@ -448,7 +448,6 @@ public class TransactionExcelUtils {
                     }
                 } catch (Exception e) {
                     System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage());
-                    System.out.println("解析Excel行失败，行号: " + row.getRowNum() + ", 错误: " + e.getMessage());
                     log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
                 }
             }
@@ -485,8 +484,7 @@ public class TransactionExcelUtils {
                         infoList.add(extracted);
                     }
                 } catch (Exception e) {
-                    System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage());
-                    System.out.println("解析Excel行失败，行号: " + row.getRowNum() + ", 错误: " + e.getMessage());
+                    System.out.println("解析Excel行失败，行号:" + row.getRowNum() + "错误" + e.getMessage()+"文件名字:"+treasureFile.getFileName());
                     log.warn("解析Excel行失败，行号: {}, 错误: {}", row.getRowNum(), e.getMessage(), e);
                 }
             }
