@@ -120,7 +120,7 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
                 .ne(SysUser::getRealname,"")
         ;
         List<SysUser> sysUsers = sysUserService.list(wrapper);
-        return MultiResponse.of(sysUsers.stream().map(this::convertor).toList());
+        return MultiResponse.of(sysUsers.stream().map(SysUserConvertor.INSTANCE::mapToVo).toList());
     }
 
     @Override
