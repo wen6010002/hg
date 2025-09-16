@@ -5,8 +5,6 @@ import cn.szhg.tduck.treasure.vo.*;
 import cn.szhg.tduck.treasure.vo.commonTrader.TransactionJointVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -19,33 +17,21 @@ import java.util.List;
  */
 public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactionEntity> {
 
+    /***
+     * 手动批量插入
+     * @param entityList 批量对象
+     * @return 是否成功
+     */
 
-//    /**
-//     * 物理删除指定 IDs 的记录
-//     */
-//    @Delete("<script>DELETE FROM treasure_transaction WHERE id IN " +
-//            "<foreach item='id' collection='ids' open='(' separator=',' close=')'>" +
-//            "#{id}" +
-//            "</foreach>" +
-//            "</script>")
-//    int deleteBatchPhysicalByIds(@Param("ids") List<String> ids);
-//
-//
-
-//    /**
-//     * 根据专案id物理删除数据*
-//     *
-//     * @param caseId 专案id
-//     * @return 删除结果
-//     *     <!--    根据专案id物理删除数据-->
-//     *     <delete id="deleteTransactionByCaseId" parameterType="String">
-//     *         delete from treasure_transaction where treasure_transaction.case_id = #{caseId}
-//     *     </delete>
-//     */
-//    @Delete("delete from treasure_transaction where treasure_transaction.case_id = #{caseId}")
-//    int deleteTransactionByCaseId(@Param("caseId") String caseId);
+    Boolean batchInsert(List<TreasureTransactionEntity> entityList);
 
 
+    /***
+     * 手动批量修改
+     * @param entityList 批量对象
+     * @return 是否成功
+     */
+    boolean batchUpdate(List<TreasureTransactionEntity> entityList);
 
     /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
 
@@ -296,13 +282,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
     List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(@Param("caseId") String caseId,
                                                                                           @Param("anonymousName") String anonymousName);
 
-//    /**
-//     * 根据文件id物理删除数据
-//     * @param fileId 文件id
-//     * @return 数量
-//     */
-//    int deleteByFileId(@Param("fileId") String fileId);
-//
+
 
     /**
      * 获取专案下所有流水数据信息和文件名称和表名称
@@ -311,13 +291,6 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
      */
     List<TreasureTransactionEntity> getFileNameAndSheetName(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
 
-    /**
-//     * 获取数据重复的数据的id
-//     * @param caseId 专案号
-//     * @param treasureTransaction 过滤条件
-//     * @return 数量
-//     */
-//    List<String> findDuplicateCodeStrs(@Param("caseId") String caseId,@Param("entity")TreasureTransactionEntity treasureTransaction);
 
 
     /**
@@ -463,4 +436,7 @@ public interface TreasureTransactionMapper extends BaseMapper<TreasureTransactio
 
 
     List<String> listPeople(@Param("entity") TransactionLargeScaleConsumptionVO vo,@Param("shieldFlag") Boolean shieldFlag,@Param("yesWrapper") String largeScaleConsumptionWrapper, @Param("noWrapper") String resourceWrapper);
+
+
+
 }

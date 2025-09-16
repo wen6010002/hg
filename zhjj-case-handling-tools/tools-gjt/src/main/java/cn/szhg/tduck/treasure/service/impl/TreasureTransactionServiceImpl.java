@@ -16,9 +16,9 @@ import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.common.util.PageUtils;
 import cn.szhg.tduck.framework.excel.util.ExcelUtils;
 import cn.szhg.tduck.treasure.constants.TreasureConstants;
+import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.QueryMethodEnum;
 import cn.szhg.tduck.treasure.constants.enums.filter.TreasureFilterTypeEnum;
-import cn.szhg.tduck.treasure.constants.rule.QueryConstants;
 import cn.szhg.tduck.treasure.constants.rule.RuleCodeConstants;
 import cn.szhg.tduck.treasure.dto.CardDto;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
@@ -37,14 +37,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.Collator;
@@ -79,6 +77,56 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
 
     @Resource(name="asyncExecutor")
     private Executor asyncExecutor;
+
+
+
+    @Override
+    public void saveBatchByMyself(List<TreasureTransactionEntity> entityList) {
+        // 处理空列表或 null 的情况
+        if (entityList == null || entityList.isEmpty()) {
+            return ;
+        }
+        int batchSize = TreasureTransformRuleConstants.BATCH_INSERT_NUM;
+        int totalSize = entityList.size();
+        // 分批插入
+        for (int i = 0; i < totalSize; i += batchSize) {
+            List<TreasureTransactionEntity> subList = entityList.subList(
+                    i,
+                    Math.min(i + batchSize, totalSize)
+            );
+            // 如果任一批次插入失败，立即返回 false
+            if (!baseMapper.batchInsert(subList)) {
+                return ;
+            }
+        }
+    }
+
+    @Override
+    public void updateBatchByIdMyself(List<TreasureTransactionEntity> entityList){
+        if (CollectionUtils.isEmpty(entityList)) {
+            return ;
+        }
+        int batchSize = 500;
+        int totalSize = entityList.size();
+        // 分批插入
+        try {
+            for (int i = 0; i < totalSize; i += batchSize) {
+                List<TreasureTransactionEntity> subList = entityList.subList(
+                        i,
+                        Math.min(i + batchSize, totalSize)
+                );
+                // 如果任一批次插入失败，立即返回 false
+                if (!baseMapper.batchUpdate(subList)) {
+                    return ;
+                }
+            }
+        }catch (Exception e) {
+            e.printStackTrace();
+            log.error("批量更新异常：{}", e.getMessage());
+        }
+
+    };
+
 
     @Override
     public int queryDuplicateCount(String caseId, String currentFileId) {
@@ -782,31 +830,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         return SqlHelper.retBool(baseMapper.delete(eq));
     }
 
-    /**
-     * 获取所有名称是无效的数据*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户
-     * @return 查询结果
-     */
-
-    @Override
-    public List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByName(String caseId, String anonymousName) {
-        return baseMapper.selectNameIsInvalidBlankBankAccountByName(caseId, anonymousName);
-    }
-
-    /**
-     * 获取所有交易对方名称是无效的数据*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户
-     * @return 查询结果
-     */
-    @Override
-    public List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(String caseId, String anonymousName) {
-        return baseMapper.selectNameIsInvalidBlankBankAccountByCounterpartyName(caseId, anonymousName);
-    }
-
 
 
 
@@ -1035,10 +1058,6 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         if(StrUtil.isNotBlank(wrapper)){
             caffeineUtils.put(CacheConstants.GLOBAL_CONDITIONS + request.getCaseId(), wrapper);
         }
-//        String shieldFlag = "";
-//        if (request.getEnableShield()) {
-//            shieldFlag = treasureRuleFilterService.getFilterWrapper(request.getCaseId(), TreasureFilterTypeEnum.SHIELD, false);
-//        }
         List<TreasureTransactionEntity> records = baseMapper.pageQueryCustom(null, wrapper, request.getEnableShield(), request);
         if (CollectionUtils.isEmpty(records)) {
             throw new BusinessException("没有可导出的数据");

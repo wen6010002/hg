@@ -3,21 +3,21 @@ package cn.szhg.tduck.treasure.service.impl;
 import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureAccountMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
-import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 /**
@@ -32,11 +32,8 @@ import java.util.stream.Collectors;
 public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMapper, TreasureAccountEntity> implements TreasureAccountService {
 
 
-    private final Executor asyncExecutor;
-
     private final SnowflakeGenerator snowflakeGenerator;
 
-    private final TreasureTransactionService transactionInfoService;
 
     /**
      * 账户信息
@@ -47,7 +44,45 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
      */
     private final ConcurrentHashMap<String, TreasureAccountEntity> cardMap = new ConcurrentHashMap<>();
 
-    private final HashSet<String> cardSet;
+    @Transactional(rollbackFor = Exception.class)
+    protected void saveOrUpdateBatchMyself(List<TreasureAccountEntity> entityList) {
+        if (entityList == null || entityList.isEmpty()) {
+            return ;
+        }
+
+        int batchSize = TreasureTransformRuleConstants.BATCH_INSERT_NUM;
+        int totalSize = entityList.size();
+
+        for (int i = 0; i < totalSize; i += batchSize) {
+            List<TreasureAccountEntity> subList = entityList.subList(i, Math.min(i + batchSize, totalSize));
+
+            List<TreasureAccountEntity> updateList = new ArrayList<>();
+            List<TreasureAccountEntity> insertList = new ArrayList<>();
+
+            for (TreasureAccountEntity entity : subList) {
+                if (entity.getId() != null) {
+                    updateList.add(entity);
+                } else {
+                    insertList.add(entity);
+                }
+            }
+            try {
+                // 执行更新操作
+                if (!baseMapper.updateBatch(updateList)) {
+                    return ;
+                }
+                // 执行插入操作
+                if (!baseMapper.batchInsert(insertList)) {
+                    return ;
+                }
+            }catch (Exception e) {
+                e.printStackTrace();
+                log.error("批量更新数据失败：{}", e.getMessage());
+                return ;
+            }
+
+        }
+    }
 
     @Override
     public void truncateTable() {
@@ -179,20 +214,20 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
     public void saveTreasureAccountToDb() {
         ArrayList<TreasureAccountEntity> allAccounts = new ArrayList<>(accountMap.values());
         allAccounts.addAll(cardMap.values());
-        int batchSize = 10000;
+        int batchSize = TreasureTransformRuleConstants.BATCH_INSERT_NUM;
         for (int i = 0; i < allAccounts.size(); i += batchSize) {
             int end = Math.min(i + batchSize, allAccounts.size());
             List<TreasureAccountEntity> batch = allAccounts.subList(i, end);
-            saveOrUpdateBatch(batch);
+            //this.saveOrUpdateBatchMyself(batch);
+            this.saveOrUpdateBatch(batch);
         }
-        // 清除缓存
-//        accountMap.clear();
-//        cardMap.clear();
     }
 
 
     @Override
     public void fillAnonymousNames() {
+        accountMap.clear();
+        cardMap.clear();
         // 查询所有 name 为空的记录
         List<TreasureAccountEntity> accounts = this.list(
                 new LambdaQueryWrapper<TreasureAccountEntity>()

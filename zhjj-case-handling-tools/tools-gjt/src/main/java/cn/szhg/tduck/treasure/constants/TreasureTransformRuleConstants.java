@@ -14,7 +14,7 @@ public interface TreasureTransformRuleConstants {
     /**
      * 单次插入的文件数据最大数量 （默认值为 1000）*
      */
-    Integer BATCH_INSERT_NUM = 3000;
+    Integer BATCH_INSERT_NUM = 1000;
     /**
      * 一次性加载的文件数据最大数量 （默认值为 3000）*
      */

@@ -131,6 +131,132 @@
         from treasure_transaction
     </sql>
 
+
+
+    <insert id="batchInsert" parameterType="java.util.List">
+            INSERT INTO treasure_transaction (
+            id,
+            rule_code_str,
+            code_str,
+            feedback_unit,
+            name,
+            id_card,
+            query_card_number,
+            current_count,
+            current_card,
+            borrow_flag,
+            currency_type,
+            amount,
+            balance,
+            trading_time,
+            serial_number,
+            trading_counterparty_name,
+            trading_counterparty_count,
+            trading_counterparty_card,
+            trading_counterparty_id_card,
+            trading_counterparty_balance,
+            trading_counterparty_bank,
+            transaction_proxy_name,
+            transaction_address,
+            company_name,
+            remarks,
+            source_id,
+            case_id,
+            hash_mix,
+            hash_hf,
+            create_time1,
+            create_by,
+            del_flag,
+            update_by,
+            group_name,
+            create_time
+            ) VALUES
+            <foreach collection="list" item="item" separator=",">
+                (
+                #{item.id},
+                #{item.ruleCodeStr},
+                #{item.codeStr},
+                #{item.feedbackUnit},
+                #{item.name},
+                #{item.idCard},
+                #{item.queryCardNumber},
+                #{item.currentCount},
+                #{item.currentCard},
+                #{item.borrowFlag},
+                #{item.currencyType},
+                #{item.amount},
+                #{item.balance},
+                #{item.tradingTime},
+                #{item.serialNumber},
+                #{item.tradingCounterpartyName},
+                #{item.tradingCounterpartyCount},
+                #{item.tradingCounterpartyCard},
+                #{item.tradingCounterpartyIdCard},
+                #{item.tradingCounterpartyBalance},
+                #{item.tradingCounterpartyBank},
+                #{item.transactionProxyName},
+                #{item.transactionAddress},
+                #{item.companyName},
+                #{item.remarks},
+                #{item.sourceId},
+                #{item.caseId},
+                #{item.hashMix},
+                #{item.hashHf},
+                #{item.createTime1},
+                #{item.createBy},
+                #{item.delFlag},
+                #{item.updateBy},
+                #{item.groupName},
+                #{item.createTime}
+                )
+            </foreach>
+    </insert>
+    <update id="batchUpdate">
+        UPDATE treasure_transaction
+        <set>
+            name = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.name}
+            </foreach>
+            END,
+            current_count = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.currentCount}
+            </foreach>
+            END,
+            current_card = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.currentCard}
+            </foreach>
+            END,
+            trading_counterparty_name = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.tradingCounterpartyName}
+            </foreach>
+            END,
+            trading_counterparty_count = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.tradingCounterpartyCount}
+            </foreach>
+            END,
+            trading_counterparty_card = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.tradingCounterpartyCard}
+            </foreach>
+            END,
+            group_name = CASE
+            <foreach collection="list" item="item">
+                WHEN id = #{item.id} THEN #{item.group_name}
+            </foreach>
+            END
+        </set>
+        WHERE id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+
+
     <select id="pageQueryCustom" parameterType="java.lang.String" resultMap="TransactionInfoResult">
         select
             treasure_transaction.id,
@@ -1861,7 +1987,8 @@
                 treasure_transaction.borrow_flag,
                 treasure_transaction.group_name,
                 treasure_relation.relation as relation
-        from treasure_transaction left join treasure_relation on treasure_transaction.group_name = treasure_relation.group_name and treasure_relation.group_name is not null
+        from treasure_transaction
+            left join treasure_relation on treasure_transaction.group_name = treasure_relation.group_name and treasure_relation.group_name is not null
         WHERE
           treasure_transaction.del_flag = 0
           and treasure_transaction.trading_counterparty_name is not null

@@ -26,13 +26,6 @@ public class SysBaseEntity<T> extends BaseEntity<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-//    /**
-//     * 乐观锁 注解开启
-//     */
-//    @Schema(description = "乐观锁，注解开启")
-//    @TableField(fill = FieldFill.INSERT)
-//    @Version
-//    Integer version;
     /**
      * 创建者id
      */

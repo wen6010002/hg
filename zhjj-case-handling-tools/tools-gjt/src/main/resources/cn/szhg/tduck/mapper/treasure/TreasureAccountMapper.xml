@@ -32,14 +32,57 @@
                card_number
         from treasure_account
     </sql>
+    <insert id="batchInsert">
+        insert into treasure_account (id, create_time, create_by, update_by, del_flag, remarks, name, account_number, card_number) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.id}, #{item.createTime}, #{item.createBy}, #{item.updateBy}, #{item.delFlag}, #{item.remarks}, #{item.name}, #{item.accountNumber}, #{item.cardNumber})
+        </foreach>
+    </insert>
+    <update id="updateBatch">
+            UPDATE treasure_account
+            <set>
+                create_time = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.createTime}
+                </foreach>
+                END,
+                create_by = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.createBy}
+                </foreach>
+                END,
+                update_by = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.updateBy}
+                </foreach>
+                END,
+                del_flag = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.delFlag}
+                </foreach>
+                END,
+                remarks = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.remarks}
+                </foreach>
+                END,
+                `name` = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.name}
+                </foreach>
+                END,
+                account_number = CASE
+                <foreach collection="list" item="item">
+                    WHEN id = #{item.id} THEN #{item.accountNumber}
+                </foreach>
+                END
+            </set>
+            WHERE id IN
+            <foreach collection="list" item="item" open="(" separator="," close=")">
+                #{item.id}
+            </foreach>
 
-<!--     <select id="selectAllValidBlankBankAccount" parameterType="java.lang.String" resultMap="TreasureAccountResult"> -->
-<!--         SELECT DISTINCT account_number, -->
-<!--                         card_number, -->
-<!--                         `name` -->
-<!--         FROM treasure_transaction -->
-<!--         WHERE `name` != '' or account_number != ''  -->
-<!--     </select> -->
+    </update>
 
     <select id="selectAllValidAndDistinctBlankBankAccount" parameterType="java.lang.String"
             resultMap="TreasureAccountResult">

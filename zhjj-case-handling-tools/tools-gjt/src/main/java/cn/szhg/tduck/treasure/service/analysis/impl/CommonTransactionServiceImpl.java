@@ -24,7 +24,6 @@ import org.graphstream.graph.Graph;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.text.Collator;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -56,6 +55,7 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(cacheKey);
 
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
+            System.out.println("lock");
             lock.lock();
             try {
                 // 再次检查缓存是否被其他线程加载
@@ -76,11 +76,11 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
             return new Page<>();
         }else{
-            jointTransactionVoList.stream().forEach(item->{
+            jointTransactionVoList.forEach(item->{
                 item.buildGroupName();
-                String groupName=item.getGroupName();
-                if(groupName!=null||!groupName.isEmpty()){
-                    TreasureRelationEntity relationEntity=treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
+                String groupName = item.getGroupName();
+                if( !groupName.isEmpty()){
+                    TreasureRelationEntity relationEntity = treasureRelationService.getOne(new LambdaQueryWrapper<TreasureRelationEntity>()
                             .eq(TreasureRelationEntity::getCaseId,vo.getCaseId())
                             .eq(TreasureRelationEntity::getGroupName,item.getGroupName()));
                     if(relationEntity!=null&&!StrUtil.isNotBlank(relationEntity.getRemarks())){
@@ -204,14 +204,13 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
     //todo 补充关系
     public List<TransactionJointVO> getTransactionJointVOS(TransactionJointVO vo) {
         List<TransactionJointVO> jointTransactionVoList;
-        // 1. 获取屏蔽规则 & 查询交易数据
+        // 1. 查询交易数据
         List<TreasureTransactionEntity> treasureTransactionEntities = transactionInfoService.queryPublicGroupName(null, vo);
-
-        // 2. 按 groupName 分组
+        // 2. 按 groupName 分组 key groupName Map<groupName, List<TreasureTransactionEntity>>
         Map<String, List<TreasureTransactionEntity>> groupMap = treasureTransactionEntities.stream()
                 .collect(Collectors.groupingBy(TreasureTransactionEntity::getGroupName));
 
-        // 3. 构建反向索引：Map<Counterparty, Set<groupName>>
+        // 3. 构建反向索引：Map<名称（对手或自己）, Set<对应的groupName>>
         Map<String, Set<String>> counterpartyToGroups = new HashMap<>();
         for (var entry : groupMap.entrySet()) {
             String groupName = entry.getKey();
@@ -230,9 +229,9 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
 
         // 5. 遍历每个 counterparty，对其关联的 groups 进行两两组合
         for (Map.Entry<String, Set<String>> entry : counterpartyToGroups.entrySet()) {
-            // 对手
+            // 对手的名称 张二
             String counterparty = entry.getKey();
-            // group_name组合
+            // group_name组合  张一_张二 张二_张三 张二_张四
             Set<String> groups = entry.getValue();
 
             if (groups.size() < 2) continue; // 只有一个 group 不构成关系

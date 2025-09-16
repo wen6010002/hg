@@ -50,8 +50,17 @@ public interface TreasureAccountMapper extends BaseMapper<TreasureAccountEntity>
 
     /**
      *  清空表
-     *
      */
     @Update("TRUNCATE TABLE treasure_account")
     void truncateTable();
+
+    /**
+     *  批量更新
+     */
+    boolean updateBatch(List<TreasureAccountEntity> updateList);
+
+    /**
+     *  批量插入
+     */
+    boolean batchInsert(List<TreasureAccountEntity> insertList);
 }

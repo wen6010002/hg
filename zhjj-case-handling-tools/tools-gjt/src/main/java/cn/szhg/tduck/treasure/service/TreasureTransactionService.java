@@ -22,11 +22,26 @@ import java.util.List;
 public interface TreasureTransactionService extends IService<TreasureTransactionEntity> {
     /*----------------------------------------------------基础方法------------------------------------------------------------------------*/
 
-//    int deleteBatchPhysicalByIds(List<String> ids);
+
+    /**
+     * 批量保存
+     * @param entityList 对象列表
+     */
+    void saveBatchByMyself(List<TreasureTransactionEntity> entityList);
+
+    /**
+     * 批量修改
+     * @param entityList 对象列表
+     */
+    void updateBatchByIdMyself(List<TreasureTransactionEntity> entityList);
+
 
     /*----------------------------------------------------流水分析------------------------------------------------------------------------*/
 
-
+    /**
+     * 导出流水数据
+     * @param request 查询条件对象
+     */
     void exportAll(QueryRequestVO request);
 
 
@@ -69,44 +84,9 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
 
 
 
-//    /**
-//     * 共同交易
-//     * @param vo
-//     * @return
-//     */
-//
-//    List<TransactionJointVO> getJointResult( TransactionJointVO vo);
-
-
-//        /**
-//     * 共同交易-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param entity        查询参数
-//     * @return 分页查询结果
-//     */
-//    JointPageVo<TransactionJointVO>  pageQueryJointTransactionSummary(Page<TransactionJointVO> page, TransactionJointVO entity);
-//
-
-//
-//    /**
-//     * 共同交易-更多详情对话框-分页查询*
-//     *
-//     * @param page          分页对象
-//     * @param entity        查询参数
-//     * @return 分页查询结果
-//     */
-//    Page<TreasureTransactionEntity> pageQueryJointTransactionMore(Page<TreasureTransactionEntity> page, TransactionJointVO entity);
-//
       List<TreasureTransactionEntity> queryPublicGroupName(Page<TreasureTransactionEntity> page, TransactionJointVO vo);
 
       List<String> queryAllBenNames(String caseId);
-
-//    List<CommonTraderObject> listQueryJointTransactionGraph(TransactionJointVO vo);
-//
-
-
-//    void exportExcel(TransactionJointVO vo);
 
     /**
      * 共同交易-获取所有的本方交易集合
@@ -299,24 +279,6 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      */
     boolean deleteTransactionByCaseId(String caseId);
 
-    /**
-     * 获取所有名称是无效的数据*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户
-     * @return 查询结果
-     */
-    List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByName(String caseId, String anonymousName);
-
-    /**
-     * 获取所有交易对方名称是无效的数据*
-     *
-     * @param caseId        专案id
-     * @param anonymousName 匿名用户
-     * @return 查询结果
-     */
-    List<TreasureTransactionEntity> selectNameIsInvalidBlankBankAccountByCounterpartyName(String caseId, String anonymousName);
-
 
 
     /**
@@ -325,6 +287,7 @@ public interface TreasureTransactionService extends IService<TreasureTransaction
      * @return 是否成功
      */
     Boolean deleteShieldData(String caseId);
+
 
 
     int queryDuplicateCount(String caseId, String currentFileId);
