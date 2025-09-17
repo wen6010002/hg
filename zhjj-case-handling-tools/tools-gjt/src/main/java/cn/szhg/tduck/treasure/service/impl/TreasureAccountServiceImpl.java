@@ -3,12 +3,14 @@ package cn.szhg.tduck.treasure.service.impl;
 import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.tduck.common.util.CaffeineUtils;
 import cn.szhg.tduck.treasure.constants.TreasureTransformRuleConstants;
 import cn.szhg.tduck.treasure.constants.enums.TreasureAccountEnum;
 import cn.szhg.tduck.treasure.entity.dataAnalysis.TreasureTransactionEntity;
 import cn.szhg.tduck.treasure.entity.manage.TreasureAccountEntity;
 import cn.szhg.tduck.treasure.mapper.TreasureAccountMapper;
 import cn.szhg.tduck.treasure.service.TreasureAccountService;
+import cn.szhg.tduck.treasure.service.TreasureTransactionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 关纪通-银行账号管理Service业务层处理
@@ -33,6 +39,10 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
 
     private final SnowflakeGenerator snowflakeGenerator;
+
+    private final TreasureTransactionService treasureTransactionService;
+
+    private final CaffeineUtils caffeineUtils;
 
 
     /**
@@ -228,6 +238,49 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
     public void fillAnonymousNames() {
         accountMap.clear();
         cardMap.clear();
+
+        Long  sequence = (Long) caffeineUtils.get("sequence");
+        ReentrantLock lock = new ReentrantLock();
+
+        if (sequence == null){
+            lock.lock();
+            try {
+                sequence = (Long) caffeineUtils.get("sequence");
+                if (sequence == null){
+                    // 获取当前数据库中的最后一个匿名用户编号 匿名n
+                    LambdaQueryWrapper<TreasureTransactionEntity> wrapper = new LambdaQueryWrapper<>();
+                    wrapper
+                            .select(TreasureTransactionEntity::getName, TreasureTransactionEntity::getTradingCounterpartyName)
+                            .like(TreasureTransactionEntity::getName, "匿名")
+                            .or()
+                            .like(TreasureTransactionEntity::getTradingCounterpartyName, "匿名");
+                    List<TreasureTransactionEntity> list = treasureTransactionService.list(wrapper);
+
+
+
+                    // 提取所有包含“匿名”的名字
+                    Set<String> anonymousNames = list.stream()
+                            .flatMap(entity -> Stream.of(entity.getName(), entity.getTradingCounterpartyName()))
+                            .filter(str -> str != null && str.startsWith("匿名"))
+                            .collect(Collectors.toSet());
+
+                    // 使用正则提取数字部分
+                    Pattern pattern = Pattern.compile("^匿名(\\d+)$");
+
+                    Optional<Integer> maxNumber = anonymousNames.stream()
+                            .map(pattern::matcher)
+                            .filter(Matcher::matches)
+                            .map(matcher -> Integer.parseInt(matcher.group(1)))
+                            .max(Integer::compareTo);
+
+                    sequence = (long) (maxNumber.orElse(0) + 1); // 下一个可用的编号
+                    caffeineUtils.put("sequence", sequence);
+                }
+            } finally {
+                lock.unlock();
+            }
+
+        }
         // 查询所有 name 为空的记录
         List<TreasureAccountEntity> accounts = this.list(
                 new LambdaQueryWrapper<TreasureAccountEntity>()
@@ -235,7 +288,6 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
                         .or()                                   // 或者
                         .eq(TreasureAccountEntity::getName, "")
         );
-        int sequence = 1;
         for (TreasureAccountEntity account : accounts) {
             account.setName("匿名" + sequence);
             sequence++;

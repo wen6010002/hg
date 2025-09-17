@@ -242,8 +242,6 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         LambdaQueryWrapper<TreasureTransactionEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper
                 .eq(TreasureTransactionEntity::getCaseId, caseId);
-
-
         long total = transactionInfoService.count(queryWrapper);
         queryWrapper.select(TreasureTransactionEntity::getId,
                 TreasureTransactionEntity::getName,
@@ -259,6 +257,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
             Page<TreasureTransactionEntity> page = new Page<>(currentPage, batchSize);
             IPage<TreasureTransactionEntity> resultPage = transactionInfoService.page(page, queryWrapper);
             List<TreasureTransactionEntity> txList = resultPage.getRecords();
+            System.out.println(txList.size());
             if (txList.isEmpty()) {
                 continue;
             }
@@ -268,7 +267,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 List<TreasureTransactionEntity> modifiedTxs = new ArrayList<>();
                 txList.forEach(tx -> {
                     boolean isModified =
-                            fillOurInfo(tx, accountMap, cardMap) ||
+                            fillOurInfo(tx, accountMap, cardMap) |
                             fillTheirInfo(tx, accountMap, cardMap);
                     if (isModified) {
                         modifiedTxs.add(tx);
