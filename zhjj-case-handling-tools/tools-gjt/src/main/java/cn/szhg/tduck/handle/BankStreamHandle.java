@@ -278,7 +278,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
                 if (!modifiedTxs.isEmpty()) {
                     System.out.println("修改了：" + modifiedTxs.size() + " 条");
                   /*  System.out.println(modifiedTxs);*/
-                    //transactionInfoService.updateBatchByIdMyself(modifiedTxs);
+                    transactionInfoService.updateBatchByIdMyself(modifiedTxs);
 
                 }
 

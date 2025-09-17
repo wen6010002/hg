@@ -246,7 +246,7 @@
             END,
             group_name = CASE
             <foreach collection="list" item="item">
-                WHEN id = #{item.id} THEN #{item.group_name}
+                WHEN id = #{item.id} THEN #{item.groupName}
             </foreach>
             END
         </set>
