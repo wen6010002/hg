@@ -10,10 +10,18 @@ import cn.szhg.base.response.SingleResponse;
 public interface MachineFacadeService{
 
     /**
-     * 获取企业信用等级
+     * 获取经验企业信用等级
      * @return 货运查验统一回参
      */
     SingleResponse<Integer> getTradeNameCredit(String tradeName);
+
+
+
+    /**
+     * 获取申报企业信用等级
+     * @return 货运查验统一回参
+     */
+    SingleResponse<Integer> getAgentNameCredit(String agentName);
 
 
 }

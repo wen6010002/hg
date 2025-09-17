@@ -19,6 +19,15 @@ public class MachineServiceImpl implements MachineFacadeService {
 
     @Override
     public SingleResponse<Integer> getTradeNameCredit(String tradeName) {
-        return SingleResponse.of(machineFacadeMapper.selectTradeNameCredit(tradeName));
+        Integer i = machineFacadeMapper.selectTradeNameCredit(tradeName);
+        log.info("企业名称：{} 信用等级: {}",tradeName, i);
+        return SingleResponse.of(i);
+    }
+
+    @Override
+    public SingleResponse<Integer> getAgentNameCredit(String agentName) {
+        Integer i = machineFacadeMapper.selectAgentNameCredit(agentName);
+        log.info("申报企业名称：{} 信用等级: {}",agentName, i);
+        return SingleResponse.of(i);
     }
 }

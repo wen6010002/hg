@@ -11,4 +11,5 @@ public interface MachineFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     Integer selectTradeNameCredit(@Param("tradeName") String tradeName);
 
+    Integer selectAgentNameCredit(@Param("agentName")String agentName);
 }

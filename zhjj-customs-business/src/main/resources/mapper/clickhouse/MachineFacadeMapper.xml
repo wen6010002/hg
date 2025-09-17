@@ -7,5 +7,13 @@
     <select id="selectTradeNameCredit" resultType="java.lang.Integer" parameterType="java.lang.String">
         select TRADE_NAME_CREDIT from head_manifest_exam where TRADE_NAME = #{tradeName}  and TRADE_NAME_CREDIT is not null  order by I_E_DATE  limit 1
     </select>
+    <select id="selectAgentNameCredit" resultType="java.lang.Integer">
+        select
+            right(left(STATUS_RESULT,100),1)
+        from
+            head
+        where
+            AGENT_NAME = #{agentName}  order by I_E_DATE  limit 1
+    </select>
 
 </mapper>
