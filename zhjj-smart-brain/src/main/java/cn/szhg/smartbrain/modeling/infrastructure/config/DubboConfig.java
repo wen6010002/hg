@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.infrastructure.config;
 
 import cn.szhg.api.admin.service.SysMenuFacadeService;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
 import cn.szhg.api.customsbusiness.service.*;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -21,6 +22,9 @@ public class DubboConfig {
     private SysMenuFacadeService sysMenuFacadeService;
     @DubboReference(version = "1.0.0",timeout = 10000)
     private SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService;
+
+    @DubboReference(version = "1.0.0",timeout = 10000)
+    private SysUserFacadeService sysUserFacadeService;
     @DubboReference(version = "1.0.0",timeout = 10000)
     private CheckFacadeService checkFacadeService;
 
@@ -82,6 +86,13 @@ public class DubboConfig {
     @ConditionalOnMissingBean(name = "sysUserModelCustomsFacadeService")
     public SysUserModelCustomsFacadeService sysUserModelCustomsFacadeService() {
         return sysUserModelCustomsFacadeService;
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean(name = "SysUserFacadeService")
+    public SysUserFacadeService sysUserFacadeService() {
+        return sysUserFacadeService;
     }
 
     @Bean

@@ -17,7 +17,5 @@ public interface DrivewayFocusMapper extends BaseMapper<DrivewayFocusEntity> {
 
     Page<DrivewayFocusVo> selectDrivewayFocus(Page<DrivewayFocusRequestDto> page, @Param("dto") DrivewayFocusRequestDto DrivewayFocusRequestDto,@Param("customsCodeList") List<String> customsCodeList);
 
-    Long selectPersonNum();
-
     Integer selectCarsNum();
 }

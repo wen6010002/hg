@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -29,6 +30,8 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
 
     private final GoodsHandleMapper goodsHandleMapper;
     private final ActiveListByCodeUtils activeListByCodeUtils;
+    private final SysUserFacadeService sysUserFacadeService;
+
 
 
     @Override
@@ -51,7 +54,7 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
                             .eq(GoodsHandleEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(goodsHandleMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum(goodsHandleMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(sysUserFacadeService.getCoveredPeopleNumber().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {

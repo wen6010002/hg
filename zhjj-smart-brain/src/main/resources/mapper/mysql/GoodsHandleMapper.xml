@@ -95,23 +95,6 @@
     <select id="selectHandleNum" resultType="java.lang.Integer">
         select count(1) from zhjj_analysis_result.travel_goods_disposal_clue where active = 1
     </select>
-    <select id="selectPersonNum" resultType="java.lang.Long">
-        select count(*) from (
-                                 select 1 from zhjj_oa.sys_dept d inner join zhjj_oa.sys_user_dept m on d.id = m.dept_id
-                                 where (dept_all_path like '%皇岗海关%旅检_科%'
-                                     or dept_all_path like '%沙头角海关%旅检一科%'
-                                     or dept_all_path like '%沙头角海关%旅检二科%'
-                                     or dept_all_path like '%沙头角海关%中英街旅检%科%'
-                                     or dept_all_path like '%深圳湾海关%旅检九科%'
-                                     or dept_all_path like '%深圳湾海关%旅检十科%'
-                                     or dept_all_path like '%深圳湾海关%旅检十一科%'
-                                     or dept_all_path like '%深圳湾海关%旅检十二科%'
-                                     or dept_all_path like '%文锦渡海关%旅检五科%'
-                                     or dept_all_path like '%文锦渡海关%旅检六科%')
-                                   and d.del_flag = 0
-                                 group by m.user_id
-                             ) ts
-    </select>
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(DISTINCT customs_code) from zhjj_analysis_result.travel_goods_disposal_clue
     </select>
