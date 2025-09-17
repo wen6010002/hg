@@ -57,4 +57,27 @@ public class ExportCluesServiceImpl implements ExportCluesService {
                 .setSize(page.getSize())
                 .setTotal(total);
     }
+
+    @Override
+    public List<ExportCluesVo> queryExportClues(ExportCluesDto exportCluesDto) {
+        // 获取所有已处理的数据
+        List<ExportCluesVo> processedClueList = exportCluesMapper.selectProcessedClues(exportCluesDto);
+        processedClueList.forEach(vo -> vo.setModelCode(GoodsCategoryMapperUtils.getModelNameMappingValue(vo.getModelCode())));
+
+        /*获取所有未处理数据
+         * 1.首先获取指定业务领域（默认全部）
+         * 2.再获取业务领域下所有模型的完全未处理的数据
+         * */
+        if (exportCluesDto.getDuration() == null) {
+            List<ModelInfo> modelInfos = modelInfoService.queryAppointModelInfo(exportCluesDto);
+
+            for (ModelInfo modelInfo : modelInfos) {
+                List<ExportCluesVo> untreatedClueList = exportCluesMapper.selectUntreatedClues(modelInfo, exportCluesDto);
+                untreatedClueList.forEach(vo -> vo.setResidentTeam(FieldConstants.getOperateMapping(vo.getCustomsCode())));
+                processedClueList.addAll(untreatedClueList);
+            }
+        }
+
+        return processedClueList;
+    }
 }
