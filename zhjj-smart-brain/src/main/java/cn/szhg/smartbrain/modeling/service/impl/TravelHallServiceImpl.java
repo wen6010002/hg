@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerIeUnique;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.travel.TravelHallDetailDto;
@@ -41,6 +42,7 @@ public class TravelHallServiceImpl implements TravelHallService {
     private final TravelHallMapper travelHallMapper;
     private final TravelFacadeService travelFacadeService;
     private final ActiveListByCodeUtils activeListByCodeUtils;
+    private final SysUserFacadeService sysUserFacadeService;
 
 
     @Override
@@ -63,7 +65,7 @@ public class TravelHallServiceImpl implements TravelHallService {
                             .eq(TravelHallEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(travelHallMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum(travelHallMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(sysUserFacadeService.getCoveredPeopleNumber().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {

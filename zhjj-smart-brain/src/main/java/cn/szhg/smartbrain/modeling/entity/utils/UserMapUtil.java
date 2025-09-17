@@ -1,6 +1,6 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 
-import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +20,9 @@ public class UserMapUtil {
 
     @PostConstruct
     public void init() {
-        List<UserInfoEntity> users = imageFocusService.selectUserInfo();
-        for (UserInfoEntity user : users) {
-            USER_MAPPING.put(user.getUserName(), user.getRealName());
+        List<UserInfo> users = imageFocusService.selectUserInfo();
+        for (UserInfo user : users) {
+            USER_MAPPING.put(user.getUsername(), user.getRealname());
         }
     }
 

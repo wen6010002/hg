@@ -1,11 +1,11 @@
 package cn.szhg.smartbrain.modeling.service;
 
 
+import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
@@ -66,6 +66,6 @@ public interface ImageFocusService {
      *获取关员信息
      * @return 关员信息
      */
-    List<UserInfoEntity> selectUserInfo();
+    List<UserInfo> selectUserInfo();
 
 }

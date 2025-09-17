@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
@@ -44,6 +45,8 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     private final DrivewayFocusMapper drivewayFocusMapper;
     private final TravelFacadeService travelFacadeService;
     private final ActiveListByCodeUtils activeListByCodeUtils;
+    private final SysUserFacadeService sysUserFacadeService;
+
 
 
 
@@ -67,7 +70,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
                             .eq(DrivewayFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(drivewayFocusMapper.selectCarsNum());
-            dataTopVoNew.setPersonNum(drivewayFocusMapper.selectPersonNum());
+            dataTopVoNew.setPersonNum(sysUserFacadeService.getCoveredPeopleNumber().getData());
 
 
             return dataTopVoNew;

@@ -30,7 +30,7 @@
         select model_table_name from zhjj_analysis_result.model_info where status != 2
     </select>
     <select id="getCustomsClues" resultType="cn.szhg.smartbrain.largeScreen.vo.CustomsCluesVO">
-        select customs_code as customsCode,count(id) as cluesNumber from zhjj_analysis_result.${tableName} group by customs_code
+        select customs_code as customsCode,count(id) as cluesNumber from zhjj_analysis_result.${tableName} where customs_code != '5300' group by customs_code
     </select>
     <select id="getClearData" resultType="cn.szhg.smartbrain.largeScreen.vo.ClearCustomsDataVO" resultMap="SCREEN_DATA">
         select * from screen_clear_data order by create_time desc limit 1

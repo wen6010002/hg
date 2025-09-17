@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -8,7 +10,6 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.UserInfoEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.image.ImageFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
@@ -44,6 +45,8 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     private final ImageFocusMapper imageFocusMapper;
     private final CheckFacadeService checkFacadeService;
     private final ActiveListByCodeUtils activeListByCodeUtils;
+    private final SysUserFacadeService sysUserFacadeService;
+
 
 
 
@@ -233,8 +236,8 @@ public class ImageFocusServiceImpl implements ImageFocusService {
      * 补全机检人员关号+姓名
      * */
     @Override
-    public List<UserInfoEntity> selectUserInfo() {
-        return imageFocusMapper.selectUserInfo();
+    public List<UserInfo> selectUserInfo() {
+        return sysUserFacadeService.selectUserInfo().getDatas();
     }
 
 }

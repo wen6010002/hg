@@ -18,8 +18,6 @@ public interface GoodsHandleMapper extends BaseMapper<GoodsHandleEntity> {
 
     Page<GoodsHandleVo> queryGoodsHandleOther(Page<GoodsHandleRequestDto> page, @Param("dto") GoodsHandleRequestDto GoodsHandleRequestDto, @Param("activeList") List<String> activeList,@Param("customsCodeList") List<String> customsCodeList);
 
-    Long selectPersonNum();
-
     Integer selectCustomsNum();
 
     List<GoodsHandleDetailEntity> selectId(@Param("id") String id);
