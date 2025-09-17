@@ -44,6 +44,8 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
 
     private final CaffeineUtils caffeineUtils;
 
+    private final ReentrantLock lock = new ReentrantLock();
+
 
     /**
      * 账户信息
@@ -240,7 +242,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
         cardMap.clear();
 
         Long  sequence = (Long) caffeineUtils.get("sequence");
-        ReentrantLock lock = new ReentrantLock();
+
 
         if (sequence == null){
             lock.lock();
@@ -294,6 +296,7 @@ public class TreasureAccountServiceImpl extends ServiceImpl<TreasureAccountMappe
             // 更新单个账户
             this.updateById(account);
         }
+        caffeineUtils.put("sequence", sequence);
     }
 
 

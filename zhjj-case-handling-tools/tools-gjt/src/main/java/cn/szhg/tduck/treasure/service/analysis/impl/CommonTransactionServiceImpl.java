@@ -55,7 +55,6 @@ public class CommonTransactionServiceImpl implements CommonTransactionService {
         List<TransactionJointVO> jointTransactionVoList = (List<TransactionJointVO>) caffeineUtils.get(cacheKey);
 
         if (CollectionUtil.isEmpty(jointTransactionVoList)) {
-            System.out.println("lock");
             lock.lock();
             try {
                 // 再次检查缓存是否被其他线程加载
