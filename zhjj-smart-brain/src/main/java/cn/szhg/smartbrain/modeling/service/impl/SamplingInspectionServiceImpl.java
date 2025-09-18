@@ -8,6 +8,7 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.SamplingInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.SamplingInspectionEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.SamplingInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.SamplingInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -77,6 +78,7 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
 
     @Override
     public List<CheckDetailResponseVo> querySamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         return animalPlantFacadeService.selectSamplingInspectionDetail(animalPlantDetailRequestDto);
     }
 }

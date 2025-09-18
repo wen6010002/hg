@@ -233,7 +233,6 @@
             SELECT distinct
                 ENTRY_ID as entryId,
                 MANIFEST_ID as manifestId,
-                MAN_RESULT_TOTAL as checkResult ,
                 TRADE_MODE_CN as tradeModeCn,
             DATE(I_DATE) AS approachDate,
             VE_LICENSE_NO_FULL as veLicense,
@@ -244,7 +243,8 @@
             WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
             WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
             ELSE MAN_RESULT_TOTAL
-            END AS checkResult FROM head_manifest_exam
+            END AS checkResult
+                FROM head_manifest_exam
             WHERE I_E_PORT = #{dto.customsCode}
             AND I_E_FLAG = #{dto.flag}
             AND ${dto.entityType} = #{dto.entityName}
@@ -255,7 +255,7 @@
             ENTRY_ID,
             groupUniqArray(G_NAME) AS goodsName
             FROM list
-            WHERE ENTRY_ID GLOBAL IN (SELECT distinct ENTRY_ID FROM head_)
+            WHERE ENTRY_ID GLOBAL IN (SELECT distinct entryId FROM head_)
             AND LEFT(CODE_TS, 2) = '08'
             AND G_NAME LIKE '%鲜%'
             AND ORIGIN_COUNTRY_CN = #{dto.country}
@@ -279,7 +279,7 @@
                     WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
                     WHEN MAN_RESULT_TOTAL = '2' THEN '无法确定'
                     ELSE MAN_RESULT_TOTAL
-                    END AS checkResult,
+                END AS checkResult,
                 TRADE_MODE_CN AS tradeModeCn,
             DATE(I_DATE) AS approachDate,
             VE_LICENSE_NO_FULL AS veLicense,
@@ -296,7 +296,7 @@
             ENTRY_ID,
             groupUniqArray(G_NAME) AS goodsName
         FROM list
-        WHERE ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM head_)
+        WHERE ENTRY_ID GLOBAL IN (SELECT distinct entryId FROM head_)
           AND LEFT(CODE_TS, 2) = '08'
           AND G_NAME LIKE '%鲜%'
           AND ORIGIN_COUNTRY_CN = #{dto.country}
@@ -304,7 +304,7 @@
             )
         SELECT t1.*, t2.goodsName
         FROM head_ t1
-            GLOBAL JOIN list_ t2 ON t1.ENTRY_ID = t2.ENTRY_ID
+            GLOBAL JOIN list_ t2 ON t1.entryId = t2.ENTRY_ID
 </select>
 
     <select id="selectConsistencyInspectionDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
@@ -333,7 +333,7 @@
                      CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
                      CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
                      CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-                     TO_STRING(FORMATDATETIME(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+                     MAN_CHK_TIME_START AS manChkStartTime,
                      CASE
                          WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
                          WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
@@ -351,7 +351,7 @@
                    AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
                    AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
              ) T1
-                 JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+             GLOBAL  JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
      </select>
     <select id="selectFreightInspection1"
             resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
@@ -379,7 +379,6 @@
                 AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
             </if>
             AND ${dto.entityType} = #{dto.entityName}
-            AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
             AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
             AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
             AND TRAF_MODE_CN = #{dto.trafMode}
@@ -388,7 +387,7 @@
             AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
         </where>
              ) T1
-                 JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+             GLOBAL JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
     </select>
     <select id="selectFreightInspection2"
             resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
@@ -416,7 +415,7 @@
         AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
         AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
         ) T1
-        JOIN list_ T2 ON T1.ENTRY_ID = T2.ENTRY_ID
+        GLOBAL JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
     </select>
 
 

@@ -25,19 +25,19 @@ public class DubboConfig {
 
     @DubboReference(version = "1.0.0",timeout = 10000)
     private SysUserFacadeService sysUserFacadeService;
-    @DubboReference(version = "1.0.0",timeout = 10000)
+    @DubboReference(version = "1.0.0",timeout = 180000)
     private CheckFacadeService checkFacadeService;
 
-    @DubboReference(version = "1.0.0",timeout = 10000)
+    @DubboReference(version = "1.0.0",timeout = 180000)
     private TravelFacadeService travelFacadeService;
 
-    @DubboReference(version = "1.0.0",timeout = 10000)
+    @DubboReference(version = "1.0.0",timeout = 180000)
     private MailFacadeService mailFacadeService;
 
-    @DubboReference(version = "1.0.0",timeout = 10000)
+    @DubboReference(version = "1.0.0",timeout = 180000)
     private CrossFacadeService crossFacadeService;
 
-    @DubboReference(version = "1.0.0",timeout = 10000)
+    @DubboReference(version = "1.0.0",timeout = 180000)
     private AnimalPlantFacadeService animalPlantFacadeService;
 
     @DubboReference(version = "1.0.0",timeout = 10000)
