@@ -5,16 +5,22 @@ import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
 import cn.szhg.api.oa.request.TimeCondition;
-import cn.szhg.api.oa.response.data.supervise.CountStatisticsVO;
 import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
+import cn.szhg.api.oa.response.data.supervise.SupervisionStatsVO;
 import cn.szhg.api.oa.response.data.supervise.XsxcVO;
 import cn.szhg.api.oa.service.SuperviseFacadeService;
+import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.base.entity.BarChart;
 import cn.szhg.base.entity.CompareNumWithName;
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
 import cn.szhg.profile.politicalPortrait.domain.constant.supervise.SuperviseConstant;
-import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.*;
+import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile;
+import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.FileTypeEnums;
+import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.ModuleTableEnums;
+import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.ModuleTypeEnums;
+import cn.szhg.profile.politicalPortrait.domain.enums.Supervise.XsxcEnums;
+import cn.szhg.profile.politicalPortrait.domain.enums.politicalportrait.DocumentType;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
 import cn.szhg.profile.politicalPortrait.service.SuperviseService;
 import cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO;
@@ -23,6 +29,7 @@ import cn.szhg.profile.politicalPortrait.vo.supervise.BanwenNumVO;
 import jodd.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -41,6 +48,9 @@ public class SuperviseServiceImpl implements SuperviseService {
     private final SuperviseFacadeService superviseFacadeService;
 
     private final SysDeptFacadeService sysDeptFacadeService;
+
+    private final AllClueFacadeService allClueFacadeService;
+
 
     @Override
     public List<ProjectEstablishVO> zzjdProjectEstablishment(String module, String unitName, TimeCondition timeCondition) {
@@ -108,16 +118,17 @@ public class SuperviseServiceImpl implements SuperviseService {
             String unitName = custom.getCustomName();
             String groupName = CustomsEnum.getCustomGroupByName(unitName);
 
-            if (StringUtil.equals(module, ModuleName.ZZJD_JDBG.getCode())) {
+            // todo 策略模式
+            if (StringUtil.equals(module, ModuleTypeEnums.ZZJD_JDBG.getCode())) {
                 //                政治监督立项（落实重大决策部署监督）-监督报告
                 num = superviseFacadeService.getGreatDecisionReportNum(groupName, unitName, timeCondition).getData();
-            } else if (StringUtil.equals(module, ModuleName.ZZJD_FXWT.getCode())) {
+            } else if (StringUtil.equals(module, ModuleTypeEnums.ZZJD_FXWT.getCode())) {
                 //                政治监督立项（落实重大决策部署监督）-发现问题
                 num = superviseFacadeService.getGreatDecisionIssueNum(groupName, unitName, timeCondition).getData();
-            } else if (StringUtil.equals(module, ModuleName.ZXJD_JDBG.getCode())) {
+            } else if (StringUtil.equals(module, ModuleTypeEnums.ZXJD_JDBG.getCode())) {
                 //                专项监督立项-监督报告
                 num = superviseFacadeService.getPatrolReportNum(groupName, unitName, timeCondition).getData();
-            } else if (StringUtil.equals(module, ModuleName.ZXJD_FXWT.getCode())) {
+            } else if (StringUtil.equals(module, ModuleTypeEnums.ZXJD_FXWT.getCode())) {
                 //                专项监督立项-发现问题
                 num = superviseFacadeService.getPatrolReportIssueNum(groupName, unitName, timeCondition).getData();
             } else if (rcjdFileTypeList.contains(module)) {
@@ -259,11 +270,20 @@ public class SuperviseServiceImpl implements SuperviseService {
     }
 
     @Override
-    public List<CountStatisticsVO> zzjdStatistic(String unitName, TimeCondition timeCondition) {
+    public SupervisionStatsVO jdStatisticCount(String unitName, TimeCondition timeCondition) {
         unitName = politicalPortraitService.filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
-        String groupName = CustomsEnum.getCustomGroupByName(unitName);
-
-        return superviseFacadeService.getRcjdLogsMessageReportNum(groupName, unitName, timeCondition).getDatas();
+        SupervisionStatsVO data = superviseFacadeService.getSupervisionStats(unitName, timeCondition).getData();
+        CollectionFile request = new CollectionFile();
+        request.setCustomName(unitName);
+        request.setFileType(DocumentType.INSPECTION_REPORT.getDisplayName());
+        //巡查报告
+        int inspectionReport = politicalPortraitService.listFiles(request).size();
+        request.setFileType(DocumentType.AUDIT_REPORT.getDisplayName());
+        //审计报告
+        int auditReport = politicalPortraitService.listFiles(request).size();
+        data.setInspectionReport(inspectionReport);
+        data.setAuditReport(auditReport);
+        return data;
     }
 
     /**

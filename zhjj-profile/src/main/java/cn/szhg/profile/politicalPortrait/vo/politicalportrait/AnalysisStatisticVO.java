@@ -14,7 +14,7 @@ public class AnalysisStatisticVO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 疑似问题数
+     * 异常数据
      */
     private Integer suspectedProblemSum;
 
@@ -24,7 +24,13 @@ public class AnalysisStatisticVO implements Serializable {
     private Integer verifiedSum;
 
     /**
-     * 转线索数
+     * 疑似线索数
      */
     private Integer toClueSum;
+
+
+    /**
+     * 大数据分析异常数据
+     */
+    private Integer analysisSuspectedSum;
 }

@@ -21,17 +21,29 @@ public class SuperviseController {
 
     private final SuperviseService superviseService;
 
+
+    /**
+     * 政治生态画像-统计监督数量（专项监督、日常监督）
+     * @param customName      单位名称
+     * @param timeCondition 时间条件
+     */
+    @GetMapping("/jdStatisticCount")
+    public Result<?> jdStatisticCount(String customName,@Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.jdStatisticCount(customName, timeCondition));
+    }
+
+
     /**
      * 政治生态画像-政治监督立项、专项监督立项
      * 监督统计数据
      *
-     * @param unitName      单位名称
+     * @param customName      单位名称
      * @param module        模块名称
      * @param timeCondition 时间条件
      */
     @GetMapping("/zzjdProjectEstablishment")
-    public Result<?> zzjdProjectEstablishment(String unitName, String module, @Valid TimeCondition timeCondition) {
-        return Result.success(superviseService.zzjdProjectEstablishment(module, unitName, timeCondition));
+    public Result<?> zzjdProjectEstablishment(String customName, String module, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.zzjdProjectEstablishment(module, customName, timeCondition));
     }
 
 
@@ -52,37 +64,37 @@ public class SuperviseController {
      * 政治生态画像-巡视巡察整改监督
      * 列表查询巡视巡察数据
      *
-     * @param unitName      单位名称
+     * @param customName      单位名称
      * @param module        模块名称
      * @param timeCondition 时间条件
      */
     @GetMapping("/listQueryXsxc")
-    public Result<?> listQueryXsxc(String unitName, String module, @Valid TimeCondition timeCondition) {
-        return Result.success(superviseService.listQueryXsxc(module, unitName, timeCondition));
+    public Result<?> listQueryXsxc(String customName, String module, @Valid TimeCondition timeCondition) {
+        return Result.success(superviseService.listQueryXsxc(module, customName, timeCondition));
     }
 
     /**
      * 政治生态画像-阅文办文监督
      * 重要文件数据
      *
-     * @param unitName      单位名称
+     * @param customName      单位名称
      * @param timeCondition 时间条件
      */
     @GetMapping("/getImportantDoc")
-    public Result<?> getImportantDoc(String unitName, @Valid TimeCondition timeCondition){
-        return Result.success(superviseService.getImportantDoc(unitName, timeCondition));
+    public Result<?> getImportantDoc(String customName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getImportantDoc(customName, timeCondition));
     }
 
     /**
      * 政治生态画像-阅文办文监督
      * 办文未办阅数据
      *
-     * @param unitName      单位名称
+     * @param customName      单位名称
      * @param timeCondition 时间条件
      */
     @GetMapping("/getWeiBanWen")
-    public Result<?> getWeiBanWen(String unitName, @Valid TimeCondition timeCondition){
-        return Result.success(superviseService.getWeiBanWen(unitName, timeCondition));
+    public Result<?> getWeiBanWen(String customName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getWeiBanWen(customName, timeCondition));
     }
 
 
@@ -91,23 +103,11 @@ public class SuperviseController {
      * 政治生态画像-阅文办文监督
      * 办文统计数据
      *
-     * @param unitName      单位名称
+     * @param customName      单位名称
      * @param timeCondition 时间范围
      */
     @GetMapping("/getBanWenStatistic")
-    public Result<?> getBanWenStatistic(String unitName, @Valid TimeCondition timeCondition){
-        return Result.success(superviseService.getBanWenStatistic(unitName, timeCondition));
-    }
-
-    /**
-     * 政治生态画像-日常监督统计数据
-     *
-     * @param unitName      单位名称
-     * @param timeCondition 时间范围
-     * @return 日常监督统计数据
-     */
-    @GetMapping("/zzjdStatistic")
-    public Result<?> zzjdStatistic(String unitName, @Valid TimeCondition timeCondition) {
-        return Result.success(superviseService.zzjdStatistic(unitName, timeCondition));
+    public Result<?> getBanWenStatistic(String customName, @Valid TimeCondition timeCondition){
+        return Result.success(superviseService.getBanWenStatistic(customName, timeCondition));
     }
 }

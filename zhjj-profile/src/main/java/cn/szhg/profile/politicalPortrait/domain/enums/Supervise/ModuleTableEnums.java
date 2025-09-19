@@ -13,11 +13,11 @@ public enum ModuleTableEnums {
     /**
      * 专项监督
      */
-    ZXJD("zxjd_lx_01", "bus_zzjd_zxjd_project_approval"),
+    ZXJD("zxjd", "bus_zzjd_zxjd_project_approval"),
     /**
      * 政治监督
      */
-    ZZJD("zzjd_lx_01", "bus_jdgz_zzjd_logs_message");
+    ZZJD("zzjd", "bus_jdgz_zzjd_logs_message");
 
 
     /**

@@ -8,10 +8,23 @@ import lombok.Getter;
 @Getter
 public enum ModuleTypeEnums {
 
+    /**
+     * 政治监督立项（落实重大决策部署监督）-监督报告
+     */
     ZZJD_JDBG("zzjd_jdbg"),
+    /**
+     * 政治监督立项（落实重大决策部署监督）-发现问题
+     */
     ZZJD_FXWT("zzjd_fxwt"),
+    /**
+     * 专项监督立项-监督报告
+     */
     ZXJD_JDBG("zxjd_jdbg"),
+    /**
+     * 专项监督立项-发现问题
+     */
     ZXJD_FXWT("zxjd_fxwt"),
+
     RCJD_JDJYS("rcjd_jdjys"),
     RCJD_JDJYH("rcjd_jdjyh"),
     RCJD_JDBG("rcjd_jdbg"),

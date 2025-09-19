@@ -1,13 +1,13 @@
 package cn.szhg.profile.politicalPortrait.service;
 
-import cn.szhg.api.oa.response.data.supervise.CountStatisticsVO;
-import cn.szhg.base.entity.BarChart;
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
+import cn.szhg.api.oa.response.data.supervise.SupervisionStatsVO;
+import cn.szhg.api.oa.response.data.supervise.XsxcVO;
+import cn.szhg.base.entity.BarChart;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanWenVO;
 import cn.szhg.profile.politicalPortrait.vo.supervise.BanwenNumVO;
-import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
-import cn.szhg.api.oa.response.data.supervise.XsxcVO;
-
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**
@@ -75,11 +75,9 @@ public interface SuperviseService {
     BanwenNumVO getBanWenStatistic(String unitName, TimeCondition timeCondition);
 
     /**
-     * 单位政治生态画像-日常监督统计数据
-     *
-     * @param unitName      单位名称
-     * @param timeCondition 时间范围
-     * @return 日常监督统计数据
+     * 政治生态画像-政治监督、专项监督和量化打分的统计数据
+     * @param customName      单位名称
+     * @param timeCondition 时间条件
      */
-    List<CountStatisticsVO> zzjdStatistic(String unitName, TimeCondition timeCondition);
+    SupervisionStatsVO jdStatisticCount(String customName, @Valid TimeCondition timeCondition);
 }

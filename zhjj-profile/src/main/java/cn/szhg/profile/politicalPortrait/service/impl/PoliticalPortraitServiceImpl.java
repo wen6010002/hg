@@ -14,6 +14,7 @@ import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.FileC
 import cn.szhg.profile.politicalPortrait.domain.constant.politicalportrait.PoliticalPortraitConstant;
 import cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile;
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.profile.politicalPortrait.domain.enums.politicalportrait.StatusEnum;
 import cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.PoliticalPortraitMapper;
 import cn.szhg.profile.politicalPortrait.service.PoliticalPortraitService;
 import cn.szhg.profile.politicalPortrait.vo.politicalportrait.*;
@@ -91,15 +92,20 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
         suspectedProblemSum.addAndGet(abnormalSum);
 
         // 疑似线索数
-        int toClueSum = allClueFacadeService.getCountClueByStatus(customCode, "3", timeCondition).getData()
-                + allClueFacadeService.getCountClueByStatus(customCode, "5", timeCondition).getData();
+        int toClueSum = allClueFacadeService.getCountClueByStatus(customCode, StatusEnum.TRANSFERRED_FOR_VERIFICATION.getCode(), timeCondition).getData()
+                + allClueFacadeService.getCountClueByStatus(customCode, StatusEnum.TEMPORARILY_SAVED.getCode(), timeCondition).getData();
         // 已核实
-        int verifiedSum = allClueFacadeService.getCountClueByStatus(customCode, "2", timeCondition).getData();
+        int verifiedSum = allClueFacadeService.getCountClueByStatus(customCode, StatusEnum.CLOSED.getCode(), timeCondition).getData();
+
+        //大数据分析异常数据
+        List<AllClueInfo> list = allClueFacadeService.getCustomClueList(CustomsEnum.getCustomCodeByName(unitName), timeCondition).getDatas();
+        int analysisSuspectedSum = CollUtil.isEmpty(list) ? 0 : list.size();
 
         return AnalysisStatisticVO.builder()
                 .verifiedSum(verifiedSum)
                 .suspectedProblemSum(suspectedProblemSum.get())
                 .toClueSum(toClueSum)
+                .analysisSuspectedSum(analysisSuspectedSum)
                 .build();
     }
 
@@ -193,7 +199,11 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
         //调整时间格式
         timeCondition.formatTime();
         unitName = filterUnitName(unitName, PoliticalPortraitConstant.NO_STRING);
-        return allClueFacadeService.getCustomClueList(CustomsEnum.getCustomCodeByName(unitName), timeCondition).getDatas();
+        List<AllClueInfo> list = allClueFacadeService.getCustomClueList(CustomsEnum.getCustomCodeByName(unitName), timeCondition).getDatas();
+        for(AllClueInfo info : list){
+            info.setDept(CustomsEnum.getCustomCodeByName(info.getDept()));
+        }
+        return list;
     }
 
     @Override

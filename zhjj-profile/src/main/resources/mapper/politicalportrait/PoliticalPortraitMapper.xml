@@ -6,7 +6,7 @@
         select petition, clue, register, accountability, ysqtjjjcjg, cqqzcs
         from zjsc_count
         where years = #{years}
-          and customs_code = #{unitName}
+          and customs_code like concat('%', #{unitName}, '%')
     </select>
 
     <!--    查询文件数量-->

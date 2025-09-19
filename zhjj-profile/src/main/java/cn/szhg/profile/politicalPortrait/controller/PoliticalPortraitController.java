@@ -24,11 +24,11 @@ public class PoliticalPortraitController {
     /**
      * 政治生态画像-执纪审查情况
      *
-     * @param unitName 单位名称
+     * @param customName 单位名称
      */
     @GetMapping("/review")
-    public Result<?> getReview(String unitName) {
-        return Result.success(politicalPortraitService.getReview(unitName));
+    public Result<?> getReview(String customName) {
+        return Result.success(politicalPortraitService.getReview(customName));
     }
 
     /**
@@ -66,23 +66,23 @@ public class PoliticalPortraitController {
     /**
      * 政治生态画像-获取智慧大脑问题线索统计信息
      *
-     * @param unitName 部门名称
+     * @param customName 部门名称
      * @param timeCondition 时间范围
      */
     @GetMapping("/getAnalysisStatistic")
-    public Result<?> getAnalysisStatistic(String unitName, @Valid TimeCondition timeCondition) {
-        return Result.success(politicalPortraitService.getAnalysisStatistic(unitName, timeCondition));
+    public Result<?> getAnalysisStatistic(String customName, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getAnalysisStatistic(customName, timeCondition));
     }
 
     /**
      * 政治生态画像-获取关区疑似问题
      *
-     * @param unitName 部门名称
+     * @param customName 部门名称
      * @param timeCondition 时间范围
      */
     @GetMapping("/getCustomClueList")
-    public Result<?> getCustomClueList(String unitName, @Valid TimeCondition timeCondition) {
-        return Result.success(politicalPortraitService.getCustomClueList(unitName, timeCondition));
+    public Result<?> getCustomClueList(String customName, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getCustomClueList(customName, timeCondition));
     }
 
 }
