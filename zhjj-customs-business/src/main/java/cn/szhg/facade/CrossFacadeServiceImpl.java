@@ -1,16 +1,17 @@
 package cn.szhg.facade;
 
 
+import cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail;
 import cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CrossDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
-import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.infrastructure.clickhouse.mapper.CrossFacadeMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -31,7 +32,7 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
     private final CrossFacadeMapper crossFacadeMapper;
 
     @Override
-    public List<CrossFocusDetailResponseVo> selectCrossFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
+    public List<CrossFocusDetail> selectCrossFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         return crossFacadeMapper.selectCrossFocusDetail(crossDetailRequestDto);
     }
 
@@ -44,12 +45,27 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
     }
 
     @Override
-    public PageResponse<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPageResponse(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeMapper.selectCrossPrescriptionDetailPage(PageResponse,crossDetailRequestDto);
+    public PageResponse<CrossPrescriptionDetailResponseVo> selectCrossPrescriptionDetailPage(CrossDetailRequestDto crossDetailRequestDto) {
+        Page<CrossDetailRequestDto> page = new Page<>(crossDetailRequestDto.getCurrentPage(), crossDetailRequestDto.getPageSize());
+        Page<CrossPrescriptionDetail> details = crossFacadeMapper.selectCrossPrescriptionDetailPage(page,crossDetailRequestDto);
+        return PageResponse.of(
+                CrossDetailConvertor.INSTANCE.mapCheckDetailToVo(details.getRecords()),
+                (int) details.getTotal(),
+                crossDetailRequestDto.getPageSize(),
+                crossDetailRequestDto.getCurrentPage()
+        );
     }
 
     @Override
-    public PageResponse<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeMapper.selectCrossGoodsDetail(PageResponse,crossDetailRequestDto.getInvtNO());
+    public PageResponse<CrossGoodsDetailResponseVo> selectCrossGoodsDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        Page<CrossDetailRequestDto> page = new Page<>(crossDetailRequestDto.getCurrentPage(), crossDetailRequestDto.getPageSize());
+        Page<CrossGoodsDetailResponseVo> details = crossFacadeMapper.selectCrossGoodsDetail(page,crossDetailRequestDto.getInvtNO());
+
+        return PageResponse.of(
+                details.getRecords(),
+                (int) details.getTotal(),
+                crossDetailRequestDto.getPageSize(),
+                crossDetailRequestDto.getCurrentPage()
+        );
     }
 }

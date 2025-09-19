@@ -50,17 +50,15 @@ public interface CrossPrescriptionService {
 
     /**
      * 电商查验时效列表详情页
-     * @param PageResponse 分页参数
      * @param crossDetailRequestDto  跨境电商监督统一入参
      * @return 跨境电商查验时效详情回参
      */
-    PageResponse<CrossPrescriptionDetailResponseVo> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossPrescriptionDetailResponseVo> pageCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto);
 
     /**
      * 电商商品详情页
-     * @param PageResponse 分页详情
      * @param crossDetailRequestDto 跨境电商监督统一入参
      * @return 跨境电商查验时效详情回参
      */
-    PageResponse<CrossGoodsDetailResponseVo> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto);
+    PageResponse<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(CrossDetailRequestDto crossDetailRequestDto);
 }

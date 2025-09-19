@@ -86,16 +86,16 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto requestDto) {
+        requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
     @Override
-    public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(animalPlantDetailRequestDto);
+    public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto requestDto) {
+        requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
+        List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         if (CollUtil.isNotEmpty(checkDetailResponseVoList)) {
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
@@ -141,9 +141,9 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+    public CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto requestDto) {
+        requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
@@ -158,8 +158,8 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
             /*封装返回结果*/
             CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
             checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueList));
-            checkSplashedVo.setStartTime(animalPlantDetailRequestDto.getStartTime());
-            checkSplashedVo.setEndTime(animalPlantDetailRequestDto.getEndTime());
+            checkSplashedVo.setStartTime(requestDto.getStartTime());
+            checkSplashedVo.setEndTime(requestDto.getEndTime());
 
             return checkSplashedVo;
         }else {
@@ -169,9 +169,9 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+    public CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto requestDto) {
+        requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 

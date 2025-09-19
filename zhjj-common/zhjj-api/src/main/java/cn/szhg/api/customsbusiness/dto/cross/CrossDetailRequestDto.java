@@ -1,5 +1,6 @@
 package cn.szhg.api.customsbusiness.dto.cross;
 
+import cn.szhg.base.request.PageRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CrossDetailRequestDto implements Serializable {
+public class CrossDetailRequestDto extends PageRequest implements Serializable {
 
     /** 提运单号 */
     private String billNO;

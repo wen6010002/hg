@@ -138,7 +138,7 @@
             t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
             t2.checkResult,t2.checkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
-        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select entryId FROM head_manifest_exam_selected ))t1
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select distinct entryId FROM head_manifest_exam_selected ))t1
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
 

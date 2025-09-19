@@ -11,8 +11,8 @@ public class EntityTypeMapperUtils {
         ENTITY_TYPE_MAPPING.put("车牌", "VE_LICENSE_NO");
         ENTITY_TYPE_MAPPING.put("经营虚拟实体", "TRADE_VT_CODE");
         ENTITY_TYPE_MAPPING.put("申报虚拟实体", "AGENT_VT_CODE");
-        ENTITY_TYPE_MAPPING.put("物流企业编号", "LOGISTICS_CODE");
-        ENTITY_TYPE_MAPPING.put("电商企业编码", "EBC_CODE");
+        ENTITY_TYPE_MAPPING.put("物流企业编号", "LOGISTICS_NAME");
+        ENTITY_TYPE_MAPPING.put("电商企业编码", "EBC_NAME");
     }
 
     /**

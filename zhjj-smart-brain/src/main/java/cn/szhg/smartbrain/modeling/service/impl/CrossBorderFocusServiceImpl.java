@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CrossDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
@@ -22,8 +24,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.List;
+
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameCross;
 
 
@@ -87,13 +91,16 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     @Override
     public List<CrossFocusDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        return crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+
+        return CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
     }
 
     @Override
     public CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
         if (CollUtil.isNotEmpty(crossFocusDetailResponseVos)){
             /*按照报关号进行去重*/
             List<CrossFocusDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForBill(crossFocusDetailResponseVos);

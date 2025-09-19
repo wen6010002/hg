@@ -12,17 +12,17 @@ import java.util.List;
 
 @Mapper
 public interface AnimalPlantFacadeMapper extends BaseMapper<HeadManifestExam> {
-    List<CheckDetailResponseVo> selectSamplingInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> selectSamplingInspectionDetail(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<HeadManifestExam> selectConcentrationInspectionDetail1(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectConcentrationInspectionDetail1(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<HeadManifestExam> selectConcentrationInspectionDetail2(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectConcentrationInspectionDetail2(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<CheckDetailResponseVo> selectConsistencyInspectionDetail(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> selectConsistencyInspectionDetail(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<HeadManifestExam> selectFreightInspection1(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectFreightInspection1(@Param("dto") animalPlantDetailRequestDto requestDto);
 
-    List<HeadManifestExam> selectFreightInspection2(@Param("dto") animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<HeadManifestExam> selectFreightInspection2(@Param("dto") animalPlantDetailRequestDto requestDto);
 }

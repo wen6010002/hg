@@ -20,10 +20,10 @@ public interface ConcentrationInspectionService {
     /**
      * 动植物连续跟科详情页
      * @param page 分页参数
-     * @param ConcentrationInspectionRequestDto  连续跟科请求实体
+     * @param concentrationInspectionRequestDto  连续跟科请求实体
      * @return  动植物连续跟科回参
      */
-    Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto ConcentrationInspectionRequestDto);
+    Page<ConcentrationInspectionVo> queryConcentrationInspection(Page<ConcentrationInspectionRequestDto> page, ConcentrationInspectionRequestDto concentrationInspectionRequestDto);
 
     /**
      *动植物连续跟科数量统计
@@ -44,29 +44,29 @@ public interface ConcentrationInspectionService {
 
     /**
      * 动植物连续跟科详情页
-     * @param animalPlantDetailRequestDto 动植物连续跟科请求参数
+     * @param requestDto 动植物连续跟科请求参数
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-通关统计
-     * @param animalPlantDetailRequestDto 动植物监督统一入参
+     * @param requestDto 动植物监督统一入参
      * @return 连续跟科模型
      */
-    List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-通关分布散点
-     * @param animalPlantDetailRequestDto 动植检监督统一入参
+     * @param requestDto 动植检监督统一入参
      * @return 货运查验模型散点回参
      */
-    CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-基础信息统计
-     * @param animalPlantDetailRequestDto 动植检监督统一入参
+     * @param requestDto 动植检监督统一入参
      * @return 货运查验基础信息统计
      */
-    CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto requestDto);
 }

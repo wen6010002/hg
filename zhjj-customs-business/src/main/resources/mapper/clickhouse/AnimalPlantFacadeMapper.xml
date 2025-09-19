@@ -19,8 +19,8 @@
             D_DATE AS declDate,
             I_E_DATE AS iEDate,
             if(HEAD_IS_DELETE=0,'否','是') as headDelete,
-            DUTY_DEPT AS dutyDept,
             I_DATE AS approachDate,
+            COALESCE(ASSIGN_DEPT_NAME, DUTY_DEPT) AS dutyDept,
             ASSIGN_DEPT_NAME AS assignDeptName,
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
@@ -29,7 +29,7 @@
             MAN_CHK_TIME_END AS manChkEndTime,
             MAN_CHK_NOTES AS checkNotes,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
-            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as manChkDeptName,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
@@ -47,6 +47,7 @@
             t1.IS_SAMPLING_INSPECTION as isSamplingInspection,
             t1.D_DATE as declDate,
             t1.I_E_PORT_CN as iEPort,
+            t1.CM_CHECK_CUSTOMS_CODE as cmCheckCustomsCode,
             t1.I_E_DATE as iEDate,
             t1.TRADE_NAME as tradeName,
             t1.AGENT_NAME as agentName,
@@ -61,8 +62,9 @@
             t1.MAN_CHK_NOTES as checkNotes,
             t1.INSPECTION_RECORD_NO as inspectionRecordNo,
             t1.MAN_CHK_DEPT_NAME as manchkDeptName,
-            t1.MAN_CHK_PERSON1_NAME as maChkPersonFirst,
-            t1.MAN_CHK_PERSON2_NAME as maChkPersonSecond,
+            concat(t1.MAN_CHK_PERSON1_CODE, ' ', t1.MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(t1.MAN_CHK_PERSON2_CODE, ' ', t1.MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(t1.APE_PERSON_ID, ' ', t1.APE_PERSON_NAME) AS chief,
             t1.I_E_FLAG as flag,
             CASE
                 WHEN t1.IS_SAMPLING_INSPECTION = '1' THEN '是'
@@ -114,23 +116,23 @@
         SELECT ENTRY_ID, LEFT(CODE_TS, 8) AS CODE_TS8, ORIGIN_COUNTRY_CN
         FROM list
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
-          AND ENTRY_YEAR IN ('2024')
+          AND ENTRY_YEAR IN ('2025')
     ) t3 ON t1.ENTRY_ID = t3.ENTRY_ID
     WHERE t1.MAN_CHK_PERSON1_NAME IS NOT NULL
       AND t1.IS_SAMPLING_INSPECTION IS NOT NULL
       AND t1.I_E_FLAG = #{dto.flag}
-        AND t1.MAN_CHK_DEPT_NAME = #{dto.deptName}
+        AND t1.APE_DEPART_NAME = #{dto.deptName}
         AND t3.ORIGIN_COUNTRY_CN = #{dto.country}
         AND t1.ENTRY_ID GLOBAL IN (
         SELECT DISTINCT ENTRY_ID
         FROM list
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
-        AND ENTRY_YEAR IN ('2024')
+        AND ENTRY_YEAR IN ('2025')
         )
-        AND t1.I_E_PORT = #{dto.customsCode}
+        AND t1.CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
-        AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+        AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
     </select>
 
     <select id="selectPrescriptionInspectionDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
@@ -155,8 +157,9 @@
             t1.MAN_CHK_NOTES as checkNotes,
             t1.INSPECTION_RECORD_NO as inspectionRecordNo,
             t1.MAN_CHK_DEPT_NAME as manchkDeptName,
-            t1.MAN_CHK_PERSON1_NAME as macChkPersonFirst,
-            t1.MAN_CHK_PERSON2_NAME as macChkPersonSecond,
+            concat(t1.MAN_CHK_PERSON1_CODE, ' ', t1.MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
+            concat(t1.MAN_CHK_PERSON2_CODE, ' ', t1.MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
+            concat(t1.APE_PERSON_ID, ' ', t1.APE_PERSON_NAME) AS chief,
             t1.I_E_FLAG as flag,
             DATEDIFF('minute', t1.MAN_CHK_TIME_START, t1.MAN_CHK_TIME_END) AS examMinute,
             CASE
@@ -170,8 +173,8 @@
             WHEN LEFT(t1.CF_CHECK_TYPE, 1) = '3' THEN '人工+机检'
             ELSE t1.CF_CHECK_TYPE
         END AS cfCheckType,
-        remark,
-        checkChiefNotes,
+        t1.REMARK as remark,
+        t1.CHECK_CHIEF_NOTES as checkChiefNotes,
         CASE
             WHEN t1.CHECK_RESULT = '0' THEN '未见异常'
             WHEN t1.CHECK_RESULT = '1' THEN '发现异常'
@@ -209,23 +212,23 @@
         SELECT ENTRY_ID, LEFT(CODE_TS, 8) AS CODE_TS8, ORIGIN_COUNTRY_CN
         FROM list
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
-          AND ENTRY_YEAR IN ('2023', '2024')
+          AND ENTRY_YEAR IN ('2025')
     ) t3 ON t1.ENTRY_ID = t3.ENTRY_ID
     WHERE t1.MAN_CHK_PERSON1_NAME IS NOT NULL
       AND t1.IS_SAMPLING_INSPECTION IS NOT NULL
       AND t1.I_E_FLAG = #{dto.flag}
-        AND t1.MAN_CHK_DEPT_NAME = #{dto.deptName}
+        AND t1.APE_DEPART_NAME = #{dto.deptName}
         AND t3.ORIGIN_COUNTRY_CN = #{dto.country}
         AND t1.ENTRY_ID GLOBAL IN (
         SELECT DISTINCT ENTRY_ID
         FROM list
         WHERE ((LEFT(CODE_TS, 2) = '08' AND G_NAME LIKE '%鲜%') OR CODE_TS LIKE '4403%')
-        AND ENTRY_YEAR IN ('2023', '2024')
+        AND ENTRY_YEAR IN ('2025')
         )
-        AND t1.I_E_PORT = #{dto.customsCode}
+        AND t1.CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
         AND t3.CODE_TS8 = #{dto.codeTs}
         AND ${dto.entityType} = #{dto.entityName}
-        AND (t1.MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR t1.MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+        AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
     </select>
 
     <select id="selectConcentrationInspectionDetail1" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
@@ -236,7 +239,8 @@
                 TRADE_MODE_CN as tradeModeCn,
             DATE(I_DATE) AS approachDate,
             VE_LICENSE_NO_FULL as veLicense,
-            DUTY_DEPT as dutyDept,
+            I_E_PORT as iEPort,
+            COALESCE(ASSIGN_DEPT_NAME, DUTY_DEPT) AS dutyDept,
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             CASE
             WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -315,7 +319,7 @@
                    LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
         FROM list
         WHERE LEFT(CODE_TS, 8) = #{dto.codeTs}
-          AND ENTRY_YEAR IN ('2023', '2024')
+          AND ENTRY_YEAR IN ('2025')
           AND G_NAME LIKE '%鲜%'
           AND ORIGIN_COUNTRY_CN = #{dto.country}
             )
@@ -344,12 +348,11 @@
                  WHERE MAN_CHK_PERSON1_NAME IS NOT NULL
                    AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
               AND I_E_FLAG = 'I'
-              AND I_E_PORT = #{dto.customsCode}
+              AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
                    AND ${dto.entityType} = #{dto.entityName}
-                   AND MAN_CHK_DEPT_NAME = #{dto.deptName}
-                   AND TRAF_MODE_CN = #{dto.trafMode}
+                   AND APE_DEPART_NAME = #{dto.deptName}
                    AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-                   AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+                   AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
              ) T1
              GLOBAL  JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
      </select>
@@ -362,7 +365,7 @@
             LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
         FROM list
         WHERE LEFT(CODE_TS, 8) = #{dto.codeTs}
-          AND ENTRY_YEAR IN ('2023', '2024')
+          AND ENTRY_YEAR IN ('2025')
           AND G_NAME LIKE '%鲜%'
           AND ORIGIN_COUNTRY_CN = #{dto.country}
             )
@@ -372,18 +375,18 @@
         <where>
             <if test="dto.modelCode != null and dto.modelCode == 'ConcentrationInspection'">
                 AND I_E_PORT = #{dto.customsCode}
-                AND ASSIGN_DEPT_NAME = #{dto.deptName}
+                AND dutyDept = #{dto.deptName}
+                AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'ConsistencyInspection'">
-                AND MAN_CHK_DEPT_NAME = #{dto.deptName}
+                AND APE_DEPART_NAME = #{dto.deptName}
                 AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
+                AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+                AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
+                AND MAN_CHK_PERSON1_NAME IS NOT NULL
             </if>
             AND ${dto.entityType} = #{dto.entityName}
-            AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-            AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
-            AND TRAF_MODE_CN = #{dto.trafMode}
             AND I_E_FLAG = 'I'
-            AND MAN_CHK_PERSON1_NAME IS NOT NULL
             AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
         </where>
              ) T1
@@ -397,7 +400,7 @@
         CODE_TS,
         LEFT(CODE_TS, 8) AS CODE_TS8, G_NAME, ORIGIN_COUNTRY_CN
         FROM list
-        WHERE  ENTRY_YEAR IN ('2023', '2024')
+        WHERE  ENTRY_YEAR IN ('2025')
         AND G_NAME LIKE '%鲜%'
         AND ORIGIN_COUNTRY_CN = #{dto.country}
         )
@@ -410,10 +413,9 @@
         AND I_E_PORT = #{dto.customsCode}
         AND ${dto.entityType} = #{dto.entityName}
         AND MAN_CHK_DEPT_NAME = #{dto.deptName}
-        AND TRAF_MODE_CN = #{dto.trafMode}
         AND ASSIGN_DEPT_NAME = #{dto.deptName}
         AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-        AND (MAN_CHK_PERSON1_CODE = #{dto.checkPerson} OR MAN_CHK_PERSON2_CODE = #{dto.checkPerson})
+        AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
         ) T1
         GLOBAL JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
     </select>

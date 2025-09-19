@@ -90,13 +90,13 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     }
 
     @Override
-    public PageResponse<CrossPrescriptionDetailResponseVo> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossPrescriptionDetailPageResponse(PageResponse,crossDetailRequestDto);
+    public PageResponse<CrossPrescriptionDetailResponseVo> pageCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossPrescriptionDetailPage(crossDetailRequestDto);
     }
 
     @Override
-    public PageResponse<CrossGoodsDetailResponseVo> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossGoodsDetail(PageResponse,crossDetailRequestDto);
+    public PageResponse<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        return crossFacadeService.selectCrossGoodsDetail(crossDetailRequestDto);
     }
 
 }
