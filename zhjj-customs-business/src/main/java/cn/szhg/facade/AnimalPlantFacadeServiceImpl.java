@@ -23,38 +23,38 @@ public class AnimalPlantFacadeServiceImpl implements AnimalPlantFacadeService {
 
     private final AnimalPlantFacadeMapper animalPlantFacadeMapper;
     @Override
-    public List<CheckDetailResponseVo> selectSamplingInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return animalPlantFacadeMapper.selectSamplingInspectionDetail(animalPlantDetailRequestDto);
+    public List<CheckDetailResponseVo> selectSamplingInspectionDetail(animalPlantDetailRequestDto requestDto) {
+        return animalPlantFacadeMapper.selectSamplingInspectionDetail(requestDto);
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return animalPlantFacadeMapper.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
+    public List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(animalPlantDetailRequestDto requestDto) {
+        return animalPlantFacadeMapper.selectPrescriptionInspectionDetail(requestDto);
     }
 
     @Override
-    public List<HeadManifestExam> selectConcentrationInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        String flag=animalPlantDetailRequestDto.getFlag();
+    public List<HeadManifestExam> selectConcentrationInspectionDetail(animalPlantDetailRequestDto requestDto) {
+        String flag=requestDto.getFlag();
         if(flag.equals("I")){
-            return animalPlantFacadeMapper.selectConcentrationInspectionDetail1(animalPlantDetailRequestDto);
+            return animalPlantFacadeMapper.selectConcentrationInspectionDetail1(requestDto);
         }
         else{
-            return animalPlantFacadeMapper.selectConcentrationInspectionDetail2(animalPlantDetailRequestDto);
+            return animalPlantFacadeMapper.selectConcentrationInspectionDetail2(requestDto);
         }
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return animalPlantFacadeMapper.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+    public List<CheckDetailResponseVo> selectConsistencyInspectionDetail(animalPlantDetailRequestDto requestDto) {
+        return animalPlantFacadeMapper.selectConsistencyInspectionDetail(requestDto);
     }
 
     @Override
-    public List<HeadManifestExam> selectFreightInspection(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        if(animalPlantDetailRequestDto.getFlag().equals("I") || animalPlantDetailRequestDto.getModelCode().equals("ConsistencyInspection")){
-            return animalPlantFacadeMapper.selectFreightInspection1(animalPlantDetailRequestDto);
+    public List<HeadManifestExam> selectFreightInspection(animalPlantDetailRequestDto requestDto) {
+        if(requestDto.getFlag().equals("I")){
+            return animalPlantFacadeMapper.selectFreightInspection1(requestDto);
         }
         else{
-            return animalPlantFacadeMapper.selectFreightInspection2(animalPlantDetailRequestDto);
+            return animalPlantFacadeMapper.selectFreightInspection2(requestDto);
         }
     }
 }

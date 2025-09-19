@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.modeling.facade;
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
+import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
 import cn.szhg.smartbrain.modeling.service.AllClueService;
@@ -32,4 +33,10 @@ public class AllClueFacadeServiceImpl implements AllClueFacadeService {
     public MultiResponse<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition) {
         return MultiResponse.of(allClueService.getCustomClueList(customCode, timeCondition));
     }
+
+    @Override
+    public SingleResponse<AbnormalCluesVo> getAbnormalClueSumByCustoms(String customCode) {
+        return SingleResponse.of(allClueService.getAbnormalClueSumByCustoms(customCode));
+    }
+
 }

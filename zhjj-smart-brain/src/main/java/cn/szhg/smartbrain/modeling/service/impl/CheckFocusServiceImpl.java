@@ -143,110 +143,110 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckSplashedVo queryCheckFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
 
-//        // 1. 参数预处理
-//        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-//
-//        // 2. 查询数据
-//        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-//        if (CollUtil.isEmpty(rawList)) {
-//            log.info("查询数据为空！");
-//            return new CheckSplashedVo();
-//        }
-//
-//        // 3. 转换为 VO 列表
-//        List<CheckDetailResponseVo> voList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(rawList);
-//
-//        // 4. 根据人员类型处理数据
-//        List<CheckDetailResponseVo> processedList = processByPersonType(checkDetailRequestDto, voList);
-//
-//        // 5. 复制用于去重处理
-//        List<CheckDetailResponseVo> entryList = new ArrayList<>(voList);
-//
-//        // 6. 去重处理（按报关号）
-//        List<CheckDetailResponseVo> uniqueEntryList = dropDuplicatesByEntry(checkDetailRequestDto, entryList);
-//
-//        // 7. 设置散点图字段
-//        setScatterFields(processedList);
-//        setScatterFields(uniqueEntryList);
-//
-//        // 8. 数据聚合处理（时间轴分配）
-//        List<CheckDetailResponseVo> detailTimes = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(processedList);
-//        List<CheckDetailResponseVo> detailEntry = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList);
-//
-//        // 9. 构造返回结果
-//        return buildCheckSplashedVo(detailTimes, detailEntry, checkDetailRequestDto);
-
+        // 1. 参数预处理
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
-            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
-            List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
-
-            /* 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-                processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
-                /*按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-                    vo.setOnlyPerson(vo.getChief());
-                    vo.setScatterTime(vo.getManChkStartTime());
-                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-                }
-
-                /*按照报关号进行去重*/
-                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
-                /*按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : uniqueEntryList) {
-                    vo.setOnlyPerson(vo.getChief());
-                    vo.setScatterTime(vo.getManChkStartTime());
-                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-                }
-
-                /*封装返回结果*/
-                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
-                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
-                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
-
-                return checkSplashedVo;
-
-            }
-            /* 当人员类型是查验人员*/
-            else {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
-
-                List<CheckDetailResponseVo> checkDetailResponseCheckPersonEntry = new ArrayList<>(checkDetailResponseDuplicates);
-
-                processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
-
-                /*按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-                    vo.setScatterTime(vo.getManChkStartTime());
-                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-                }
-
-                /*按照报关号进行去重*/
-                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(checkDetailResponseCheckPersonEntry);
-                /*按照查验时间进行分配*/
-                for (CheckDetailResponseVo vo : uniqueEntryList) {
-                    vo.setScatterTime(vo.getManChkStartTime());
-                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-                }
-
-                /*封装返回结果*/
-                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
-                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
-                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
-
-                return checkSplashedVo;
-            }
-        }else {
+        // 2. 查询数据
+        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        if (CollUtil.isEmpty(rawList)) {
             log.info("查询数据为空！");
             return new CheckSplashedVo();
         }
+
+        // 3. 转换为 VO 列表
+        List<CheckDetailResponseVo> voList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(rawList);
+
+        // 4. 根据人员类型处理数据
+        List<CheckDetailResponseVo> processedList = processByPersonType(checkDetailRequestDto, voList);
+
+        // 5. 复制用于去重处理
+        List<CheckDetailResponseVo> entryList = new ArrayList<>(voList);
+
+        // 6. 去重处理（按报关号）
+        List<CheckDetailResponseVo> uniqueEntryList = dropDuplicatesByEntry(checkDetailRequestDto, entryList);
+
+        // 7. 设置散点图字段
+        setScatterFields(processedList);
+        setScatterFields(uniqueEntryList);
+
+        // 8. 数据聚合处理（时间轴分配）
+        List<CheckDetailResponseVo> detailTimes = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(processedList);
+        List<CheckDetailResponseVo> detailEntry = AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList);
+
+        // 9. 构造返回结果
+        return buildCheckSplashedVo(detailTimes, detailEntry, checkDetailRequestDto);
+
+//        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
+//        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+//        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
+//            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
+//
+//            List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
+//
+//            /* 当人员类型是审批科长*/
+//            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+//                processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
+//                /*按照查验时间进行分配*/
+//                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+//                    vo.setOnlyPerson(vo.getChief());
+//                    vo.setScatterTime(vo.getManChkStartTime());
+//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
+//                }
+//
+//                /*按照报关号进行去重*/
+//                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
+//                /*按照查验时间进行分配*/
+//                for (CheckDetailResponseVo vo : uniqueEntryList) {
+//                    vo.setOnlyPerson(vo.getChief());
+//                    vo.setScatterTime(vo.getManChkStartTime());
+//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
+//                }
+//
+//                /*封装返回结果*/
+//                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+//                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
+//                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
+//                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+//                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+//
+//                return checkSplashedVo;
+//
+//            }
+//            /* 当人员类型是查验人员*/
+//            else {
+//                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
+//
+//                List<CheckDetailResponseVo> checkDetailResponseCheckPersonEntry = new ArrayList<>(checkDetailResponseDuplicates);
+//
+//                processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
+//
+//                /*按照查验时间进行分配*/
+//                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
+//                    vo.setScatterTime(vo.getManChkStartTime());
+//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
+//                }
+//
+//                /*按照报关号进行去重*/
+//                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(checkDetailResponseCheckPersonEntry);
+//                /*按照查验时间进行分配*/
+//                for (CheckDetailResponseVo vo : uniqueEntryList) {
+//                    vo.setScatterTime(vo.getManChkStartTime());
+//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
+//                }
+//
+//                /*封装返回结果*/
+//                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
+//                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
+//                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
+//                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
+//                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
+//
+//                return checkSplashedVo;
+//            }
+//        }else {
+//            log.info("查询数据为空！");
+//            return new CheckSplashedVo();
+//        }
     }
 
     @Override

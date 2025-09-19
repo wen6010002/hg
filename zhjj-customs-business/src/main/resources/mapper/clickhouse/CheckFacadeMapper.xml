@@ -39,7 +39,7 @@
             CF_CREATE_TIME AS cfCreateTime,
             I_DATE as approachDate,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
-            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as manChkDeptName,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
@@ -118,7 +118,7 @@
             MAN_CHK_TIME_END AS manChkEndTime,
             MAN_CHK_NOTES AS checkNotes,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
-            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as inspectionDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as manChkDeptName,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
@@ -137,8 +137,8 @@
             t2.driveName,t2.veLicense,t2.contaId,
             t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
-            t2.checkResult,t2.checkNotes,t2.inspectionDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
-        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select entryId FROM head_manifest_exam_selected ))t1
+            t2.checkResult,t2.checkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select distinct entryId FROM head_manifest_exam_selected ))t1
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
 
@@ -168,7 +168,8 @@
             CM_CONTA_ID AS contaId,
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             TRAF_MODE_CN AS trafModeCn,
-            ASSIGN_DEPT_NAME AS assignDeptName,
+            CM_CHECK_CUSTOMS_CODE AS cmCheckCustomsCode,
+            ASSIGN_DEPT_NAME AS manChkDeptName,
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
@@ -196,7 +197,8 @@
             CM_CONTA_ID AS contaId,
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             TRAF_MODE_CN AS trafModeCn,
-            ASSIGN_DEPT_NAME AS assignDeptName,
+            CM_CHECK_CUSTOMS_CODE AS cmCheckCustomsCode,
+            ASSIGN_DEPT_NAME AS manChkDeptName,
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
@@ -848,7 +850,7 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
                 AND I_E_PORT = #{dto.customsCode}
             </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus' or dto.modelCode == 'HitNotCheck')">
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus' or dto.modelCode == 'HitNotCheck')">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">
@@ -863,19 +865,19 @@
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
                 AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
             </if>
-            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
                 AND REASSIGNMENT_COUNT >= 1
             </if>
-            <if test="dto.modelCode != null and (dto.modelCode == 'CheckFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND MAN_RESULT_TOTAL IS NOT NULL
                 AND MANIFEST_ID is not null
                 AND ENTRY_ID is not null
@@ -1319,10 +1321,10 @@
             <if test="dto.entityName != null and dto.entityName != ''">
                 AND ${dto.entityType} = #{dto.entityName}
             </if>
-            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输'">
                 AND VE_LICENSE_NO_FULL IS NOT NULL
             </if>
-            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输'">
                 AND CM_CONTA_ID IS NOT NULL
             </if>
             AND I_E_FLAG = #{dto.flag}
@@ -1340,10 +1342,10 @@
             <if test="dto.entityName != null and dto.entityName != ''">
                 AND ${dto.entityType} = #{dto.entityName}
             </if>
-            <if test="dto.trafMode != null and dto.trafMode == '公路运输' ''">
+            <if test="dto.trafMode != null and dto.trafMode == '公路运输'">
                 AND VE_LICENSE_NO_FULL IS NOT NULL
             </if>
-            <if test="dto.trafMode != null and dto.trafMode == '水路运输' ">
+            <if test="dto.trafMode != null and dto.trafMode == '水路运输'">
                 AND CM_CONTA_ID IS NOT NULL
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">

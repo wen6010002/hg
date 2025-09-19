@@ -8,6 +8,7 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequest
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.PrescriptionInspectionEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
+import cn.szhg.smartbrain.modeling.entity.utils.EntityTypeMapperUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.PrescriptionInspectionMapper;
 import cn.szhg.smartbrain.modeling.service.PrescriptionInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
@@ -76,6 +77,7 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
 
     @Override
     public List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         return animalPlantFacadeService.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
     }
 }

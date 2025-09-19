@@ -35,7 +35,7 @@
               AND CHECK_DATE between #{dto.startTime} AND #{dto.endTime}
         )
 
-        SELECT t1.*
+        SELECT t1.deptName as deptName,t1.checkPerson as checkPerson,t1.checkCount as checkCount,t1.caughtCount as caughtCount,t1.caughtRate as caughtRate
         FROM (SELECT CHECK_DEPT AS deptName,
                      CHECK_MAN AS checkPerson,
                      COUNT(DISTINCT MAIL_NO) AS checkCount,
@@ -52,7 +52,6 @@
               GROUP BY CHECK_DEPT,CHECK_MAN) t1
                  CROSS JOIN
                  (SELECT COUNT(DISTINCT MAIL_NO) AS all_check FROM mail_) t2
-        order by Concentration desc
     </select>
 
 

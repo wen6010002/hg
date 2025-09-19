@@ -57,8 +57,8 @@ public class ConcentrationInspectionController {
      * @return 货运查验统一回参
      */
     @PostMapping ("/queryConcentrationInspectionDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryConcentrationInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationInspectionDetail(animalPlantDetailRequestDto));
+    public ResponseEntity<List<CheckDetailResponseVo>> queryConcentrationInspectionDetail(@RequestBody animalPlantDetailRequestDto requestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationInspectionDetail(requestDto));
     }
 
 
@@ -67,8 +67,8 @@ public class ConcentrationInspectionController {
      * @return 连续跟科模型
      */
     @PostMapping ("/queryConcentrationCustomStatistics")
-    public ResponseEntity<List<GoodsFollowDeptCustomStatisticsVo>> queryConcentrationCustomStatistics(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomStatistics(animalPlantDetailRequestDto));
+    public ResponseEntity<List<GoodsFollowDeptCustomStatisticsVo>> queryConcentrationCustomStatistics(@RequestBody animalPlantDetailRequestDto requestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomStatistics(requestDto));
     }
 
 
@@ -77,8 +77,8 @@ public class ConcentrationInspectionController {
      * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryConcentrationDeptSplashed")
-    public ResponseEntity<CheckSplashedVo> queryConcentrationDeptSplashed(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationDeptSplashed(animalPlantDetailRequestDto));
+    public ResponseEntity<CheckSplashedVo> queryConcentrationDeptSplashed(@RequestBody animalPlantDetailRequestDto requestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationDeptSplashed(requestDto));
     }
 
 
@@ -87,7 +87,7 @@ public class ConcentrationInspectionController {
      * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryConcentrationCustomInformation")
-    public ResponseEntity<CheckCustomInformationVo> queryConcentrationCustomInformation(@RequestBody  animalPlantDetailRequestDto animalPlantDetailRequestDto) {
-        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomInformation(animalPlantDetailRequestDto));
+    public ResponseEntity<CheckCustomInformationVo> queryConcentrationCustomInformation(@RequestBody  animalPlantDetailRequestDto requestDto) {
+        return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomInformation(requestDto));
     }
 }

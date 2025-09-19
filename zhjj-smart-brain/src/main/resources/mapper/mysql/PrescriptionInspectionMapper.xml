@@ -23,7 +23,7 @@
 
     <sql id="selectPrescriptionInspectionVo">
         select id, DATE(create_time) as create_time,customs_code,active,operator,supervisory_object_type as personType,supervisory_object as personName,
-            code_ts,code_name,country_cn,check_dept_name,check_person,record_total,
+            code_ts,code_name,country_cn,check_dept_name,record_total,
             entity_name,entity_type,non_sample_average,non_all_sample_average,non_sample_ratio
         from zhjj_analysis_result.animal_plant_prescription_clue
     </sql>

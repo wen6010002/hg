@@ -4,7 +4,7 @@
 
 
     <select id="selectCrossFocusDetail"
-            resultType="cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail">
         SELECT DISTINCT
             BILL_NO as billNo,CUSTOMS_CODE as customsCode,I_E_FLAG as flag,
             EBC_CODE as ebcCode,EBC_NAME as ebcName,LOGISTICS_CODE as logisticsCode,LOGISTICS_NAME as logisticsName,
@@ -12,7 +12,7 @@
             CHECK_DATE as checkDate,NOTE as notes,CHK_DEPT_NAME as deptName,INVT_NO as invtNo,
             case when CHECK_RESULT = '1' then '未见异常'
                  when CHECK_RESULT = '2' then '发现异常'
-                 else CHECK_RESULT
+                 else '无'
                 end as checkResult
         FROM
             gbase.cbee_elist_have_exam
@@ -49,7 +49,7 @@
           and LOGISTICS_NAME = #{dto.entityName}
     </select>
     <select id="selectCrossPrescriptionDetailPage"
-            resultType="cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail">
         select distinct INVT_NO as invtNo, ARRIVAL_TIME as arrivalTime,
         case when TRAF_MODE = '4' then '公路运输'
         when TRAF_MODE = '5' then '航空运输'

@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
+import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -23,4 +24,9 @@ public interface AllClueService extends IService<AllCluesEntity> {
      * 获取all_clue列表
      */
     List<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition);
+
+    /**
+     * 给画像大屏提供疑似异常线索数量
+     */
+    AbnormalCluesVo getAbnormalClueSumByCustoms(String customsCode);
 }

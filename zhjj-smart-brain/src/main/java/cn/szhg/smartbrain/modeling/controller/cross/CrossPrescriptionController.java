@@ -63,17 +63,17 @@ public class CrossPrescriptionController {
      * 电商查验时效列表详情页
      * @return 跨境电商查验时效详情回参
      */
-    @PostMapping ("/PageResponseCrossPrescriptionDetail")
-    public ResponseEntity<PageResponse<CrossPrescriptionDetailResponseVo>> PageResponseCrossPrescriptionDetail(PageResponse<CrossDetailRequestDto> PageResponse,@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
-        return ResponseEntity.ok(crossPrescriptionService.PageResponseCrossPrescriptionDetail(PageResponse,crossDetailRequestDto));
+    @PostMapping ("/PageCrossPrescriptionDetail")
+    public ResponseEntity<PageResponse<CrossPrescriptionDetailResponseVo>> PageCrossPrescriptionDetail(@RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+        return ResponseEntity.ok(crossPrescriptionService.pageCrossPrescriptionDetail(crossDetailRequestDto));
     }
 
     /**
      * 电商商品详情页
      * @return 跨境电商查验时效详情回参
      */
-    @PostMapping ("/PageResponseCrossGoodsDetail")
-    public ResponseEntity<PageResponse<CrossGoodsDetailResponseVo>> PageResponseCrossGoodsDetail(PageResponse<CrossDetailRequestDto> PageResponse, @RequestBody CrossDetailRequestDto crossDetailRequestDto) {
-        return ResponseEntity.ok(crossPrescriptionService.PageResponseCrossGoodsDetail(PageResponse,crossDetailRequestDto));
+    @PostMapping ("/PageCrossGoodsDetail")
+    public ResponseEntity<PageResponse<CrossGoodsDetailResponseVo>> PageCrossGoodsDetail( @RequestBody CrossDetailRequestDto crossDetailRequestDto) {
+        return ResponseEntity.ok(crossPrescriptionService.pageCrossGoodsDetail(crossDetailRequestDto));
     }
 }

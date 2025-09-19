@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.smartbrain.performance.infrastructure.mysql.mapper.ModelCluesMapper">
+
+    <select id="getWorkingData" resultType="cn.szhg.smartbrain.performance.vo.ModelWorkVO">
+        select model_code as modelCode, run_start_time as runStartTime,run_end_time as runEndTime,new_count as addCount,
+               delete_count as revokeCount,run_time as runDuration from zhjj_result_analysis.model_execution_status
+        <where>
+            create_time >= #{currentTime}
+            <if test="dto.modelCode != null and dto.modelCode != ''">
+                and model_code = #{dto.modelCode}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="getAllCustomsClues" resultType="cn.szhg.smartbrain.performance.vo.ModelCluesVO">
+        select
+    </select>
+    <select id="getTableNames" resultType="cn.szhg.smartbrain.performance.vo.ModelTableVO">
+        select moel_code as modelCode,model_table_name as modelTableName from zhjj_analysis_result.model_info
+        <where>
+            status != 2
+            <if test="dto.modelCode != null and dto.modelCode != ''">
+                and model_code = #{dto.modelCode}
+            </if>
+        </where>
+    </select>
+    <select id="getTotalCount" resultType="java.lang.Long">
+        select count(1) from zhjj_analysis_result.${tableName}
+        where del_flag = 0 and create_time  <![CDATA[ <= ]]> #{currentTime} and active != '7'
+    </select>
+    <select id="getCountByStatus" resultType="java.lang.Long">
+        select count(1) from zhjj_analysis_result.${tableName}
+        where del_flag = 0 and create_time  <![CDATA[ <= ]]> #{currentTime} and active != '7' and active = #{status}
+    </select>
+
+
+</mapper>

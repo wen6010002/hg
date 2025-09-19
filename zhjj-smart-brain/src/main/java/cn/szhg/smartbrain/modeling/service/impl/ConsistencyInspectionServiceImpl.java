@@ -90,6 +90,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
     @Override
     public List<CheckDetailResponseVo> queryConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         return animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
     }
 

@@ -65,7 +65,7 @@ public class ModifyDistributionFocusController {
      * 查验集中度改派总览页-虚拟实体信息（若存在）
      * @return 虚拟实体统一回参
      */
-    @PostMapping ("/queryModifyFocusVirtual")
+    @PostMapping ("/queryModifyDistributionFocusVirtual")
     public ResponseEntity<List<VirtualLocalVo>> queryModifyDistributionFocusVirtual(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusVirtual(checkDetailRequestDto));
     }
@@ -74,7 +74,7 @@ public class ModifyDistributionFocusController {
      * 查验集中度改派总览页-查验分布散点
      * @return 货运查验模型散点回参
      */
-    @PostMapping ("/queryModifyFocusSplashed")
+    @PostMapping ("/queryModifyDistributionFocusSplashed")
     public ResponseEntity<CheckSplashedVo> queryModifyDistributionFocusSplashed(@RequestBody CheckDetailRequestDto checkDetailRequestDto) {
         return ResponseEntity.ok(modifyDistributionFocusService.queryModifyDistributionFocusSplashed(checkDetailRequestDto));
     }

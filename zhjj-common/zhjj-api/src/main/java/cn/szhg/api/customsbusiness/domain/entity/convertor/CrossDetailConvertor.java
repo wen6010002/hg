@@ -1,6 +1,8 @@
 package cn.szhg.api.customsbusiness.domain.entity.convertor;
 
+import cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail;
 import cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail;
+import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
@@ -20,6 +22,9 @@ public interface CrossDetailConvertor {
 
     CrossPrescriptionDetailResponseVo mapCheckDetailToVo(CrossPrescriptionDetail crossPrescriptionDetail);
 
+    CrossFocusDetailResponseVo mapCheckFocusDetailToVo(CrossFocusDetail crossFocusDetail);
+
+
 
     /**
      * 转换为VO
@@ -28,6 +33,9 @@ public interface CrossDetailConvertor {
      * @return
      */
      List<CrossPrescriptionDetailResponseVo> mapCheckDetailToVo(List<CrossPrescriptionDetail> request);
+
+    List<CrossFocusDetailResponseVo> mapCheckFocusDetailToVo(List<CrossFocusDetail> request);
+
 
 
 
