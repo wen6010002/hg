@@ -57,4 +57,14 @@
         </where>
         ORDER BY all_clue.end_time DESC
     </select>
+    <select id="getCustomsClues" resultType="cn.szhg.api.smartbrain.vo.AbnormalCluesVo">
+        select customs_code as customsCode, count(id) as allCluesCount,sum(case when active = 1 then 1 else 0 end) as processedCount,
+               sum(case when active = 0 then 1 else 0 end) as unprocessedCount
+        from zhjj_analysis_result.${tableName}
+        <where>
+            <if test="customsCode != null and customsCode != ''">
+            and customs_code = #{customsCode}
+            </if>
+        </where>
+    </select>
 </mapper>

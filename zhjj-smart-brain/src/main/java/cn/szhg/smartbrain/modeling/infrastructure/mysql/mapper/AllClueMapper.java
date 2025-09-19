@@ -2,6 +2,7 @@ package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
+import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -31,4 +32,6 @@ public interface AllClueMapper extends BaseMapper<AllCluesEntity> {
      */
     List<AllClueInfo> getCustomClueList(@Param("customCode") String customCode,
                                           @Param("timeCondition") TimeCondition timeCondition);
+
+    List<AbnormalCluesVo> getCustomsClues(@Param("tableName") String tableName, @Param("customsCode")String customsCode);
 }
