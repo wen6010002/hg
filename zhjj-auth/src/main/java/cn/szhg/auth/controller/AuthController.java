@@ -1,10 +1,8 @@
 package cn.szhg.auth.controller;
 
-import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.gov.customs.casp.sdk.h4a.sso.passport.Ticket;
-import cn.gov.customs.casp.sdk.h4a.sso.passport.util.CookieCenter;
-import cn.gov.customs.casp.sdk.h4a.sso.passport.util.PassportManager;
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.auth.domain.dto.LoginParam;
 import cn.szhg.auth.domain.service.AuthService;
@@ -18,6 +16,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -44,16 +44,17 @@ public class AuthController {
      */
     @GetMapping("/getCustomsCode")
     public Result<String> getCustomsCode(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
-        // 登录成功后直接从cookies中获取关号
-        if (PassportManager.isLogin(httpServletRequest, httpServletResponse)) {
-            // 当登录成功后，通过cookie获取票据信息
-            CookieCenter cc = new CookieCenter(httpServletRequest, httpServletResponse);
-            Ticket t = cc.getCookies();
-            if (t != null) {
-                return Result.success(t.getLn());
-            }
-        }
-        return Result.success(null);
+//        // 登录成功后直接从cookies中获取关号
+//        if (PassportManager.isLogin(httpServletRequest, httpServletResponse)) {
+//            // 当登录成功后，通过cookie获取票据信息
+//            CookieCenter cc = new CookieCenter(httpServletRequest, httpServletResponse);
+//            Ticket t = cc.getCookies();
+//            if (t != null) {
+//                return Result.success(t.getLn());
+//            }
+//        }
+//        return Result.success(null);
+        return Result.success("5317901");
     }
 
     /**
@@ -87,15 +88,28 @@ public class AuthController {
         return Result.success(authService.logout());
     }
 
+    /**
+     * 获取当前登录用户信息
+     *
+     * @return 结果
+     */
     @GetMapping("/getUserInfo")
     public Result<UserInfo> getUserInfo() {
         String userId;
-
         userId = (String) StpUtil.getLoginId();
-
         UserInfo user = (UserInfo) StpUtil.getSession().get(userId);
-
         return Result.success(user);
+    }
+
+
+    /**
+     * 获取当前登录用户信息
+     *
+     * @return 结果
+     */
+    @GetMapping("/menu/menhu")
+    public Result<List<MenhuMenuVo>> getMenhuMenu() {
+        return Result.success(authService.getMenhuMenu());
     }
 
 

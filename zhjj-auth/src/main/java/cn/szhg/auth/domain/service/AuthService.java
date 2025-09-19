@@ -1,7 +1,10 @@
 package cn.szhg.auth.domain.service;
 
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.auth.domain.dto.LoginParam;
 import cn.szhg.auth.domain.vo.LoginVO;
+
+import java.util.List;
 
 /**
  * 用户认证服务
@@ -31,4 +34,12 @@ public interface AuthService {
      * @return 是否发送成功
      */
     boolean generateAndSendCaptcha(String customCode);
+
+
+    /**
+     * 获取门户菜单
+     *
+     * @return 当前用户对应的门户信息
+     */
+    List<MenhuMenuVo> getMenhuMenu();
 }

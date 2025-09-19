@@ -4,7 +4,9 @@ import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.RandomUtil;
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.UserInfo;
+import cn.szhg.api.admin.service.SysMenuFacadeService;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.notice.service.NoticeFacadeService;
 import cn.szhg.auth.domain.dto.LoginParam;
@@ -21,12 +23,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.Duration;
+import java.util.List;
 
 import static cn.szhg.auth.domain.constant.CacheNameConstant.*;
 import static cn.szhg.base.exception.BizErrorCode.SEND_NOTICE_DUPLICATED;
@@ -48,16 +50,17 @@ public class AuthServiceImpl implements AuthService {
 
     private final NoticeFacadeService noticeFacadeService;
 
+    private final SysMenuFacadeService sysMenuFacadeService;
+
     private final SlidingWindowRateLimiter slidingWindowRateLimiter;
 
-    @Value("testFlag")
-    public Boolean testFlag ;
+    public Boolean testFlag =  true ;
 
 
     /**
      * 默认登录超时时间：7天
      */
-    private static final Integer DEFAULT_LOGIN_SESSION_TIMEOUT = 60 * 60 * 24 * 7;
+    private static final Integer DEFAULT_LOGIN_SESSION_TIMEOUT = 60 * 60 * 24;
 
     @Override
     public LoginVO login(LoginParam loginParam) {
@@ -80,7 +83,7 @@ public class AuthServiceImpl implements AuthService {
 
         StpUtil.getSession().set(userInfo.getUserId(), userInfo);
         //删除验证码缓存
-//        captchaBucket.delete();
+        captchaBucket.delete();
         return new LoginVO(userInfo);
     }
 
@@ -127,5 +130,10 @@ public class AuthServiceImpl implements AuthService {
         }
         //8. 发送验证码成功，返回成功
         return true;
+    }
+
+    @Override
+    public List<MenhuMenuVo>  getMenhuMenu() {
+        return sysMenuFacadeService.getMenhuMenusByUserId(String.valueOf(StpUtil.getLoginId())).getDatas();
     }
 }

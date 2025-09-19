@@ -1,6 +1,6 @@
 spring:
   application:
-    name: @application.name@
+    name: zhjj-auth
   config:
     import: classpath:cache.yml #这里爆红可以直接忽略，没有任何影响
 
