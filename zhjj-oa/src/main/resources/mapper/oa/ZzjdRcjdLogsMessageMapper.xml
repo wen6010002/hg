@@ -35,37 +35,32 @@
         </if>
     </select>
 
-    <!--获取日常监督-监督报告的数量（按类型分组）-->
-    <select id="getRcjdLogsMessageReportNum" resultType="cn.szhg.api.oa.response.data.supervise.CountStatisticsVO">
-        SELECT
-            msg.is_zfjdjys as value,
-            COUNT(DISTINCT msg.id) as count
+    <!--获取日常监督-监督报告的数量-->
+    <select id="getRcjdLogsMessageReportNum" resultType="Integer">
+        SELECT COUNT(*)
         FROM bus_zzjd_rcjd_logs_message msg
         <if test="groupName != null and groupName != '' and unitName != null and unitName != ''">
-        LEFT JOIN sys_dept dept ON msg.subject_person_ids = dept.id
+            LEFT JOIN sys_dept dept ON msg.subject_person_ids = dept.id
         </if>
         WHERE msg.flag = '200'
-          AND msg.del_flag = '0'
-          AND msg.is_zfjdjys IS NOT NULL
-          AND msg.is_zfjdjys != '0'
+        AND msg.del_flag = '0'
+        AND msg.is_zfjdjys = #{supervisionTypeCode}
         <if test="groupName != null and groupName != ''">
             AND (
-                msg.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
-                <if test="unitName != null and unitName != ''">
-                    OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
-                </if>
+            msg.subject_person_names LIKE CONCAT('%', #{groupName}, '%')
+            <if test="unitName != null and unitName != ''">
+                OR dept.dept_all_path LIKE CONCAT('%', #{unitName}, '%')
+            </if>
             )
         </if>
         <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
-                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+              and timeCondition.endTime != null and timeCondition.endTime != ''">
             AND (
-                (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
-                OR 
-                (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            OR
+            (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
             )
         </if>
-        GROUP BY msg.is_zfjdjys
-        ORDER BY msg.is_zfjdjys
     </select>
 
 </mapper>

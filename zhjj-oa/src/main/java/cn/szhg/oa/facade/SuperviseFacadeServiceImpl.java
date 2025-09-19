@@ -1,16 +1,13 @@
 package cn.szhg.oa.facade;
 
 import cn.szhg.api.oa.request.TimeCondition;
-import cn.szhg.api.oa.response.data.supervise.CountStatisticsVO;
 import cn.szhg.api.oa.response.data.supervise.ProjectEstablishVO;
+import cn.szhg.api.oa.response.data.supervise.SupervisionStatsVO;
 import cn.szhg.api.oa.response.data.supervise.XsxcVO;
 import cn.szhg.api.oa.service.SuperviseFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
-import cn.szhg.oa.service.supervise.JdgzZzjdLogsMessageService;
-import cn.szhg.oa.service.supervise.SuperviseQueryService;
-import cn.szhg.oa.service.supervise.ZzjdRcjdLogsMessageService;
-import cn.szhg.oa.service.supervise.ZzjdZxjdProjectApprovalService;
+import cn.szhg.oa.service.supervise.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
@@ -26,7 +23,7 @@ public class SuperviseFacadeServiceImpl implements SuperviseFacadeService {
     private final JdgzZzjdLogsMessageService jdgzZzjdLogsMessageService;
     private final ZzjdZxjdProjectApprovalService zzjdZxjdProjectApprovalService;
     private final ZzjdRcjdLogsMessageService zzjdRcjdLogsMessageService;
-    private final SuperviseQueryService superviseQueryService;
+    private final SuperviseService superviseService;
 
     @Override
     public MultiResponse<ProjectEstablishVO> listGreatDecision(String groupName, String unitName, TimeCondition timeCondition) {
@@ -64,22 +61,22 @@ public class SuperviseFacadeServiceImpl implements SuperviseFacadeService {
     }
 
     @Override
-    public MultiResponse<CountStatisticsVO> getRcjdLogsMessageReportNum(String groupName, String unitName, TimeCondition timeCondition) {
-        return MultiResponse.of(zzjdRcjdLogsMessageService.getRcjdLogsMessageReportNum(groupName, unitName, timeCondition));
-    }
-
-    @Override
     public MultiResponse<XsxcVO> listRectification(TimeCondition timeCondition, List<String> deptAndChildrenIds) {
-        return MultiResponse.of(superviseQueryService.listRectification(timeCondition, deptAndChildrenIds));
+        return MultiResponse.of(superviseService.listRectification(timeCondition, deptAndChildrenIds));
     }
 
     @Override
     public MultiResponse<XsxcVO> listSuperviseLog(TimeCondition timeCondition, List<String> deptAndChildrenIds) {
-        return MultiResponse.of(superviseQueryService.listSuperviseLog(timeCondition, deptAndChildrenIds));
+        return MultiResponse.of(superviseService.listSuperviseLog(timeCondition, deptAndChildrenIds));
     }
 
     @Override
     public MultiResponse<XsxcVO> listExamine(TimeCondition timeCondition, List<String> deptAndChildrenIds) {
-        return MultiResponse.of(superviseQueryService.listExamine(timeCondition, deptAndChildrenIds));
+        return MultiResponse.of(superviseService.listExamine(timeCondition, deptAndChildrenIds));
+    }
+
+    @Override
+    public SingleResponse<SupervisionStatsVO> getSupervisionStats(String unitName, TimeCondition timeCondition) {
+        return SingleResponse.of(superviseService.getSupervisionStats(unitName, timeCondition));
     }
 }

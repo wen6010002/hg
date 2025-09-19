@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.SuperviseMapper">
+
+    <!-- 获取政治监督（落实重大决策部署监督）-项目立项的数量 -->
+    <select id="getGreatDecisionNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_jdgz_zzjd_logs_message.id ), 0 )
+        FROM
+        bus_jdgz_zzjd_logs_message
+        left join sys_dept ON bus_jdgz_zzjd_logs_message.subject_person_ids = sys_dept.id
+        WHERE
+        bus_jdgz_zzjd_logs_message.flag = 200
+        AND bus_jdgz_zzjd_logs_message.del_flag = 0
+        <if test="groupName != null and groupName != ''">
+            and ( bus_jdgz_zzjd_logs_message.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_jdgz_zzjd_logs_message.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_jdgz_zzjd_logs_message.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+            )
+        </if>
+    </select>
+
+    <!-- 获取政治监督（落实重大决策部署监督）-监督报告的数量 -->
+    <select id="getGreatDecisionReportNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_jdgz_zzjd_logs_message.id ), 0 )
+        FROM
+        bus_jdgz_zzjd_logs_message
+        left join sys_dept ON bus_jdgz_zzjd_logs_message.subject_person_ids = sys_dept.id
+        WHERE
+        bus_jdgz_zzjd_logs_message.flag = 200
+        AND bus_jdgz_zzjd_logs_message.del_flag = 0
+        AND bus_jdgz_zzjd_logs_message.is_zfjdjys = 1
+        <if test="groupName != null and groupName != ''">
+            and ( bus_jdgz_zzjd_logs_message.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_jdgz_zzjd_logs_message.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_jdgz_zzjd_logs_message.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+            )
+        </if>
+    </select>
+
+    <!-- 获取政治监督（落实重大决策部署监督）-发现问题的数量 -->
+    <select id="getGreatDecisionIssueNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_zzjd_rcjd_logs_issue.id ), 0 )
+        FROM
+        bus_jdgz_zzjd_logs_message
+        LEFT JOIN bus_zzjd_rcjd_logs_issue ON bus_jdgz_zzjd_logs_message.id = bus_zzjd_rcjd_logs_issue.m_id
+        left join sys_dept ON bus_jdgz_zzjd_logs_message.subject_person_ids = sys_dept.id
+        WHERE
+        bus_jdgz_zzjd_logs_message.flag = 200
+        AND bus_jdgz_zzjd_logs_message.del_flag = 0
+        AND bus_zzjd_rcjd_logs_issue.del_flag = 0
+        <if test="groupName != null and groupName != ''">
+            and ( bus_jdgz_zzjd_logs_message.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_jdgz_zzjd_logs_message.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_jdgz_zzjd_logs_message.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+            )
+        </if>
+    </select>
+
+    <!-- 获取专项监督立项-项目立项的数量 -->
+    <select id="getPatrolNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_zzjd_zxjd_project_approval.id ), 0 )
+        FROM
+        bus_zzjd_zxjd_project_approval
+        left join sys_dept ON bus_zzjd_zxjd_project_approval.subject_person_ids = sys_dept.id
+        WHERE
+        bus_zzjd_zxjd_project_approval.flag = 200
+        AND bus_zzjd_zxjd_project_approval.del_flag = 0
+        <if test="groupName != null and groupName != ''">
+            and ( bus_zzjd_zxjd_project_approval.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_zzjd_zxjd_project_approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_zzjd_zxjd_project_approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime} )
+        </if>
+    </select>
+
+    <!-- 获取专项监督立项-监督报告的数量 -->
+    <select id="getPatrolReportNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_zzjd_zxjd_project_manage_detail.id ), 0 )
+        FROM
+        bus_zzjd_zxjd_project_manage_detail
+        LEFT JOIN bus_zzjd_zxjd_project_approval ON bus_zzjd_zxjd_project_manage_detail.m_id =
+        bus_zzjd_zxjd_project_approval.id
+        left join sys_dept ON bus_zzjd_zxjd_project_approval.subject_person_ids = sys_dept.id
+        WHERE
+        bus_zzjd_zxjd_project_approval.flag = 200
+        AND bus_zzjd_zxjd_project_approval.del_flag = 0
+        AND bus_zzjd_zxjd_project_manage_detail.flag = 200
+        AND bus_zzjd_zxjd_project_manage_detail.del_flag = 0
+        AND bus_zzjd_zxjd_project_manage_detail.is_zfjdjys = 1
+        <if test="groupName != null and groupName != ''">
+            and ( bus_zzjd_zxjd_project_approval.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_zzjd_zxjd_project_approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_zzjd_zxjd_project_approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime} )
+        </if>
+    </select>
+
+    <!-- 获取专项监督立项-发现问题的数量 -->
+    <select id="getPatrolReportIssueNum" resultType="java.lang.Integer">
+        SELECT
+        IFNULL( count( DISTINCT bus_zzjd_rcjd_logs_issue.id ), 0 )
+        FROM
+        bus_zzjd_zxjd_project_manage_detail
+        LEFT JOIN bus_zzjd_zxjd_project_approval ON bus_zzjd_zxjd_project_manage_detail.m_id =
+        bus_zzjd_zxjd_project_approval.id
+        LEFT JOIN bus_zzjd_rcjd_logs_issue ON bus_zzjd_zxjd_project_manage_detail.id = bus_zzjd_rcjd_logs_issue.m_id
+        left join sys_dept ON bus_zzjd_zxjd_project_approval.subject_person_ids = sys_dept.id
+        WHERE
+        bus_zzjd_zxjd_project_approval.flag = 200
+        AND bus_zzjd_zxjd_project_approval.del_flag = 0
+        AND bus_zzjd_zxjd_project_manage_detail.flag = 200
+        AND bus_zzjd_zxjd_project_manage_detail.del_flag = 0
+        AND bus_zzjd_rcjd_logs_issue.del_flag = 0
+        <if test="groupName != null and groupName != ''">
+            and ( bus_zzjd_zxjd_project_approval.subject_person_names like concat('%',#{groupName},'%')
+            <if test="unitName != null and unitName != ''">
+                or sys_dept.dept_all_path like concat('%',#{unitName},'%')
+            </if>
+            )
+        </if>
+        <if test="timeCondition.beginTime !=null and timeCondition.beginTime != '' and timeCondition.endTime != null and timeCondition.endTime != ''">
+            and ( bus_zzjd_zxjd_project_approval.imple_start_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime}
+            OR bus_zzjd_zxjd_project_approval.imple_end_date BETWEEN #{timeCondition.beginTime} AND
+            #{timeCondition.endTime} )
+        </if>
+    </select>
+
+    <!-- 获取监督工作日志的数量 -->
+    <select id="getSuperviseLogCount" resultType="java.lang.Integer">
+        SELECT IFNULL(count(*), 0)
+        FROM `xsxc_supervise_log`
+        where del_flag = 0
+    </select>
+
+    <!-- 获取量化评估打分的数量 -->
+    <select id="getExamineCount" resultType="java.lang.Integer">
+        SELECT IFNULL(count(*), 0)
+        FROM `fm_user_form`
+        where is_deleted = 0
+    </select>
+
+    <!-- 获取整改任务落实的数量 -->
+    <select id="getRectificationCount" resultType="java.lang.Integer">
+        SELECT IFNULL(count(*), 0)
+        FROM sys_examine
+        where del_flag = 0
+    </select>
+
+    <!--获取整改任务落实的列表-->
+    <select id="listRectification" resultType="cn.szhg.api.oa.response.data.supervise.XsxcVO">
+        SELECT DISTINCT
+        examine.id,
+        examine.title,
+        examine.type,
+        examine.status,
+        examine.create_name,
+        examine.dept_id,
+        DATE_FORMAT(examine.create_time, '%Y-%m-%d %H:%i:%s') AS 'time'
+        FROM sys_examine examine
+        WHERE examine.del_flag = '0'
+        <if test="deptAndChildrenIds != null and deptAndChildrenIds.size() > 0">
+            AND examine.dept_id IN
+            <foreach collection="deptAndChildrenIds" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND examine.create_time BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+        </if>
+        ORDER BY examine.create_time DESC
+    </select>
+
+    <!--获取监督工作日志的列表-->
+    <select id="listSuperviseLog" resultType="cn.szhg.api.oa.response.data.supervise.XsxcVO">
+        SELECT DISTINCT
+        log.id,
+        log.opinion,
+        log.create_by,
+        log.dept_id,
+        DATE_FORMAT(log.work_time, '%Y-%m-%d %H:%i:%s') AS 'time'
+        FROM xsxc_supervise_log log
+        WHERE log.del_flag = '0'
+        <if test="deptAndChildrenIds != null and deptAndChildrenIds.size() > 0">
+            AND log.dept_id IN
+            <foreach collection="deptAndChildrenIds" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND log.work_time BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+        </if>
+        ORDER BY log.work_time DESC
+    </select>
+
+    <!--获取量化评估打分列表-->
+    <select id="listExamine" resultType="cn.szhg.api.oa.response.data.supervise.XsxcVO">
+        SELECT DISTINCT
+        form.id,
+        form.`name`,
+        form.user_name,
+        form.create_by,
+        form.dept_id,
+        DATE_FORMAT(form.create_time, '%Y-%m-%d %H:%i:%s') AS 'time'
+        FROM `fm_user_form` form
+        WHERE form.is_deleted = '0'
+        <if test="deptAndChildrenIds != null and deptAndChildrenIds.size() > 0">
+            AND form.dept_id IN
+            <foreach collection="deptAndChildrenIds" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+        </if>
+        <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
+                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+            AND form.create_time BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime}
+        </if>
+        ORDER BY form.create_time DESC
+    </select>
+
+</mapper>

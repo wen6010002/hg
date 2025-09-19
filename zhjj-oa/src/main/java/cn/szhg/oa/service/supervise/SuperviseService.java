@@ -1,16 +1,15 @@
-package cn.szhg.oa.infrastructure.mysql.mapper;
+package cn.szhg.oa.service.supervise;
 
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.oa.response.data.supervise.SupervisionStatsVO;
 import cn.szhg.api.oa.response.data.supervise.XsxcVO;
-import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
 
 /**
- * 监督查询 Mapper 接口
+ * 监督查询服务接口
  */
-@Mapper
-public interface SuperviseQueryMapper {
+public interface SuperviseService {
 
     /**
      * 获取整改任务落实的列表
@@ -26,5 +25,14 @@ public interface SuperviseQueryMapper {
      * 获取量化评估打分列表
      */
     List<XsxcVO> listExamine(TimeCondition timeCondition, List<String> deptAndChildrenIds);
+
+    /**
+     * 获取监督工作统计数据
+     *
+     * @param unitName      单位名称
+     * @param timeCondition 时间条件
+     * @return 监督工作统计数据
+     */
+    SupervisionStatsVO getSupervisionStats(String unitName, TimeCondition timeCondition);
 
 }

@@ -7,11 +7,17 @@ import cn.dev33.satoken.reactor.filter.SaReactorFilter;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.util.SaResult;
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.admin.service.SysRoleFacadeService;
+import cn.szhg.gateway.enums.ModuleTypeEnum;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * sa-token的全局配置
@@ -20,7 +26,10 @@ import java.util.List;
  */
 @Configuration
 @Slf4j
+@RequiredArgsConstructor
 public class SaTokenConfigure {
+
+    private final SysRoleFacadeService sysRoleFacadeService;
 
     @Bean
     public SaReactorFilter getSaReactorFilter() {
@@ -29,15 +38,29 @@ public class SaTokenConfigure {
                 .addInclude("/**")
                 // 开放地址
                 .addExclude()
-                // 鉴权方法：每次访问进入
+                // 动态鉴权
                 .setAuth(obj -> {
-                    // 登录校验 -- 拦截所有路由，并排除/auth/** 用于开放登录
-                    SaRouter.match("/**").notMatch("/auth/**").check(r -> StpUtil.checkLogin());
-                    SaRouter.match("/profile/**").check(r -> StpUtil.checkRoleOr("profile_user", "superAdmin"));
-                    SaRouter.match("/analysis/**").check(r -> StpUtil.checkRoleOr("analysis_user", "superAdmin"));
-                    SaRouter.match("/warning/**").check(r -> StpUtil.checkRoleOr("warning_user", "superAdmin"));
-                    SaRouter.match("/admin/**").check(r -> StpUtil.checkRoleOr("oa_admin", "superAdmin"));
+                    // 1. 登录校验：所有请求必须登录（除了 /auth/**）
+                    SaRouter.match("/**")
+                            .notMatch("/auth/**")
+                            .check(r -> StpUtil.checkLogin());
+
+                    // 获取动态映射关系（模块 -> 角色列表）
+                    Map<String, List<String>> roleToModuleMapping = new HashMap<>();
+                    for(ModuleTypeEnum moduleTypeEnum : ModuleTypeEnum.values()){
+                        roleToModuleMapping.put(moduleTypeEnum.getCode(), sysRoleFacadeService.getRoleListByType(moduleTypeEnum.getCode()).getDatas());
+                    }
+                    System.out.println("roleToModuleMapping: " + roleToModuleMapping);
+                    // 2. 模块级权限校验：动态注册
+                    roleToModuleMapping.forEach((module, roles) -> {
+                        SaRouter.match("/" + module + "/**").check(r -> {
+                            if(CollUtil.isEmpty(roles))throw new NotRoleException("required any role", StpUtil.getLoginType()).setCode(11041);
+                            // 检查是否拥有该模块的任意角色
+                            StpUtil.checkRoleOr(roles.toArray(new String[0]));
+                        });
+                    });
                 })
+
                 // 异常处理方法：每次setAuth函数出现异常时进入
                 .setError(this::getSaResult);
     }
