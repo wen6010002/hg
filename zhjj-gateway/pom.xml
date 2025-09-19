@@ -41,6 +41,11 @@
             <groupId>cn.szhg</groupId>
             <artifactId>zhjj-cache</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>cn.szhg</groupId>
+            <artifactId>zhjj-rpc</artifactId>
+        </dependency>
         <!-- Sa-Token 权限认证 -->
         <dependency>
             <groupId>cn.dev33</groupId>
