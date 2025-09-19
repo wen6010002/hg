@@ -27,4 +27,9 @@ public interface SysRoleService extends IService<SysRole> {
      * @return 分页结果
      */
     PageResponse<RoleInfo> pageQuery(RolePageQueryRequest request);
+
+    /**
+     * 根据模块类型获取角色名称列表
+     */
+    List<String> getRoleListByType(List<String> ids);
 }

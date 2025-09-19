@@ -4,7 +4,6 @@ import cn.szhg.admin.domain.entity.SysRole;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -17,4 +16,8 @@ import java.util.List;
 @Mapper
 public interface SysRoleMapper extends BaseMapper<SysRole> {
 
-} 
+    /**
+     * 根据模块类型获取角色名称列表
+     */
+    List<String> getRoleListByPermissionsId(@Param("ids") List<String> ids);
+}

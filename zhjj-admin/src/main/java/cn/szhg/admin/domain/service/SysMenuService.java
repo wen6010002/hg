@@ -40,4 +40,11 @@ public interface SysMenuService extends IService<SysMenu> {
      * @return 菜单列表
      */
     List<MenuInfo> getMenusByRoleId(String roleId, String type);
+
+    /**
+     * 根据类型查询权限ID
+     * @param type 模块类型
+     * @return 权限ID列表
+     */
+    List<String> getPermissionsIdByType(String type);
 }

@@ -32,5 +32,17 @@
         </where>
     </select>
 
+    <select id="getPermissionsIdByType" resultType="java.lang.String">
+        select p.permission_id
+        from sys_menu m
+        inner join sys_permission_menu p on m.id = p.menu_id
+        <where>
+            <if test="type != null and type != ''">
+                and m.type = #{type}
+            </if>
+            and m.del_flag = '0' and p.del_flag = '0'
+        </where>
+    </select>
+
 
 </mapper>

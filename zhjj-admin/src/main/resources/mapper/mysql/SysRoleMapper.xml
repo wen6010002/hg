@@ -8,7 +8,6 @@
             <id property="id" column="id" jdbcType="VARCHAR"/>
             <result property="name" column="name" jdbcType="VARCHAR"/>
             <result property="code" column="code" jdbcType="VARCHAR"/>
-            <result property="isSys" column="is_sys" jdbcType="INTEGER"/>
             <result property="usable" column="usable" jdbcType="INTEGER"/>
             <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
@@ -25,5 +24,21 @@
         create_time,create_by,update_time,
         update_by,del_flag,version
     </sql>
+
+    <select id="getRoleListByPermissionsId" resultType="java.lang.String">
+        SELECT r.name
+        FROM sys_role r
+        INNER JOIN sys_role_permission p ON r.id = p.role_id
+        <where>
+            r.del_flag = '0'
+            AND p.del_flag = '0'
+            <if test="ids != null and ids.size() > 0">
+                AND p.permission_id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
 
 </mapper> 

@@ -1,5 +1,7 @@
 package cn.szhg.admin.facade;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.api.admin.request.RolePageQueryRequest;
@@ -8,9 +10,9 @@ import cn.szhg.api.admin.service.SysRoleFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
@@ -22,10 +24,12 @@ import java.util.List;
  */
 @Slf4j
 @DubboService(version = "1.0.0")
+@RequiredArgsConstructor
 public class SysRoleFacadeServiceImpl implements SysRoleFacadeService {
 
-    @Autowired
-    private SysRoleService sysRoleService;
+    private final SysRoleService sysRoleService;
+
+    private final SysMenuService sysMenuService;
 
 
     @Override
@@ -44,6 +48,13 @@ public class SysRoleFacadeServiceImpl implements SysRoleFacadeService {
     @Override
     public PageResponse<RoleInfo> pageQuery(RolePageQueryRequest request) {
         return sysRoleService.pageQuery(request);
+    }
+
+    @Override
+    public MultiResponse<String> getRoleListByType(String type) {
+        List<String> ids = sysMenuService.getPermissionsIdByType(type);
+        if(CollUtil.isEmpty(ids))return MultiResponse.of(CollUtil.newArrayList());
+        return MultiResponse.of(sysRoleService.getRoleListByType(ids));
     }
 
 

@@ -1,6 +1,5 @@
 package cn.szhg.admin.domain.service;
 
-import cn.szhg.admin.domain.entity.SysPermission;
 import cn.szhg.admin.domain.entity.SysRolePermission;
 import cn.szhg.api.admin.response.data.PermissionInfo;
 import com.baomidou.mybatisplus.extension.service.IService;

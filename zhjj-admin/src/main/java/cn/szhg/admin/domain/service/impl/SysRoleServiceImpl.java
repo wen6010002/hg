@@ -1,33 +1,18 @@
 package cn.szhg.admin.domain.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysRole;
-import cn.szhg.admin.domain.entity.SysUser;
-import cn.szhg.admin.domain.entity.SysUserRole;
 import cn.szhg.admin.domain.entity.convertor.SysRoleConvertor;
 import cn.szhg.admin.domain.service.SysRoleService;
-import cn.szhg.admin.domain.service.SysUserRoleService;
-import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysRoleMapper;
 import cn.szhg.api.admin.request.RolePageQueryRequest;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.base.response.PageResponse;
-import com.alicp.jetcache.Cache;
-import com.alicp.jetcache.CacheManager;
-import com.alicp.jetcache.anno.CacheType;
-import com.alicp.jetcache.template.QuickConfig;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.util.List;
 
 /**
@@ -64,6 +49,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole>
         );
     }
 
+    @Override
+    public List<String> getRoleListByType(List<String> ids) {
+        return this.baseMapper.getRoleListByPermissionsId(ids);
+    }
 
 
 }

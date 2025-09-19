@@ -4,11 +4,10 @@ import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
 import cn.szhg.admin.domain.service.SysMenuService;
-import cn.szhg.admin.domain.service.SysPermissionService;
 import cn.szhg.admin.domain.service.SysRolePermissionService;
-import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
+import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.PermissionInfo;
 import com.alicp.jetcache.Cache;
@@ -18,10 +17,9 @@ import com.alicp.jetcache.anno.Cached;
 import com.alicp.jetcache.template.QuickConfig;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -36,14 +34,13 @@ import java.util.stream.Collectors;
  * @createDate 2025-04-16 10:40:50
  */
 @Service
+@RequiredArgsConstructor
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         implements SysMenuService {
 
-    @Autowired
-    private SysRolePermissionService sysRolePermissionService;
+    private final SysRolePermissionService sysRolePermissionService;
 
-    @Autowired
-    private CacheManager cacheManager;
+    private final CacheManager cacheManager;
 
     private Cache<String, List<MenhuMenuVo>> userMenuParentCache;
 
@@ -157,6 +154,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         List<MenuInfo> menuInfos = SysMenuConvertor.INSTANCE.mapToVo(sysMenus);
         // 4.并通过父级id来设置childMenu
         return buildTree(menuInfos);
+    }
+
+    @Override
+    public List<String> getPermissionsIdByType(String type) {
+        return this.baseMapper.getPermissionsIdByType(type);
     }
 
     private List<MenuInfo> buildTree(List<MenuInfo> menuInfos) {

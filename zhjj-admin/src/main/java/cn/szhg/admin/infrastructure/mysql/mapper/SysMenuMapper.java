@@ -1,6 +1,5 @@
 package cn.szhg.admin.infrastructure.mysql.mapper;
 
-import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysMenu;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
@@ -25,6 +24,13 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
      * @return 菜单ID列表
      */
     List<String> getMenuIdsByPermissionIds(@Param("permissionIds") List<String> permissionIds,@Param("type") String type);
+
+    /**
+     * 根据类型查询权限ID
+     * @param type 模块类型
+     * @return 权限ID列表
+     */
+    List<String> getPermissionsIdByType(@Param("type") String type);
 }
 
 

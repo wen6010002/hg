@@ -6,8 +6,6 @@ import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
 
-import java.util.List;
-
 /**
  * 角色服务接口
  *
@@ -32,5 +30,8 @@ public interface SysRoleFacadeService {
      */
     PageResponse<RoleInfo> pageQuery(RolePageQueryRequest request);
 
-
+    /**
+     * 获取所有角色信息
+     */
+    MultiResponse<String> getRoleListByType(String type);
 }

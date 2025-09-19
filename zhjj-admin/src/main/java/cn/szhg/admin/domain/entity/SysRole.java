@@ -32,11 +32,11 @@ public class SysRole extends BaseEntity implements Serializable {
     @TableField(value = "usable")
     private Integer usable;
 
-    /**
-     * 是否系统角色
-     */
-    @TableField(value = "is_sys")
-    private Integer isSys;
+//    /**
+//     * 是否系统角色
+//     */
+//    @TableField(value = "is_sys")
+//    private Integer isSys;
 
     /**
      * 备注
