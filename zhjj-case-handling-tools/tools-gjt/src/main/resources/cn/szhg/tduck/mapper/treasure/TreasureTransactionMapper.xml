@@ -1986,6 +1986,7 @@
                 treasure_transaction.company_name,
                 treasure_transaction.borrow_flag,
                 treasure_transaction.group_name,
+                treasure_transaction.balance,
                 treasure_relation.relation as relation
         from treasure_transaction
             left join treasure_relation on treasure_transaction.group_name = treasure_relation.group_name and treasure_relation.group_name is not null

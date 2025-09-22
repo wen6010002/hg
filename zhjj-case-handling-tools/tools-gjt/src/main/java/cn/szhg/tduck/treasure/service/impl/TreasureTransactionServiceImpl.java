@@ -1116,7 +1116,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
     @Override
     public Page<TransactionCashVO> pageQueryCashStoreAndPaySummary(Page<TransactionCashVO> page, TransactionCashVO vo) {
         List<TransactionCashVO> dataList = getTransactionCashVOS(vo);
-
+        dataList.forEach(entity-> System.out.println("转化后:"+entity));
         if (dataList == null || dataList.isEmpty()) {
             return new Page<>(page.getCurrent(), page.getSize(), 0);
         }
@@ -1167,6 +1167,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         //走过滤规则组名
         String name = "现金支取;现金存入";
         String cashWrapper = treasureRuleFilterService.getFilterWrapper(vo.getCaseId(), TreasureFilterTypeEnum.CASH, true, name);
+        System.out.println("现金规则:"+cashWrapper);
         String addressWrapper = null;
         // 区域规则
         if (StrUtil.isNotBlank(vo.getAddress())) {
@@ -1182,6 +1183,7 @@ public class TreasureTransactionServiceImpl extends ServiceImpl<TreasureTransact
         }
         // 现金数据
         List<TreasureTransactionEntity> transactions = baseMapper.listQueryCash(null, vo, null, cashWrapper, addressWrapper,globalWrapper);
+        transactions.forEach(entity-> System.out.println("数据为"+entity));
         //按照交易时间进行升序排序
         //List<TreasureTransactionEntity> sortedTransactions = transactions.stream().sorted(Comparator.comparing(TreasureTransactionEntity::getTradingTime)).toList();
         List<TransactionCashVO> calculate = calculate(transactions, vo.getIntervalDays());
