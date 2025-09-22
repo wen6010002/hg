@@ -391,6 +391,7 @@ public class BankStreamHandle implements ExcelStreamHandle, ExcelStreamProcessor
         TreasureRuleTransformEntity matchedRule = matchTransformRule(excelHeadMap, transformList);
         if (matchedRule != null) {
             treasureFileService.updateTreasureFileStatus(treasureFile, TreasureFileStatusEnum.FILE_EXTRACTION_ING, "提取中");
+            System.out.println("规则为:"+matchedRule.getName());
             treasureFile.setTransformId(matchedRule.getId());
             treasureFileService.updateById(treasureFile);
             caffeineUtils.put(fileId + CaffeineConstants.FILE_STATUS, ProgressConstants.THIRTY);
