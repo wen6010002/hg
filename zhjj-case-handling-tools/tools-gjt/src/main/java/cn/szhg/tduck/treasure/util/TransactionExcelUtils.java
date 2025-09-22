@@ -197,6 +197,8 @@ public class TransactionExcelUtils {
         }
     }
 
+
+
     /**
      * 获取String类型的单元格值
      *
@@ -217,7 +219,6 @@ public class TransactionExcelUtils {
                     //数值型
                     case NUMERIC:
                         if (DateUtil.isCellDateFormatted(poiCell)) {
-
                             // 如果是日期类型，则获取该单元格的日期值并格式化
                             Date date = poiCell.getDateCellValue();
                             value = DATE_FORMAT.format(date);
@@ -250,14 +251,21 @@ public class TransactionExcelUtils {
                     //数值型
                     case NUMBER:
                         try {
-                            LocalDateTime date = fastCell.asDate();
-                            value = DATE_FORMAT.format(date);
+                            // 尝试转换为日期
+                            LocalDateTime dateTime = fastCell.asDate();
+                            value = DATE_FORMAT.format(dateTime);
+                            System.out.println("时间格式:"+value);
                         } catch (Exception e) {
-                            value = DECIMAL_FORMAT.format(fastCell.asNumber());
+                            // 转换失败，回退到原始数字
+                            value = String.valueOf(fastCell.asNumber());
                         }
                         break;
 
                     // 布尔类型
+                    case FORMULA:
+                        break;
+                    case ERROR:
+                        break;
                     case BOOLEAN:
                         value = " " + fastCell.asBoolean();
                         break;
@@ -265,6 +273,8 @@ public class TransactionExcelUtils {
                     case STRING:
                         //todo 定义多种匹配规则数组，遍历一下属于那种规则并将其进行格式化对应的日期格式
                         value = fastCell.asString();
+                        break;
+                    case EMPTY:
                         break;
                     default:
                         value = fastCell.asString();
@@ -738,6 +748,7 @@ public class TransactionExcelUtils {
 
         // 使用通用方法提取 LocalDateTime 类型字段
         LocalDateTime tradingTime = extractLocalDateTime(reflectMap, rowOne, TreasureTransformRuleConstants.TRADING_TIME);
+        System.out.println("交易时间为:"+tradingTime);
 
 
         currentCard = sanitizeAccountNumber(currentCard);
@@ -831,17 +842,60 @@ public class TransactionExcelUtils {
         if (StrUtil.isBlank(timeStr)) {
             return null;
         }
+
         try {
-            //对日期格式进行统一
-            timeStr = timeStr.replace("年", "-").replace("月", "-").replace("日", "");
-            timeStr = timeStr.replace("时", ":").replace("分", ":").replace("秒", "");
-            timeStr = timeStr.replace(":", "").replace("-", "").replace(".", "").replace("/", "").replace(" ", "");
+            // 1. 首先尝试直接使用Hutool解析（处理标准日期格式）
             return LocalDateTimeUtil.of(cn.hutool.core.date.DateUtil.parse(timeStr));
         } catch (Exception e) {
-            log.warn("getExcelCellLocalDateTimeValue 【ERROR】: {}", e.getMessage());
-            return null;
+            try {
+                // 2. 检查是否为Excel序列号格式（数字格式的字符串）
+                String trimmedTimeStr = timeStr.trim();
+                if (trimmedTimeStr.matches("\\d+(\\.\\d+)?")) {
+                    BigDecimal serialNumber = new BigDecimal(trimmedTimeStr);
+
+                    // 验证是否在合理范围内（Excel日期范围大约是1900-2100年）
+                    if (serialNumber.compareTo(BigDecimal.ONE) >= 0 &&
+                            serialNumber.compareTo(new BigDecimal("2958465")) <= 0) {
+                        // Excel日期系统：基于1900年1月1日（但要考虑Excel的1900年闰年bug）
+                        // 实际计算基于1899年12月30日更为准确
+                        java.time.LocalDate baseDate = java.time.LocalDate.of(1899, 12, 30);
+
+                        // 分离整数部分（日期）和小数部分（时间）
+                        BigDecimal days = new BigDecimal(serialNumber.intValue());
+                        BigDecimal fractionalDay = serialNumber.subtract(days);
+
+                        // 计算日期部分
+                        java.time.LocalDate targetDate = baseDate.plusDays(days.longValue());
+
+                        // 计算时间部分
+                        // 小数部分 * 24小时 * 60分钟 * 60秒 * 1000000000纳秒
+                        long nanoOfDay = fractionalDay.multiply(new BigDecimal(24 * 60 * 60 * 1000000000L))
+                                .longValue();
+
+                        // 确保nanoOfDay在有效范围内
+                        if (nanoOfDay >= 0 && nanoOfDay <= 86399999999999L) {
+                            java.time.LocalTime targetTime = java.time.LocalTime.ofNanoOfDay(nanoOfDay);
+                            return targetDate.atTime(targetTime);
+                        } else {
+                            // 如果时间部分无效，只使用日期部分
+                            return targetDate.atStartOfDay();
+                        }
+                    }
+                }
+
+                // 3. 对于非序列号的日期字符串，替换中文字符后尝试解析
+                String processedTimeStr = trimmedTimeStr.replace("年", "-").replace("月", "-").replace("日", " ");
+                processedTimeStr = processedTimeStr.replace("时", ":").replace("分", ":").replace("秒", "");
+
+                // 尝试解析处理后的字符串
+                return LocalDateTimeUtil.of(cn.hutool.core.date.DateUtil.parse(processedTimeStr));
+            } catch (Exception ex) {
+                log.warn("getExcelCellLocalDateTimeValue 【ERROR】: {}，原始字符串: {}", ex.getMessage(), timeStr);
+                return null;
+            }
         }
     }
+
 
     /**
      * 转换借贷标志为标准值*
@@ -1106,6 +1160,7 @@ public class TransactionExcelUtils {
             Method getCell = rowOne.getClass().getDeclaredMethod("getCell", int.class);
             if (colList.size() == 1) {
                 tradingTimeStr = getCellValueStrSafe(getCell.invoke(rowOne, colList.getFirst()));
+                System.out.println("时间: " + tradingTimeStr);
             } else if (colList.size() == 2) {
                 String tmpDateStr = getCellValueStrSafe(getCell.invoke(rowOne, colList.get(0)));
                 String tmpTimeStr = replaceCharLimited(getCellValueStrSafe(getCell.invoke(rowOne, colList.get(1))), '.', ':', 3);
