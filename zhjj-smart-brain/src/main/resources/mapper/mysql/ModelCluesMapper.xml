@@ -4,7 +4,7 @@
 
     <select id="getWorkingData" resultType="cn.szhg.smartbrain.performance.vo.ModelWorkVO">
         select model_code as modelCode, run_start_time as runStartTime,run_end_time as runEndTime,new_count as addCount,
-               delete_count as revokeCount,run_time as runDuration from zhjj_result_analysis.model_execution_status
+               delete_count as revokeCount,run_time as runDuration from zhjj_analysis_result.model_execution_status
         <where>
             create_time >= #{currentTime}
             <if test="dto.modelCode != null and dto.modelCode != ''">
@@ -17,7 +17,7 @@
         select
     </select>
     <select id="getTableNames" resultType="cn.szhg.smartbrain.performance.vo.ModelTableVO">
-        select moel_code as modelCode,model_table_name as modelTableName from zhjj_analysis_result.model_info
+        select model_code as modelCode,model_table_name as modelTableName from zhjj_analysis_result.model_info
         <where>
             status != 2
             <if test="dto.modelCode != null and dto.modelCode != ''">
@@ -32,6 +32,18 @@
     <select id="getCountByStatus" resultType="java.lang.Long">
         select count(1) from zhjj_analysis_result.${tableName}
         where del_flag = 0 and create_time  <![CDATA[ <= ]]> #{currentTime} and active != '7' and active = #{status}
+    </select>
+    <select id="getPersonalInformation" resultType="cn.szhg.smartbrain.performance.vo.OperateRecordVo">
+        select customs_code as customsCode,model_code as modelCode,clue_id as clueId,create_time as createTime,
+               operate_time as operateTime,operate,operate_reason as operateReason,state
+        from zhjj_analysis_result.operate_record
+        <where>
+            (create_time != '' or create_time is not null)
+            <if test="userCode != null and userCode != ''">
+                and operate like concat('%',#{userCode},'%')
+            </if>
+        </where>
+        order by operate_time desc
     </select>
 
 

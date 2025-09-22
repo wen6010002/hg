@@ -3,6 +3,7 @@ package cn.szhg.smartbrain.performance.service;
 import cn.szhg.smartbrain.performance.dto.ModelCluesDto;
 import cn.szhg.smartbrain.performance.vo.ModelCluesVO;
 import cn.szhg.smartbrain.performance.vo.ModelWorkVO;
+import cn.szhg.smartbrain.performance.vo.OperateRecordVo;
 
 import java.util.List;
 
@@ -20,4 +21,11 @@ public interface ModelCluesService {
      * @return 线索数据
      */
     List<ModelCluesVO> getModelCluesData(ModelCluesDto modelCluesDto);
+
+    /**
+     * 获取个人办结情况
+     * @return 个人办结情况
+     */
+    List<OperateRecordVo> getPersonalInformation();
+
 }

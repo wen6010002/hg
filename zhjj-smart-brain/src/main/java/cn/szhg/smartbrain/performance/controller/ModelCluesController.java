@@ -7,6 +7,7 @@ import cn.szhg.smartbrain.performance.dto.ModelCluesDto;
 import cn.szhg.smartbrain.performance.service.ModelCluesService;
 import cn.szhg.smartbrain.performance.vo.ModelCluesVO;
 import cn.szhg.smartbrain.performance.vo.ModelWorkVO;
+import cn.szhg.smartbrain.performance.vo.OperateRecordVo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,6 +44,17 @@ public class ModelCluesController {
     @SaCheckLogin
     public ResponseEntity<List<ModelCluesVO>> getModelCluesData(ModelCluesDto modelCluesDto) {
         return ResponseEntity.ok(modelCluesService.getModelCluesData(modelCluesDto));
+    }
+
+
+    /**
+     * 获取个人办结情况
+     * @return 个人办结情况
+     */
+    @PostMapping("/getPersonalInformation")
+    @SaCheckLogin
+    public ResponseEntity<List<OperateRecordVo>> getPersonalInformation() {
+        return ResponseEntity.ok(modelCluesService.getPersonalInformation());
     }
 
 
