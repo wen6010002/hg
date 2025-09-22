@@ -18,10 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class IntegrityController {
 
     private final IntegrityService integrityService;
+
     /**
-     * 数字画像-执纪监察情况
+     * 获取执纪监察情况数据
      *
      * @param code 关号
+     * @return 执纪监察情况数据结果
      */
     @GetMapping("/getIntegrity")
     public Result<?> getIntegrity(String code) {
@@ -29,7 +31,10 @@ public class IntegrityController {
     }
 
     /**
-     * 数字画像-信访举报详情
+     * 获取信访举报详情数据
+     *
+     * @param code 关号
+     * @return 信访举报详情数据结果
      */
     @GetMapping("/getPetitionInfo")
     public Result<?> getPetitionInfo(String code) {
@@ -37,7 +42,10 @@ public class IntegrityController {
     }
 
     /**
-     * 数字画像-问题线索详情
+     * 获取问题线索详情数据
+     *
+     * @param code 关号
+     * @return 问题线索详情数据结果
      */
     @GetMapping("/getClueInfo")
     public Result<?> getClueInfo(String code) {
@@ -45,7 +53,10 @@ public class IntegrityController {
     }
 
     /**
-     * 数字画像-党纪处分详情
+     * 获取党纪处分详情列表数据
+     *
+     * @param code 关号
+     * @return 党纪处分详情列表数据结果
      */
     @GetMapping("/listParty")
     public Result<?> listParty(String code) {
@@ -53,7 +64,10 @@ public class IntegrityController {
     }
 
     /**
-     * 数字画像-政务处分详情
+     * 获取政务处分详情数据
+     *
+     * @param code 关号
+     * @return 政务处分详情数据结果
      */
     @GetMapping("/getTitleInfo")
     public Result<?> getTitleInfo(String code) {
@@ -61,7 +75,10 @@ public class IntegrityController {
     }
 
     /**
-     * 数字画像-问责情况详情
+     * 获取问责情况详情数据
+     *
+     * @param code 关号
+     * @return 问责情况详情数据结果
      */
     @GetMapping("/getAskDutyInfo")
     public Result<?> getAskDutyInfo(String code) {

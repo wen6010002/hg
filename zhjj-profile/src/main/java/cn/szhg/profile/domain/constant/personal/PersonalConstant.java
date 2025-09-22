@@ -74,11 +74,4 @@ public final class PersonalConstant {
      * 评分数据 - 群众评议
      */
     public static final int DEFAULT_SCORE_PUBLIC_EVALUATION = 69;
-
-    /**
-     * 私有构造函数，防止实例化
-     */
-    private PersonalConstant() {
-        throw new UnsupportedOperationException("工具类不允许实例化");
-    }
 }

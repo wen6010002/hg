@@ -8,8 +8,7 @@ import lombok.Getter;
 /**
  * FileTypeEnums 文件类型枚举
  *
- * @author WuChaoRun
- * &#064;createTime  2024/4/24 14:41:59
+ * @author jinwuang
  */
 @Getter
 @AllArgsConstructor
@@ -50,22 +49,6 @@ public enum FileTypeEnums {
      * 文件类型值
      */
     private final String fileValue;
-
-    /**
-     * 根据类型获取对应的值
-     *
-     * @param type 类型
-     * @return 类型对应的值
-     */
-    @JsonCreator
-    public static String getValueByType(String type) {
-        for (FileTypeEnums typeEnums : FileTypeEnums.values()) {
-            if (typeEnums.getFileType().equals(type)) {
-                return typeEnums.getFileValue();
-            }
-        }
-        return type;
-    }
 
     /**
      * 根据类型获取对应的值

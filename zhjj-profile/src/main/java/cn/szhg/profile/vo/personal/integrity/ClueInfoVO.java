@@ -1,6 +1,7 @@
 package cn.szhg.profile.vo.personal.integrity;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,6 +13,7 @@ import java.io.Serializable;
  * @author jinwuang
  */
 @Data
+@Accessors(chain = true)
 public class ClueInfoVO implements Serializable {
 
     @Serial

@@ -257,10 +257,10 @@ public class SuperviseServiceImpl implements SuperviseService {
         SupervisionStatsVO data = superviseFacadeService.getSupervisionStats(unitName, timeCondition).getData();
         CollectionFileVO request = new CollectionFileVO();
         request.setCustomCode(customCode);
-        request.setFileType(DocumentType.INSPECTION_REPORT.getDisplayName());
+        request.setFileType(DocumentTypeEnums.INSPECTION_REPORT.getDisplayName());
         // 巡查报告
         int inspectionReport = politicalPortraitService.listFiles(request).size();
-        request.setFileType(DocumentType.AUDIT_REPORT.getDisplayName());
+        request.setFileType(DocumentTypeEnums.AUDIT_REPORT.getDisplayName());
         // 审计报告
         int auditReport = politicalPortraitService.listFiles(request).size();
         data.setInspectionReport(inspectionReport);

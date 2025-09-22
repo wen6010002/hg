@@ -189,14 +189,4 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     public List<CollectionFileVO> listFiles(CollectionFileVO request) {
         return politicalPortraitMapper.listFiles(request);
     }
-
-    @Override
-    public String filterUnitName(String unitName, String noHaven) {
-        if (StrUtil.equals(unitName, PoliticalPortraitConstant.CHAIR_MAN_SHIP)
-                || StrUtil.equals(unitName, PoliticalPortraitConstant.SZ_CUSTOM)) {
-            unitName = noHaven;
-        }
-        return unitName;
-    }
-
 }

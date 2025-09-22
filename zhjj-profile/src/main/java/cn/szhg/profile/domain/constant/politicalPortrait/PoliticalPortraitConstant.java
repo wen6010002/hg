@@ -18,11 +18,6 @@ public final class PoliticalPortraitConstant {
     public static final String SZ_CUSTOM = "深圳海关";
 
     /**
-     * 全部标识
-     */
-    public static final String ALL = "ALL";
-
-    /**
      * 空字符串
      */
     public static final String NO_STRING = "";
@@ -37,10 +32,4 @@ public final class PoliticalPortraitConstant {
      */
     public static final String CUSTOM_CACHE_KEY = "all:custom:list";
 
-    /**
-     * 私有构造函数，防止实例化
-     */
-    private PoliticalPortraitConstant() {
-        throw new UnsupportedOperationException("工具类不允许实例化");
-    }
 }

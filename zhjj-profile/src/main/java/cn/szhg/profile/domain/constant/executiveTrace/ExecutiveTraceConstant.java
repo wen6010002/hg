@@ -16,11 +16,4 @@ public final class ExecutiveTraceConstant {
      * 角色一的计数除数（用于特殊计算逻辑）
      */
     public static final int ROLE_ONE_DIVISOR = 2;
-
-    /**
-     * 私有构造函数，防止实例化
-     */
-    private ExecutiveTraceConstant() {
-        throw new UnsupportedOperationException("工具类不允许实例化");
-    }
 }

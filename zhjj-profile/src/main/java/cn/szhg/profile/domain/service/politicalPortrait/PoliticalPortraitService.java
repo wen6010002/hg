@@ -11,6 +11,8 @@ import java.util.List;
 
 /**
  * 政治生态画像-服务接口
+ *
+ * @author jinwuang
  */
 public interface PoliticalPortraitService {
 
@@ -18,13 +20,16 @@ public interface PoliticalPortraitService {
      * 政治生态画像-执纪审查情况
      *
      * @param customCode 单位名称
+     * @return 执纪审查情况数据
      */
     ResumeVO getReview(String customCode);
 
     /**
      * 政治生态画像-会议材料
      *
-     * @param customCode 部门名称
+     * @param customCode 单位名称
+     * @param timeCondition 时间范围
+     * @return 会议材料统计数据
      */
     List<CollectionFileVO> countFiles(String customCode, TimeCondition timeCondition);
 
@@ -33,6 +38,7 @@ public interface PoliticalPortraitService {
      *
      * @param customCode 部门名称
      * @param timeCondition 时间范围
+     * @return 问题线索统计信息
      */
     AnalysisStatisticVO getAnalysisStatistic(String customCode, TimeCondition timeCondition);
 
@@ -41,29 +47,32 @@ public interface PoliticalPortraitService {
      *
      * @param customCode 部门名称
      * @param timeCondition 时间范围
+     * @return 关区疑似问题列表
      */
     List<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition);
 
-
     /**
-     * 政治生态画像-工作总结
+     * 政治生态画像-工作总结、巡查报告、审计报告
      * 查询文件列表
+     *
+     * @param request 查询条件
+     * @return 文件列表数据
      */
     List<CollectionFileVO> listFiles(CollectionFileVO request);
 
     /**
      * 获取所有海关单位（优先从 Redis 缓存）
+     *
+     * @return 所有海关单位
      */
     List<CustomInfoVO> getAllCustom();
 
     /**
      * 政治生态画像-工作总结、巡查报告、审计报告
      * 下载doc文件
+     *
+     * @param id 文件ID
+     * @return 文件下载链接
      */
     String downloadDocFile(String id);
-
-    /**
-     * 过滤 监察室和深圳海关
-     */
-    String filterUnitName(String unitName,  String noHaven);
 }

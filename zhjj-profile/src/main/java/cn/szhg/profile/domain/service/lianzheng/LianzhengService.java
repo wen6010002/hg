@@ -16,23 +16,28 @@ import java.util.List;
 public interface LianzhengService {
 
     /**
-     * 干部廉政档案-获取单位列表
+     * 获取部门树结构数据
+     * 优先从缓存中获取，缓存未命中时构建部门树并写入缓存
+     *
+     * @return 部门树结构列表，包含各部门人员数量信息
      */
     List<TreeNode> getDeptTree();
 
     /**
-     * 干部廉政档案-分页查询
+     * 分页查询用户信息
      *
-     * @param page 分页参数
-     * @param code 关号
-     * @param name 姓名
+     * @param page  分页参数对象
+     * @param code  用户编码（可选查询条件）
+     * @param name  用户姓名（可选查询条件）
+     * @return 分页查询结果
      */
     Page<SysUserSynVO> queryPage(Page<SysUserSynVO> page, String code, String name);
 
     /**
-     * 干部廉政档案-搜索(按部门搜索)统计
+     * 根据部门ID获取该部门的人员信息统计
      *
-     * @param deptId 部门Id
+     * @param deptId 部门ID
+     * @return 部门人员信息统计结果
      */
     UserNumInDeptVO getCountByDept(String deptId);
 }

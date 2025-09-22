@@ -23,9 +23,11 @@ public final class LianzhengConstant {
     public static final String SPLIT = "/";
 
     /**
-     * 私有构造函数，防止实例化
+     * 左括号
      */
-    private LianzhengConstant() {
-        throw new UnsupportedOperationException("工具类不允许实例化");
-    }
+    public static final String LEFT_BRACKET = "(";
+    /**
+     * 右括号
+     */
+    public static final String RIGHT_BRACKET = "人)";
 }

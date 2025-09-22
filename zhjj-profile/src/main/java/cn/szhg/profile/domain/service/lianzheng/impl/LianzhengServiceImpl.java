@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * 干部廉政档案-业务实现
+ * 提供部门树构建、用户分页查询、部门人员统计等核心业务功能
  *
  * @author jinwuang
  */
@@ -32,7 +33,7 @@ public class LianzhengServiceImpl implements LianzhengService {
 
     private final LianzhengMapper lianzhengMapper;
 
-    private static final ReentrantLock lock = new ReentrantLock();
+    private static final ReentrantLock LOCK = new ReentrantLock();
 
     private final SysDeptFacadeService sysDeptFacadeService;
 
@@ -45,7 +46,7 @@ public class LianzhengServiceImpl implements LianzhengService {
             return tree;
         }
         // 缓存未命中，加锁重建缓存
-        lock.lock();  // 获取锁
+        LOCK.lock();  // 获取锁
         try {
             // 双重检查：再次确认缓存是否已重建
             tree = (List<TreeNode>) redisTemplate.opsForValue().get(cacheKey);
@@ -80,21 +81,28 @@ public class LianzhengServiceImpl implements LianzhengService {
             // 返回处理后的结果
             return tree;
         } finally {
-            lock.unlock();
+            LOCK.unlock();
         }
     }
     /**
      * 使用全量部门列表和缓存好的用户数映射，构建树（内存操作，无DB查询）
+     * 递归构建部门树结构，并在节点标签中包含部门人员数量
+     *
+     * @param allDeptList       所有部门信息列表
+     * @param deptUserCountMap  部门ID与用户数量的映射关系
+     * @param parentId          父级部门ID，用于筛选当前层级的部门
+     * @return 构建完成的树节点列表
      */
     private List<TreeNode> buildTree(List<DeptInfo> allDeptList, Map<String, Integer> deptUserCountMap, String parentId) {
         return allDeptList.stream()
                 .filter(dept -> Objects.equals(dept.getParentId(), parentId))
-                .sorted(Comparator.comparing(DeptInfo::getSort)) // 按排序字段排序
+                // 按排序字段排序
+                .sorted(Comparator.comparing(DeptInfo::getSort))
                 .map(dept -> {
                     TreeNode node = new TreeNode();
                     node.setId(dept.getId());
                     Integer count = deptUserCountMap.getOrDefault(dept.getId(), 0);
-                    node.setLabel(dept.getName() + "(" + count + "人)");
+                    node.setLabel(dept.getName() + LianzhengConstant.LEFT_BRACKET + count + LianzhengConstant.RIGHT_BRACKET);
                     // 递归构建子树（仍在内存中）
                     node.setChildren(buildTree(allDeptList, deptUserCountMap, dept.getId()));
                     return node;

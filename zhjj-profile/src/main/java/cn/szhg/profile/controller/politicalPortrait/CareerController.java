@@ -26,6 +26,7 @@ public class CareerController {
      * 根据海关名称获取该海关下所有科室
      *
      * @param customCode 关区名称
+     * @return 科室名称列表
      */
     @GetMapping("/getDeptNameByCustomName")
     public Result<?> getDeptNameByCustomCode(String customCode) {
@@ -38,7 +39,7 @@ public class CareerController {
      * 获取单位作业量趋势行权痕迹柱状图数据
      *
      * @param request 请求参数
-     * custom、career、ieFlag、deptName、StartTime、endTime
+     * @return 单位作业量趋势行权痕迹柱状图数据
      */
     @GetMapping("/getTraceUnitEChart")
     public Result<?> getTraceUnitBarChartOption(CareerRequest request) {
@@ -51,6 +52,7 @@ public class CareerController {
      * 获取单位科室作业量趋势行权痕迹柱状图数据
      *
      * @param request 请求参数
+     * @return 单位科室作业量趋势行权痕迹柱状图数据
      */
     @GetMapping("/getDeptTraceUnitEChart")
     public Result<?> getTraceUnitDeptBarChartOption(CareerRequest request) {
@@ -61,6 +63,9 @@ public class CareerController {
     /**
      * 政治生态画像-行权画像
      * 获取单位关区作业量趋势行权痕迹柱状图数据
+     *
+     * @param request 请求参数
+     * @return 单位关区作业量趋势行权痕迹柱状图数据
      */
     @GetMapping("/getCustomTraceUnitEChart")
     public Result<?> getTraceUnitCustomBarChartOption(CareerRequest request) {
@@ -72,7 +77,7 @@ public class CareerController {
      * 获取单位人员作业量趋势行权痕迹柱状图数据
      *
      * @param request 请求参数
-     * custom、career、ieFlag、deptName、startTime、role、pageSize
+     * @return 单位人员作业量趋势行权痕迹柱状图数据
      */
     @GetMapping("/getPersonEChart")
     public Result<?> getTraceUnitPersonBarChartOption(CareerRequest request) {
@@ -82,6 +87,9 @@ public class CareerController {
     /**
      * 政治生态画像-工作强度指标
      * 获取单位工作强度指标画像柱状图详情
+     *
+     * @param request 请求参数
+     * @return 单位工作强度指标画像柱状图数据
      */
     @GetMapping("/getWorkIndexEChart")
     public Result<?> getTraceUnitWorkIndexBarChartOption(CareerRequest request) {
@@ -91,6 +99,9 @@ public class CareerController {
     /**
      * 政治生态画像-工作强度指标
      * 获取单位科室工作强度指标画像数据
+     *
+     * @param request 请求参数
+     * @return 单位科室工作强度指标画像数据
      */
     @GetMapping("/getDeptWorkIndexEChart")
     public Result<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequest request) {
@@ -100,6 +111,9 @@ public class CareerController {
     /**
      * 政治生态画像-工作强度指标
      * 获取单位关区工作强度指标画像数据
+     *
+     * @param request 请求参数
+     * @return 单位关区工作强度指标画像数据
      */
     @GetMapping("/getCustomWorkIndexEChart")
     public Result<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequest request) {

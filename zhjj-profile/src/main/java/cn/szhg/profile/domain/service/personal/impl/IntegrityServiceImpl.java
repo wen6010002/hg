@@ -9,6 +9,7 @@ import cn.szhg.profile.domain.service.personal.IntegrityService;
 import cn.szhg.profile.vo.personal.integrity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +30,7 @@ public class IntegrityServiceImpl implements IntegrityService {
     private final XfProblemFacadeService xfProblemFacadeService;
 
     private final IntegrityMapper integrityMapper;
+
     @Override
     public IntegrityNumVO getIntegrity(String code) {
         // 信访举报数据
@@ -50,13 +52,12 @@ public class IntegrityServiceImpl implements IntegrityService {
         int petitionCount = petitionFuture.getNow(0);
         Integrity integrity = allDisciplinesFuture.getNow(new Integrity());
         int askDutyCount = askDutyFuture.getNow(0);
-        IntegrityNumVO integrityVO = new IntegrityNumVO();
-        integrityVO.setClue(integrity.getClue());
-        integrityVO.setParty(integrity.getParty());
-        integrityVO.setPolitics(integrity.getPolitics());
-        integrityVO.setPetition(petitionCount);
-        integrityVO.setAskDuty(askDutyCount);
-        return integrityVO;
+        return new IntegrityNumVO()
+                .setClue(integrity.getClue())
+                .setParty(integrity.getParty())
+                .setPolitics(integrity.getPolitics())
+                .setPetition(petitionCount)
+                .setAskDuty(askDutyCount);
     }
 
     @Override
@@ -68,13 +69,13 @@ public class IntegrityServiceImpl implements IntegrityService {
     public List<ClueInfoVO> getClueInfo(String code) {
         List<XfProblemInfo> list = xfProblemFacadeService.getList(code).getDatas();
         List<ClueInfoVO> result = new ArrayList<>();
-        for(XfProblemInfo problem : list){
-            ClueInfoVO vo = new ClueInfoVO();
-            vo.setDate(problem.getHandTime());
-            vo.setOrigin(problem.getProblemType());
-            vo.setMainProblem(problem.getProblemDesc());
-            vo.setHandleDate(problem.getHandTime());
-            vo.setHandleTypeL1(problem.getHandType());
+        for (XfProblemInfo problem : list) {
+            ClueInfoVO vo = new ClueInfoVO()
+                    .setDate(problem.getHandTime())
+                    .setOrigin(problem.getProblemType())
+                    .setMainProblem(problem.getProblemDesc())
+                    .setHandleDate(problem.getHandTime())
+                    .setHandleTypeL1(problem.getHandType());
             result.add(vo);
         }
         return result;
@@ -87,6 +88,7 @@ public class IntegrityServiceImpl implements IntegrityService {
         List<String> keywords = PersonalConstant.LIST_PARTY_LIST;
         return getXfProblem(data, keywords);
     }
+
     @Override
     public List<PunishVO> getTitleInfo(String code) {
         List<XfProblemInfo> data = xfProblemFacadeService.getList(code).getDatas();
@@ -101,21 +103,18 @@ public class IntegrityServiceImpl implements IntegrityService {
     }
 
 
-    private List<PunishVO> getXfProblem(List<XfProblemInfo> data, List<String> keywords){
+    private List<PunishVO> getXfProblem(List<XfProblemInfo> data, List<String> keywords) {
         return data.stream()
                 .filter(item -> item.getHandType() != null &&
                         keywords.stream()
                                 .anyMatch(keyword -> item.getHandType().contains(keyword)))
-                .map(item -> {
-                    PunishVO vo = new PunishVO();
-                    vo.setType(item.getProblemType());
-                    vo.setHandleTime(item.getHandTime());
-                    vo.setProblemDesc(item.getProblemDesc());
-                    vo.setHandleType(item.getHandType());
-                    vo.setResult(item.getResult());
-                    vo.setHandleDetail(item.getHandDetail());
-                    return vo;
-                })
+                .map(item -> new PunishVO()
+                        .setType(item.getProblemType())
+                        .setHandleTime(item.getHandTime())
+                        .setProblemDesc(item.getProblemDesc())
+                        .setHandleType(item.getHandType())
+                        .setResult(item.getResult())
+                        .setHandleDetail(item.getHandDetail()))
                 .toList();
     }
 

@@ -42,9 +42,10 @@ public interface ExecutiveTraceService {
 
     /**
      * 获取行权痕迹柱状图数据
+     * 用于行权痕迹模块的可视化展示，支持按月份统计不同角色的作业量
      *
-     * @param request 请求参数
-     * @return 柱状图数据
+     * @param request 查询条件，包含时间范围、角色类型等过滤条件
+     * @return 柱状图数据对象，包含图例、X轴数据和系列数据
      */
     EchartOption<Integer> queryBarChartData(TraceRequest request);
 }

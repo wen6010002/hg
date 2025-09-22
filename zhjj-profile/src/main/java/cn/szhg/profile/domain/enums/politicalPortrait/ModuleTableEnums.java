@@ -6,6 +6,8 @@ import lombok.Getter;
 
 /**
  * ModuleTableEnums
+ *
+ * @author jinwuang
  */
 @Getter
 @AllArgsConstructor
