@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
 
 /**
  * 政治生态画像 服务实现
+ *
+ * @author jinwuang
  */
 @RequiredArgsConstructor
 @Service
@@ -39,7 +41,7 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
     private final RedisTemplate<String, Object> redisTemplate;
 
-    private static final ReentrantLock lock = new ReentrantLock();
+    private static final ReentrantLock LOCK = new ReentrantLock();
 
     private final SysDeptFacadeService sysDeptFacadeService;
 
@@ -102,7 +104,7 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
         }
 
         // 缓存未命中，加锁重建缓存
-        lock.lock();  // 获取锁
+        LOCK.lock();  // 获取锁
         try {
             // 双重检查：再次确认缓存是否已重建
             allCustomInfo = (List<CustomInfoVO>) redisTemplate.opsForValue().get(cacheKey);
@@ -114,7 +116,9 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
             // 1. 查映射表
             List<CustomInfoVO> customs = politicalPortraitMapper.getAllCustomToGroup();
-            if (CollUtil.isEmpty(customs)) return Collections.emptyList();
+            if (CollUtil.isEmpty(customs)) {
+                return Collections.emptyList();
+            }
 
             // 2. 提取 customId 列表
             List<String> deptIds = customs.stream()
@@ -163,14 +167,16 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
             // 返回处理后的结果
             return allCustomInfo;
         } finally {
-            lock.unlock();
+            LOCK.unlock();
         }
     }
 
     @Override
     public String downloadDocFile(String id) {
         String filePath = politicalPortraitMapper.getFilePathById(id);
-        if (StrUtil.isBlank(filePath)) return null;
+        if (StrUtil.isBlank(filePath)) {
+            return null;
+        }
         return minioFacadeService.getDownloadUrl(filePath, FileConstant.PROFILE_MINIO_BUCKET, FileConstant.PROFILE_MINIO_FILE_URI).getData();
     }
 

@@ -130,9 +130,7 @@ public class SuperviseServiceImpl implements SuperviseService {
         });
         Map<String, List<CompareNumWithName<Integer>>> collect = originData.stream().collect(Collectors.groupingBy(CompareNumWithName::getName));
         List<CompareNumWithName<Integer>> compareNumWithNames = new ArrayList<>();
-        collect.forEach((key, value) -> {
-            compareNumWithNames.add(value.getFirst());
-        });
+        collect.forEach((key, value) -> compareNumWithNames.add(value.getFirst()));
         compareNumWithNames.stream().sorted((o1, o2) -> o2.getNumber() - o1.getNumber()).forEach(data -> {
             xAxis.add(data.getName());
             series.add(data.getNumber());
@@ -153,7 +151,9 @@ public class SuperviseServiceImpl implements SuperviseService {
             String deptIdByName = sysDeptFacadeService.getDeptIdByName(unitName).getData();
             deptAndChildrenIds = getDeptAndChildrenIds(deptInfoList, deptIdByName);
         }
-        else deptAndChildrenIds = deptInfoList.stream().map(DeptInfo::getId).toList();
+        else {
+            deptAndChildrenIds = deptInfoList.stream().map(DeptInfo::getId).toList();
+        }
 
         if (StrUtil.equals(module, XsxcEnums.ZGLS.getCode())) {
             // 整改落实
