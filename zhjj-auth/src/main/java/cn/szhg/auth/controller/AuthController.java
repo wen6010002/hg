@@ -108,7 +108,7 @@ public class AuthController {
      * @return 结果
      */
     @GetMapping("/menu/menhu")
-    public Result<List<MenhuMenuVo>> getMenhuMenu() {
+    public Result<List<MenhuMenuVo>> getMenhuMenu(@RequestParam("id") String id) {
         return Result.success(authService.getMenhuMenu());
     }
 
