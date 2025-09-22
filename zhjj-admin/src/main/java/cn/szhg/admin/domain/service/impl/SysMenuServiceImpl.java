@@ -1,5 +1,6 @@
 package cn.szhg.admin.domain.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
@@ -13,7 +14,6 @@ import cn.szhg.api.admin.response.data.PermissionInfo;
 import com.alicp.jetcache.Cache;
 import com.alicp.jetcache.CacheManager;
 import com.alicp.jetcache.anno.CacheType;
-import com.alicp.jetcache.anno.Cached;
 import com.alicp.jetcache.template.QuickConfig;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -56,7 +56,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     }
 
     @Override
-    @Cached(name = CacheNameConstant.USER_MENHU_INFO_BY_USER_ID, key = "#userId", expire = CacheNameConstant.USER_MENHU_INFO_CACHE_EXPIRE,syncLocal = true, cacheType = CacheType.BOTH)
+    //@Cached(name = CacheNameConstant.USER_MENHU_INFO_BY_USER_ID, key = "#userId", expire = CacheNameConstant.USER_MENHU_INFO_CACHE_EXPIRE,syncLocal = true, cacheType = CacheType.BOTH)
     public List<MenhuMenuVo> getMenhuMenu(String userId) {
         // 获取门户导航栏菜单并判断是否能进行访问
         // 1.查询门户菜单
@@ -78,18 +78,19 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
 
+
         //4.通过父级id来设置childMenhuMenu
         for (int i = 0; i < sysMenuVoList.size(); i++) {
             MenhuMenuVo sysMenuVo = sysMenuVoList.get(i);
-            for (int j = 0; j < sysMenuVoList.size(); j++) {
-                MenhuMenuVo childMenhuMenuVo = sysMenuVoList.get(j);
+            for (MenhuMenuVo childMenhuMenuVo : sysMenuVoList) {
                 if (sysMenuVo.getId().equals(childMenhuMenuVo.getParentId())) {
+                    if(CollUtil.isEmpty(sysMenuVo.getChildMenhuMenu()))sysMenuVo.setChildMenhuMenu(new ArrayList<>());
                     sysMenuVo.getChildMenhuMenu().add(childMenhuMenuVo);
                 }
             }
         }
         return sysMenuVoList.stream()
-                .filter(sysMenuVo -> StringUtils.isBlank(sysMenuVo.getParentId()))
+                .filter(sysMenuVo -> StringUtils.isNotBlank(sysMenuVo.getParentId()) && CollUtil.isNotEmpty(sysMenuVo.getChildMenhuMenu()))
                 .collect(Collectors.toList());
     }
 

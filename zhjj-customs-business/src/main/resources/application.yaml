@@ -15,10 +15,10 @@ logging:
     org.springframework.web: DEBUG
     org.springframework.http: DEBUG
 
-#dubbo:
-#  protocol:
-#    name: dubbo
-#    port: 20882
+dubbo:
+  protocol:
+    name: dubbo
+    port: -1
 
 server:
   port: 8079

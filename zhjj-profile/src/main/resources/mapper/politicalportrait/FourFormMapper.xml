@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.FourFormMapper">
-    <select id="firstFormInfo" resultType="cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.FourFormMapper">
+    <select id="firstFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, imp_object name, imp_sort, imp_type, reason
         from first_form fir
         left join resume res
@@ -16,7 +16,7 @@
         order by imp_date desc
     </select>
 
-    <select id="secondFormInfo" resultType="cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO">
+    <select id="secondFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, sec.name, sec.job, imp_type
         from second_form sec
         left join resume res
@@ -31,7 +31,7 @@
         order by imp_date desc
     </select>
 
-    <select id="thirdFormInfo" resultType="cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO">
+    <select id="thirdFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, imp_object name, thi.job, party_org, imp_sort, imp_type, reason
         from third_form thi
         left join resume res
@@ -46,7 +46,7 @@
         order by imp_date desc
     </select>
 
-    <select id="fourthFormInfo" resultType="cn.szhg.profile.politicalPortrait.vo.fourform.FourFormVO">
+    <select id="fourthFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, fou.name, fou.job
         from fourth_form fou
         left join resume res

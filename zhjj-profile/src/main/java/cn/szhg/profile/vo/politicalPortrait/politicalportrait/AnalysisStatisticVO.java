@@ -1,0 +1,21 @@
+package cn.szhg.profile.vo.politicalPortrait.politicalportrait;
+
+import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * 分析统计视图对象
+ * 继承自智慧大脑的异常线索VO，增加大数据分析相关字段
+ *
+ * @author jinwuang
+ */
+@Data
+@NoArgsConstructor
+public class AnalysisStatisticVO extends AbnormalCluesVo {
+
+    /**
+     * 大数据分析异常数据
+     */
+    private Integer analysisSuspectedSum;
+}

@@ -1,21 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.PoliticalPortraitMapper">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.PoliticalPortraitMapper">
 
-    <select id="selectZjscCount" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.ResumeVO">
+    <select id="selectZjscCount" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.ResumeVO">
         select petition, clue, register, accountability, ysqtjjjcjg, cqqzcs
         from zjsc_count
         where years = #{years}
-          and customs_code like concat('%', #{unitName}, '%')
+          <if test="customCode != null and customCode != ''">
+            and customs_code=#{customCode}
+        </if>
+        limit 1
     </select>
 
     <!--    查询文件数量-->
-    <select id="countFiles" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.CountFilesVO">
+    <select id="countFiles" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CountFilesVO">
         select file_type, COUNT(id) as file_num
         from collection_file
         where 1 = 1
-        <if test="customName != null and customName != 'undefined' and customName != ''  and customName != '监察室' and customName != '总关' and customName != '深圳海关' ">
-            and custom_name like concat('%',#{customName},'%')
+        <if test="customCode != null and customCode != ''">
+            and custom_code=#{customCode}
         </if>
         <if test="yearList != null and !yearList.isEmpty()">
             and (
@@ -27,17 +30,17 @@
         group by file_type
     </select>
 
-    <select id="getAllCustomToGroup" resultType="cn.szhg.profile.politicalPortrait.vo.politicalportrait.CustomInfoVO">
+    <select id="getAllCustomToGroup" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CustomInfoVO">
         select custom_id, group_id, custom_name, group_name, custom_code, simple_group_name
         from sys_customs_to_group
     </select>
 
-    <select id="listFiles" resultType="cn.szhg.profile.politicalPortrait.domain.entity.politicalportrait.CollectionFile">
-        select id, custom_name, file_year, file_name, file_type
+    <select id="listFiles" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO">
+        select id, custom_code, file_year, file_name, file_type
         from collection_file
         where 1 = 1
-        <if test="request.customName != null and request.customName != 'undefined' and request.customName != ''   and request.customName != '监察室' and request.customName != '总关' and request.customName != '深圳海关'  ">
-            and custom_name like concat('%',#{request.customName},'%')
+        <if test="request.customCode != null and request.customCode != 'undefined' and request.customCode != ''">
+            and custom_code like concat('%',#{request.customCode},'%')
         </if>
         <if test="request.fileType != null and request.fileType != 'undefined' and request.fileType != ''">
             and file_type like concat('%',#{request.fileType},'%')

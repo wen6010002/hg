@@ -42,7 +42,7 @@ public class SaTokenConfigure {
                 .setAuth(obj -> {
                     // 1. 登录校验：所有请求必须登录（除了 /auth/**）
                     SaRouter.match("/**")
-                            .notMatch("/auth/**")
+                            .notMatch("/auth-api/**")
                             .check(r -> StpUtil.checkLogin());
 
                     // 获取动态映射关系（模块 -> 角色列表）
