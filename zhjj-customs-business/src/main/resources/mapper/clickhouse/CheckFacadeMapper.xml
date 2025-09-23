@@ -137,7 +137,7 @@
             t2.driveName,t2.veLicense,t2.contaId,
             t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
-            t2.checkResult,t2.checkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime,
+            t2.checkResult,t2.checkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
         from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select distinct entryId FROM head_manifest_exam_selected ))t1
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
@@ -186,7 +186,7 @@
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            assign_time AS assignTime,
+            ASSIGN_TIME AS assignTime,
             VE_LICENSE_NO_FULL AS veLicense,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -215,7 +215,7 @@
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            assign_time AS assignTime,
+            ASSIGN_TIME AS assignTime,
             VE_LICENSE_NO_FULL AS veLicense,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
