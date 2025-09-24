@@ -1,8 +1,10 @@
 package cn.szhg.smartbrain.performance.infrastructure.mysql.mapper;
 
 import cn.szhg.smartbrain.performance.dto.ModelCluesDto;
-import cn.szhg.smartbrain.performance.dto.NotificationDto;
-import cn.szhg.smartbrain.performance.vo.*;
+import cn.szhg.smartbrain.performance.vo.ModelCluesVO;
+import cn.szhg.smartbrain.performance.vo.ModelTableVO;
+import cn.szhg.smartbrain.performance.vo.ModelWorkVO;
+import cn.szhg.smartbrain.performance.vo.OperateRecordVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -18,13 +20,9 @@ public interface ModelCluesMapper {
 
     List<ModelTableVO> getTableNames(@Param("dto") ModelCluesDto modelCluesDto);
 
-    Long getTotalCount(@Param("tableName") String tableName,@Param("currentTime") LocalDateTime currentTime, @Param("customsCodeList")List<String> customsCodeList);
+    Long getTotalCount(@Param("tableName") String tableName,@Param("currentTime") LocalDateTime currentTime);
 
-    Long getCountByStatus(@Param("tableName") String tableName,@Param("currentTime") LocalDateTime currentTime, @Param("status") Integer status, @Param("customsCodeList")List<String> customsCodeList);
+    Long getCountByStatus(@Param("tableName") String tableName,@Param("currentTime") LocalDateTime currentTime, @Param("status") Integer status);
 
-    List<OperateRecordVo> getPersonalCompleteInfo(@Param("userCode") String username);
-
-    PersonalCluesVo getCluesInfo(@Param("tableName")String tableName,@Param("dto") ModelCluesDto modelCluesDto, @Param("customsCodeList")List<String> customsCodeList);
-
-    void addAbnormalClues(@Param("dto") NotificationDto notificationDto, @Param("userName") String userName);
+    List<OperateRecordVo> getPersonalInformation(@Param("userCode") String username);
 }
