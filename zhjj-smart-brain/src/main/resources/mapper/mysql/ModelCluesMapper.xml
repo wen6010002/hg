@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.smartbrain.performance.infrastructure.mysql.mapper.ModelCluesMapper">
+    <insert id="addAbnormalClues">
+        insert into zhjj_analysis_result.abnormal_notify('id','estimated_time','remind','customs_code','model_code','estimated_operator')
+        values (#{dto.id},#{dto.estimatedTime},#{dto.remind},#{dto.customsCode},#{dto.modelCode},#{userName})
+    </insert>
 
     <select id="getWorkingData" resultType="cn.szhg.smartbrain.performance.vo.ModelWorkVO">
         select model_code as modelCode, run_start_time as runStartTime,run_end_time as runEndTime,new_count as addCount,
@@ -33,7 +37,7 @@
         select count(1) from zhjj_analysis_result.${tableName}
         where del_flag = 0 and create_time  <![CDATA[ <= ]]> #{currentTime} and active != '7' and active = #{status}
     </select>
-    <select id="getPersonalInformation" resultType="cn.szhg.smartbrain.performance.vo.OperateRecordVo">
+    <select id="getPersonalCompleteInfo" resultType="cn.szhg.smartbrain.performance.vo.OperateRecordVo">
         select customs_code as customsCode,model_code as modelCode,clue_id as clueId,create_time as createTime,
                operate_time as operateTime,operate,operate_reason as operateReason,state
         from zhjj_analysis_result.operate_record
@@ -44,6 +48,27 @@
             </if>
         </where>
         order by operate_time desc
+    </select>
+    <select id="getCluesInfo" resultType="cn.szhg.smartbrain.performance.vo.PersonalCluesVo">
+        select id,customs_code as customsCode,active,create_time as createTime from zhjj_analysis_result.${tableName}
+        <where>
+            <if test="customsCodeList != null and !customsCodeList.isEmpty()">
+                and customs_code in
+                <foreach item="item" collection="customsCodeList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="dto.startTime != null and dto.startTime != '' ">
+                and create_time <![CDATA[ >= ]]> #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null and dto.endTime != '' ">
+                and create_time <![CDATA[ <= ]]> #{dto.endTime}
+            </if>
+            <if test="dto.mask != null and dto.mask == 1 ">
+                and active != 1
+            </if>
+        </where>
+        order by create_time desc
     </select>
 
 
