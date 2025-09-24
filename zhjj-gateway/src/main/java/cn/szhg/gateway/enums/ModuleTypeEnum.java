@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum ModuleTypeEnum {
-    PROFILE("profile","画像服务"),
+    PROFILE("profile", "画像服务"),
     ANALYSIS("analysis","大脑服务"),
     OA("oa","OA服务"),
     NEO4J("neo4j","Neo4j服务");

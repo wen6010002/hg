@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.lianzheng.infrastructure.mysql.mapper.LianzhengMapper">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.LianzhengMapper">
     <!--分页查询-->
-    <select id="selectMyPage" resultType="cn.szhg.profile.lianzheng.domain.entity.SysUserSyn">
+    <select id="selectMyPage" resultType="cn.szhg.profile.vo.lianzheng.SysUserSynVO">
         select code,
                name,
                area,
@@ -21,7 +21,7 @@
     </select>
 
     <!--搜索(按部门搜索)统计-->
-    <select id="getPeopleInfoByStatics" resultType="cn.szhg.profile.lianzheng.vo.UserNumInDeptVO">
+    <select id="getPeopleInfoByStatics" resultType="cn.szhg.profile.vo.lianzheng.UserNumInDeptVO">
         select ifnull(sum(deptlevel), 0)    as dept_level,
                ifnull(sum(sectionlevel), 0) as section_level,
                ifnull(sum(elselevel), 0)    as else_level

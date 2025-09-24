@@ -66,5 +66,6 @@
             and customs_code = #{customsCode}
             </if>
         </where>
+        group by customs_code
     </select>
 </mapper>

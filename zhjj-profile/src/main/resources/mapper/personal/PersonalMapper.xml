@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.personal.infrastructure.mysql.mapper.PersonalMapper">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.PersonalMapper">
 
     <!--行政画像 + 入关时间-->
-    <select id="getBasicInfo" resultType="cn.szhg.profile.personal.vo.personal.PersonBasicInfoVO">
+    <select id="getBasicInfo" resultType="cn.szhg.profile.vo.personal.personal.PersonBasicInfoVO">
         select emp.code,
                emp.name,
                emp.gender,
@@ -21,7 +21,7 @@
     </select>
 
     <!--诚信档案-->
-    <select id="getIntegrityInfo" resultType="cn.szhg.profile.personal.vo.personal.IntegrityInfoVO">
+    <select id="getIntegrityInfo" resultType="cn.szhg.profile.vo.personal.personal.IntegrityInfoVO">
         select situation, specific_situation, approval_unit, approval_date
         from integrity
         where code = #{code}
@@ -29,14 +29,14 @@
     </select>
 
     <!--荣誉情况-->
-    <select id="getRewardInfo" resultType="cn.szhg.profile.personal.vo.personal.RewardInfoVO">
+    <select id="getRewardInfo" resultType="cn.szhg.profile.vo.personal.personal.RewardInfoVO">
         select reward_approve_date, reward_name, reward_approve_unit, reward_approve_no, reward_reason
         from reward
         where code = #{code}
         order by str_to_date(reward_approve_date, '%Y-%m-%d') desc
     </select>
 
-    <select id="getPersonalInfo" resultType="cn.szhg.profile.personal.vo.personal.EmployeeInfoVO">
+    <select id="getPersonalInfo" resultType="cn.szhg.profile.vo.personal.personal.EmployeeInfoVO">
         select emp.id_card_no,
                ifnull(ds.birth, emp.birth)       birth,
                ifnull(ds.post, emp.post)         post,
@@ -64,7 +64,7 @@
     </select>
 
     <!--    获取个人履历-->
-    <select id="getResume" resultType="cn.szhg.profile.personal.vo.personal.ResumeVO">
+    <select id="getResume" resultType="cn.szhg.profile.vo.personal.personal.ResumeVO">
         select begin_date start_date, ifnull(end_date, '至今') end_date, concat(unit, '-', level) work_unit_info, resume.post_level
         from resume
                  left join employee_info on resume.code = employee_info.code
@@ -72,7 +72,7 @@
         order by begin_date desc
     </select>
 
-    <select id="getFamilyMember" resultType="cn.szhg.profile.personal.vo.personal.FamilyMemberInfoVO">
+    <select id="getFamilyMember" resultType="cn.szhg.profile.vo.personal.personal.FamilyMemberInfoVO">
         select relation,
                family_member_name,
                family_member_birth,
@@ -89,7 +89,7 @@
         where emp.code = #{code}
     </select>
 
-    <select id="getEducation" resultType="cn.szhg.profile.personal.vo.personal.EducationRecordVO">
+    <select id="getEducation" resultType="cn.szhg.profile.vo.personal.personal.EducationRecordVO">
         select in_date,
                out_date,
                education,
