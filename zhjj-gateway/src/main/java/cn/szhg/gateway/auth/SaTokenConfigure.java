@@ -42,7 +42,7 @@ public class SaTokenConfigure {
                 .setAuth(obj -> {
                     // 1. 登录校验：所有请求必须登录（除了 /auth/**）
                     SaRouter.match("/**")
-                            .notMatch("/auth-api/**")
+                            .notMatch("/auth/**")
                             .check(r -> StpUtil.checkLogin());
 
                     // 获取动态映射关系（模块 -> 角色列表）
@@ -53,7 +53,7 @@ public class SaTokenConfigure {
                     System.out.println("roleToModuleMapping: " + roleToModuleMapping);
                     // 2. 模块级权限校验：动态注册
                     roleToModuleMapping.forEach((module, roles) -> {
-                        SaRouter.match("/" + module + "/**").check(r -> {
+                        SaRouter.match("/" + ModuleTypeEnum.getPrefix(module) + "/**").check(r -> {
                             if(CollUtil.isEmpty(roles))throw new NotRoleException("required any role", StpUtil.getLoginType()).setCode(11041);
                             // 检查是否拥有该模块的任意角色
                             StpUtil.checkRoleOr(roles.toArray(new String[0]));
