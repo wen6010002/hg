@@ -10,6 +10,4 @@ server:
     uri-encoding: utf-8
   error:
     include-stacktrace: never
-  servlet:
-    context-path: /profile
 

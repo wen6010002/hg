@@ -3,6 +3,7 @@ package cn.szhg.profile.domain.service.personal.impl;
 import cn.szhg.api.neo4j.response.data.Atlas;
 import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
+import cn.szhg.profile.domain.constant.personal.PersonalConstant;
 import cn.szhg.profile.domain.service.personal.PersonalService;
 import cn.szhg.profile.domain.service.personal.RelationService;
 import cn.szhg.profile.vo.personal.personal.PersonBasicInfoVO;
@@ -54,7 +55,7 @@ public class RelationServiceImpl implements RelationService {
                 .setPost(basicInfo.getPost())
                 .setName(basicInfo.getName())
                 .setProfession(basicInfo.getFullAcademic())
-                .setRelationName("共事单位")
+                .setRelationName(PersonalConstant.COOPERATIVE_UNIT)
                 .setUnitId(basicInfo.getDept());
     }
 

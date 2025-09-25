@@ -2,6 +2,7 @@ package cn.szhg.profile.domain.service.politicalPortrait.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.szhg.profile.domain.constant.politicalPortrait.CareerConstant;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.domain.entity.EchartSeries;
@@ -19,6 +20,9 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * @author jinwuang
+ */
 @RequiredArgsConstructor
 @Service
 public class CareerServiceImpl implements CareerService {
@@ -88,6 +92,11 @@ public class CareerServiceImpl implements CareerService {
         return getEchartOption(queryResult, CareerVO::getCustomsCode);
     }
 
+    @Override
+    public EchartOption<Integer> getTraceBarChartOption(CareerRequest request) {
+        return getEchartOption(careerMapper.queryCareerBarChartData(request), StrUtil.equals(request.getGroupBy(), CareerEnums.ROLE.getValue()) ? CareerVO::getRole : CareerVO::getResult);
+    }
+
     /**
      * 构建柱状图/折线图选项（按角色和月份统计人数）
      */
@@ -106,8 +115,8 @@ public class CareerServiceImpl implements CareerService {
         // 提取去重的 xData（月份）和 legend（分组字段值，如角色）
         Set<String> monthSet = validData.stream()
                 .map(CareerVO::getMonth)
-                .collect(Collectors.toCollection(LinkedHashSet::new)); // 保持顺序
-
+                // 保持顺序
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         Set<String> legendSet = validData.stream()
                 .map(fieldGetter::getFieldValue)
                 .filter(StringUtil::isNotBlank)
@@ -126,9 +135,9 @@ public class CareerServiceImpl implements CareerService {
             Map<String, Integer> monthData = dataMap.get(role);
 
             int value = ObjectUtil.equals(entity.getRole(), CareerConstant.ROLE_ONE) ?
-                    entity.getCareerNum() / 2 : entity.getCareerNum();
-
-            monthData.merge(month, value, Integer::sum); // 支持同一 role+month 多条记录
+                    entity.getCareerNum() / CareerConstant.ROLE_ONE_DIVISOR : entity.getCareerNum();
+            // 支持同一 role+month 多条记录
+            monthData.merge(month, value, Integer::sum);
         }
 
         // 构建 series
@@ -137,9 +146,13 @@ public class CareerServiceImpl implements CareerService {
             EchartSeries<Integer> echartSeries = new EchartSeries<>();
             echartSeries.setName(roleName);
             List<Integer> yData = new ArrayList<>();
+            int sum = 0;
             for (String month : xData) {
-                yData.add(dataMap.getOrDefault(roleName, Collections.emptyMap()).getOrDefault(month, 0));
+                int data = dataMap.getOrDefault(roleName, Collections.emptyMap()).getOrDefault(month, 0);
+                yData.add(data);
+                sum += data;
             }
+            echartSeries.setValue(sum);
             echartSeries.setData(yData);
             series.add(echartSeries);
         }

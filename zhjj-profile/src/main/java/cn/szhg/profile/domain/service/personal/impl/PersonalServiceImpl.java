@@ -9,17 +9,15 @@ import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
-
-import static cn.szhg.profile.domain.constant.personal.PersonalConstant.*;
-import cn.szhg.profile.infrastructure.mysql.mapper.PersonalMapper;
 import cn.szhg.profile.domain.service.personal.PersonalService;
+import cn.szhg.profile.infrastructure.mysql.mapper.PersonalMapper;
 import cn.szhg.profile.vo.personal.personal.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 数字画像-业务实现
@@ -49,7 +47,7 @@ public class PersonalServiceImpl implements PersonalService {
     public PersonBasicInfoVO getBasicInfo(String code) {
         PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
         if(ObjectUtil.isNotNull(basicInfo)){
-            String avatarUrl = PersonalConstant.AVATAR_BASE_PATH + code + PersonalConstant.AVATAR_SUFFIX;
+            String avatarUrl = minioFacadeService.getPreviewUrl(code + PersonalConstant.AVATAR_SUFFIX, PersonalConstant.AVATAR_BUCKET_NAME, PersonalConstant.AVATAR_BASE_PATH).getData();
             basicInfo.setAvatar(avatarUrl);
         }
         return basicInfo;
@@ -86,21 +84,30 @@ public class PersonalServiceImpl implements PersonalService {
      */
     @Override
     public List<ProblemMainDataVO> getProblemMainData(String code) {
-        List<XfProblemInfo> list = xfProblemFacadeService.getList(code).getDatas();
-        List<ProblemMainDataVO> ans = new ArrayList<>();
-        for (XfProblemInfo problem : list) {
-            ProblemMainDataVO problemMainData = new ProblemMainDataVO();
-            if(StrUtil.isNotBlank(problem.getHandTime())){
-                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getHandTime()), PersonalConstant.LOCAL_DATE_FORMAT));
-            }
-            else if(StrUtil.isNotBlank(problem.getCreateDate())){
-                problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(problem.getCreateDate()), PersonalConstant.LOCAL_DATE_FORMAT));
-            }
-            problemMainData.setProblemType(problem.getProblemType());
-            problemMainData.setProblemDetail(problem.getProblemDesc());
-            ans.add(problemMainData);
+        return xfProblemFacadeService.getList(code).getDatas()
+                .stream()
+                .map(this::convertToProblemMainDataVO)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 转换问题数据
+     * @param problem 问题数据
+     * @return 问题线索摘要信息
+     */
+    private ProblemMainDataVO convertToProblemMainDataVO(XfProblemInfo problem) {
+        ProblemMainDataVO problemMainData = new ProblemMainDataVO();
+
+        String dateToFormat = StrUtil.isNotBlank(problem.getHandTime()) ?
+                problem.getHandTime() : problem.getCreateDate();
+
+        if (StrUtil.isNotBlank(dateToFormat)) {
+            problemMainData.setProblemDate(DateUtil.format(DateUtil.parse(dateToFormat), PersonalConstant.LOCAL_DATE_FORMAT));
         }
-        return ans;
+
+        problemMainData.setProblemType(problem.getProblemType());
+        problemMainData.setProblemDetail(problem.getProblemDesc());
+        return problemMainData;
     }
 
     /**
@@ -113,17 +120,31 @@ public class PersonalServiceImpl implements PersonalService {
     @Override
     @Transactional(readOnly = true)
     public List<BusDfljTableVO> getDflzData(String code) {
-        List<BusDfljTable> data = dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH).getDatas();
-        List<BusDfljTableVO> ans = new ArrayList<>();
-        for(BusDfljTable busDfljTable : data){
-            BusDfljTableVO busDfljTableVO = new BusDfljTableVO();
-            busDfljTableVO.setDate(busDfljTable.getDate());
-            busDfljTableVO.setContent(busDfljTable.getContent());
-            busDfljTableVO.setPreviewPath(minioFacadeService.getPreviewUrl(busDfljTable.getProfilePath(), busDfljTable.getBucket(), busDfljTable.getDate().getYear() + "/").getData());
-            busDfljTableVO.setDownloadPath(minioFacadeService.getDownloadUrl(busDfljTable.getProfilePath(), busDfljTable.getBucket(), busDfljTable.getDate().getYear() + "/").getData());
-            ans.add(busDfljTableVO);
-        }
-        return ans;
+        return dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH)
+                .getDatas()
+                .stream()
+                .map(this::convertToBusDfljTableVO)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 转换为VO对象
+     *
+     * @param busDfljTable 数据库对象
+     * @return VO对象
+     */
+    private BusDfljTableVO convertToBusDfljTableVO(BusDfljTable busDfljTable) {
+        BusDfljTableVO busDfljTableVO = new BusDfljTableVO();
+        busDfljTableVO.setDate(busDfljTable.getDate());
+        busDfljTableVO.setContent(busDfljTable.getContent());
+
+        String yearPath = busDfljTable.getDate().getYear() + PersonalConstant.SEPARATOR;
+        busDfljTableVO.setPreviewPath(minioFacadeService.getPreviewUrl(
+                busDfljTable.getProfilePath(), busDfljTable.getBucket(), yearPath).getData());
+        busDfljTableVO.setDownloadPath(minioFacadeService.getDownloadUrl(
+                busDfljTable.getProfilePath(), busDfljTable.getBucket(), yearPath).getData());
+
+        return busDfljTableVO;
     }
     /**
      * 获取诚信档案信息
@@ -159,7 +180,7 @@ public class PersonalServiceImpl implements PersonalService {
     public List<OrganizationalVO> organizationalOpinions(String code) {
         // TODO: 实现真实的业务逻辑，当前返回占位数据
         List<OrganizationalVO> ans = new ArrayList<>();
-        for (int i = 1; i <= ORGANIZATIONAL_OPINIONS_COUNT; i++) {
+        for (int i = 1; i <= PersonalConstant.ORGANIZATIONAL_OPINIONS_COUNT; i++) {
             ans.add(new OrganizationalVO("获取党组织评价意见" + i));
         }
         return ans;
@@ -232,12 +253,12 @@ public class PersonalServiceImpl implements PersonalService {
     public ScoreVO getScore(String code) {
         // TODO: 没有实表，当前返回默认评分数据
         return new ScoreVO(
-                DEFAULT_SCORE_PARTY_CONDUCT,
-                DEFAULT_SCORE_WORK_ABILITY,
-                DEFAULT_SCORE_DUTY_PERFORMANCE,
-                DEFAULT_SCORE_TEAMWORK,
-                DEFAULT_SCORE_INNOVATION,
-                DEFAULT_SCORE_PUBLIC_EVALUATION
+                PersonalConstant.DEFAULT_SCORE_PARTY_CONDUCT,
+                PersonalConstant.DEFAULT_SCORE_WORK_ABILITY,
+                PersonalConstant.DEFAULT_SCORE_DUTY_PERFORMANCE,
+                PersonalConstant.DEFAULT_SCORE_TEAMWORK,
+                PersonalConstant.DEFAULT_SCORE_INNOVATION,
+                PersonalConstant.DEFAULT_SCORE_PUBLIC_EVALUATION
         );
     }
 }

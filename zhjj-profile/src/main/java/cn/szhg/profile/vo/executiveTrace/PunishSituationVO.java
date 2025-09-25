@@ -1,9 +1,10 @@
 package cn.szhg.profile.vo.executiveTrace;
 
-import cn.szhg.api.admin.response.data.Integrity;
-import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 
 /**
@@ -12,14 +13,27 @@ import lombok.EqualsAndHashCode;
  *
  * @author jinwuang
  */
-@EqualsAndHashCode(callSuper = true)
 @Data
-@JsonIncludeProperties({"orgHandle", "fourForm", "party", "politics"})
-public class PunishSituationVO extends Integrity {
+@Accessors(chain = true)
+public class PunishSituationVO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     /**
      * 组织处理
      */
     private Integer orgHandle;
+
+    /**
+     * 党纪处分数量
+     */
+    private Integer party;
+
+    /**
+     * 政务处分数量
+     */
+    private Integer politics;
 
     /**
      * 四种形态

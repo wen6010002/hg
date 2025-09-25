@@ -20,5 +20,4 @@ public final class PoliticalPortraitConstant {
      * 海关缓存key
      */
     public static final String CUSTOM_CACHE_KEY = "all:custom:list";
-
 }

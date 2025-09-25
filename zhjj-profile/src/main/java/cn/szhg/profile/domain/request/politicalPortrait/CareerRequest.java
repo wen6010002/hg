@@ -1,6 +1,7 @@
 package cn.szhg.profile.domain.request.politicalPortrait;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,10 +13,16 @@ import java.io.Serializable;
  * @author jinwuang
  */
 @Data
+@Accessors(chain = true)
 public class CareerRequest implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 关号
+     */
+    private String code;
 
     /**
      * 岗位

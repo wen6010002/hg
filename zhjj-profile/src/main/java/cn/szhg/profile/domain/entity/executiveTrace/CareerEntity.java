@@ -1,4 +1,4 @@
-package cn.szhg.profile.domain.dto.executiveTrace;
+package cn.szhg.profile.domain.entity.executiveTrace;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
@@ -10,7 +10,7 @@ import lombok.Data;
  * @author jinwuang
  */
 @Data
-public class CareerDTO {
+public class CareerEntity {
 
     /**
      * 月份信息

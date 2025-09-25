@@ -22,26 +22,26 @@ public class IntegrityNumVO implements Serializable {
     /**
      * 问题线索数量
      */
-    private Integer clue;
+    private Integer clue = 0;
 
     /**
      * 党纪处分数量
      */
-    private Integer party;
+    private Integer party = 0;
 
     /**
      * 政务处分数量
      */
-    private Integer politics;
+    private Integer politics = 0;
 
     /**
      * 信访举报数量
      */
-    private Integer petition;
+    private Integer petition = 0;
 
     /**
      * 问责情况数量
      */
-    private Integer askDuty;
+    private Integer askDuty = 0;
 
 }

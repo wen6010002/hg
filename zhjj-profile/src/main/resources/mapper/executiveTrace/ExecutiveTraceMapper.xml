@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.ExecutiveTraceMapper">
-    <resultMap type="cn.szhg.profile.domain.dto.executiveTrace.CareerDTO" id="CareerResult">
+    <resultMap type="cn.szhg.profile.domain.entity.executiveTrace.CareerEntity" id="CareerResult">
         <result property="month" column="MONTH"/>
         <result property="role" column="ROLE"/>
         <result property="result" column="RESULT"/>
@@ -26,7 +26,7 @@
             <otherwise>RESULT,</otherwise>
         </choose>
         ifnull(sum(WORKLOAD), 0) as CAREER_NUM
-        from careerDTO
+        from career
         where 1=1
         <if test="request.code != null and request.code != ''">
             and PERSON_CODE like concat('%', #{request.code}, '%')
@@ -40,7 +40,7 @@
         <if test="request.career != null and request.career != ''">
             and CAREER = #{request.career}
         </if>
-        <if test="request.custom != null and custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' and request.custom != '全部口岸'">
             and CUSTOMS_CODE = #{request.custom}
         </if>
         group by

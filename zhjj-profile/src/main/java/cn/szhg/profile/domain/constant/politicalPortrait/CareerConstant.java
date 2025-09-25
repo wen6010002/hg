@@ -12,4 +12,8 @@ public final class CareerConstant {
      */
     public static final String ROLE_ONE = "查验";
 
+    /**
+     * 角色一的计数除数（用于特殊计算逻辑）
+     */
+    public static final int ROLE_ONE_DIVISOR = 2;
 }

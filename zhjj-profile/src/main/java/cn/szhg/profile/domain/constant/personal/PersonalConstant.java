@@ -31,9 +31,14 @@ public final class PersonalConstant {
     public static final List<String> TATLE_INFO_LIST = Arrays.asList("党内警告", "严重警告", "撤销党内职务", "留党察看", "开除党籍");
 
     /**
+     * 头像存储桶名
+     */
+    public static final String AVATAR_BUCKET_NAME = "images";
+
+    /**
      * 头像存储路径
      */
-    public static final String AVATAR_BASE_PATH = "/file/image/";
+    public static final String AVATAR_BASE_PATH = "picture/";
 
     /**
      * 头像命名后缀
@@ -74,4 +79,13 @@ public final class PersonalConstant {
      * 评分数据 - 群众评议
      */
     public static final int DEFAULT_SCORE_PUBLIC_EVALUATION = 69;
+
+    /**
+     * 分隔符
+     */
+    public static final String SEPARATOR = "/";
+    /**
+     * 共事单位
+     */
+    public static final String COOPERATIVE_UNIT = "共事单位";
 }

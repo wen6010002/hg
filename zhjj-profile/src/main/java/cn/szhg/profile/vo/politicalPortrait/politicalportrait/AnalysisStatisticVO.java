@@ -4,6 +4,7 @@ import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * 分析统计视图对象
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
+@Accessors(chain = true)
 public class AnalysisStatisticVO extends AbnormalCluesVo {
 
     /**

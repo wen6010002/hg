@@ -4,17 +4,17 @@ import cn.szhg.api.admin.response.data.Integrity;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
-import cn.szhg.profile.infrastructure.mysql.mapper.IntegrityMapper;
 import cn.szhg.profile.domain.service.personal.IntegrityService;
+import cn.szhg.profile.infrastructure.async.AsyncTemplate;
+import cn.szhg.profile.infrastructure.mysql.mapper.IntegrityMapper;
 import cn.szhg.profile.vo.personal.integrity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 /**
  * 数字画像-执纪监察情况-业务实现
@@ -31,27 +31,24 @@ public class IntegrityServiceImpl implements IntegrityService {
 
     private final IntegrityMapper integrityMapper;
 
+    private final AsyncTemplate asyncTemplate;
+
     @Override
     public IntegrityNumVO getIntegrity(String code) {
-        // 信访举报数据
-        CompletableFuture<Integer> petitionFuture = CompletableFuture
-                .supplyAsync(() -> integrityMapper.countPetition(code), executorService)
-                .exceptionally(ex -> 0);
-        // 问题线索数据、党纪处分数据、政务处分数据
-        CompletableFuture<Integrity> allDisciplinesFuture = CompletableFuture
-                .supplyAsync(() -> xfProblemFacadeService.countAllDisciplines(code).getData(), executorService)
-                .exceptionally(ex -> new Integrity());
-        // 问责情况数据
-        CompletableFuture<Integer> askDutyFuture = CompletableFuture
-                .supplyAsync(() -> integrityMapper.countAskDuty(code), executorService)
-                .exceptionally(ex -> 0);
+        // 定义异步任务列表
+        List<AsyncTemplate.AsyncTask<Object>> tasks = List.of(
+                AsyncTemplate.AsyncTaskBuilder.task(() -> xfProblemFacadeService.countAllDisciplines(code).getData(), new Integrity()),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countPetition(code), 0),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countAskDuty(code), 0)
+        );
 
-        CompletableFuture.allOf(petitionFuture, allDisciplinesFuture, askDutyFuture).join();
+        // 执行所有异步任务
+        List<Object> results = asyncTemplate.executeAllAsync(tasks, executorService);
 
-        // 安全获取结果
-        int petitionCount = petitionFuture.getNow(0);
-        Integrity integrity = allDisciplinesFuture.getNow(new Integrity());
-        int askDutyCount = askDutyFuture.getNow(0);
+        // 提取结果
+        Integrity integrity = (Integrity) results.get(0);
+        Integer petitionCount = (Integer) results.get(1);
+        Integer askDutyCount = (Integer) results.get(2);
         return new IntegrityNumVO()
                 .setClue(integrity.getClue())
                 .setParty(integrity.getParty())
@@ -67,18 +64,19 @@ public class IntegrityServiceImpl implements IntegrityService {
 
     @Override
     public List<ClueInfoVO> getClueInfo(String code) {
-        List<XfProblemInfo> list = xfProblemFacadeService.getList(code).getDatas();
-        List<ClueInfoVO> result = new ArrayList<>();
-        for (XfProblemInfo problem : list) {
-            ClueInfoVO vo = new ClueInfoVO()
-                    .setDate(problem.getHandTime())
-                    .setOrigin(problem.getProblemType())
-                    .setMainProblem(problem.getProblemDesc())
-                    .setHandleDate(problem.getHandTime())
-                    .setHandleTypeL1(problem.getHandType());
-            result.add(vo);
-        }
-        return result;
+        return xfProblemFacadeService.getList(code).getDatas()
+                .stream()
+                .map(this::convertToClueInfoVO)
+                .collect(Collectors.toList());
+    }
+
+    private ClueInfoVO convertToClueInfoVO(XfProblemInfo problem) {
+        return new ClueInfoVO()
+                .setDate(problem.getHandTime())
+                .setOrigin(problem.getProblemType())
+                .setMainProblem(problem.getProblemDesc())
+                .setHandleDate(problem.getHandTime())
+                .setHandleTypeL1(problem.getHandType());
     }
 
     @Override

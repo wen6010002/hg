@@ -1,6 +1,6 @@
 package cn.szhg.profile.infrastructure.mysql.mapper;
 
-import cn.szhg.profile.domain.dto.executiveTrace.CareerDTO;
+import cn.szhg.profile.domain.entity.executiveTrace.CareerEntity;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
 import cn.szhg.profile.domain.request.executiveTrace.TraceRequest;
 import org.apache.ibatis.annotations.Mapper;
@@ -41,5 +41,5 @@ public interface ExecutiveTraceMapper {
      * @param request 请求参数
      * @return 柱状图数据
      */
-    List<CareerDTO> queryCareerBarChartData(@Param("request") TraceRequest request);
+    List<CareerEntity> queryCareerBarChartData(@Param("request") TraceRequest request);
 }

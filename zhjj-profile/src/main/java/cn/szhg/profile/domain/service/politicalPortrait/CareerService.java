@@ -85,4 +85,11 @@ public interface CareerService {
      * @return 单位关区工作强度指标画像数据
      */
     EchartOption<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequest request);
+
+    /**
+     * 获取柱状图数据
+     * @param request 请求参数
+     * @return 单位人员作业量趋势行权痕迹柱状图数据
+     */
+    EchartOption<Integer> getTraceBarChartOption(CareerRequest request);
 }
