@@ -3,11 +3,11 @@ package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.check.overview.*;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -59,4 +59,11 @@ public interface CheckFocusService {
     CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckInsApprovalVo>  queryCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto);
+
+    /**
+     * 获取查验集中度总览页所需参数
+     * @param id 线索号
+     * @return 总览页参数
+     */
+    CheckDetailRequestDto getCheckOverviewRequest(String id,String modelCode);
 }

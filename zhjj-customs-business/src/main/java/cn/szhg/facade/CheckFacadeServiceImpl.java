@@ -80,7 +80,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
             return checkFacadeMapper.selectCheckFocusDetail5316(checkDetailRequestDto);
         }

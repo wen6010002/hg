@@ -276,7 +276,7 @@
         WHERE INSPECTION_RECORD_NO = #{recordNo}
     </select>
 
-    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         <include refid="CheckFocusDetail5316"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
@@ -295,7 +295,7 @@
     </select>
 
 
-    <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         <include refid="CheckFocusDetail"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
@@ -887,6 +887,9 @@
             <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND manChkDeptName = #{dto.deptName}
+            </if>
             <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
                 AND REASSIGNMENT_COUNT >= 1
             </if>
@@ -908,10 +911,7 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
                 AND I_E_PORT = #{dto.customsCode}
             </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
-                AND cmCheckCustomsCode = #{dto.customsCode}
-            </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'ManFocus'  or dto.modelCode == 'HitNotCheck')">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">
@@ -926,16 +926,19 @@
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
                 AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'ManFocus'">
                 AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND manChkDeptName = #{dto.deptName}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ManFocus'">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and dto.modelCode == 'ManFocus'">
                 AND MAN_RESULT_TOTAL IS NOT NULL
                 AND MANIFEST_ID is not null
                 AND ENTRY_ID is not null

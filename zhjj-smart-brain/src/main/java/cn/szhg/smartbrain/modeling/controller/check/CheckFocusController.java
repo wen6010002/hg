@@ -3,12 +3,12 @@ package cn.szhg.smartbrain.modeling.controller.check;
 
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.check.overview.*;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;

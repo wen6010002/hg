@@ -24,9 +24,9 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
     List<CheckDetailResponseVo> selectHitNotCheckDetail(@Param("recordNo") String recordNo);
 
 
-    List<CheckDetailResponseVo> selectCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
-    List<CheckDetailResponseVo> selectCheckFocusDetail5316(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectCheckFocusDetail5316(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 

@@ -8,6 +8,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.ReassignmentVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
+import cn.szhg.api.smartbrain.vo.check.overview.*;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
@@ -18,7 +19,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -93,7 +93,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
     }
 
     @Override
@@ -111,7 +111,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> currentList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询当前企业数据为空！");
             return Collections.emptyList();
@@ -119,7 +119,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
         //查询全部企业数据（清空企业名称）
         checkDetailRequestDto.setEntityName("");
-        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> allList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
         if (CollUtil.isEmpty(allList)) {
             log.info("查询全部企业数据为空！");
             return Collections.emptyList();
@@ -197,7 +197,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesTimes = processDuplicatesAndSetReassignment(checkDetailRequestDto,checkDetailResponseVoList);
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesEntry =  DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
@@ -293,6 +293,28 @@ public class CheckFocusServiceImpl implements CheckFocusService {
             log.info("查询数据为空！");
             return new ArrayList<>();
         }
+    }
+
+
+    /**
+     * 为画像提供总览页面参数
+     */
+    @Override
+    public CheckDetailRequestDto getCheckOverviewRequest(String id,String modelCode) {
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
+        CheckDetailRequestDto dto = new CheckDetailRequestDto();
+        dto.setEntityName(checkFocusEntity.getRegulatoryObjectName());
+        dto.setEntityType(checkFocusEntity.getRegulatoryObjectType());
+        dto.setFlag(checkFocusEntity.getIEFlag());
+        dto.setPersonName(checkFocusEntity.getSupervisoryObjectName());
+        dto.setPersonType(checkFocusEntity.getSupervisoryObjectType());
+        dto.setStartTime(checkFocusEntity.getStartTime());
+        dto.setEndTime(checkFocusEntity.getEndTime());
+        dto.setCustomsCode(checkFocusEntity.getCustomsCode());
+        dto.setTrafMode(checkFocusEntity.getTrafModeCn());
+        dto.setDeptName(checkFocusEntity.getAssignDeptName());
+        dto.setModelCode(modelCode);
+        return dto;
     }
 
     /**

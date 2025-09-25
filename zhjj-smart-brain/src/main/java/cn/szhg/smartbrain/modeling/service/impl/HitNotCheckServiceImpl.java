@@ -16,8 +16,8 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.HitNotCheckMapper
 import cn.szhg.smartbrain.modeling.service.HitNotCheckService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.HitNotCheckVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
 import cn.szhg.api.customsbusiness.vo.check.HitNotCheckInformationVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

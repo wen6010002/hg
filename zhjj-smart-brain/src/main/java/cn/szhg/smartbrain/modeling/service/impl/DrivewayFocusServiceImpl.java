@@ -17,7 +17,7 @@ import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
 import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;

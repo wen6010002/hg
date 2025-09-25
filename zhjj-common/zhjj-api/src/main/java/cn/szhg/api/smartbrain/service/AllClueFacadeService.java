@@ -3,6 +3,7 @@ package cn.szhg.api.smartbrain.service;
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
+import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
 
@@ -30,4 +31,10 @@ public interface AllClueFacadeService {
      * 给画像大屏提供疑似异常线索数量
      */
     SingleResponse<AbnormalCluesVo> getAbnormalClueSumByCustoms(String customCode);
+
+
+    /**
+     * 给画像提供各个模型三级页面
+     */
+    SingleResponse<AllCluesOverviewVo> getAllClueSumByCustoms(String id, String modelCode);
 }

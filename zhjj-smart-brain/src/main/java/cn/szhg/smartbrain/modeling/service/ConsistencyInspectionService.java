@@ -7,9 +7,9 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestD
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.check.overview.CheckStatisticsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
