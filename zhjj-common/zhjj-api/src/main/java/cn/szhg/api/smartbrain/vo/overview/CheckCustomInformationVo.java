@@ -1,4 +1,4 @@
-package cn.szhg.api.smartbrain.vo.check.overview;
+package cn.szhg.api.smartbrain.vo.overview;
 
 
 import cn.szhg.api.smartbrain.constants.FieldConstants;

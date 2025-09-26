@@ -5,7 +5,7 @@ import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
+import cn.szhg.api.smartbrain.entity.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleEntity;
 import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.entity.utils.GoodsCategoryMapperUtils;
@@ -86,5 +86,12 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
             entity.setGCategory(mappedCategory);
         }
         return goodsHandleDetailEntities;
+    }
+
+    @Override
+    public TravelDetailRequestDto getGoodsHandleOverviewRequest(String id) {
+        TravelDetailRequestDto travelDetailRequestDto = new TravelDetailRequestDto();
+        travelDetailRequestDto.setId(id);
+        return travelDetailRequestDto;
     }
 }

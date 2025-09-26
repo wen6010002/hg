@@ -5,9 +5,9 @@ import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -68,4 +68,11 @@ public interface MachineReleaseContinuouslyService {
      * @return 货运查验基础信息统计
      */
     CheckCustomInformationVo queryMacReleaseCustomInformation(CheckDetailRequestDto checkDetailRequestDto);
+
+    /**
+     * 获取机检连续直放总览页所需参数
+     * @param id 线索号
+     * @return 总览页参数
+     */
+    CheckDetailRequestDto getMaReOverviewRequest(String id, String modelCode);
 }

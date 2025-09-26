@@ -8,10 +8,10 @@ import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
-import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 

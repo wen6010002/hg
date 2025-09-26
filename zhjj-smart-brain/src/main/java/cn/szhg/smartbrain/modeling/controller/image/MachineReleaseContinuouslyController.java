@@ -6,10 +6,10 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 
-import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 

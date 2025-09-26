@@ -14,8 +14,8 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.GoodsFollowDeptMa
 import cn.szhg.smartbrain.modeling.service.GoodsFollowDeptService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.GoodsFollowDeptVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

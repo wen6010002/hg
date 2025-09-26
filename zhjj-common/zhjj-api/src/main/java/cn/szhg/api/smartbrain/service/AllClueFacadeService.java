@@ -36,5 +36,5 @@ public interface AllClueFacadeService {
     /**
      * 给画像提供各个模型三级页面
      */
-    SingleResponse<AllCluesOverviewVo> getAllClueSumByCustoms(String id, String modelCode);
+    SingleResponse<AllCluesOverviewVo> getAllClueByModelCode(String id, String modelCode);
 }

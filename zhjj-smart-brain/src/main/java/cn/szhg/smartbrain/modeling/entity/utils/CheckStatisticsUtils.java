@@ -7,8 +7,8 @@ import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckInsApprovalVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckInsApprovalVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

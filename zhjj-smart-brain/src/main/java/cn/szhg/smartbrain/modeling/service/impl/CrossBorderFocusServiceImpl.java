@@ -7,6 +7,7 @@ import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CrossCheckSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
@@ -18,7 +19,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusM
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -122,6 +122,20 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
             log.info("查询数据为空！");
             return new CrossCheckSplashedVo();
         }
+    }
+
+    @Override
+    public CrossDetailRequestDto getBorderOverviewRequest(String id) {
+        CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectById(id);
+
+        CrossDetailRequestDto dto = new CrossDetailRequestDto();
+        dto.setEntityName(crossBorderFocusEntity.getRegulatoryObjectName());
+        dto.setEntityType(crossBorderFocusEntity.getRegulatoryObjectType());
+        dto.setFlag(crossBorderFocusEntity.getIEFlag());
+        dto.setStartTime(crossBorderFocusEntity.getStartTime());
+        dto.setEndTime(crossBorderFocusEntity.getEndTime());
+        dto.setCustomsCode(crossBorderFocusEntity.getCustomsCode());
+        return dto;
     }
 
 }

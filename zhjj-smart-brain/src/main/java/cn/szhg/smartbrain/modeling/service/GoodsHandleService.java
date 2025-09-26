@@ -3,7 +3,7 @@ package cn.szhg.smartbrain.modeling.service;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.dto.travel.GoodsHandleRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity;
+import cn.szhg.api.smartbrain.entity.GoodsHandleDetailEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.GoodsHandleVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -45,4 +45,11 @@ public interface GoodsHandleService {
      */
     List<GoodsHandleDetailEntity> queryGoodsHandleDetail(TravelDetailRequestDto travelDetailRequestDto);
 
+
+    /**
+     * 物品处置详情页参数所需参数
+     * @param id 线索号
+     * @return 详情数据
+     */
+    TravelDetailRequestDto getGoodsHandleOverviewRequest(String id);
 }

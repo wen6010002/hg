@@ -8,7 +8,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.ReassignmentVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
-import cn.szhg.api.smartbrain.vo.check.overview.*;
+import cn.szhg.api.smartbrain.vo.overview.*;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
@@ -302,19 +302,10 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckDetailRequestDto getCheckOverviewRequest(String id,String modelCode) {
         CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
-        CheckDetailRequestDto dto = new CheckDetailRequestDto();
-        dto.setEntityName(checkFocusEntity.getRegulatoryObjectName());
-        dto.setEntityType(checkFocusEntity.getRegulatoryObjectType());
-        dto.setFlag(checkFocusEntity.getIEFlag());
-        dto.setPersonName(checkFocusEntity.getSupervisoryObjectName());
-        dto.setPersonType(checkFocusEntity.getSupervisoryObjectType());
-        dto.setStartTime(checkFocusEntity.getStartTime());
-        dto.setEndTime(checkFocusEntity.getEndTime());
-        dto.setCustomsCode(checkFocusEntity.getCustomsCode());
-        dto.setTrafMode(checkFocusEntity.getTrafModeCn());
-        dto.setDeptName(checkFocusEntity.getAssignDeptName());
-        dto.setModelCode(modelCode);
-        return dto;
+        return new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
+                checkFocusEntity.getSupervisoryObjectName(),checkFocusEntity.getSupervisoryObjectType(),checkFocusEntity.getIEFlag(),
+                checkFocusEntity.getAssignDeptName(),checkFocusEntity.getTrafModeCn(),checkFocusEntity.getCustomsCode(),
+                checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
     }
 
     /**

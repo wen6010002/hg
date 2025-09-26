@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.vo.travel.overview;
+package cn.szhg.api.smartbrain.vo.overview;
 
 
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;

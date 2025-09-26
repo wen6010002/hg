@@ -8,6 +8,8 @@ import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -19,8 +21,6 @@ import cn.szhg.smartbrain.modeling.entity.utils.UserMapUtil;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ImageFocusMapper;
 import cn.szhg.smartbrain.modeling.service.ImageFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -178,6 +178,14 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         return sysUserFacadeService.selectUserInfo().getDatas();
     }
 
+    @Override
+    public CheckDetailRequestDto getImageOverviewRequest(String id, String modelCode) {
+        ImageFocusEntity imageFocusEntity = imageFocusMapper.selectById(id);
+        return new CheckDetailRequestDto(imageFocusEntity.getRegulatoryObjectName(),imageFocusEntity.getRegulatoryObjectType(),
+                imageFocusEntity.getSupervisoryObjectName(),imageFocusEntity.getSupervisoryObjectType(),imageFocusEntity.getIEFlag(),
+                null,imageFocusEntity.getTrafModeCn(),imageFocusEntity.getCustomsCode(),
+                imageFocusEntity.getStartTime(),imageFocusEntity.getEndTime(),modelCode);
+    }
 
 
     private List<CheckDetailResponseVo> processByPersonType(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {

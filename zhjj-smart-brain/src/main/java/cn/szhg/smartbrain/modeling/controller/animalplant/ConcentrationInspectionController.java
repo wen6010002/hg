@@ -9,8 +9,8 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionReques
 import cn.szhg.smartbrain.modeling.service.ConcentrationInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConcentrationInspectionVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.smartbrain.modeling.vo.check.overview.GoodsFollowDeptCustomStatisticsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;

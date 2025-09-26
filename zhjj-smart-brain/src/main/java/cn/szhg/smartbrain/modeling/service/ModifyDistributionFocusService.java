@@ -7,10 +7,10 @@ import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckInsApprovalVo;
-import cn.szhg.api.smartbrain.vo.check.overview.CheckSplashedVo;
-import cn.szhg.api.smartbrain.vo.check.overview.VirtualLocalVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckInsApprovalVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
