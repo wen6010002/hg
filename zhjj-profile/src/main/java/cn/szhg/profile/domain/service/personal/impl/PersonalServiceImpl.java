@@ -1,7 +1,6 @@
 package cn.szhg.profile.domain.service.personal.impl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.api.oa.response.data.BusDfljTable;
@@ -15,6 +14,7 @@ import cn.szhg.profile.vo.personal.personal.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -45,12 +45,7 @@ public class PersonalServiceImpl implements PersonalService {
      */
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
-        PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
-        if(ObjectUtil.isNotNull(basicInfo)){
-            String avatarUrl = minioFacadeService.getPreviewUrl(code + PersonalConstant.AVATAR_SUFFIX, PersonalConstant.AVATAR_BUCKET_NAME, PersonalConstant.AVATAR_BASE_PATH).getData();
-            basicInfo.setAvatar(avatarUrl);
-        }
-        return basicInfo;
+        return personalMapper.getBasicInfo(code);
     }
 
     /**

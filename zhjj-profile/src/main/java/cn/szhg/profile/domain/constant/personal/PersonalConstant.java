@@ -31,14 +31,9 @@ public final class PersonalConstant {
     public static final List<String> TATLE_INFO_LIST = Arrays.asList("党内警告", "严重警告", "撤销党内职务", "留党察看", "开除党籍");
 
     /**
-     * 头像存储桶名
-     */
-    public static final String AVATAR_BUCKET_NAME = "images";
-
-    /**
      * 头像存储路径
      */
-    public static final String AVATAR_BASE_PATH = "picture/";
+    public static final String AVATAR_BASE_PATH = "http://183.60.4.219/images/picture/";
 
     /**
      * 头像命名后缀

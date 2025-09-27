@@ -1,7 +1,7 @@
-package cn.szhg.profile.vo.lianzheng;
+package cn.szhg.api.admin.response.data;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+
 import java.io.Serial;
 import java.io.Serializable;
 
@@ -12,7 +12,6 @@ import java.io.Serializable;
  * @author jinwuang
  */
 @Data
-@TableName("sys_user_syn")
 public class SysUserSynVO implements Serializable {
 
     @Serial

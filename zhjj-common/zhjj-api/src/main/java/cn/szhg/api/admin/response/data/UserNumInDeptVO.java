@@ -1,4 +1,4 @@
-package cn.szhg.profile.vo.lianzheng;
+package cn.szhg.api.admin.response.data;
 
 
 import lombok.Data;

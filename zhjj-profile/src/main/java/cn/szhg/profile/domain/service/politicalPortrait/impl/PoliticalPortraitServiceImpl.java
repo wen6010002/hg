@@ -14,7 +14,6 @@ import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.domain.constant.politicalPortrait.FileConstant;
 import cn.szhg.profile.domain.constant.politicalPortrait.PoliticalPortraitConstant;
 import cn.szhg.profile.domain.service.politicalPortrait.PoliticalPortraitService;
-import cn.szhg.profile.infrastructure.cache.CacheTemplate;
 import cn.szhg.profile.infrastructure.mysql.mapper.PoliticalPortraitMapper;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.AnalysisStatisticVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO;
@@ -36,8 +35,6 @@ import java.util.stream.Collectors;
 public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
     private final PoliticalPortraitMapper politicalPortraitMapper;
-
-    private final CacheTemplate cacheTemplate;
 
     private final SysDeptFacadeService sysDeptFacadeService;
 
@@ -89,10 +86,6 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
     @Override
     public List<CustomInfoVO> getAllCustom() {
-        return cacheTemplate.getOrLoad(PoliticalPortraitConstant.CUSTOM_CACHE_KEY, this::loadAllCustomData);
-    }
-
-    private List<CustomInfoVO> loadAllCustomData() {
         // 1. 查映射表
         List<CustomInfoVO> customs = politicalPortraitMapper.getAllCustomToGroup();
         if (CollUtil.isEmpty(customs)) {

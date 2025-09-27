@@ -12,8 +12,8 @@ import lombok.Getter;
 public enum ModuleTypeEnum {
     PROFILE("profile", "profile-api", "画像服务"),
     ANALYSIS("analysis","analysis-api","大脑服务"),
-    OA("oa","oa-api","OA服务"),
-    NEO4J("neo4j","neo4j-api","Neo4j服务");
+    OA("oa","oa-api","OA服务");
+//    WARNING("warning","warning-api","警示服务");
 
     /**
      * 模块编码
