@@ -1,6 +1,7 @@
 package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
+import cn.szhg.api.admin.response.data.DeptTreeInfo;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
@@ -61,4 +62,9 @@ public interface SysDeptFacadeService {
      * 根据部门名称获取id
      */
     SingleResponse<String> getDeptIdByName(String name);
+
+    /**
+     * 获取部门列表和人数
+     */
+    MultiResponse<DeptTreeInfo> getDeptListAndNum();
 }

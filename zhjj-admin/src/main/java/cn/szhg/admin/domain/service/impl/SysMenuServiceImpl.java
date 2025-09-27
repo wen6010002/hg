@@ -3,9 +3,11 @@ package cn.szhg.admin.domain.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
+import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
 import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.admin.domain.service.SysRolePermissionService;
+import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
@@ -44,6 +46,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     private Cache<String, List<MenhuMenuVo>> userMenuParentCache;
 
+    private final SysUserService sysUserService;
+
 
     @PostConstruct
     public void init() {
@@ -58,6 +62,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     @Override
     //@Cached(name = CacheNameConstant.USER_MENHU_INFO_BY_USER_ID, key = "#userId", expire = CacheNameConstant.USER_MENHU_INFO_CACHE_EXPIRE,syncLocal = true, cacheType = CacheType.BOTH)
     public List<MenhuMenuVo> getMenhuMenu(String userId) {
+        //获取当前用户信息
+        SysUser sysUser = sysUserService.getById(userId);
         // 获取门户导航栏菜单并判断是否能进行访问
         // 1.查询门户菜单
         List<SysMenu> sysMenuList = baseMapper.getMenhuMenu(MenuTypeEnum.MENHU.name());
@@ -71,8 +77,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                     MenhuMenuVo menhuMenuVo = new MenhuMenuVo();
                     menhuMenuVo.setId(sysMenu.getId());
                     menhuMenuVo.setName(sysMenu.getName());
-                    menhuMenuVo.setUrl(sysMenu.getUrl());
-                    menhuMenuVo.setVisitFlag(menuIdsByUserId.contains(sysMenu.getId()));
+                    menhuMenuVo.setUrl("5".equals(sysMenu.getParentId()) ? sysMenu.getUrl() + "?code=" + sysUser.getUsername() :sysMenu.getUrl());
+                    menhuMenuVo.setVisitFlag("4".equals(sysMenu.getParentId()) || menuIdsByUserId.contains(sysMenu.getId()));
                     menhuMenuVo.setParentId(sysMenu.getParentId());
                     return menhuMenuVo;
                 })

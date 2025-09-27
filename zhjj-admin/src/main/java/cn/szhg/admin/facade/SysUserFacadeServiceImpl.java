@@ -7,10 +7,7 @@ import cn.szhg.admin.domain.service.SysUserRoleService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
-import cn.szhg.api.admin.response.data.PermissionInfo;
-import cn.szhg.api.admin.response.data.RoleInfo;
-import cn.szhg.api.admin.response.data.UserInfo;
-import cn.szhg.api.admin.response.data.UserModelCustomInfo;
+import cn.szhg.api.admin.response.data.*;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
@@ -159,5 +156,15 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
             userInfo.setRoleList(roles.stream().map(RoleInfo::getName).filter(StringUtils::isNotBlank).collect(Collectors.joining(",")));
         }
         return userInfo;
+    }
+
+    @Override
+    public PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name) {
+        return sysUserService.selectMyPage(size, current, code, name);
+    }
+
+    @Override
+    public SingleResponse<UserNumInDeptVO> getCountByDept(String deptId) {
+        return SingleResponse.of(sysUserService.getCountByDept(deptId));
     }
 }

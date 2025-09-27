@@ -3,6 +3,7 @@ package cn.szhg.admin.domain.service.impl;
 import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper;
+import cn.szhg.api.admin.response.data.DeptTreeInfo;
 import cn.szhg.base.entity.TreeNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -77,6 +78,11 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
         LambdaQueryWrapper<SysDept> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(SysDept::getName, name);
         return this.getOne(lambdaQueryWrapper).getId();
+    }
+
+    @Override
+    public List<DeptTreeInfo> getDeptListAndNum() {
+        return baseMapper.getDeptListAndNum();
     }
 
 

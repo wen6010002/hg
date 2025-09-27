@@ -1,6 +1,7 @@
 package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysDept;
+import cn.szhg.api.admin.response.data.DeptTreeInfo;
 import cn.szhg.base.entity.TreeNode;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -37,4 +38,9 @@ public interface SysDeptService extends IService<SysDept> {
      * 根据部门名称获取id
      */
     String getDeptIdByName(String name);
+
+    /**
+     * 获取部门列表和人数
+     */
+    List<DeptTreeInfo> getDeptListAndNum();
 }

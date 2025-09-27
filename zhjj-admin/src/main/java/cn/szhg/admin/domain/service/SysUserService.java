@@ -2,6 +2,8 @@ package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.SysUserSynVO;
+import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -59,4 +61,15 @@ public interface SysUserService extends IService<SysUser> {
      * @return 监管人数
      */
     Long getCoveredPeopleNumber();
+
+    /**
+     * 干部廉政档案-分页查询
+     *
+     * @param code 关号
+     * @param name 姓名
+     * @return 分页查询结果
+     */
+    PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name);
+
+    UserNumInDeptVO getCountByDept(String deptId);
 }

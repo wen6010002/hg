@@ -1,14 +1,20 @@
 package cn.szhg.admin.domain.service.impl;
 
+import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.SysUserSynVO;
+import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,8 +27,12 @@ import java.util.Map;
  * @createDate 2025-04-14 10:40:29
  */
 @Service
+@RequiredArgsConstructor
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         implements SysUserService {
+
+    private final SysDeptService sysDeptService;
+    private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
@@ -75,6 +85,31 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
     @Override
     public Long getCoveredPeopleNumber() {
         return baseMapper.getCoveredPeopleNumber();
+    }
+
+    @Override
+    public PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name) {
+        if (current <= 0 || size <= 0) {
+            return PageResponse.empty();
+        }
+
+        Page<SysUserSynVO> page = new Page<>(current, size);
+        Page<SysUserSynVO> ans = baseMapper.selectMyPage(page, code, name);
+        List<SysUserSynVO> records = ans.getRecords();
+        records.forEach(sysUserSynVO -> {
+            String[] parts = sysUserSynVO.getArea().split("\\\\");
+            String area = parts.length >= 3 ? parts[2].trim() : null;
+            String dept = parts.length > 4 ? parts[3].trim() : null;
+            sysUserSynVO.setArea(area);
+            sysUserSynVO.setDept(dept);
+        });
+        return PageResponse.of(records, (int) ans.getTotal(), size, current);
+    }
+
+    @Override
+    public UserNumInDeptVO getCountByDept(String deptId) {
+        SysDept sysDept = sysDeptService.getById(deptId);
+        return baseMapper.getCountByDept(sysDept == null ? null : sysDept.getName());
     }
 }
 
