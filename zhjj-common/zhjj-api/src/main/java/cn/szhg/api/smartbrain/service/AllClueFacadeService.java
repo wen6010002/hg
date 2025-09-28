@@ -1,6 +1,7 @@
 package cn.szhg.api.smartbrain.service;
 
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.base.response.MultiResponse;
@@ -24,7 +25,7 @@ public interface AllClueFacadeService {
     /**
      * 获取all_clue列表
      */
-    MultiResponse<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition);
+    MultiResponse<AllClueInfo> getCustomClueList(TraceRequest request);
 
     /**
      * 给画像大屏提供疑似异常线索数量

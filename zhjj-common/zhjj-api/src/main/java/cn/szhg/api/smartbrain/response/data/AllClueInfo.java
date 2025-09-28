@@ -1,9 +1,9 @@
 package cn.szhg.api.smartbrain.response.data;
 
 import lombok.Data;
+
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDate;
 
 /**
  * 问题模型结果信息
@@ -13,6 +13,7 @@ public class AllClueInfo implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
 
     /**
      * 科室
@@ -32,5 +33,25 @@ public class AllClueInfo implements Serializable {
     /**
      * 问题时间（对应 start_time）
      */
-    private LocalDate problemTime;
+    private String problemTime;
+
+    /**
+     * 线索号
+     */
+    private String clueId;
+
+    /**
+     * 进出口
+     */
+    private String ieFlag;
+
+    /**
+     * 问题主体类型
+     */
+    private String entityType;
+
+    /**
+     * 模型代码
+     */
+    private String modelCode;
 }

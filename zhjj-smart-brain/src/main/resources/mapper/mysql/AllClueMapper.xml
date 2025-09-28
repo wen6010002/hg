@@ -41,21 +41,33 @@
         SELECT
             all_clue.custom_code as dept,
             all_clue.entity_name,
-            concat('模型-', model_info.model_name) as problem_model,
-            all_clue.start_time as problem_time
+            model_info.model_name as problem_model,
+            all_clue.start_time as problem_time,
+            all_clue.clue_id,
+            all_clue.entity_name as problem_entity,
+            all_clue.i_e_flag as ieFlag,
+            all_clue.entity_type,
+            all_clue.model_code
         FROM all_clue
         left join model_info on all_clue.model_code = model_info.model_code
         <where>
-            <if test="customCode != null and customCode != ''">
-                and custom_code = #{customCode}
+            <if test="request.code != null and request.code != ''">
+                and all_clue.ascription like concat('%', #{request.code}, '%')
             </if>
-            <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
-                  and timeCondition.endTime != null and timeCondition.endTime != ''">
-                and all_clue.create_time &gt;= #{timeCondition.beginTime}
-                and all_clue.create_time &lt;= #{timeCondition.endTime}
+            <if test="request.custom != null and request.custom != ''">
+                and custom_code = #{request.custom}
+            </if>
+            <if test="request.beginTime != null and request.beginTime != ''">
+                and all_clue.create_time &gt;= #{request.beginTime}
+            </if>
+            <if test="request.endTime != null and request.endTime != ''">
+                and all_clue.create_time &lt;= #{request.endTime}
             </if>
         </where>
         ORDER BY all_clue.end_time DESC
+        <if test="request.current != null and request.current != '' and request.size != null and request.size != ''">
+            limit #{request.current},#{request.size}
+        </if>
     </select>
     <select id="getCustomsClues" resultType="cn.szhg.api.smartbrain.vo.AbnormalCluesVo">
         select customs_code as customsCode, count(id) as allCluesCount,sum(case when active = 1 then 1 else 0 end) as processedCount,
