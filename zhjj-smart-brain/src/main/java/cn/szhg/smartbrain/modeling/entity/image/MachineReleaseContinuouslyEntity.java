@@ -28,6 +28,10 @@ public class MachineReleaseContinuouslyEntity extends BaseEntity {
     @TableField(value = "entity_name")
     private String entityName;
 
+    /** 进出境标志 */
+    @TableField(value = "i_e_flag")
+    private String flag;
+
 
     /** 主体类型 */
     @TableField(value = "entity_type")

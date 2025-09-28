@@ -42,9 +42,9 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     @Override
     public List<MenuVO> getSysMenus() {
         /* 获取当前用户id*/
-//        String userId = (String) StpUtil.getLoginId();
-        // TODO: 2025/8/7 临时开发
-        String userId = "1912039934597513221";
+        String userId = (String) StpUtil.getLoginId();
+//         TODO: 2025/8/7 临时开发
+//        String userId = "1912039934597513221";
         // 获取当前用户的菜单信息
         MultiResponse<MenuInfo> menuInfosResponse = sysMenuFacadeService.getMenuInfosByUserId(userId, MenuTypeEnum.MODEL.getValue());
         if (!menuInfosResponse.getSuccess()) {

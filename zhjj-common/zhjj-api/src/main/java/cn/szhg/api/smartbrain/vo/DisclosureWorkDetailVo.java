@@ -1,7 +1,6 @@
-package cn.szhg.smartbrain.modeling.vo.inspect.detail;
+package cn.szhg.api.smartbrain.vo;
 
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 

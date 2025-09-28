@@ -62,5 +62,21 @@ public class CheckDetailRequestDto extends PageRequest implements Serializable {
     /** 许可证编号 */
     private String licenseNoClean;
 
+    public CheckDetailRequestDto(String entityName, String entityType,String personName, String personType,String flag,
+                                 String deptName,String trafMode, String customsCode,String startTime, String endTime,String modelCode) {
+        this.entityName = entityName;
+        this.entityType = entityType;
+        this.personName = personName;
+        this.personType = personType;
+        this.flag = flag;
+        this.deptName = deptName;
+        this.trafMode = trafMode;
+        this.customsCode = customsCode;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.modelCode = modelCode;
+    }
+    public CheckDetailRequestDto() {}
+
 }
 

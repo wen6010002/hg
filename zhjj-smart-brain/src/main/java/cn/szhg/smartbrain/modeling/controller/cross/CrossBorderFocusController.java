@@ -9,7 +9,7 @@ import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CrossCheckSplashedVo;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;

@@ -9,6 +9,7 @@ import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
+import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -18,10 +19,10 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributio
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckInsApprovalVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckInsApprovalVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -271,5 +272,14 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
             log.info("查询数据为空！");
             return new ArrayList<>();
         }
+    }
+
+    @Override
+    public CheckDetailRequestDto getModifyOverviewRequest(String id,String modelCode) {
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
+        return new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
+                checkFocusEntity.getSupervisoryObjectName(),checkFocusEntity.getSupervisoryObjectType(),checkFocusEntity.getIEFlag(),
+                checkFocusEntity.getAssignDeptName(),checkFocusEntity.getTrafModeCn(),checkFocusEntity.getCustomsCode(),
+                checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
     }
 }

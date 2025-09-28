@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.vo.mail.overview;
+package cn.szhg.api.smartbrain.vo.overview;
 
 
 

@@ -56,7 +56,7 @@
                 and create_by_name like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
-                and g_name like concat('%', #{dto.goodsName}, '%')
+                and genral_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and d_date <![CDATA[ >= ]]> #{dto.startTime}
@@ -94,7 +94,7 @@
                 and create_by_name like concat('%', #{dto.personName}, '%')
             </if>
             <if test="dto.goodsName != null and dto.goodsName != ''">
-                and g_name like concat('%', #{dto.goodsName}, '%')
+                and genral_name like concat('%', #{dto.goodsName}, '%')
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and d_date <![CDATA[ >= ]]> #{dto.startTime}

@@ -4,11 +4,12 @@ import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
+import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
-import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.entity.travel.DrivewayFocusEntity;
@@ -17,10 +18,9 @@ import cn.szhg.smartbrain.modeling.entity.utils.AssignValuesBasedOnTimeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DrivewayFocusMapper;
 import cn.szhg.smartbrain.modeling.service.DrivewayFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
-import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.*;
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndCountTravel;
+import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameTravel;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.dropDuplicatesTravelForRecord;
 
 
@@ -250,6 +251,23 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
             log.info("查询数据为空！");
             return new ArrayList<>();
         }
+    }
+
+    @Override
+    public TravelDetailRequestDto getDriveFocusOverviewRequest(String id, String modelCode) {
+        DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(id);
+        TravelDetailRequestDto dto = new TravelDetailRequestDto();
+        dto.setLicense(drivewayFocusEntity.getRegulatoryObjectName());
+        dto.setPersonName(drivewayFocusEntity.getSupervisoryObjectName());
+        dto.setPersonType(drivewayFocusEntity.getSupervisoryObjectType());
+        dto.setStartTime(drivewayFocusEntity.getStartTime());
+        dto.setEndTime(drivewayFocusEntity.getEndTime());
+        dto.setCustomsCode(drivewayFocusEntity.getCustomsCode());
+        dto.setDeptName(drivewayFocusEntity.getDepartmentName());
+        dto.setModelCode(modelCode);
+        return dto;
+
+
     }
 
 }

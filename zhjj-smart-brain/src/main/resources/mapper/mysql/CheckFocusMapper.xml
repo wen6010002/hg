@@ -149,7 +149,7 @@
         </where>
         order by create_time desc
     </select>
-    <select id="queryVirtual" resultType="cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo">
+    <select id="queryVirtual" resultType="cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo">
         select JYFW as businessNature,QYMC as companyName,FDDBR as legalPerson,JYCS as businessPlace from zhjj_analysis_result.SSZT_JBXX110497_1
         <where>
             <foreach item="item" index="index" collection="source"
@@ -158,7 +158,7 @@
             </foreach>
         </where>
     </select>
-    <select id="queryVirtualLocal" resultType="cn.szhg.smartbrain.modeling.vo.check.overview.VirtualLocalVo">
+    <select id="queryVirtualLocal" resultType="cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo">
         select agent_name as companyName from zhjj_analysis_result.5316vt_code
         where agent_vt_code = #{entityName}
     </select>

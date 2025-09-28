@@ -7,7 +7,7 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.service.DisclosureWorkService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
-import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
+import cn.szhg.api.smartbrain.vo.DisclosureWorkDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 
