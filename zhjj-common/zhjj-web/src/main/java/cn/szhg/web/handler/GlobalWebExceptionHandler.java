@@ -30,8 +30,8 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义方法参数校验异常处理器
      *
-     * @param ex
-     * @return
+     * @param ex  异常信息
+     * @return 错误信息
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -50,7 +50,7 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义方法参数校验异常处理器
      *
-     * @param ex
+     * @param ex 方法参数校验异常
      * @return 错误信息
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
@@ -91,8 +91,8 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义系统异常处理器
      *
-     * @param systemException
-     * @return
+     * @param systemException 系统异常
+     * @return 错误信息
      */
     @ExceptionHandler(SystemException.class)
     @ResponseStatus(HttpStatus.OK)
@@ -113,8 +113,8 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义系统异常处理器
      *
-     * @param throwable
-     * @return
+     * @param throwable 系统异常
+     * @return 错误信息
      */
     @ExceptionHandler(Throwable.class)
     @ResponseStatus(HttpStatus.OK)
