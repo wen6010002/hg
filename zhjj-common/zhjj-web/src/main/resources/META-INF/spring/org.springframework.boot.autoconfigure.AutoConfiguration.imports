@@ -1,1 +1,2 @@
 cn.szhg.web.config.WebConfiguration
+cn.szhg.web.handler.GlobalWebExceptionHandler
