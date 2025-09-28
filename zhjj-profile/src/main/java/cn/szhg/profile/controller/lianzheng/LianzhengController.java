@@ -1,5 +1,6 @@
 package cn.szhg.profile.controller.lianzheng;
 
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.profile.domain.service.lianzheng.LianzhengService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
@@ -33,13 +34,11 @@ public class LianzhengController {
     /**
      * 干部廉政档案-分页查询
      *
-     * @param code 关号
-     * @param name 姓名
      * @return 分页查询结果
      */
     @GetMapping("/queryPage")
-    public Result<?> queryPage(int size, int current, String code, String name) {
-        return Result.success(lianzhengService.queryPage(size, current, code, name));
+    public Result<?> queryPage(LianzhengRequest request) {
+        return Result.success(lianzhengService.queryPage(request));
     }
 
     /**

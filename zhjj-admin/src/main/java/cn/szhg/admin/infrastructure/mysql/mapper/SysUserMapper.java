@@ -30,15 +30,17 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      * @param name 姓名
      * @return 分页查询结果
      */
-    Page<SysUserSynVO> selectMyPage(Page<SysUserSynVO> page, @Param("code") String code, @Param("name") String name);
+    Page<SysUserSynVO> selectMyPage(Page<SysUserSynVO> page, @Param("code") String code, @Param("name") String name, @Param("deptId")String deptId);
+
+    /**
 
     /**
      * 干部廉政档案-搜索(按部门搜索)统计
      *
-     * @param deptName 部门名称
+     * @param deptId 部门Id
      * @return 部门人员统计信息
      */
-    UserNumInDeptVO getCountByDept(String deptName);
+    UserNumInDeptVO getCountByDept(@Param("deptId") String deptId);
 }
 
 

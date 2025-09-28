@@ -6,6 +6,7 @@ import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.admin.domain.service.SysUserRoleService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.*;
 import cn.szhg.api.admin.service.SysUserFacadeService;
@@ -159,8 +160,8 @@ public class SysUserFacadeServiceImpl implements SysUserFacadeService {
     }
 
     @Override
-    public PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name) {
-        return sysUserService.selectMyPage(size, current, code, name);
+    public PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request) {
+        return sysUserService.selectMyPage(request);
     }
 
     @Override

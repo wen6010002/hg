@@ -1,6 +1,6 @@
 package cn.szhg.profile.controller.executiveTrace;
 
-import cn.szhg.profile.domain.request.executiveTrace.TraceRequest;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
 import cn.szhg.profile.domain.service.personal.PersonalService;
 import cn.szhg.web.vo.Result;
@@ -71,17 +71,13 @@ public class ExecutiveTraceController {
 
     /**
      * 行权痕迹-疑似线索分析
-     * TODO: 待实现完整功能
-     * 请求参数：code、beginTime、endTime、current、size
-     * 对应数据库：zhjj_analysis_result.all_clue
      * 返回参数：所有字段
      *
      * @return 疑似线索数据（当前返回null，待实现）
      */
     @GetMapping("/pageQueryClue")
     public Result<?> pageQueryClue(TraceRequest request) {
-        // TODO: 实现疑似线索分页查询功能
-        return Result.success(request);
+        return Result.success(executiveTraceService.pageQueryClue(request));
     }
 
     /**

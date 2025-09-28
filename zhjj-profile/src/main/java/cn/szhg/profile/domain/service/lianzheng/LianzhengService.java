@@ -4,6 +4,7 @@ package cn.szhg.profile.domain.service.lianzheng;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.List;
@@ -26,11 +27,9 @@ public interface LianzhengService {
     /**
      * 分页查询用户信息
      *
-     * @param code  用户编码（可选查询条件）
-     * @param name  用户姓名（可选查询条件）
      * @return 分页查询结果
      */
-    Page<SysUserSynVO> queryPage(int size, int current, String code, String name);
+    Page<SysUserSynVO> queryPage(LianzhengRequest request);
 
     /**
      * 根据部门ID获取该部门的人员信息统计

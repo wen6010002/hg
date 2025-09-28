@@ -1,6 +1,7 @@
 package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
@@ -65,11 +66,10 @@ public interface SysUserService extends IService<SysUser> {
     /**
      * 干部廉政档案-分页查询
      *
-     * @param code 关号
-     * @param name 姓名
+     * @param request 分页查询请求
      * @return 分页查询结果
      */
-    PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name);
+    PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request);
 
     UserNumInDeptVO getCountByDept(String deptId);
 }

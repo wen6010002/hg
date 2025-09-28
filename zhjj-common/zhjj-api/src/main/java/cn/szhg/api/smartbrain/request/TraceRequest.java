@@ -1,6 +1,9 @@
-package cn.szhg.profile.domain.request.executiveTrace;
+package cn.szhg.api.smartbrain.request;
 
 import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 /**
  * 行权痕迹请求参数实体类
@@ -9,7 +12,10 @@ import lombok.Data;
  * @author jinwuang
  */
 @Data
-public class TraceRequest {
+public class TraceRequest implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /**
      * 关号

@@ -1,20 +1,22 @@
 package cn.szhg.profile.domain.service.executiveTrace.impl;
 
-import cn.szhg.api.admin.response.data.Integrity;
-import cn.szhg.api.oa.service.XfProblemFacadeService;
+import cn.szhg.api.smartbrain.request.TraceRequest;
+import cn.szhg.api.smartbrain.response.data.AllClueInfo;
+import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.profile.domain.entity.EchartOption;
-import cn.szhg.profile.domain.request.executiveTrace.TraceRequest;
 import cn.szhg.profile.domain.request.politicalPortrait.CareerRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
+import cn.szhg.profile.domain.service.personal.IntegrityService;
 import cn.szhg.profile.domain.service.politicalPortrait.CareerService;
-import cn.szhg.profile.domain.service.politicalPortrait.FourFormService;
 import cn.szhg.profile.infrastructure.async.AsyncTemplate;
 import cn.szhg.profile.infrastructure.async.AsyncTemplate.AsyncTaskBuilder;
 import cn.szhg.profile.infrastructure.mysql.mapper.ExecutiveTraceMapper;
+import cn.szhg.profile.infrastructure.mysql.mapper.FourFormMapper;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,43 +37,57 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
 
     private final CareerService careerService;
 
-    private final XfProblemFacadeService xfProblemFacadeService;
+    private final IntegrityService integrityService;
 
-    private final FourFormService fourFormService;
+    private final FourFormMapper fourFormMapper;
 
     private final AsyncTemplate asyncTemplate;
+
+    private final AllClueFacadeService allClueFacadeService;
 
     @Override
     public PunishSituationVO getPunishStatus(String code) {
         // 定义异步任务列表
         List<AsyncTemplate.AsyncTask<Object>> tasks = List.of(
-                AsyncTaskBuilder.task(() -> xfProblemFacadeService.countAllDisciplines(code).getData(), new Integrity()),
-                AsyncTaskBuilder.task(() -> fourFormService.firstFormInfo(code).size(), 0),
-                AsyncTaskBuilder.task(() -> fourFormService.secondFormInfo(code).size(), 0),
-                AsyncTaskBuilder.task(() -> fourFormService.thirdFormInfo(code).size(), 0),
-                AsyncTaskBuilder.task(() -> fourFormService.fourthFormInfo(code).size(), 0)
+                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityService.getTitleInfo(code).size(), 0),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityService.getClueInfo(code).size(), 0),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityService.listParty(code).size(), 0),
+                AsyncTaskBuilder.task(() -> fourFormMapper.firstFormInfoByCode(code).size(), 0),
+                AsyncTaskBuilder.task(() -> fourFormMapper.secondFormInfoByCode(code).size(), 0),
+                AsyncTaskBuilder.task(() -> fourFormMapper.thirdFormInfoByCode(code).size(), 0),
+                AsyncTaskBuilder.task(() -> fourFormMapper.fourthFormInfoByCode(code).size(), 0)
         );
         // 执行所有异步任务
         List<Object> results = asyncTemplate.executeAllAsync(tasks, executorService);
 
         // 提取结果
-        Integrity data = (Integrity) results.get(0);
-        Integer f1 = (Integer) results.get(1);
-        Integer f2 = (Integer) results.get(2);
-        Integer f3 = (Integer) results.get(3);
-        Integer f4 = (Integer) results.get(4);
+        Integer titleCount = (Integer) results.get(0);
+        Integer clueCount = (Integer) results.get(1);
+        Integer party = (Integer) results.get(2);
+        Integer f1 = (Integer) results.get(3);
+        Integer f2 = (Integer) results.get(4);
+        Integer f3 = (Integer) results.get(5);
+        Integer f4 = (Integer) results.get(6);
 
         // 构建返回对象
         return new PunishSituationVO()
-                .setParty(data.getParty())
-                .setPolitics(data.getPolitics())
-                .setOrgHandle(data.getClue())
+                .setParty(party)
+                .setPolitics(titleCount)
+                .setOrgHandle(clueCount)
                 .setFourForm(f1 + f2 + f3 + f4);
     }
 
     @Override
     public List<ResumeVO> getResume(String code) {
-        return executiveTraceMapper.getResume(code);
+        List<ResumeVO> resume = executiveTraceMapper.getResume(code);
+        for(int i = 0; i < resume.size(); i++){
+            if(i == resume.size() - 1) {
+                resume.get(i).setEndDate("至今");
+            } else {
+                resume.get(i).setEndDate(resume.get(i+1).getStartDate());
+            }
+        }
+        return resume;
     }
 
     @Override
@@ -89,5 +105,10 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
                 .setCustom(request.getCustom())
                 .setCareer(request.getCareer());
         return careerService.getTraceBarChartOption(careerRequest);
+    }
+
+    @Override
+    public List<AllClueInfo> pageQueryClue(TraceRequest request) {
+        return allClueFacadeService.getCustomClueList(request).getDatas();
     }
 }

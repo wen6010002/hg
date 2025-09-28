@@ -45,8 +45,10 @@ public class PersonalServiceImpl implements PersonalService {
      */
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
-        return personalMapper.getBasicInfo(code);
+        PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
+        return basicInfo == null ? new PersonBasicInfoVO() : basicInfo;
     }
+
 
     /**
      * 获取职务变动信息

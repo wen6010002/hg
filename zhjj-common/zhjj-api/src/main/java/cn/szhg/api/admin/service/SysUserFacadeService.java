@@ -1,5 +1,6 @@
 package cn.szhg.api.admin.service;
 
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserInfo;
@@ -89,11 +90,10 @@ public interface SysUserFacadeService {
     /**
      * 干部廉政档案-分页查询
      *
-     * @param code 关号
-     * @param name 姓名
+     * @param request 用户查询请求
      * @return 分页查询结果
      */
-    PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name);
+    PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request);
 
     SingleResponse<UserNumInDeptVO> getCountByDept(String deptId);
 }

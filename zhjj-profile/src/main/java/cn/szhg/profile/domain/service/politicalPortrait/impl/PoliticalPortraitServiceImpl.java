@@ -13,6 +13,7 @@ import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.domain.constant.politicalPortrait.FileConstant;
 import cn.szhg.profile.domain.constant.politicalPortrait.PoliticalPortraitConstant;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.profile.domain.service.politicalPortrait.PoliticalPortraitService;
 import cn.szhg.profile.infrastructure.mysql.mapper.PoliticalPortraitMapper;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.AnalysisStatisticVO;
@@ -71,7 +72,11 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
         //获取异常数据
         AbnormalCluesVo data = allClueFacadeService.getAbnormalClueSumByCustoms(customCode).getData();
         //大数据分析异常数据
-        List<AllClueInfo> list = allClueFacadeService.getCustomClueList(customCode, timeCondition).getDatas();
+        TraceRequest request = new TraceRequest();
+        request.setCustom(customCode);
+        request.setBeginTime(timeCondition.getBeginTime());
+        request.setEndTime(timeCondition.getEndTime());
+        List<AllClueInfo> list = allClueFacadeService.getCustomClueList(request).getDatas();
         int analysisSuspectedSum = CollUtil.isEmpty(list) ? 0 : list.size();
 
         AnalysisStatisticVO vo = new AnalysisStatisticVO();
@@ -145,7 +150,11 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     public List<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition) {
         //调整时间格式
         timeCondition.formatTime();
-        return allClueFacadeService.getCustomClueList(customCode, timeCondition)
+        TraceRequest request = new TraceRequest();
+        request.setCustom(customCode);
+        request.setBeginTime(timeCondition.getBeginTime());
+        request.setEndTime(timeCondition.getEndTime());
+        return allClueFacadeService.getCustomClueList(request)
                 .getDatas()
                 .stream()
                 .peek(info -> info.setDept(CustomsEnum.getCustomCodeByName(info.getDept())))

@@ -1,6 +1,6 @@
 package cn.szhg.admin.controller;
 
-import cn.szhg.api.admin.service.SysMenuFacadeService;
+import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class TestController{
 
-    private final SysMenuFacadeService sysMenuFacadeService;
+    private final SysUserModelCustomsFacadeService sysMenuFacadeService;
     @GetMapping("test")
     public Result<?> test() {
-        return Result.success(sysMenuFacadeService.getMenhuMenusByUserId("1912039934509432836").getDatas());
+        return Result.success(sysMenuFacadeService.getUserModelCustomsInfosByUserId("1912039934509432836").getDatas());
     }
 }
 

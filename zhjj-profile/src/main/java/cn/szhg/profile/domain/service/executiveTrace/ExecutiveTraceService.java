@@ -1,10 +1,11 @@
 package cn.szhg.profile.domain.service.executiveTrace;
 
 
+import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
-import cn.szhg.profile.domain.request.executiveTrace.TraceRequest;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import java.util.List;
 
 /**
@@ -48,4 +49,6 @@ public interface ExecutiveTraceService {
      * @return 柱状图数据对象，包含图例、X轴数据和系列数据
      */
     EchartOption<Integer> queryBarChartData(TraceRequest request);
+
+    List<AllClueInfo> pageQueryClue(TraceRequest request);
 }

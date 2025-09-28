@@ -1,6 +1,5 @@
 package cn.szhg.profile.domain.service.personal.impl;
 
-import cn.szhg.api.admin.response.data.Integrity;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
@@ -37,7 +36,9 @@ public class IntegrityServiceImpl implements IntegrityService {
     public IntegrityNumVO getIntegrity(String code) {
         // 定义异步任务列表
         List<AsyncTemplate.AsyncTask<Object>> tasks = List.of(
-                AsyncTemplate.AsyncTaskBuilder.task(() -> xfProblemFacadeService.countAllDisciplines(code).getData(), new Integrity()),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> this.getTitleInfo(code).size(), 0),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> this.getClueInfo(code).size(), 0),
+                AsyncTemplate.AsyncTaskBuilder.task(() -> this.listParty(code).size(), 0),
                 AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countPetition(code), 0),
                 AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countAskDuty(code), 0)
         );
@@ -46,13 +47,15 @@ public class IntegrityServiceImpl implements IntegrityService {
         List<Object> results = asyncTemplate.executeAllAsync(tasks, executorService);
 
         // 提取结果
-        Integrity integrity = (Integrity) results.get(0);
-        Integer petitionCount = (Integer) results.get(1);
-        Integer askDutyCount = (Integer) results.get(2);
+        Integer titleCount = (Integer) results.get(0);
+        Integer clueCount = (Integer) results.get(1);
+        Integer party = (Integer) results.get(2);
+        Integer petitionCount = (Integer) results.get(3);
+        Integer askDutyCount = (Integer) results.get(4);
         return new IntegrityNumVO()
-                .setClue(integrity.getClue())
-                .setParty(integrity.getParty())
-                .setPolitics(integrity.getPolitics())
+                .setClue(clueCount)
+                .setParty(party)
+                .setPolitics(titleCount)
                 .setPetition(petitionCount)
                 .setAskDuty(askDutyCount);
     }

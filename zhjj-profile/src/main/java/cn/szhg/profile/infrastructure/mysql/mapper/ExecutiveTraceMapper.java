@@ -2,7 +2,7 @@ package cn.szhg.profile.infrastructure.mysql.mapper;
 
 import cn.szhg.profile.domain.entity.executiveTrace.CareerEntity;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
-import cn.szhg.profile.domain.request.executiveTrace.TraceRequest;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -31,7 +31,7 @@ public interface ExecutiveTraceMapper {
      * @param code 关号
      * @return 口岸代码列表
      */
-    @Select("select distinct CUSTOMS_CODE from career where PERSON_CODE = #{code}")
+    @Select("select distinct CUSTOMS_CODE from career where PERSON_CODE like concat'%, #{code}, %'")
     List<String> getPortDict(String code);
 
     /**

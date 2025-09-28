@@ -16,6 +16,17 @@
         order by imp_date desc
     </select>
 
+    <select id="firstFormInfoByCode" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
+        select imp_date, imp_object name, imp_sort, imp_type, reason
+        from first_form fir
+        <where>
+            <if test="code != null and code != ''">
+                fir.code like concat('%', #{code}, '%')
+            </if>
+        </where>
+        order by imp_date desc
+    </select>
+
     <select id="secondFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, sec.name, sec.job, imp_type
         from second_form sec
@@ -26,6 +37,17 @@
                 res.work_unit like concat('%',#{unitName},'%')
                 and STR_TO_DATE(imp_date,'%Y-%m-%d') &gt; res.begin_date and STR_TO_DATE(imp_date,'%Y-%m-%d') &lt;=
                 if(res.end_date is null or res.end_date='',now(),res.end_date)
+            </if>
+        </where>
+        order by imp_date desc
+    </select>
+
+    <select id="secondFormInfoByCode" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
+        select imp_date, sec.name, sec.job, imp_type
+        from second_form sec
+        <where>
+            <if test="code != null and code != ''">
+                sec.code = #{code}
             </if>
         </where>
         order by imp_date desc
@@ -46,6 +68,17 @@
         order by imp_date desc
     </select>
 
+    <select id="thirdFormInfoByCode" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
+        select imp_date, imp_object name, thi.job, party_org, imp_sort, imp_type, reason
+        from third_form thi
+        <where>
+            <if test="code != null and code != ''">
+                code like concat('%', #{code}, '%')
+            </if>
+        </where>
+        order by imp_date desc
+    </select>
+
     <select id="fourthFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
         select imp_date, fou.name, fou.job
         from fourth_form fou
@@ -56,6 +89,18 @@
                 res.work_unit like concat('%',#{unitName},'%')
                 and STR_TO_DATE(imp_date,'%Y-%m-%d') &gt; res.begin_date and STR_TO_DATE(imp_date,'%Y-%m-%d') &lt;=
                 if(res.end_date is null or res.end_date='',now(),res.end_date)
+            </if>
+
+        </where>
+        order by imp_date desc
+    </select>
+
+    <select id="fourthFormInfoByCode" resultType="cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO">
+        select imp_date, fou.name, fou.job
+        from fourth_form fou
+        <where>
+            <if test="code != null and code != ''">
+                fou.code like concat('%',#{code},'%')
             </if>
 
         </where>

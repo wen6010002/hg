@@ -1,10 +1,10 @@
 package cn.szhg.admin.domain.service.impl;
 
-import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
@@ -88,13 +88,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
     }
 
     @Override
-    public PageResponse<SysUserSynVO> selectMyPage(int size, int current, String code, String name) {
-        if (current <= 0 || size <= 0) {
+    public PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request) {
+        if (request.getCurrent() <= 0 || request.getSize() <= 0) {
             return PageResponse.empty();
         }
 
-        Page<SysUserSynVO> page = new Page<>(current, size);
-        Page<SysUserSynVO> ans = baseMapper.selectMyPage(page, code, name);
+        Page<SysUserSynVO> page = new Page<>(request.getCurrent(), request.getSize());
+        Page<SysUserSynVO> ans = baseMapper.selectMyPage(page, request.getCode(), request.getName(), request.getDeptId());
         List<SysUserSynVO> records = ans.getRecords();
         records.forEach(sysUserSynVO -> {
             String[] parts = sysUserSynVO.getArea().split("\\\\");
@@ -103,13 +103,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
             sysUserSynVO.setArea(area);
             sysUserSynVO.setDept(dept);
         });
-        return PageResponse.of(records, (int) ans.getTotal(), size, current);
+        return PageResponse.of(records, (int) ans.getTotal(), request.getSize(), request.getCurrent());
     }
 
     @Override
     public UserNumInDeptVO getCountByDept(String deptId) {
-        SysDept sysDept = sysDeptService.getById(deptId);
-        return baseMapper.getCountByDept(sysDept == null ? null : sysDept.getName());
+        return baseMapper.getCountByDept(deptId);
     }
 }
 

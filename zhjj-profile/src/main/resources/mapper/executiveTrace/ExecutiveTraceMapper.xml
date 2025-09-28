@@ -10,14 +10,14 @@
 
     <!--    获取个人履历-->
     <select id="getResume" resultType="cn.szhg.profile.vo.executiveTrace.ResumeVO">
-        select start_date, ifnull(end_date, '至今') end_date, concat(work_unit_info, '-', work_duty) work_unit_info
-        from inner_work_info
-        where custom_number = #{code}
-        order by start_date desc
+        select work_date start_date, concat(unit, '-', post) work_unit_info
+        from work_update
+        where code = #{code}
+        order by work_date desc
     </select>
 
     <!--获取行权痕迹柱状图数据-->
-    <select id="queryCareerBarChartData" parameterType="cn.szhg.profile.domain.request.executiveTrace.TraceRequest"
+    <select id="queryCareerBarChartData" parameterType="cn.szhg.api.smartbrain.request.TraceRequest"
             resultMap="CareerResult">
         select MONTH,
         <choose>

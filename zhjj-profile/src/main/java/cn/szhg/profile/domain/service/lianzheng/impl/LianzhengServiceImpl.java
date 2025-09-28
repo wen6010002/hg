@@ -9,6 +9,7 @@ import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.profile.domain.constant.lianzheng.LianzhengConstant;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.profile.domain.service.lianzheng.LianzhengService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
 
 /**
  * 干部廉政档案-业务实现
@@ -40,6 +42,7 @@ public class LianzhengServiceImpl implements LianzhengService {
     public List<TreeNode> getDeptTree() {
         String cacheKey = LianzhengConstant.DEPT_TREE_CACHE_KEY;
         List<TreeNode> cachedData = (List<TreeNode>) redisTemplate.opsForValue().get(cacheKey);
+
         // 缓存命中，直接返回
         if (CollUtil.isNotEmpty(cachedData)) {
             return cachedData;
@@ -56,9 +59,11 @@ public class LianzhengServiceImpl implements LianzhengService {
             List<DeptTreeInfo> allDeptList = sysDeptFacadeService.getDeptListAndNum().getDatas();
             // 2. 构建最终的树结构
             List<TreeNode> freshData = buildTree(allDeptList, LianzhengConstant.DEPT_TREE_PARENT_ID);
-
             // 写入缓存
             redisTemplate.opsForValue().set(cacheKey, freshData);
+            System.out.println("---------------");
+            System.out.println(redisTemplate.opsForValue().get(cacheKey));
+            System.out.println("---------------");
 
             return freshData;
         } finally {
@@ -86,14 +91,14 @@ public class LianzhengServiceImpl implements LianzhengService {
                     node.setChildren(buildTree(allDeptList, dept.getDeptId()));
                     return node;
                 })
-                .toList();
+                .collect(Collectors.toList());
     }
 
 
     @Override
-    public Page<SysUserSynVO> queryPage(int size, int current, String code, String name) {
-        Page<SysUserSynVO> page = new Page<>(current, size);
-        PageResponse<SysUserSynVO> response = sysUserFacadeService.selectMyPage(size, current, code, name);
+    public Page<SysUserSynVO> queryPage(LianzhengRequest request) {
+        Page<SysUserSynVO> page = new Page<>(request.getCurrent(), request.getSize());
+        PageResponse<SysUserSynVO> response = sysUserFacadeService.selectMyPage(request);
         page.setRecords(response.getDatas());
         page.setTotal(response.getTotal());
         page.setPages(response.getTotalPage());
