@@ -8,7 +8,7 @@ import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -60,4 +60,12 @@ public interface MailCrossBorderFocusService {
      * @return 邮件查验模型散点回参
      */
     MailCheckSplashedVo queryMailFocusSplashed(CheckDetailRequestDto checkDetailRequestDto);
+
+
+    /**
+     * 获取邮件查验集中度总览页所需参数
+     * @param id 线索号
+     * @return 总览页参数
+     */
+    CheckDetailRequestDto getMailOverviewRequest(String id, String modelCode);
 }

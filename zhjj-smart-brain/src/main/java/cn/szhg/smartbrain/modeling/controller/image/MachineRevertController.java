@@ -7,7 +7,7 @@ import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.image.MachineRevertRequestDto;
 import cn.szhg.smartbrain.modeling.service.MachineRevertService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo;
+import cn.szhg.api.smartbrain.vo.MachineRevertDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;

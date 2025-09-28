@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * todo
+ * 处理日志实体
  */
 @Data
 @TableName("operate_record")

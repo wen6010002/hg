@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.vo.check.overview;
+package cn.szhg.api.smartbrain.vo.overview;
 
 
 import lombok.Data;

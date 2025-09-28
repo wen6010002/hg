@@ -88,7 +88,7 @@
         select count(distinct id) from zhjj_analysis_result.disclosure_work_clue
     </select>
     <select id="queryDisclosureWorkDetail"
-            resultType="cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo">
+            resultType="cn.szhg.api.smartbrain.vo.DisclosureWorkDetailVo">
         select customs_code as customsCode,etps_nm as assignCompany,oper_role_nm as assignDept,
         concat(oper_no,' ',oper_nm) as assignPerson,cncr_prob_type as cncrProbType,dsps_opin as dspsOpin,
         dis_time as disTime,end_time as endTime,enterprise_name as enterpriseName,handle_dept as handleDept,

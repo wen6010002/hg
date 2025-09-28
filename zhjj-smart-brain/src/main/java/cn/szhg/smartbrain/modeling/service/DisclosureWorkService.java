@@ -6,7 +6,7 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
-import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
+import cn.szhg.api.smartbrain.vo.DisclosureWorkDetailVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -45,4 +45,11 @@ public interface DisclosureWorkService {
      */
     DisclosureWorkDetailVo queryDisclosureWorkDetail(TravelDetailRequestDto travelDetailRequestDto);
 
+
+    /**
+     * 主动披露详情页参数所需参数
+     * @param id 线索号
+     * @return 详情数据
+     */
+    TravelDetailRequestDto getDisclosureOverviewRequest(String id);
 }

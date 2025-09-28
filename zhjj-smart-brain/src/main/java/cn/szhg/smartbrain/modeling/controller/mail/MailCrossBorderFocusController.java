@@ -9,7 +9,7 @@ import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.mail.overview.MailCheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;

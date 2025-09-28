@@ -99,4 +99,14 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
         return crossFacadeService.selectCrossGoodsDetail(crossDetailRequestDto);
     }
 
+    @Override
+    public CrossDetailRequestDto getCrossModelOverviewRequest(String id) {
+        CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectById(id);
+        CrossDetailRequestDto dto = new CrossDetailRequestDto();
+        dto.setEntityName(crossPrescriptionEntity.getLogisticsName());
+        dto.setBillNO(crossPrescriptionEntity.getBillNo());
+        dto.setCustomsCode(crossPrescriptionEntity.getCustomsCode());
+        return dto;
+    }
+
 }

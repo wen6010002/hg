@@ -73,7 +73,7 @@
             CHECK_FIRST_TIME AS macCheckFirstTime,
             CHECK_PERSON2_CODE AS macChkPersonSecond,
             CHECK_SECOND_RESULT AS macCheckSecondResult,
-            CHECK_SECOND_TIEM AS macCheckSecondTime,
+            CHECK_SECOND_TIME AS macCheckSecondTime,
             CHECK_CHIEF_CODE AS macChief,
             CHECK_CHIEF_DATE AS macCheckDate,
             CHECK_CHIEF_RESULT AS macCheckResult,
@@ -142,6 +142,19 @@
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
 
+    <sql id="selectFreightImageListVo">
+        SELECT
+            t2.entryId AS entryId,t2.manifestId,t2.inspectionRecordNo,
+            t1.CODE_TS AS codeTs,t1.G_NAME AS goodsName,t2.trafModeCn,t2.tradeModeCn,
+            t2.agentName,t2.tradeName,t2.ownerName,
+            t2.driveName,t2.veLicense,t2.contaId,
+            t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
+            t2.macChkPersonFirst,t2.macCheckFirstResult,t2.macCheckFirstTime,t2.macChkPersonSecond,t2.macCheckSecondResult,
+            t2.macCheckSecondTime,t2.macChief,t2.macCheckDate,t2.macCheckResult,t2.macCheckNotes,t2.macProcIdea
+        from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select distinct entryId FROM head_manifest_exam_selected ))t1
+            GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId
+    </sql>
+
     <sql id="selectReassignmentVo">
         SELECT distinct
             t1.ENTRY_ID as entryId,t1.INSPECTION_RECORD_NO as inspectionRecordNo,
@@ -169,11 +182,11 @@
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             TRAF_MODE_CN AS trafModeCn,
             CM_CHECK_CUSTOMS_CODE AS cmCheckCustomsCode,
-            ASSIGN_DEPT_NAME AS manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            ASSIGN_TIME AS assignTime,
             VE_LICENSE_NO_FULL AS veLicense,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -198,11 +211,11 @@
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             TRAF_MODE_CN AS trafModeCn,
             CM_CHECK_CUSTOMS_CODE AS cmCheckCustomsCode,
-            ASSIGN_DEPT_NAME AS manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            toString(formatDateTime(MAN_CHK_TIME_START, '%Y-%m-%d %H:%M:%S')) AS manChkStartTime,
+            ASSIGN_TIME AS assignTime,
             VE_LICENSE_NO_FULL AS veLicense,
             CASE
                 WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
@@ -263,7 +276,7 @@
         WHERE INSPECTION_RECORD_NO = #{recordNo}
     </select>
 
-    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckFocusDetail5316" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         <include refid="CheckFocusDetail5316"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
@@ -282,7 +295,7 @@
     </select>
 
 
-    <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckFocusDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         <include refid="CheckFocusDetail"></include>
         <where>
             <if test="dto.entityName != null and dto.entityName != ''">
@@ -427,7 +440,7 @@
             OWNER_NAME AS ownerName,
             DUTY_DEPT AS dutyDept,
             ASSIGN_DEPT_NAME AS assignDeptName,
-            MAN_CHK_DEPT_NAME AS manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             CASE
                 WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
@@ -496,7 +509,7 @@
             ASSIGN_DEPT_NAME as assignDeptName,
             CF_CREATE_TIME as cfCreateTime,
             TRAF_MODE_CN as trafModeCn,
-            MAN_CHK_DEPT_NAME as manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             CASE
                 WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
@@ -590,7 +603,7 @@
             ASSIGN_DEPT_NAME AS assignDeptName,
             CF_CREATE_TIME AS cfCreateTime,
             TRAF_MODE_CN AS trafModeCn,
-            MAN_CHK_DEPT_NAME AS manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             CASE
                 WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
@@ -651,15 +664,15 @@
         FROM
             head_manifest_exam
         <where>
-            <if test="dto.entityName != null and dto.entityName != ''">
-                AND ${dto.entityType} = #{dto.entityName}
-            </if>
-            AND CHECK_CHIEF_CODE is not null
+             CHECK_CHIEF_CODE is not null
             AND  CHECK_CHIEF_CODE != '9999999'
             AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
             AND CHECK_CHIEF_DATE between #{dto.startTime} and #{dto.endTime}
             AND I_E_FLAG = #{dto.flag}
             AND TRAF_MODE_CN = #{dto.trafMode}
+            <if test="dto.entityName != null and dto.entityName != ''">
+                AND ${dto.entityType} = #{dto.entityName}
+            </if>
         </where>
     </select>
     <select id="selectDetailEntryWorkflow"
@@ -684,7 +697,7 @@
             ASSIGN_DEPT_NAME as assignDeptName,
             CF_CREATE_TIME as cfCreateTime,
             TRAF_MODE_CN as trafModeCn,
-            MAN_CHK_DEPT_NAME as manChkDeptName,
+            COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
             CASE
                 WHEN LEFT(CF_CHECK_TYPE, 1) = '1' THEN '人工'
             WHEN LEFT(CF_CHECK_TYPE, 1) = '2' THEN '机检'
@@ -874,6 +887,9 @@
             <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND manChkDeptName = #{dto.deptName}
+            </if>
             <if test="dto.modelCode != null and dto.modelCode == 'ModifyDistributionFocus'">
                 AND REASSIGNMENT_COUNT >= 1
             </if>
@@ -895,10 +911,7 @@
             <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'GoodsFollowDept'">
                 AND I_E_PORT = #{dto.customsCode}
             </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'HitNotCheck'">
-                AND cmCheckCustomsCode = #{dto.customsCode}
-            </if>
-            <if test="dto.customsCode != null and dto.customsCode != ''and dto.modelCode == 'CheckFocus'">
+            <if test="dto.customsCode != null and dto.customsCode != ''and (dto.modelCode == 'ManFocus'  or dto.modelCode == 'HitNotCheck')">
                 AND cmCheckCustomsCode = #{dto.customsCode}
             </if>
             <if test="dto.flag != null and dto.flag != ''">
@@ -913,16 +926,19 @@
             <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'HitNotCheck'">
                 AND CF_CREATE_TIME BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
-            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'CheckFocus'">
+            <if test="dto.startTime != null and dto.startTime != '' and dto.endTime != null and dto.endTime != '' and dto.modelCode == 'ManFocus'">
                 AND MAN_CHK_TIME_START BETWEEN #{dto.startTime} AND #{dto.endTime}
             </if>
             <if test="dto.modelCode != null and dto.modelCode == 'GoodsFollowDept'">
                 AND TRAF_MODE_CN = '公路运输'
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and (dto.modelCode == 'ManFocus' or dto.modelCode == 'ModifyDistributionFocus')">
+                AND manChkDeptName = #{dto.deptName}
+            </if>
+            <if test="dto.modelCode != null and dto.modelCode == 'ManFocus'">
                 AND TRAF_MODE_CN = #{dto.trafMode}
             </if>
-            <if test="dto.modelCode != null and dto.modelCode == 'CheckFocus'">
+            <if test="dto.modelCode != null and dto.modelCode == 'ManFocus'">
                 AND MAN_RESULT_TOTAL IS NOT NULL
                 AND MANIFEST_ID is not null
                 AND ENTRY_ID is not null
@@ -948,7 +964,7 @@
                CHECK_REQUEST_TOTAL_RESULT as macCheckResult,
                ASSIGN_DEPT_NAME as assignDeptName,
                CONCAT(ASSIGN_PERSON_CODE,' ',ASSIGN_PERSON_NAME) as assignBoss,
-               MAN_CHK_DEPT_NAME as manChkDeptName,
+               COALESCE(ASSIGN_DEPT_NAME, MAN_CHK_DEPT_NAME) as manChkDeptName,
                CONCAT(MAN_CHK_PERSON1_CODE,' ',MAN_CHK_PERSON1_NAME,'  ',MAN_CHK_PERSON2_CODE,' ',MAN_CHK_PERSON2_NAME) as persons,
                MAN_RESULT_TOTAL as checkResult
         FROM ci_check_man_work_head
@@ -1381,7 +1397,7 @@
                 AND (CHECK_PERSON1_CODE is not null or CHECK_PERSON1_CODE != '') and (CHECK_PERSON2_CODE is not null or CHECK_PERSON2_CODE != '')
             </if>
         </where>)
-        <include refid="selectFreightInspectionListVo"/>
+        <include refid="selectFreightImageListVo"/>
     </select>
     <select id="selectLicenceSupervisionData"
             resultType="cn.szhg.api.customsbusiness.vo.check.LicenceSupervisionDataVo">

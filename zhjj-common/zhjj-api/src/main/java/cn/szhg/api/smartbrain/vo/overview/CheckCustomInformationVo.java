@@ -1,7 +1,7 @@
-package cn.szhg.smartbrain.modeling.vo.check.overview;
+package cn.szhg.api.smartbrain.vo.overview;
 
 
-import cn.szhg.smartbrain.modeling.entity.constants.FieldConstants;
+import cn.szhg.api.smartbrain.constants.FieldConstants;
 import lombok.Data;
 
 import java.io.Serializable;

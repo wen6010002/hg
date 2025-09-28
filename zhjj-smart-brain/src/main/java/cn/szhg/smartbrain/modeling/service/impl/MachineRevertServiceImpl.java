@@ -9,7 +9,7 @@ import cn.szhg.smartbrain.modeling.entity.utils.ActiveListByCodeUtils;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineRevertMapper;
 import cn.szhg.smartbrain.modeling.service.MachineRevertService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.image.MachineRevertDetailVo;
+import cn.szhg.api.smartbrain.vo.MachineRevertDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineRevertVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

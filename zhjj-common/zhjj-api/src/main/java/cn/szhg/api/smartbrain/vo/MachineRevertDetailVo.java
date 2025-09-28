@@ -1,4 +1,4 @@
-package cn.szhg.smartbrain.modeling.vo.image;
+package cn.szhg.api.smartbrain.vo;
 
 
 import lombok.Data;
