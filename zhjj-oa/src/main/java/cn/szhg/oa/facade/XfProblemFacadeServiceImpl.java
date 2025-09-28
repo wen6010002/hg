@@ -21,15 +21,6 @@ public class XfProblemFacadeServiceImpl implements XfProblemFacadeService {
 
     private final XfProblemService xfProblemService;
 
-    /**
-     * 统计问题线索摘要数量、党纪处分数量、党纪处分数量
-     *
-     * @param code 关号
-     */
-    @Override
-    public SingleResponse<Integrity> countAllDisciplines(String code) {
-        return SingleResponse.of(xfProblemService.countAllDisciplines(code));
-    }
     @Override
     public MultiResponse<XfProblemInfo> getList(String code) {
         return MultiResponse.of(xfProblemService.getList(code));

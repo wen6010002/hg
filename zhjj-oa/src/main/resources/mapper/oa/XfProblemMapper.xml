@@ -33,29 +33,4 @@
         update_date, remarks
     </sql>
 
-    <!--问题线索摘要数量、党纪处分数量、党纪处分数量-->
-    <select id="countAllDisciplines" resultType="cn.szhg.api.admin.response.data.Integrity">
-        select
-            ifnull(count(*), 0) as clue,
-            ifnull(sum(case when (
-                hand_type like '%党内警告%'
-                    or hand_type like '%严重警告%'
-                    or hand_type like '%撤销党内职务%'
-                    or hand_type like '%留党察看%'
-                    or hand_type like '%开除党籍%'
-                ) then 1 else 0 end), 0) as party,
-            ifnull(sum(case when (
-                hand_type like '警告'
-                    or hand_type like '%记过%'
-                    or hand_type like '%记大过%'
-                    or hand_type like '%降级%'
-                    or hand_type like '%撤职%'
-                    or hand_type like '%开除'
-                ) then 1 else 0 end), 0) as politics
-        from xf_problem
-        where attribute02 = #{code}
-    </select>
-
-
-
 </mapper>

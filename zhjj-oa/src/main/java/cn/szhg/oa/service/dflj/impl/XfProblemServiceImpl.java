@@ -26,16 +26,11 @@ public class XfProblemServiceImpl extends ServiceImpl<XfProblemMapper, XfProblem
     private final XfProblemMapper xfProblemMapper;
 
     @Override
-    public Integrity countAllDisciplines(String code) {
-        return xfProblemMapper.countAllDisciplines(code);
-    }
-
-    @Override
     public List<XfProblemInfo> getList(String code) {
         LambdaQueryWrapper<XfProblem> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(XfProblem::getAttribute02, code)
                 .orderByDesc(XfProblem::getHandTime);
-        List<XfProblem> list = list();
+        List<XfProblem> list = list(queryWrapper);
         List<XfProblemInfo> listVo = new ArrayList<>();
         for(XfProblem xfProblem : list){
             XfProblemInfo xfProblemInfo = XfProblemConvertor.INSTANCE.mapToVo(xfProblem);
