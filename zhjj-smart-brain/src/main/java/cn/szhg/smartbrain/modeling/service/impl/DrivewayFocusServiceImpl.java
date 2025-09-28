@@ -101,7 +101,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public DrivewayFocusDetailVo queryDrivewayFocusDetail(TravelDetailRequestDto travelDetailRequestDto) {
         DrivewayFocusDetailVo drivewayFocusDetailVo = new DrivewayFocusDetailVo();
 
-        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
+        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicence());
         DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(travelDetailRequestDto.getId());
 
         drivewayFocusDetailVo.setIEFlag(drivewayFocusEntity.getIEFlag());
@@ -179,7 +179,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
         if (CollUtil.isNotEmpty(travelResponseDetailVos)){
             /* 筛选全部企业*/
-            travelDetailRequestDto.setLicense("");
+            travelDetailRequestDto.setLicence("");
             List<PassengerVehicle> passengerVehicleAll = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
             List<TravelResponseDetailVo> travelResponseDetailVoAll = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicleAll);
 
@@ -257,7 +257,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public TravelDetailRequestDto getDriveFocusOverviewRequest(String id, String modelCode) {
         DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(id);
         TravelDetailRequestDto dto = new TravelDetailRequestDto();
-        dto.setLicense(drivewayFocusEntity.getRegulatoryObjectName());
+        dto.setLicence(drivewayFocusEntity.getRegulatoryObjectName());
         dto.setPersonName(drivewayFocusEntity.getSupervisoryObjectName());
         dto.setPersonType(drivewayFocusEntity.getSupervisoryObjectType());
         dto.setStartTime(drivewayFocusEntity.getStartTime());

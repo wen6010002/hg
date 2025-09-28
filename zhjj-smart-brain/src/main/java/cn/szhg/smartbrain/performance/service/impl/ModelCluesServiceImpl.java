@@ -68,8 +68,8 @@ public class ModelCluesServiceImpl implements ModelCluesService {
     @Override
     public List<OperateRecordVo> getPersonalCompleteInfo() {
         /* 获取当前用户信息*/// TODO: 2025/9/22 临时开发
-        String userId = (String) StpUtil.getLoginId();
-//        String userId = "1912039930872971265";
+//        String userId = (String) StpUtil.getLoginId();
+        String userId = "1912039930872971265";
         UserInfo userInfo = sysUserFacadeService.getUserInfoByUserId(userId).getData();
         return modelCluesMapper.getPersonalCompleteInfo(userInfo.getUsername());
     }

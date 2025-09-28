@@ -1,6 +1,5 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.UserModelCustomInfo;
@@ -9,10 +8,10 @@ import cn.szhg.api.admin.service.SysUserModelCustomsFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.utils.RemoteCallWrapper;
 import cn.szhg.smartbrain.modeling.entity.ModelInfo;
+import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MenuNavigationMapper;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModelInfoMapper;
 import cn.szhg.smartbrain.modeling.service.MenuNavigationService;
-import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.vo.CustomsCodeVo;
 import cn.szhg.smartbrain.modeling.vo.MenuVO;
 import cn.szhg.smartbrain.modeling.vo.SysMenusVo;
@@ -21,7 +20,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -42,9 +44,10 @@ public class MenuNavigationServiceImpl implements MenuNavigationService {
     @Override
     public List<MenuVO> getSysMenus() {
         /* 获取当前用户id*/
-        String userId = (String) StpUtil.getLoginId();
+//        String userId = (String) StpUtil.getLoginId();
+//        log.info("当前用户id: {}",userId);
 //         TODO: 2025/8/7 临时开发
-//        String userId = "1912039934597513221";
+        String userId = "1912039934597513221";
         // 获取当前用户的菜单信息
         MultiResponse<MenuInfo> menuInfosResponse = sysMenuFacadeService.getMenuInfosByUserId(userId, MenuTypeEnum.MODEL.getValue());
         if (!menuInfosResponse.getSuccess()) {
