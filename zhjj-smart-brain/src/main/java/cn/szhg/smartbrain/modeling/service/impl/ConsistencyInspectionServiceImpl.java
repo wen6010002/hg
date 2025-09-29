@@ -3,9 +3,12 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.animalplant.ConsistencyInspectionEntity;
@@ -15,18 +18,18 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ConsistencyInspec
 import cn.szhg.smartbrain.modeling.service.ConsistencyInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
-import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
-import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
-import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.groupAndCount;
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyName;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.*;
@@ -89,87 +92,44 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public List<CheckDetailResponseVo> queryConsistencyInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         return animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
     }
 
     @Override
-    public List<CheckStatisticsVo> queryConsistencyStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public List<CheckStatisticsVo> queryConsistencyStatistics(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
+        // 设置实体类型映射
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        /* 筛选当前企业*/
-        List<CheckDetailResponseVo> checkDetailResponseVoList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
-        if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
-            /* 筛选全部企业*/
-            animalPlantDetailRequestDto.setEntityName("");
-            List<CheckDetailResponseVo> checkDetailAllResponseVoList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
 
-            /* 当人员类型是审批科长*/
-            if (animalPlantDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-                /* 统一分组单位*/
-                for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                /* 统计当前企业的数据*/
-                Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
-
-                /* 将统计结果合并到一个列表中*/
-                List<CheckStatisticsVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckStatisticsVo vo = statisticsMap.get(key);
-                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
-
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setCaughtAllCount(allVo.getCaughtCount());
-                    vo.setCaughtAllRate(allVo.getCaughtRate());
-
-                    result.add(vo);
-                }
-
-                return result;
-            }
-            /* 当人员类型是查验人员*/
-            else {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyName(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-
-                /* 统计当前企业的数据*/
-                Map<String, CheckStatisticsVo> statisticsMap = groupAndCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckStatisticsVo> allStatisticsMap = groupAndCount(checkDetailAllResponseDuplicates);
-
-                /* 将统计结果合并到一个列表中*/
-                List<CheckStatisticsVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckStatisticsVo vo = statisticsMap.get(key);
-                    CheckStatisticsVo allVo = allStatisticsMap.get(key);
-
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setCaughtAllCount(allVo.getCaughtCount());
-                    vo.setCaughtAllRate(allVo.getCaughtRate());
-
-                    result.add(vo);
-                }
-
-                return result;
-            }
-        }else {
+        // 查询当前企业数据
+        List<CheckDetailResponseVo> currentList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+        if (CollUtil.isEmpty(currentList)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
         }
+
+        // 查询全部企业数据
+        animalPlantDetailRequestDto.setEntityName("");
+        List<CheckDetailResponseVo> allList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+
+        // 根据人员类型处理 onlyPerson（统一入口）
+        List<CheckDetailResponseVo> processedCurrentList = processPersonField(animalPlantDetailRequestDto, new ArrayList<>(currentList));
+        List<CheckDetailResponseVo> processedAllList = processPersonField(animalPlantDetailRequestDto, new ArrayList<>(allList));
+
+        // 设置去重 key（如 needed）
+        processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto, processedCurrentList, processedAllList);
+
+        // 分组统计
+        Map<String, CheckStatisticsVo> currentMap = groupAndCount(processedCurrentList);
+        Map<String, CheckStatisticsVo> allMap = groupAndCount(processedAllList);
+
+        // 合并结果
+        return mergeWithAllData(animalPlantDetailRequestDto,currentMap, allMap);
     }
 
     @Override
-    public CheckSplashedVo queryConsistencySplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public CheckSplashedVo queryConsistencySplashed(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
@@ -244,7 +204,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     }
 
     @Override
-    public CheckCustomInformationVo queryConsistencyCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public CheckCustomInformationVo queryConsistencyCustomInformation(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
@@ -260,4 +220,50 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
             return new CheckCustomInformationVo();
         }
     }
+
+
+    // 根据人员类型设置 onlyPerson
+    private List<CheckDetailResponseVo> processPersonField(AnimalPlantDetailRequestDto dto, List<CheckDetailResponseVo> list) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            list.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
+            return list;
+        } else {
+            return splitAndAddOnlyName(list);
+        }
+    }
+
+    // 合并当前企业与全部企业的统计数据
+    private List<CheckStatisticsVo> mergeWithAllData(AnimalPlantDetailRequestDto animalPlantDetailRequestDto,
+            Map<String, CheckStatisticsVo> currentMap,
+            Map<String, CheckStatisticsVo> allMap) {
+
+        return currentMap.values().stream()
+                .map(currentVo -> {
+                    String key = getGroupKey(animalPlantDetailRequestDto,currentVo); // 确保 key 与 groupAndCount 的分组逻辑一致
+                    CheckStatisticsVo allVo = allMap.get(key);
+
+                    if (allVo != null) {
+                        currentVo.setCheckAllCount(allVo.getCheckCount());
+                        currentVo.setCaughtAllCount(allVo.getCaughtCount());
+                        currentVo.setCaughtAllRate(allVo.getCaughtRate());
+                    } else {
+                        // 安全兜底
+                        currentVo.setCheckAllCount(0);
+                        currentVo.setCaughtAllCount(0);
+                        currentVo.setCaughtAllRate(0.0);
+                    }
+                    return currentVo;
+                })
+                .collect(Collectors.toList());
+    }
+
+    // 提取分组 key
+    private String getGroupKey(AnimalPlantDetailRequestDto dto,CheckStatisticsVo vo) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            return vo.getChief() + "-" + vo.getDeptName();
+        } else {
+            return vo.getCheckPerson() + "-" + vo.getDeptName();
+        }
+    }
+
 }

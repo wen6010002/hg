@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.service;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -43,5 +43,5 @@ public interface PrescriptionInspectionService {
      * @param animalPlantDetailRequestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto);
 }
