@@ -3,7 +3,7 @@ package cn.szhg.smartbrain.modeling.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
@@ -86,14 +86,14 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto requestDto) {
+    public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
     @Override
-    public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto requestDto) {
+    public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
         List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
@@ -141,7 +141,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto requestDto) {
+    public CheckSplashedVo queryConcentrationDeptSplashed(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
@@ -169,7 +169,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     }
 
     @Override
-    public CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto requestDto) {
+    public CheckCustomInformationVo queryConcentrationCustomInformation(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
         List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){

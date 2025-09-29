@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
@@ -57,7 +57,7 @@ public class ConcentrationInspectionController {
      * @return 货运查验统一回参
      */
     @PostMapping ("/queryConcentrationInspectionDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryConcentrationInspectionDetail(@RequestBody animalPlantDetailRequestDto requestDto) {
+    public ResponseEntity<List<CheckDetailResponseVo>> queryConcentrationInspectionDetail(@RequestBody AnimalPlantDetailRequestDto requestDto) {
         return ResponseEntity.ok(concentrationInspectionService.queryConcentrationInspectionDetail(requestDto));
     }
 
@@ -67,7 +67,7 @@ public class ConcentrationInspectionController {
      * @return 连续跟科模型
      */
     @PostMapping ("/queryConcentrationCustomStatistics")
-    public ResponseEntity<List<GoodsFollowDeptCustomStatisticsVo>> queryConcentrationCustomStatistics(@RequestBody animalPlantDetailRequestDto requestDto) {
+    public ResponseEntity<List<GoodsFollowDeptCustomStatisticsVo>> queryConcentrationCustomStatistics(@RequestBody AnimalPlantDetailRequestDto requestDto) {
         return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomStatistics(requestDto));
     }
 
@@ -77,7 +77,7 @@ public class ConcentrationInspectionController {
      * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryConcentrationDeptSplashed")
-    public ResponseEntity<CheckSplashedVo> queryConcentrationDeptSplashed(@RequestBody animalPlantDetailRequestDto requestDto) {
+    public ResponseEntity<CheckSplashedVo> queryConcentrationDeptSplashed(@RequestBody AnimalPlantDetailRequestDto requestDto) {
         return ResponseEntity.ok(concentrationInspectionService.queryConcentrationDeptSplashed(requestDto));
     }
 
@@ -87,7 +87,7 @@ public class ConcentrationInspectionController {
      * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryConcentrationCustomInformation")
-    public ResponseEntity<CheckCustomInformationVo> queryConcentrationCustomInformation(@RequestBody  animalPlantDetailRequestDto requestDto) {
+    public ResponseEntity<CheckCustomInformationVo> queryConcentrationCustomInformation(@RequestBody AnimalPlantDetailRequestDto requestDto) {
         return ResponseEntity.ok(concentrationInspectionService.queryConcentrationCustomInformation(requestDto));
     }
 }

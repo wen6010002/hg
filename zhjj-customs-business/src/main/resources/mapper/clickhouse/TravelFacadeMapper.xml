@@ -179,15 +179,12 @@
         select
             DOMESTIC_LISENCE_NO as licence,
             DUTY_DEPT as dutyDept,
-            case when INSPECTIONRESULT = '0' then '未见异常'
-            when INSPECTIONRESULT = '1' then '发现异常'
-            else INSPECTIONRESULT
-            end as inspectionResult,
+            INSPECTIONRESULT as inspectionResult,
             OPINION as opinion,
             INSPECTIONINFONO as inspectionInfoNo,
             INSPECTIONRECORD as inspectionRecord,
             I_E_TIME as iETime,
-            I_E_FlAG as flag,
+            I_E_FLAG as flag,
             concat(INSPECTIONUSER1NUMBER,' ',INSPECTIONUSER1NAME) as inspectionUserFirst,
             concat(INSPECTIONUSER2NUMBER,' ',INSPECTIONUSER2NAME) as inspectionUserSecond,
             concat(CHECKUSERNUMBER,' ',CHECKUSERNAME) as chief,
@@ -234,9 +231,6 @@
             </if>
             <if test="dto.customsName != null and dto.customsName != '' and dto.isPeer == 0">
                 and customs_name = #{dto.customsName}
-            </if>
-            <if test="dto.locationName != null and dto.locationName != '' and dto.isPeer == 0">
-                and location_name = #{dto.locationName}
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and pass_time <![CDATA[ >= ]]> #{dto.startTime}
