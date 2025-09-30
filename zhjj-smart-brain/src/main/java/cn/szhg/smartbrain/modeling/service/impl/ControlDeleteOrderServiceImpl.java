@@ -109,7 +109,7 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
         controlDeleteOrderDetailVo.setFlag(checkDetailResponseVo.getFlag());
         controlDeleteOrderDetailVo.setIEDate(checkDetailResponseVo.getIEDate());
         controlDeleteOrderDetailVo.setCheckResult(checkDetailResponseVo.getCheckResult());
-        controlDeleteOrderDetailVo.setCheckNotes(checkDetailResponseVo.getCheckNotes());
+        controlDeleteOrderDetailVo.setManChkNotes(checkDetailResponseVo.getManChkNotes());
         controlDeleteOrderDetailVo.setManProcIdea(checkDetailResponseVo.getManProcIdea());
         controlDeleteOrderDetailVo.setMacCheckResult(checkDetailResponseVo.getMacCheckResult());
         controlDeleteOrderDetailVo.setMacCheckResult(checkDetailResponseVo.getMacCheckResult());

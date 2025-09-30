@@ -35,7 +35,7 @@
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
             MAN_CHK_TIME_START AS manChkStartTime,
             MAN_CHK_TIME_END AS manChkEndTime,
-            MAN_CHK_NOTES AS checkNotes,
+            MAN_CHK_NOTES AS manChkNotes,
             CF_CREATE_TIME AS cfCreateTime,
             I_DATE as approachDate,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
@@ -82,7 +82,7 @@
             concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
             concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-            MAN_CHK_NOTES AS checkNotes,
+            MAN_CHK_NOTES AS manChkNotes,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
                   when MAN_RESULT_TOTAL = '1' then '发现异常'
                   when MAN_RESULT_TOTAL = '2' then '无法确定'
@@ -116,7 +116,7 @@
             concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
             MAN_CHK_TIME_START AS manChkStartTime,
             MAN_CHK_TIME_END AS manChkEndTime,
-            MAN_CHK_NOTES AS checkNotes,
+            MAN_CHK_NOTES AS manChkNotes,
             COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
             COALESCE(ASSIGN_DEPT_NAME, INSPECTION_DEPT_NAME) as manChkDeptName,
             case  when MAN_RESULT_TOTAL = '0' then '未见异常'
@@ -486,7 +486,7 @@
         concat(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
         concat(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
         concat(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
-        MAN_CHK_NOTES AS checkNotes,
+        MAN_CHK_NOTES AS manChkNotes,
         CM_CHECK_CUSTOMS_CODE AS customsCode,
         MAN_CHK_TIME_START AS manChkStartTime,
         MAN_CHK_TIME_END AS manChkEndTime
@@ -543,7 +543,7 @@
         REMARK as remark,
         CHECK_CHIEF_NOTES as macCheckNotes,
         DECL_PORT_CN AS declPortCn,
-        MAN_CHK_NOTES AS checkNotes,
+        MAN_CHK_NOTES AS manChkNotes,
         CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
         CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
         CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief
@@ -616,7 +616,7 @@
             REMARK as remark,
             CHECK_CHIEF_NOTES as macCheckNotes,
             DECL_PORT_CN AS declPortCn,
-            MAN_CHK_NOTES AS checkNotes,
+            MAN_CHK_NOTES AS manChkNotes,
             CASE
                 WHEN CHECK_RESULT = '0' THEN '未见异常'
                 WHEN CHECK_RESULT = '1' THEN '发现异常'
@@ -731,7 +731,7 @@
         REMARK as remark,
         CHECK_CHIEF_NOTES as macCheckNotes,
         DECL_PORT_CN AS declPortCn,
-        MAN_CHK_NOTES AS checkNotes,
+        MAN_CHK_NOTES AS manChkNotes,
         CONCAT(MAN_CHK_PERSON1_CODE, ' ', MAN_CHK_PERSON1_NAME) AS manChkPersonFirst,
         CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
         CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
@@ -947,7 +947,7 @@
 
     <select id="selectDeclarationExam" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT ENTRY_ID as entryId,
-               MAN_CHK_NOTES as checkNotes,
+               MAN_CHK_NOTES as manChkNotes,
                toString(DISTRIBUTE_TIME) as distributeTime,
                toString(ASSIGN_TIME) as assignTime,
                toString(MAN_CHK_TIME_START) as  manChkStartTime,
