@@ -149,6 +149,9 @@ public class AllClueFacadeServiceImpl implements AllClueFacadeService {
         @Override
         public AllCluesOverviewVo handle(String id, String modelCode) {
             CheckDetailRequestDto requestDto = getCheckModelOverviewRequest(id, modelCode);
+            if( requestDto == null) {
+                return null;
+            }
             return getCheckModelOverview(modelCode, requestDto);
         }
     }

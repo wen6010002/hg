@@ -45,7 +45,11 @@
             all_clue.start_time as problem_time,
             all_clue.clue_id,
             all_clue.entity_name as problem_entity,
-            all_clue.i_e_flag as ieFlag,
+            CASE
+                WHEN all_clue.i_e_flag = 'I' THEN '入'
+                WHEN all_clue.i_e_flag = 'E' THEN '出'
+                ELSE ""
+            END AS ieFlag,
             all_clue.entity_type,
             all_clue.model_code
         FROM all_clue
