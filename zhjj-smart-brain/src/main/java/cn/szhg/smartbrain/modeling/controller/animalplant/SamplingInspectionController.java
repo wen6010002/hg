@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
@@ -55,7 +55,7 @@ public class SamplingInspectionController {
      * @return 货运查验统一回参
      */
     @PostMapping ("/querySamplingInspectionDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> querySamplingInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<List<CheckDetailResponseVo>> querySamplingInspectionDetail(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(samplingInspectionService.querySamplingInspectionDetail(animalPlantDetailRequestDto));
     }
 }

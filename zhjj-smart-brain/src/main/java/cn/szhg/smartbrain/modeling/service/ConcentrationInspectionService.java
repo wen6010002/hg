@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.service;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConcentrationInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -47,26 +47,26 @@ public interface ConcentrationInspectionService {
      * @param requestDto 动植物连续跟科请求参数
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> queryConcentrationInspectionDetail(animalPlantDetailRequestDto requestDto);
+    List<CheckDetailResponseVo> queryConcentrationInspectionDetail(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-通关统计
      * @param requestDto 动植物监督统一入参
      * @return 连续跟科模型
      */
-    List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(animalPlantDetailRequestDto requestDto);
+    List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-通关分布散点
      * @param requestDto 动植检监督统一入参
      * @return 货运查验模型散点回参
      */
-    CheckSplashedVo queryConcentrationDeptSplashed(animalPlantDetailRequestDto requestDto);
+    CheckSplashedVo queryConcentrationDeptSplashed(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 动植检连续跟科总览页-基础信息统计
      * @param requestDto 动植检监督统一入参
      * @return 货运查验基础信息统计
      */
-    CheckCustomInformationVo queryConcentrationCustomInformation(animalPlantDetailRequestDto requestDto);
+    CheckCustomInformationVo queryConcentrationCustomInformation(AnimalPlantDetailRequestDto requestDto);
 }

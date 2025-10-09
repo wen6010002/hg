@@ -74,7 +74,7 @@ public interface CheckFacadeService {
     /**
      * 获取政治监督模型详情数据
      */
-    CheckDetailResponseVo selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    HeadManifestExam selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验改派集中度模型详情数据
@@ -88,7 +88,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
+    HeadManifestExam selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验流程日志数据
@@ -108,14 +108,14 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取结关放行模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取申报商品数据，要分页
@@ -144,7 +144,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单表头详细数据

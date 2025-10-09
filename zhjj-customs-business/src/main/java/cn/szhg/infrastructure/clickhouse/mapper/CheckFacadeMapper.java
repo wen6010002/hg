@@ -30,27 +30,27 @@ public interface CheckFacadeMapper extends BaseMapper<HeadManifestExam> {
 
     List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
-    CheckDetailResponseVo selectControlDeleteOrderDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+    HeadManifestExam selectControlDeleteOrderDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
 
     Page<CheckDetailWorkFlow> selectDetailWorkflow(Page<CheckDetailRequestDto> page, @Param("recordNo") String recordNo);
 
-    List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+    List<HeadManifestExam> selectCheckRecordAbnormalDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
-    List<CheckDetailResponseVo> selectFinalClearanceDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
+    List<HeadManifestExam> selectFinalClearanceDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
 
     Page<CheckDetailGoodsVo> selectDetailGoods(Page<CheckDetailRequestDto> page,  @Param("entryId") String entryId);
 
     Page<CheckDetailLab> selectDetailLab(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 
-    List<CheckDetailResponseVo> selectTerritorialTimeDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
+    List<HeadManifestExam> selectTerritorialTimeDetail(@Param("recordNo") String recordNo,@Param("entryId") String entryId);
 
     List<HeadManifestExam> selectImageCheckFocusDetail(@Param("dto") CheckDetailRequestDto checkDetailRequestDto);
 
     Page<CheckDetailEntryWorkFlow> selectDetailEntryWorkflow(Page<CheckDetailRequestDto> page, @Param("entryId") String entryId);
 
-    CheckDetailResponseVo selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
+    HeadManifestExam selectPoliticsCheckFocusDetail(@Param("entryId") String entryId);
 
     List<CheckDetailResponseVo> selectDeclarationHead(@Param("dto") CheckSplashedRequestDto checkRequestDto);
 

@@ -1,6 +1,6 @@
 package cn.szhg.smartbrain.modeling.entity.utils;
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
@@ -194,7 +194,7 @@ public class DropDuplicatesUtils {
      * 散点审批科长去重，用于散点
      * @param  responseVoList 当前企业列表
      */
-    public static void processDuplicatesAndSetChiefAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
+    public static void processDuplicatesAndSetChiefAni(AnimalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
         /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);
@@ -265,7 +265,7 @@ public class DropDuplicatesUtils {
      * 散点查验人员去重，用于散点
      * @param  responseVoList 当前企业列表
      */
-    public static void processDuplicatesAndSetCheckPersonAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
+    public static void processDuplicatesAndSetCheckPersonAni(AnimalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList) {
         /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicenseCheckPerson(responseVoList);
@@ -283,7 +283,7 @@ public class DropDuplicatesUtils {
      * @param  responseVoList 当前企业列表
      * @param  allResponseVoList 全部企业列表
      */
-    public static void processDuplicatesAndSetOnlyKeyAni(animalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
+    public static void processDuplicatesAndSetOnlyKeyAni(AnimalPlantDetailRequestDto animalPlantDetailRequestDto, List<CheckDetailResponseVo> responseVoList, List<CheckDetailResponseVo> allResponseVoList) {
         /* 根据运输方式进行去重*/
         if (animalPlantDetailRequestDto.getTrafMode().equals(ParamsType.ROAD_TRANSPORT.getCode())) {
             responseVoList = DropDuplicatesUtils.dropDuplicatesForVeLicense(responseVoList);

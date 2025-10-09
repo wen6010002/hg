@@ -100,7 +100,7 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Clonea
     private String manChkEndTime;
 
     /** 查验描述 */
-    private String checkNotes;
+    private String manChkNotes;
 
     /** 查验结果 */
     private String checkResult;

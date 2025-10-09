@@ -240,6 +240,7 @@
             DATE(I_DATE) AS approachDate,
             VE_LICENSE_NO_FULL as veLicense,
             I_E_PORT as iEPort,
+            COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
             COALESCE(ASSIGN_DEPT_NAME, DUTY_DEPT) AS dutyDept,
             INSPECTION_RECORD_NO AS inspectionRecordNo,
             CASE
@@ -249,7 +250,7 @@
             ELSE MAN_RESULT_TOTAL
             END AS checkResult
                 FROM head_manifest_exam
-            WHERE I_E_PORT = #{dto.customsCode}
+            WHERE CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
             AND I_E_FLAG = #{dto.flag}
             AND ${dto.entityType} = #{dto.entityName}
             AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
@@ -289,7 +290,7 @@
             VE_LICENSE_NO_FULL AS veLicense,
             DUTY_DEPT AS dutyDept
         FROM head_manifest_exam
-        WHERE I_E_PORT = #{dto.customsCode}
+        WHERE CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
           AND I_E_FLAG = #{dto.flag}
           AND ${dto.entityType} = #{dto.entityName}
           AND I_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
@@ -338,6 +339,7 @@
                      CONCAT(MAN_CHK_PERSON2_CODE, ' ', MAN_CHK_PERSON2_NAME) AS manChkPersonSecond,
                      CONCAT(APE_PERSON_ID, ' ', APE_PERSON_NAME) AS chief,
                      MAN_CHK_TIME_START AS manChkStartTime,
+                     COALESCE(CM_CHECK_CUSTOMS_CODE, INSPECTION_CUSTOMS_CODE) as cmCheckCustomsCode,
                      CASE
                          WHEN MAN_RESULT_TOTAL = '0' THEN '未见异常'
                          WHEN MAN_RESULT_TOTAL = '1' THEN '发现异常'
@@ -352,7 +354,6 @@
                    AND ${dto.entityType} = #{dto.entityName}
                    AND APE_DEPART_NAME = #{dto.deptName}
                    AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-                   AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
              ) T1
              GLOBAL  JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
      </select>
@@ -382,7 +383,6 @@
                 AND APE_DEPART_NAME = #{dto.deptName}
                 AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
                 AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-                AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
                 AND MAN_CHK_PERSON1_NAME IS NOT NULL
             </if>
             AND ${dto.entityType} = #{dto.entityName}
@@ -410,12 +410,11 @@
         WHERE MAN_CHK_PERSON1_NAME IS NOT NULL
         AND ENTRY_ID GLOBAL IN (SELECT ENTRY_ID FROM list_)
         AND I_E_FLAG = 'I'
-        AND I_E_PORT = #{dto.customsCode}
+        AND CM_CHECK_CUSTOMS_CODE = #{dto.customsCode}
         AND ${dto.entityType} = #{dto.entityName}
         AND MAN_CHK_DEPT_NAME = #{dto.deptName}
         AND ASSIGN_DEPT_NAME = #{dto.deptName}
         AND D_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
-        AND (manChkPersonFirst = #{dto.checkPerson} OR manChkPersonSecond = #{dto.checkPerson})
         ) T1
         GLOBAL JOIN list_ T2 ON T1.entryId = T2.ENTRY_ID
     </select>
