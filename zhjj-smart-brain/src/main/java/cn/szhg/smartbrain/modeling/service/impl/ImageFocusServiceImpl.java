@@ -106,6 +106,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
     @Override
     public List<CheckStatisticsVo> queryImageFocusStatistics(CheckDetailRequestDto checkDetailRequestDto) {
+
         // 1. 参数预处理
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
@@ -181,6 +182,9 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     @Override
     public CheckDetailRequestDto getImageOverviewRequest(String id, String modelCode) {
         ImageFocusEntity imageFocusEntity = imageFocusMapper.selectById(id);
+        if(imageFocusEntity == null){
+            return null;
+        }
         return new CheckDetailRequestDto(imageFocusEntity.getRegulatoryObjectName(),imageFocusEntity.getRegulatoryObjectType(),
                 imageFocusEntity.getSupervisoryObjectName(),imageFocusEntity.getSupervisoryObjectType(),imageFocusEntity.getIEFlag(),
                 null,imageFocusEntity.getTrafModeCn(),imageFocusEntity.getCustomsCode(),

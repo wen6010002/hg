@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.dflj.impl;
+package cn.szhg.oa.domain.service.dflj.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -10,9 +10,9 @@ import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
 import cn.szhg.oa.infrastructure.mysql.mapper.DfljTableMapper;
-import cn.szhg.oa.service.common.SysProcessService;
-import cn.szhg.oa.service.dflj.DfljTablePersonService;
-import cn.szhg.oa.service.dflj.DfljTableService;
+import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.dflj.DfljTablePersonService;
+import cn.szhg.oa.domain.service.dflj.DfljTableService;
 import cn.szhg.web.vo.Result;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;

@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.dflj;
+package cn.szhg.oa.domain.service.dflj;
 
 import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
 import com.baomidou.mybatisplus.extension.service.IService;

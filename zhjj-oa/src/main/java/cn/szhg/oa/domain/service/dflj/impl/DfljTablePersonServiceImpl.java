@@ -1,8 +1,8 @@
-package cn.szhg.oa.service.dflj.impl;
+package cn.szhg.oa.domain.service.dflj.impl;
 
 import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
 import cn.szhg.oa.infrastructure.mysql.mapper.DfljTablePersonMapper;
-import cn.szhg.oa.service.dflj.DfljTablePersonService;
+import cn.szhg.oa.domain.service.dflj.DfljTablePersonService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 

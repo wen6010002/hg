@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.common;
+package cn.szhg.oa.domain.service.common;
 
 import cn.szhg.oa.domain.entity.SysProcess;
 import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;

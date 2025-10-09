@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.zbbs;
+package cn.szhg.oa.domain.service.zbbs;
 
 import cn.szhg.oa.domain.entity.zbbs.GreatDeploySupervision;
 import cn.szhg.oa.domain.entity.zbbs.request.GreatDeploySupervisionPageQueryRequest;

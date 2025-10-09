@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.supervise.impl;
+package cn.szhg.oa.domain.service.supervise.impl;
 
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.api.oa.response.data.supervise.SupervisionStatsVO;
@@ -6,8 +6,8 @@ import cn.szhg.api.oa.response.data.supervise.XsxcVO;
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.oa.domain.enums.supervise.SupervisionType;
 import cn.szhg.oa.infrastructure.mysql.mapper.SuperviseMapper;
-import cn.szhg.oa.service.supervise.SuperviseService;
-import cn.szhg.oa.service.supervise.ZzjdRcjdLogsMessageService;
+import cn.szhg.oa.domain.service.supervise.SuperviseService;
+import cn.szhg.oa.domain.service.supervise.ZzjdRcjdLogsMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

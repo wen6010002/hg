@@ -1,11 +1,10 @@
-package cn.szhg.oa.service.dflj.impl;
+package cn.szhg.oa.domain.service.dflj.impl;
 
-import cn.szhg.api.admin.response.data.Integrity;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.oa.domain.entity.convertor.XfProblemConvertor;
 import cn.szhg.oa.domain.entity.dflj.XfProblem;
 import cn.szhg.oa.infrastructure.mysql.mapper.XfProblemMapper;
-import cn.szhg.oa.service.dflj.XfProblemService;
+import cn.szhg.oa.domain.service.dflj.XfProblemService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;

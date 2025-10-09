@@ -26,16 +26,22 @@
             )
         </if>
         <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
-                  and timeCondition.endTime != null and timeCondition.endTime != ''">
+      and timeCondition.endTime != null and timeCondition.endTime != ''">
             AND (
-                (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
-                OR 
-                (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            (msg.imple_start_date IS NOT NULL
+            AND msg.imple_start_date >= STR_TO_DATE(CONCAT(#{timeCondition.beginTime}, '-01'), '%Y-%m-%d')
+            AND msg.imple_start_date &lt;= LAST_DAY(STR_TO_DATE(CONCAT(#{timeCondition.endTime}, '-01'), '%Y-%m-%d')) + INTERVAL 1 DAY - INTERVAL 1 SECOND
+            )
+            OR
+            (msg.imple_end_date IS NOT NULL
+            AND msg.imple_end_date >= STR_TO_DATE(CONCAT(#{timeCondition.beginTime}, '-01'), '%Y-%m-%d')
+            AND msg.imple_end_date &lt;= LAST_DAY(STR_TO_DATE(CONCAT(#{timeCondition.endTime}, '-01'), '%Y-%m-%d')) + INTERVAL 1 DAY - INTERVAL 1 SECOND
+            )
             )
         </if>
     </select>
 
-    <!--获取日常监督-监督报告的数量-->
+    <!-- 获取日常监督-监督报告的数量 -->
     <select id="getRcjdLogsMessageReportNum" resultType="Integer">
         SELECT COUNT(*)
         FROM bus_zzjd_rcjd_logs_message msg
@@ -54,11 +60,17 @@
             )
         </if>
         <if test="timeCondition != null and timeCondition.beginTime != null and timeCondition.beginTime != ''
-              and timeCondition.endTime != null and timeCondition.endTime != ''">
+      and timeCondition.endTime != null and timeCondition.endTime != ''">
             AND (
-            (msg.imple_start_date IS NOT NULL AND msg.imple_start_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            (msg.imple_start_date IS NOT NULL
+            AND msg.imple_start_date >= STR_TO_DATE(CONCAT(#{timeCondition.beginTime}, '-01'), '%Y-%m-%d')
+            AND msg.imple_start_date &lt;= LAST_DAY(STR_TO_DATE(CONCAT(#{timeCondition.endTime}, '-01'), '%Y-%m-%d')) + INTERVAL 1 DAY - INTERVAL 1 SECOND
+            )
             OR
-            (msg.imple_end_date IS NOT NULL AND msg.imple_end_date BETWEEN #{timeCondition.beginTime} AND #{timeCondition.endTime})
+            (msg.imple_end_date IS NOT NULL
+            AND msg.imple_end_date >= STR_TO_DATE(CONCAT(#{timeCondition.beginTime}, '-01'), '%Y-%m-%d')
+            AND msg.imple_end_date &lt;= LAST_DAY(STR_TO_DATE(CONCAT(#{timeCondition.endTime}, '-01'), '%Y-%m-%d')) + INTERVAL 1 DAY - INTERVAL 1 SECOND
+            )
             )
         </if>
     </select>

@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.dflj;
+package cn.szhg.oa.domain.service.dflj;
 
 import cn.szhg.api.oa.response.data.BusDfljTable;
 import cn.szhg.base.utils.IPUtil;

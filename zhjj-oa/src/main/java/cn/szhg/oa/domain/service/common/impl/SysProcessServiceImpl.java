@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.common.impl;
+package cn.szhg.oa.domain.service.common.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.szhg.api.admin.response.data.UserInfo;
@@ -7,7 +7,7 @@ import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessCheckTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.infrastructure.mysql.mapper.SysProcessMapper;
-import cn.szhg.oa.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.common.SysProcessService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.validation.constraints.NotNull;

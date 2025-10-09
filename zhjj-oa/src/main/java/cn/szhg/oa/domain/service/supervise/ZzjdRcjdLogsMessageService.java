@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.supervise;
+package cn.szhg.oa.domain.service.supervise;
 
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.oa.domain.entity.supervise.ZzjdRcjdLogsMessage;

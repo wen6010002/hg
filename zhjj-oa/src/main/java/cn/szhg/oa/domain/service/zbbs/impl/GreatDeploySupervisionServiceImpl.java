@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.zbbs.impl;
+package cn.szhg.oa.domain.service.zbbs.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.base.utils.ServletUtils;
@@ -6,7 +6,7 @@ import cn.szhg.oa.domain.entity.zbbs.GreatDeploySupervision;
 import cn.szhg.oa.domain.entity.zbbs.request.GreatDeploySupervisionPageQueryRequest;
 import cn.szhg.oa.domain.enums.zbbs.GreatDeploySupervisionStatus;
 import cn.szhg.oa.infrastructure.mysql.mapper.GreatDeploySupervisionMapper;
-import cn.szhg.oa.service.zbbs.GreatDeploySupervisionService;
+import cn.szhg.oa.domain.service.zbbs.GreatDeploySupervisionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

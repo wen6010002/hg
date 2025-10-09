@@ -1,9 +1,9 @@
-package cn.szhg.oa.service.supervise.impl;
+package cn.szhg.oa.domain.service.supervise.impl;
 
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.oa.domain.entity.supervise.ZzjdRcjdLogsMessage;
 import cn.szhg.oa.infrastructure.mysql.mapper.ZzjdRcjdLogsMessageMapper;
-import cn.szhg.oa.service.supervise.ZzjdRcjdLogsMessageService;
+import cn.szhg.oa.domain.service.supervise.ZzjdRcjdLogsMessageService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
