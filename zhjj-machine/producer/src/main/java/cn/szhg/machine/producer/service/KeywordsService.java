@@ -54,7 +54,17 @@ public interface KeywordsService {
      * @param name 企业经营单位名称
      * @return 关键字传输对象
      */
-    Integer getCredit(String name);
+    Integer getCreditTrade(String name);
+
+
+    /**
+     * 获取高级认证企业信息
+     *
+     * @param name 企业经营单位名称
+     * @return 关键字传输对象
+     */
+    Integer getCreditAgent(String name);
+
 
 
 }

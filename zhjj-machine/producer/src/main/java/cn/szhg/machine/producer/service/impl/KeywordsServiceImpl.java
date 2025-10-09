@@ -86,10 +86,14 @@ public class KeywordsServiceImpl extends ServiceImpl<KeywordMapper, Keyword> imp
 
 
     @Override
-    public Integer getCredit(String name) {
+    public Integer getCreditTrade(String name) {
         return machineFacadeService.getTradeNameCredit( name).getData();
     }
 
 
+    @Override
+    public Integer getCreditAgent(String name) {
+        return machineFacadeService.getAgentNameCredit( name).getData();
+    }
 
 }

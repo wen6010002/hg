@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 关键字接口
  *
- * @author szdx Hollis
+ * @author szdx claude
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -76,10 +76,24 @@ public class KeywordsController {
      * @param name 企业名称
      * @return 信用等级
      */
-    @PostMapping("/credit")
-    public Result<Integer> getCredit(@RequestParam("name") String name) {
-        return Result.success(keywordsService.getCredit(name));
+    @PostMapping("/credit/trade")
+    public Result<Integer> getCreditTrade(@RequestParam("name") String name) {
+        log.info("查询经营企业信用: {}", name);
+        return Result.success(keywordsService.getCreditTrade(name));
     }
+
+
+    /**
+     * 查询企业信用
+     * @param name 企业名称
+     * @return 信用等级
+     */
+    @PostMapping("/credit/agent")
+    public Result<Integer> getCreditAgent(@RequestParam("name") String name) {
+        log.info("查询申报企业信用: {}", name);
+        return Result.success(keywordsService.getCreditAgent(name));
+    }
+
 
 
 
