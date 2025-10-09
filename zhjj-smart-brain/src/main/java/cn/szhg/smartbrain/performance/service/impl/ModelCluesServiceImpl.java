@@ -67,16 +67,16 @@ public class ModelCluesServiceImpl implements ModelCluesService {
 
     @Override
     public List<OperateRecordVo> getPersonalCompleteInfo() {
-        /* 获取当前用户信息*/// TODO: 2025/9/22 临时开发
-//        String userId = (String) StpUtil.getLoginId();
-        String userId = "1912039930872971265";
+        /* 获取当前用户信息*/
+        String userId = (String) StpUtil.getLoginId();
+//        String userId = "1912039930872971265";
         UserInfo userInfo = sysUserFacadeService.getUserInfoByUserId(userId).getData();
         return modelCluesMapper.getPersonalCompleteInfo(userInfo.getUsername());
     }
 
     @Override
     public List<PersonalCluesVo> getPersonalCluesInfo(ModelCluesDto modelCluesDto) {
-        /* 获取当前用户权限信息*/// TODO: 2025/9/22 临时开发
+        /* 获取当前用户权限信息*/
         List<String> customsCodeList = activeListByCodeUtils.getCustomsAuth();
         List<ModelTableVO> modelTableVo = modelCluesMapper.getTableNames(modelCluesDto);
         List<PersonalCluesVo> result = new ArrayList<>();

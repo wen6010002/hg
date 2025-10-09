@@ -137,7 +137,7 @@
             t2.driveName,t2.veLicense,t2.contaId,
             t2.declDate,t2.iEDate,t2.approachDate,t2.headDelete,t2.dutyDept,t2.approachDate,t2.assignDeptName,
             t2.manChkPersonFirst,t2.manChkPersonSecond,t2.chief,t2.manChkStartTime,t2.manChkEndTime,
-            t2.checkResult,t2.checkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
+            t2.checkResult,t2.manChkNotes,t2.manChkDeptName,t2.cmCheckCustomsCode,t2.iEPort,t2.cfCreateTime
         from (select distinct ENTRY_ID,CODE_TS,G_NAME from list where ENTRY_ID GLOBAL in (select distinct entryId FROM head_manifest_exam_selected ))t1
             GLOBAL join head_manifest_exam_selected t2 on t1.ENTRY_ID=t2.entryId order by approachDate
     </sql>
@@ -347,7 +347,7 @@
         ORDER BY MAN_CHK_TIME_START ASC
     </select>
 
-    <select id="selectControlDeleteOrderDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectControlDeleteOrderDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
@@ -429,7 +429,7 @@
     </select>
 
 
-    <select id="selectCheckRecordAbnormalDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectCheckRecordAbnormalDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
@@ -496,7 +496,7 @@
         AND ENTRY_ID = #{entryId}
     </select>
 
-    <select id="selectFinalClearanceDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectFinalClearanceDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
@@ -588,7 +588,7 @@
               WHERE ENTRY_ID = #{entryId} AND CREATE_ON>='2024-01-01')t1
     </select>
 
-    <select id="selectTerritorialTimeDetail" resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+    <select id="selectTerritorialTimeDetail" resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
@@ -684,7 +684,7 @@
     </select>
 
     <select id="selectPoliticsCheckFocusDetail"
-            resultType="cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo">
+            resultType="cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam">
         SELECT DISTINCT
             ENTRY_ID AS entryId,
             MANIFEST_ID AS manifestId,
