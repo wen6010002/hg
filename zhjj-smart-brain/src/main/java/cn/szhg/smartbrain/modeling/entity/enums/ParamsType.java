@@ -20,6 +20,7 @@ public enum ParamsType {
     INSPECTION_RECORD("查验任务单号", "实体类型"),
     TIME_DESCRIPTION("时效描述", "实体类型"),
     PASSENGER_GANG("旅客团伙", "实体类型"),
+    VIRTUAL("虚拟", "实体类型"),
     MAIL("邮件", "实体类型"),
     EXIT("E", "出境"),
     ;

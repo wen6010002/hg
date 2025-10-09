@@ -11,6 +11,7 @@ import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.api.smartbrain.vo.MachineRevertDetailVo;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
+import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
 import cn.szhg.smartbrain.modeling.service.*;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -271,7 +272,9 @@ public class AllClueFacadeServiceImpl implements AllClueFacadeService {
      */
     private AllCluesOverviewVo getCheckOverview(CheckDetailRequestDto checkDetailRequestDto) {
         AllCluesOverviewVo allCluesOverviewVo = new AllCluesOverviewVo();
-        allCluesOverviewVo.setVirtualLocalVos(checkFocusService.queryCheckFocusVirtual(checkDetailRequestDto));
+        if (checkDetailRequestDto.getEntityType().contains(ParamsType.VIRTUAL.getCode())) {
+            allCluesOverviewVo.setVirtualLocalVos(checkFocusService.queryCheckFocusVirtual(checkDetailRequestDto));
+        }
         allCluesOverviewVo.setCheckStatisticsVos(checkFocusService.queryCheckStatistics(checkDetailRequestDto));
         allCluesOverviewVo.setCheckSplashedVo(checkFocusService.queryCheckFocusSplashed(checkDetailRequestDto));
         allCluesOverviewVo.setCheckCustomInformationVo(checkFocusService.queryCheckFocusCustomInformation(checkDetailRequestDto));
