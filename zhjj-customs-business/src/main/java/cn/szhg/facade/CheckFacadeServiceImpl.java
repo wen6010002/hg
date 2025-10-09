@@ -95,7 +95,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public CheckDetailResponseVo selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public HeadManifestExam selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectPoliticsCheckFocusDetail(checkDetailRequestDto.getEntryId());
     }
 
@@ -105,7 +105,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public CheckDetailResponseVo selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public HeadManifestExam selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectControlDeleteOrderDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }
 
@@ -134,12 +134,12 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectCheckRecordAbnormalDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectFinalClearanceDetail(checkDetailRequestDto);
     }
 
@@ -173,7 +173,7 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public List<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
         return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
     }
 

@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
@@ -88,8 +90,8 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
         ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectById(checkDetailRequestDto.getId());
         checkDetailRequestDto.setEntryId(controlDeleteOrderEntity.getEntryId());
         checkDetailRequestDto.setRecordNo(controlDeleteOrderEntity.getInspectionRecordNo());
-
-        CheckDetailResponseVo checkDetailResponseVo = checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExam = checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
+        CheckDetailResponseVo checkDetailResponseVo = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExam);
         controlDeleteOrderDetailVo.setReleaseTime(controlDeleteOrderEntity.getReleaseTime());
         controlDeleteOrderDetailVo.setOpTime(controlDeleteOrderEntity.getOpTime());
         controlDeleteOrderDetailVo.setHandelUserName(controlDeleteOrderEntity.getUserCode()+ " "+controlDeleteOrderEntity.getUserName());
