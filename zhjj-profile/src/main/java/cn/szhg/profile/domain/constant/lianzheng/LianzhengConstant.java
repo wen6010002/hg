@@ -18,11 +18,6 @@ public final class LianzhengConstant {
     public static final String DEPT_TREE_PARENT_ID = "1912039922245287937";
 
     /**
-     * 路径分隔符
-     */
-    public static final String SPLIT = "/";
-
-    /**
      * 左括号
      */
     public static final String LEFT_BRACKET = "(";

@@ -1,8 +1,7 @@
 package cn.szhg.profile.domain.service.personal;
 
-import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.response.data.Atlas;
-import cn.szhg.profile.vo.personal.relation.PersonVO;
+import cn.szhg.api.neo4j.response.data.RelationNum;
 
 /**
  * 数字画像-人物关系-服务接口
@@ -51,7 +50,7 @@ public interface RelationService {
      * @param code 关号
      * @return 同事单位关系图谱数据结果
      */
-    PersonVO getColleagueUnit(String code);
+    Atlas getColleagueUnit(String code);
 
     /**
      * 数字画像-根据单位获得同事关系图谱

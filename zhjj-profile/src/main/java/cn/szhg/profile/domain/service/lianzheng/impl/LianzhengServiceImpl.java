@@ -61,9 +61,6 @@ public class LianzhengServiceImpl implements LianzhengService {
             List<TreeNode> freshData = buildTree(allDeptList, LianzhengConstant.DEPT_TREE_PARENT_ID);
             // 写入缓存
             redisTemplate.opsForValue().set(cacheKey, freshData);
-            System.out.println("---------------");
-            System.out.println(redisTemplate.opsForValue().get(cacheKey));
-            System.out.println("---------------");
 
             return freshData;
         } finally {

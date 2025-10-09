@@ -34,6 +34,7 @@ public class LianzhengController {
     /**
      * 干部廉政档案-分页查询
      *
+     * @param request 查询参数
      * @return 分页查询结果
      */
     @GetMapping("/queryPage")

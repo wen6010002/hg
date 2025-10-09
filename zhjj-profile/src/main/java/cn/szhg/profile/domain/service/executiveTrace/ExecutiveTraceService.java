@@ -2,6 +2,7 @@ package cn.szhg.profile.domain.service.executiveTrace;
 
 
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
+import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
@@ -51,4 +52,6 @@ public interface ExecutiveTraceService {
     EchartOption<Integer> queryBarChartData(TraceRequest request);
 
     List<AllClueInfo> pageQueryClue(TraceRequest request);
+
+    AllCluesOverviewVo getAllClueByModelCode(String id, String modelCode);
 }

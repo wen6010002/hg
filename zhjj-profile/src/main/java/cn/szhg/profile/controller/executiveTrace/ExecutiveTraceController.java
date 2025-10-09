@@ -1,14 +1,13 @@
 package cn.szhg.profile.controller.executiveTrace;
 
 import cn.szhg.api.smartbrain.request.TraceRequest;
+import cn.szhg.profile.domain.request.executive.ModelRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
 import cn.szhg.profile.domain.service.personal.PersonalService;
 import cn.szhg.web.vo.Result;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 /**
@@ -71,9 +70,9 @@ public class ExecutiveTraceController {
 
     /**
      * 行权痕迹-疑似线索分析
-     * 返回参数：所有字段
      *
-     * @return 疑似线索数据（当前返回null，待实现）
+     * @param request 请求参数
+     * @return 疑似线索数据
      */
     @GetMapping("/pageQueryClue")
     public Result<?> pageQueryClue(TraceRequest request) {
@@ -89,5 +88,15 @@ public class ExecutiveTraceController {
     @GetMapping("/queryBarChartData")
     public Result<?> queryBarChartData(@Valid TraceRequest request) {
         return Result.success(executiveTraceService.queryBarChartData(request));
+    }
+
+    /**
+     * 获取模型详细信息
+     *
+     * @return 模型详细信息d
+     */
+    @PostMapping("/getModelInfo")
+    public Result<?> getAllClueByModelCode(@RequestBody ModelRequest request) {
+        return Result.success(executiveTraceService.getAllClueByModelCode(request.getClueId(), request.getModelCode()));
     }
 }

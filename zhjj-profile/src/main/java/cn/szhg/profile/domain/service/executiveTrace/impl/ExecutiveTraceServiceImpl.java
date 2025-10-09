@@ -3,6 +3,7 @@ package cn.szhg.profile.domain.service.executiveTrace.impl;
 import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
+import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.domain.request.politicalPortrait.CareerRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
@@ -110,5 +111,10 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
     @Override
     public List<AllClueInfo> pageQueryClue(TraceRequest request) {
         return allClueFacadeService.getCustomClueList(request).getDatas();
+    }
+
+    @Override
+    public AllCluesOverviewVo getAllClueByModelCode(String id, String modelCode) {
+        return allClueFacadeService.getAllClueByModelCode(id, modelCode).getData();
     }
 }

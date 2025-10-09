@@ -11,6 +11,7 @@ import java.io.Serializable;
  */
 @Data
 @AllArgsConstructor
+
 public class RelationLine implements Serializable {
 
     @Serial

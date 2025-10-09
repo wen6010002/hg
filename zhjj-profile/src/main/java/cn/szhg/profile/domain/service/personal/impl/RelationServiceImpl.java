@@ -1,15 +1,20 @@
 package cn.szhg.profile.domain.service.personal.impl;
 
 import cn.szhg.api.neo4j.response.data.Atlas;
+import cn.szhg.api.neo4j.response.data.Relation;
+import cn.szhg.api.neo4j.response.data.RelationLine;
 import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
+import cn.szhg.profile.domain.enums.politicalPortrait.executive.RelationEnum;
 import cn.szhg.profile.domain.service.personal.PersonalService;
 import cn.szhg.profile.domain.service.personal.RelationService;
 import cn.szhg.profile.vo.personal.personal.PersonBasicInfoVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import cn.szhg.profile.vo.personal.relation.PersonVO;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数字画像-人物关系-业务实现
@@ -44,19 +49,25 @@ public class RelationServiceImpl implements RelationService {
     }
 
     @Override
-    public PersonVO getColleagueUnit(String code) {
+    public Atlas getColleagueUnit(String code) {
         PersonBasicInfoVO basicInfo = personalService.getBasicInfo(code);
-        return new PersonVO()
-                .setAge(basicInfo.getAge())
-                .setCode(code)
-                .setGender(basicInfo.getGender())
-                .setDept(basicInfo.getDept())
-                .setAvatar(basicInfo.getAvatar())
-                .setPost(basicInfo.getPost())
+        List<Relation> relations = new ArrayList<>();
+        relations.add(new Relation()
                 .setName(basicInfo.getName())
-                .setProfession(basicInfo.getFullAcademic())
+                .setId(code)
+                .setType(RelationEnum.PERSON.getCode())
                 .setRelationName(PersonalConstant.COOPERATIVE_UNIT)
-                .setUnitId(basicInfo.getDept());
+                .setGender(basicInfo.getGender())
+                .setAvatar(basicInfo.getAvatar()));
+        relations.add(new Relation()
+                .setId(basicInfo.getDept())
+                .setName(basicInfo.getDept())
+                .setType(RelationEnum.DEPT.getCode())
+                .setRelationName(PersonalConstant.COOPERATIVE_UNIT)
+        );
+        List<RelationLine> dataLink = new ArrayList<>();
+        dataLink.add(new RelationLine(PersonalConstant.COOPERATIVE_UNIT, code, basicInfo.getDept()));
+        return new Atlas(relations,dataLink);
     }
 
     @Override

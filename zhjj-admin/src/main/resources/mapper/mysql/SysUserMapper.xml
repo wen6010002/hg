@@ -71,23 +71,28 @@
 
     </select>
 
-    <!--分页查询-->
     <select id="selectMyPage" resultType="cn.szhg.api.admin.response.data.SysUserSynVO">
-        select username code, realname name, user_all_path area, rank_name rank
-        from sys_user_dept sud
-            left join sys_user s on s.id = sud.user_id
+        SELECT
+        s.username AS code,
+        MAX(s.realname) AS name,
+        MAX(s.user_all_path) AS area,
+        MAX(r.rank_name) AS rank
+        FROM sys_user_dept sud
+        INNER JOIN sys_user s ON s.id = sud.user_id
         <where>
-            sud.del_flag = '0' and s.del_flag = '0'
+            sud.del_flag = '0'
+            AND s.del_flag = '0'
             <if test="code != null and code != ''">
-                and username = #{code}
+                AND s.username LIKE CONCAT('%', #{code}, '%')
             </if>
             <if test="name != null and name != ''">
-                and realname like concat('%', #{name}, '%')
+                AND s.realname LIKE CONCAT('%', #{name}, '%')
             </if>
             <if test="deptId != null and deptId != ''">
-                and sud.dept_id = #{deptId}
+                AND sud.dept_id = #{deptId}
             </if>
         </where>
+        GROUP BY s.username
     </select>
 
     <!--搜索(按部门搜索)统计-->

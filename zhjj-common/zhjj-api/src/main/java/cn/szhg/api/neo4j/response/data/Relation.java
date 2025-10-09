@@ -2,6 +2,8 @@ package cn.szhg.api.neo4j.response.data;
 
 
 import lombok.Data;
+import lombok.experimental.Accessors;
+
 import java.io.Serial;
 import java.io.Serializable;
 
@@ -9,6 +11,7 @@ import java.io.Serializable;
  * @author jinwuang
  */
 @Data
+@Accessors(chain = true)
 public class Relation implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -40,7 +43,7 @@ public class Relation implements Serializable {
     /**
      * 是否能够进入画像
      */
-    private boolean clickEnable;
+    private boolean clickEnable = false;
 
     private Integer number;
 

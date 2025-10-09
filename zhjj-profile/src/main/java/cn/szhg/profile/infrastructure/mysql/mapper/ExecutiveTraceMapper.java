@@ -31,7 +31,7 @@ public interface ExecutiveTraceMapper {
      * @param code 关号
      * @return 口岸代码列表
      */
-    @Select("select distinct CUSTOMS_CODE from career where PERSON_CODE like concat'%, #{code}, %'")
+    @Select("select distinct CUSTOMS_CODE from career where PERSON_CODE like concat('%', #{code}, '%')")
     List<String> getPortDict(String code);
 
     /**

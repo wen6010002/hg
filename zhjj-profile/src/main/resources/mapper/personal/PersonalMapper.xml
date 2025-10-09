@@ -10,7 +10,7 @@
                emp.age,
                concat(emp.full_graduation, "·", emp.full_degree) full_academic,
                concat(syn.area, "-", syn.dept, "-", syn.section) dept,
-               (select post from document_submit where code = #{code} limit 1) post,
+               emp.post,
                emp.level,
                emp.join_work_time
         from employee_info emp
