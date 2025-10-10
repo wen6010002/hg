@@ -1,12 +1,12 @@
 package cn.szhg.profile.domain.service.executiveTrace;
 
 
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
-import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
-import cn.szhg.api.smartbrain.request.TraceRequest;
+
 import java.util.List;
 
 /**
@@ -53,5 +53,6 @@ public interface ExecutiveTraceService {
 
     List<AllClueInfo> pageQueryClue(TraceRequest request);
 
-    AllCluesOverviewVo getAllClueByModelCode(String id, String modelCode);
+    Object getAllClueByModelCode(String clueId, String modelCode);
+
 }

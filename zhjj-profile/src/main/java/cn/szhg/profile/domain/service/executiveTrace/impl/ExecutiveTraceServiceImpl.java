@@ -5,6 +5,7 @@ import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.profile.domain.entity.EchartOption;
+import cn.szhg.profile.domain.enums.executiveTrace.ModelCodeHandlerEnums;
 import cn.szhg.profile.domain.request.politicalPortrait.CareerRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
 import cn.szhg.profile.domain.service.personal.IntegrityService;
@@ -16,6 +17,7 @@ import cn.szhg.profile.infrastructure.mysql.mapper.FourFormMapper;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.concurrent.Executors;
  * @author jinwuang
  */
 @RequiredArgsConstructor
+@Slf4j
 @Service
 public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
 
@@ -114,7 +117,17 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
     }
 
     @Override
-    public AllCluesOverviewVo getAllClueByModelCode(String id, String modelCode) {
-        return allClueFacadeService.getAllClueByModelCode(id, modelCode).getData();
+    public Object getAllClueByModelCode(String clueId, String modelCode) {
+        AllCluesOverviewVo allCluesOverviewVo = allClueFacadeService.getAllClueByModelCode(clueId, modelCode).getData();
+        if (allCluesOverviewVo == null) {
+            log.info("查询数据为空！");
+            return new AllCluesOverviewVo();
+        }
+        ModelCodeHandlerEnums handler = ModelCodeHandlerEnums.getHandler(modelCode);
+        if (handler != null) {
+            return handler.handle(allCluesOverviewVo);
+        }
+        throw new IllegalArgumentException("不支持的 modelCode: " + modelCode);
     }
+
 }

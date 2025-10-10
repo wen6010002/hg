@@ -74,5 +74,6 @@ public class CheckDetailRequestDto extends PageRequest implements Serializable {
         this.endTime = endTime;
         this.modelCode = modelCode;
     }
+    public CheckDetailRequestDto() {}
 }
 
