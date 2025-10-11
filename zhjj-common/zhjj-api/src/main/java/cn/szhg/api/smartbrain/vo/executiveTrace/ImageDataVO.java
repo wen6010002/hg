@@ -1,8 +1,9 @@
-package cn.szhg.profile.vo.executiveTrace;
+package cn.szhg.api.smartbrain.vo.executiveTrace;
 
 import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.MachineReleaseStatisticsVo;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -19,6 +20,9 @@ public class ImageDataVO implements Serializable {
 
     /** 货运散点 */
     private CheckSplashedVo checkSplashedVo;
+
+    /** 机检直放查验审批分布数据 */
+    private List<MachineReleaseStatisticsVo> machineReleaseStatisticsVos;
 
     /** 基础信息统计 */
     private CheckCustomInformationVo checkCustomInformationVo;

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.PassengerVehicle;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.TravelDetailConvertor;
@@ -8,6 +9,7 @@ import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.TravelFacadeService;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelResponseDetailVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.TravelDataVO;
 import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
@@ -206,8 +208,13 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     }
 
     @Override
-    public TravelDetailRequestDto getDriveFocusOverviewRequest(String id, String modelCode) {
+    public TravelDataVO getDriveFocusOverview(String id, String modelCode) {
         DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(id);
+        if (ObjectUtil.isNull(drivewayFocusEntity)) {
+            log.info("获取车道集中度总览数据为空！");
+            return new TravelDataVO();
+        }
+
         TravelDetailRequestDto dto = new TravelDetailRequestDto();
         dto.setLicence(drivewayFocusEntity.getRegulatoryObjectName());
         dto.setPersonName(drivewayFocusEntity.getSupervisoryObjectName());
@@ -217,7 +224,12 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
         dto.setCustomsCode(drivewayFocusEntity.getCustomsCode());
         dto.setDeptName(drivewayFocusEntity.getDepartmentName());
         dto.setModelCode(modelCode);
-        return dto;
+
+        TravelDataVO travelDataVO = new TravelDataVO();
+        travelDataVO.setCheckStatisticsVos(queryTravelStatistics(dto));
+        travelDataVO.setTravelSplashedVo(queryDrivewayFocusSplashed(dto));
+        travelDataVO.setTravelPassOutVos(queryDrivewayFocusPassOut(dto));
+        return travelDataVO;
     }
 
 

@@ -4,11 +4,12 @@ package cn.szhg.smartbrain.modeling.service;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.MailDataVO;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -63,9 +64,9 @@ public interface MailCrossBorderFocusService {
 
 
     /**
-     * 获取邮件查验集中度总览页所需参数
+     * 获取邮件查验集中度总览页所需参数+总览页全部数据
      * @param id 线索号
      * @return 总览页参数
      */
-    CheckDetailRequestDto getMailOverviewRequest(String id, String modelCode);
+    MailDataVO getMailOverview(String id, String modelCode);
 }

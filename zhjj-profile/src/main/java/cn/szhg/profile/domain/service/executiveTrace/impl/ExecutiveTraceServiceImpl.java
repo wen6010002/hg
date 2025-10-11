@@ -3,9 +3,7 @@ package cn.szhg.profile.domain.service.executiveTrace.impl;
 import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
-import cn.szhg.api.smartbrain.vo.AllCluesOverviewVo;
 import cn.szhg.profile.domain.entity.EchartOption;
-import cn.szhg.profile.domain.enums.executiveTrace.ModelCodeHandlerEnums;
 import cn.szhg.profile.domain.request.politicalPortrait.CareerRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
 import cn.szhg.profile.domain.service.personal.IntegrityService;
@@ -114,20 +112,6 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
     @Override
     public List<AllClueInfo> pageQueryClue(TraceRequest request) {
         return allClueFacadeService.getCustomClueList(request).getDatas();
-    }
-
-    @Override
-    public Object getAllClueByModelCode(String clueId, String modelCode) {
-        AllCluesOverviewVo allCluesOverviewVo = allClueFacadeService.getAllClueByModelCode(clueId, modelCode).getData();
-        if (allCluesOverviewVo == null) {
-            log.info("查询数据为空！");
-            return new AllCluesOverviewVo();
-        }
-        ModelCodeHandlerEnums handler = ModelCodeHandlerEnums.getHandler(modelCode);
-        if (handler != null) {
-            return handler.handle(allCluesOverviewVo);
-        }
-        throw new IllegalArgumentException("不支持的 modelCode: " + modelCode);
     }
 
 }

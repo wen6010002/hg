@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -13,7 +14,6 @@ import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo;
 import cn.szhg.smartbrain.modeling.dto.check.ModifyDistributionFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
-import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.check.ModifyDistributionFocusEntity;
 import cn.szhg.smartbrain.modeling.entity.constants.CustomsConstants;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -23,6 +23,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.ModifyDistributio
 import cn.szhg.smartbrain.modeling.service.ModifyDistributionFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.ModifyDistributionFocusVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -212,12 +213,24 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     }
 
     @Override
-    public CheckDetailRequestDto getModifyOverviewRequest(String id,String modelCode) {
-        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
-        return new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
-                checkFocusEntity.getSupervisoryObjectName(),checkFocusEntity.getSupervisoryObjectType(),checkFocusEntity.getIEFlag(),
-                checkFocusEntity.getAssignDeptName(),checkFocusEntity.getTrafModeCn(),checkFocusEntity.getCustomsCode(),
-                checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
+    public CheckFocusDataVO getModifyOverview(String id, String modelCode) {
+        ModifyDistributionFocusEntity modifyDistributionFocusEntity = modifyDistributionFocusMapper.selectById(id);
+        if (ObjectUtil.isNull(modifyDistributionFocusEntity)) {
+            log.info("获取查验改派集中度总览数据为空！");
+            return new CheckFocusDataVO();
+        }
+        CheckDetailRequestDto checkDetailRequestDto = new CheckDetailRequestDto(modifyDistributionFocusEntity.getRegulatoryObjectName(),modifyDistributionFocusEntity.getRegulatoryObjectType(),
+                modifyDistributionFocusEntity.getSupervisoryObjectName(),modifyDistributionFocusEntity.getSupervisoryObjectType(),modifyDistributionFocusEntity.getIEFlag(),
+                modifyDistributionFocusEntity.getAssignDeptName(),modifyDistributionFocusEntity.getTrafModeCn(),modifyDistributionFocusEntity.getCustomsCode(),
+                modifyDistributionFocusEntity.getStartTime(),modifyDistributionFocusEntity.getEndTime(),modelCode);
+        CheckFocusDataVO checkFocusDataVO = new CheckFocusDataVO();
+        if (checkDetailRequestDto.getEntityType().contains(ParamsType.VIRTUAL.getCode())) {
+            checkFocusDataVO.setVirtualLocalVos(queryModifyDistributionFocusVirtual(checkDetailRequestDto));
+        }
+        checkFocusDataVO.setCheckSplashedVo(queryModifyDistributionFocusSplashed(checkDetailRequestDto));
+        checkFocusDataVO.setCheckCustomInformationVo(queryModifyDistributionFocusCustomInformation(checkDetailRequestDto));
+        checkFocusDataVO.setCheckInsApprovalVos(queryModifyDistributionFocusInsApproval(checkDetailRequestDto));
+        return checkFocusDataVO;
     }
 
 

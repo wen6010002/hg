@@ -1,6 +1,7 @@
-package cn.szhg.profile.vo.executiveTrace;
+package cn.szhg.api.smartbrain.vo.executiveTrace;
 
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import lombok.Data;
 
@@ -18,5 +19,8 @@ public class TravelDataVO implements Serializable {
 
     /** 旅检进出境情况 */
     private List<TravelPassOutVo> travelPassOutVos;
+
+    /** 查验审批统计 */
+    private List<CheckStatisticsVo> checkStatisticsVos;
 
 }

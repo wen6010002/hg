@@ -53,6 +53,4 @@ public interface ExecutiveTraceService {
 
     List<AllClueInfo> pageQueryClue(TraceRequest request);
 
-    Object getAllClueByModelCode(String clueId, String modelCode);
-
 }

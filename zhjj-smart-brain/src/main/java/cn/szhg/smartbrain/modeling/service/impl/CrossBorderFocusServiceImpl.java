@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CrossDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
@@ -125,9 +126,12 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     }
 
     @Override
-    public CrossDetailRequestDto getBorderOverviewRequest(String id) {
+    public CrossCheckSplashedVo getBorderOverview(String id) {
         CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectById(id);
-
+        if (ObjectUtil.isNull(crossBorderFocusEntity)) {
+            log.info("获取电商集中度总览数据为空！");
+            return new CrossCheckSplashedVo();
+        }
         CrossDetailRequestDto dto = new CrossDetailRequestDto();
         dto.setEntityName(crossBorderFocusEntity.getRegulatoryObjectName());
         dto.setEntityType(crossBorderFocusEntity.getRegulatoryObjectType());
@@ -135,7 +139,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
         dto.setStartTime(crossBorderFocusEntity.getStartTime());
         dto.setEndTime(crossBorderFocusEntity.getEndTime());
         dto.setCustomsCode(crossBorderFocusEntity.getCustomsCode());
-        return dto;
+        return queryCrossBorderFocusSplashed(dto);
     }
 
 }

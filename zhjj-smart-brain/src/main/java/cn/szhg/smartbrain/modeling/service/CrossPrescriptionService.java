@@ -64,9 +64,9 @@ public interface CrossPrescriptionService {
 
 
     /**
-     * 获取电商查验时效总览页所需参数
+     * 获取电商查验时效总览页所需参数+总览页数据
      * @param id 线索号
      * @return 总览页参数
      */
-    CrossDetailRequestDto getCrossModelOverviewRequest(String id);
+    PageResponse<CrossPrescriptionDetailResponseVo> getCrossModelOverview(String id);
 }

@@ -89,9 +89,9 @@ public class GoodsHandleServiceImpl implements GoodsHandleService {
     }
 
     @Override
-    public TravelDetailRequestDto getGoodsHandleOverviewRequest(String id) {
+    public List<GoodsHandleDetailEntity> getGoodsHandleOverview(String id) {
         TravelDetailRequestDto travelDetailRequestDto = new TravelDetailRequestDto();
         travelDetailRequestDto.setId(id);
-        return travelDetailRequestDto;
+        return queryGoodsHandleDetail(travelDetailRequestDto);
     }
 }

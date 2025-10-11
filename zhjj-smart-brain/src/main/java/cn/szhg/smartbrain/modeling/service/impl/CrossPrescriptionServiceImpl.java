@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
@@ -100,13 +101,17 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     }
 
     @Override
-    public CrossDetailRequestDto getCrossModelOverviewRequest(String id) {
+    public PageResponse<CrossPrescriptionDetailResponseVo> getCrossModelOverview(String id) {
         CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectById(id);
+        if (ObjectUtil.isNull(crossPrescriptionEntity)) {
+            log.info("获取电商查验时效总览数据为空！");
+            return null;
+        }
         CrossDetailRequestDto dto = new CrossDetailRequestDto();
         dto.setEntityName(crossPrescriptionEntity.getLogisticsName());
         dto.setBillNO(crossPrescriptionEntity.getBillNo());
         dto.setCustomsCode(crossPrescriptionEntity.getCustomsCode());
-        return dto;
+        return pageCrossPrescriptionDetail(dto);
     }
 
 }

@@ -81,9 +81,9 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
     }
 
     @Override
-    public TravelDetailRequestDto getDisclosureOverviewRequest(String id) {
+    public DisclosureWorkDetailVo getDisclosureOverview(String id) {
         TravelDetailRequestDto travelDetailRequestDto = new TravelDetailRequestDto();
         travelDetailRequestDto.setId(id);
-        return travelDetailRequestDto;
+        return queryDisclosureWorkDetail(travelDetailRequestDto);
     }
 }

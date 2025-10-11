@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
@@ -8,6 +9,7 @@ import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.ImageDataVO;
 import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
@@ -180,15 +182,21 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     }
 
     @Override
-    public CheckDetailRequestDto getImageOverviewRequest(String id, String modelCode) {
+    public ImageDataVO getImageOverview(String id, String modelCode) {
         ImageFocusEntity imageFocusEntity = imageFocusMapper.selectById(id);
-        if(imageFocusEntity == null){
-            return null;
+        if (ObjectUtil.isNull(imageFocusEntity)) {
+            log.info("获取审像集中度总览数据为空！");
+            return new ImageDataVO();
         }
-        return new CheckDetailRequestDto(imageFocusEntity.getRegulatoryObjectName(),imageFocusEntity.getRegulatoryObjectType(),
+        CheckDetailRequestDto checkDetailRequestDto =new CheckDetailRequestDto(imageFocusEntity.getRegulatoryObjectName(),imageFocusEntity.getRegulatoryObjectType(),
                 imageFocusEntity.getSupervisoryObjectName(),imageFocusEntity.getSupervisoryObjectType(),imageFocusEntity.getIEFlag(),
                 null,imageFocusEntity.getTrafModeCn(),imageFocusEntity.getCustomsCode(),
                 imageFocusEntity.getStartTime(),imageFocusEntity.getEndTime(),modelCode);
+
+        ImageDataVO imageDataVO = new ImageDataVO();
+        imageDataVO.setCheckStatisticsVos(queryImageFocusStatistics(checkDetailRequestDto));
+        imageDataVO.setCheckSplashedVo(queryImageFocusSplashed(checkDetailRequestDto));
+        return imageDataVO;
     }
 
 

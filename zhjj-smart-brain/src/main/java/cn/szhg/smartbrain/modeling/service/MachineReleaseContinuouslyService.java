@@ -8,6 +8,7 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.api.smartbrain.vo.overview.MachineReleaseStatisticsVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.ImageDataVO;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -70,9 +71,9 @@ public interface MachineReleaseContinuouslyService {
     CheckCustomInformationVo queryMacReleaseCustomInformation(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
-     * 获取机检连续直放总览页所需参数
+     * 获取机检连续直放总览页所需参数+总览页全部数据
      * @param id 线索号
      * @return 总览页参数
      */
-    CheckDetailRequestDto getMaReOverviewRequest(String id, String modelCode);
+    ImageDataVO getMaReOverview(String id, String modelCode);
 }

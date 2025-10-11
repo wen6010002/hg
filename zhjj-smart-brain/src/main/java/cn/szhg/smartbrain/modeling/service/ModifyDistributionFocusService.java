@@ -11,6 +11,7 @@ import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckInsApprovalVo;
 import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
 import cn.szhg.api.smartbrain.vo.overview.VirtualLocalVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -80,9 +81,9 @@ public interface ModifyDistributionFocusService {
 
 
     /**
-     * 获取查验改派集中度总览页所需参数
+     * 获取查验改派集中度总览页所需参数+总览页全部数据
      * @param id 线索号
      * @return 总览页参数
      */
-    CheckDetailRequestDto getModifyOverviewRequest(String id,String modelCode);
+    CheckFocusDataVO getModifyOverview(String id, String modelCode);
 }

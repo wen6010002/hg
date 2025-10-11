@@ -1,4 +1,4 @@
-package cn.szhg.profile.vo.executiveTrace;
+package cn.szhg.api.smartbrain.vo.executiveTrace;
 
 import cn.szhg.api.smartbrain.vo.overview.*;
 import lombok.Data;

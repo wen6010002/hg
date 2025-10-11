@@ -47,9 +47,9 @@ public interface DisclosureWorkService {
 
 
     /**
-     * 主动披露详情页参数所需参数
+     * 主动披露详情页参数所需参数+总览页数据
      * @param id 线索号
      * @return 详情数据
      */
-    TravelDetailRequestDto getDisclosureOverviewRequest(String id);
+    DisclosureWorkDetailVo getDisclosureOverview(String id);
 }

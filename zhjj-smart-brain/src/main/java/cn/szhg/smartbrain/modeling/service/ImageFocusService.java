@@ -4,11 +4,12 @@ package cn.szhg.smartbrain.modeling.service;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.image.ImageFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
-import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.ImageDataVO;
 import cn.szhg.smartbrain.modeling.vo.image.ImageFocusVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -70,9 +71,9 @@ public interface ImageFocusService {
 
 
     /**
-     * 获取审像集中度总览页所需参数
+     * 获取审像集中度总览页所需参数+总览页全部数据
      * @param id 线索号
      * @return 总览页参数
      */
-    CheckDetailRequestDto getImageOverviewRequest(String id, String modelCode);
+    ImageDataVO getImageOverview(String id, String modelCode);
 }

@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -19,6 +20,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -276,15 +278,29 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
 
     /**
-     * 为画像提供总览页面参数
+     * 为画像提供总览页面参数+返回总览页全部数据
      */
     @Override
-    public CheckDetailRequestDto getCheckOverviewRequest(String id,String modelCode) {
+    public CheckFocusDataVO getCheckOverview(String id,String modelCode) {
         CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
-        return new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
+        if (ObjectUtil.isNull(checkFocusEntity)) {
+            log.info("获取查验集中度总览数据为空！");
+            return new CheckFocusDataVO();
+        }
+        CheckDetailRequestDto checkDetailRequestDto = new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
                 checkFocusEntity.getSupervisoryObjectName(),checkFocusEntity.getSupervisoryObjectType(),checkFocusEntity.getIEFlag(),
                 checkFocusEntity.getAssignDeptName(),checkFocusEntity.getTrafModeCn(),checkFocusEntity.getCustomsCode(),
                 checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
+        CheckFocusDataVO checkFocusDataVO = new CheckFocusDataVO();
+        if (checkDetailRequestDto.getEntityType().contains(ParamsType.VIRTUAL.getCode())) {
+            checkFocusDataVO.setVirtualLocalVos(queryCheckFocusVirtual(checkDetailRequestDto));
+        }
+        checkFocusDataVO.setCheckStatisticsVos(queryCheckStatistics(checkDetailRequestDto));
+        checkFocusDataVO.setCheckSplashedVo(queryCheckFocusSplashed(checkDetailRequestDto));
+        checkFocusDataVO.setCheckCustomInformationVo(queryCheckFocusCustomInformation(checkDetailRequestDto));
+        checkFocusDataVO.setCheckReassignmentVo(queryReassignment(checkDetailRequestDto));
+        checkFocusDataVO.setCheckInsApprovalVos(queryCheckFocusInsApproval(checkDetailRequestDto));
+        return checkFocusDataVO;
     }
 
     /**

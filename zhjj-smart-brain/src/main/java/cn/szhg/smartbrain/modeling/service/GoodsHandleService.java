@@ -47,9 +47,9 @@ public interface GoodsHandleService {
 
 
     /**
-     * 物品处置详情页参数所需参数
+     * 物品处置详情页参数所需参数+总览页全部数据
      * @param id 线索号
      * @return 详情数据
      */
-    TravelDetailRequestDto getGoodsHandleOverviewRequest(String id);
+    List<GoodsHandleDetailEntity> getGoodsHandleOverview(String id);
 }

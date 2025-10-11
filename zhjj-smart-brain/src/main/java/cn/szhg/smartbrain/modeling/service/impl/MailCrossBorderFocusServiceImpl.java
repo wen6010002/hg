@@ -1,12 +1,15 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.MailFacadeService;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseLocalVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.mail.MailFocusStatisticsVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.MailDataVO;
+import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.mail.MailCrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -17,14 +20,15 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MailCrossBorderFo
 import cn.szhg.smartbrain.modeling.service.MailCrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.mail.MailCrossBorderFocusVo;
-import cn.szhg.api.smartbrain.vo.overview.MailCheckSplashedVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.List;
+
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameMail;
 
 
@@ -122,11 +126,19 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
     }
 
     @Override
-    public CheckDetailRequestDto getMailOverviewRequest(String id, String modelCode) {
+    public MailDataVO getMailOverview(String id, String modelCode) {
         MailCrossBorderFocusEntity mailCrossBorderFocusEntity = mailCrossBorderFocusMapper.selectById(id);
-        return new CheckDetailRequestDto(mailCrossBorderFocusEntity.getMailObject(),null,
+        if (ObjectUtil.isNull(mailCrossBorderFocusEntity)) {
+            log.info("获取邮件查验集中度总览数据为空！");
+            return new MailDataVO();
+        }
+        CheckDetailRequestDto checkDetailRequestDto = new CheckDetailRequestDto(mailCrossBorderFocusEntity.getMailObject(),null,
                 null,null,mailCrossBorderFocusEntity.getIEFlag(),
                 mailCrossBorderFocusEntity.getCheckDept(),null,mailCrossBorderFocusEntity.getCustomsCode(),
                 mailCrossBorderFocusEntity.getStartTime(),mailCrossBorderFocusEntity.getEndTime(),modelCode);
+        MailDataVO mailDataVO = new MailDataVO();
+        mailDataVO.setMailFocusStatisticsVos(queryMailFocusStatistics(checkDetailRequestDto));
+        mailDataVO.setMailCheckSplashedVo(queryMailFocusSplashed(checkDetailRequestDto));
+        return mailDataVO;
     }
 }
