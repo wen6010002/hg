@@ -84,7 +84,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Override
     public List<CheckDetailResponseVo> queryFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

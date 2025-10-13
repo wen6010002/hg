@@ -90,7 +90,7 @@ public class ControlDeleteOrderServiceImpl implements ControlDeleteOrderService 
         ControlDeleteOrderEntity controlDeleteOrderEntity = controlDeleteOrderMapper.selectById(checkDetailRequestDto.getId());
         checkDetailRequestDto.setEntryId(controlDeleteOrderEntity.getEntryId());
         checkDetailRequestDto.setRecordNo(controlDeleteOrderEntity.getInspectionRecordNo());
-        HeadManifestExam headManifestExam = checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExam = checkFacadeService.selectControlDeleteOrderDetail(checkDetailRequestDto).getData();
         CheckDetailResponseVo checkDetailResponseVo = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExam);
         controlDeleteOrderDetailVo.setReleaseTime(controlDeleteOrderEntity.getReleaseTime());
         controlDeleteOrderDetailVo.setOpTime(controlDeleteOrderEntity.getOpTime());

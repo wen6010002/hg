@@ -88,14 +88,14 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     @Override
     public List<CheckDetailResponseVo> queryConcentrationInspectionDetail(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
     @Override
     public List<GoodsFollowDeptCustomStatisticsVo> queryConcentrationCustomStatistics(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto);
+        List<HeadManifestExam> headManifestExams = animalPlantFacadeService.selectConcentrationInspectionDetail(requestDto).getDatas();
         List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         if (CollUtil.isNotEmpty(checkDetailResponseVoList)) {
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
@@ -143,7 +143,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     @Override
     public CheckSplashedVo queryConcentrationDeptSplashed(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
@@ -171,7 +171,7 @@ public class ConcentrationInspectionServiceImpl implements ConcentrationInspecti
     @Override
     public CheckCustomInformationVo queryConcentrationCustomInformation(AnimalPlantDetailRequestDto requestDto) {
         requestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(requestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(requestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 

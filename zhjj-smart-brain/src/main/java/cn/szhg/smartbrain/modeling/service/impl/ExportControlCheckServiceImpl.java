@@ -81,7 +81,7 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     @Override
     public CheckDetailResponseVo queryExportControlCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto).getData();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

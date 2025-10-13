@@ -81,7 +81,7 @@ public class ProhibitedRestrictedGoodsServiceImpl implements ProhibitedRestricte
 
     @Override
     public CheckDetailResponseVo queryProhibitedRestrictedGoodsDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto).getData();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

@@ -63,7 +63,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
                             .eq(CrossBorderFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(crossBorderFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -91,7 +91,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     @Override
     public List<CrossFocusDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto).getDatas();
 
         return CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
     }
@@ -99,7 +99,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     @Override
     public CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto).getDatas();
         List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
         if (CollUtil.isNotEmpty(crossFocusDetailResponseVos)){
             /*按照报关号进行去重*/

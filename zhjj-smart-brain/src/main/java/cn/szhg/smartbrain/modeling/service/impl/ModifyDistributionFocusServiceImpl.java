@@ -71,7 +71,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
                             .eq(ModifyDistributionFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(modifyDistributionFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -99,7 +99,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     @Override
     public List<CheckDetailResponseVo> queryModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return checkFacadeService.selectModifyDistributionFocusDetail(checkDetailRequestDto);
+        return checkFacadeService.selectModifyDistributionFocusDetail(checkDetailRequestDto).getDatas();
     }
 
     @Override
@@ -107,7 +107,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         if (CustomsConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityType())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
-            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto);
+            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto).getData();
             return checkFocusMapper.queryVirtual(virtualVos.getSource());
         }
     }
@@ -116,7 +116,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     public CheckSplashedVo queryModifyDistributionFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
-        List<HeadManifestExam> responseList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> responseList = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(responseList)) {
             log.info("查询数据为空！");
             return new CheckSplashedVo();
@@ -165,7 +165,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
     @Override
     public CheckCustomInformationVo queryModifyDistributionFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /* 按照报关单号进行去重*/
@@ -186,7 +186,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
+        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
@@ -194,7 +194,7 @@ public class ModifyDistributionFocusServiceImpl implements ModifyDistributionFoc
 
         // 查询全部企业数据
         checkDetailRequestDto.setEntityName("");
-        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
+        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto).getDatas();
 
         // 根据人员类型处理 onlyPerson 字段（统一处理）
         List<CheckDetailResponseVo> processedCurrentList = processPersonField(checkDetailRequestDto, new ArrayList<>(currentList));

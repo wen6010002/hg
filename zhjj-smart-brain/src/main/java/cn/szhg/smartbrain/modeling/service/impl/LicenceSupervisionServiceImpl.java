@@ -83,12 +83,12 @@ public class LicenceSupervisionServiceImpl implements LicenceSupervisionService 
 
     @Override
     public CheckDetailResponseVo queryLicenceSupervisionDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto).getData();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 
     @Override
     public List<LicenceSupervisionDataVo> getLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectLicenceSupervisionData(checkDetailRequestDto);
+        return checkFacadeService.selectLicenceSupervisionData(checkDetailRequestDto).getDatas();
     }
 }

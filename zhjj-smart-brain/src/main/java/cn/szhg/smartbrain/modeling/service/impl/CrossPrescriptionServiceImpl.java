@@ -59,7 +59,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
                             .eq(CrossPrescriptionEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(crossPrescriptionMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -86,7 +86,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
     @Override
     public CrossPrescriptionDetailResponse queryCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossPrescriptionDetail(crossDetailRequestDto);
+        return crossFacadeService.selectCrossPrescriptionDetail(crossDetailRequestDto).getData();
     }
 
     @Override

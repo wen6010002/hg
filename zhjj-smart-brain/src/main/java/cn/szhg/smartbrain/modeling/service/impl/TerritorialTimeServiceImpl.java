@@ -85,7 +85,7 @@ public class TerritorialTimeServiceImpl implements TerritorialTimeService {
 
     @Override
     public List<CheckDetailResponseVo> queryTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectTerritorialTimeDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectTerritorialTimeDetail(checkDetailRequestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

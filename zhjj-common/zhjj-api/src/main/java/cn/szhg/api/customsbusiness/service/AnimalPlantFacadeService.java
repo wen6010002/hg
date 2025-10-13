@@ -4,8 +4,7 @@ package cn.szhg.api.customsbusiness.service;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
-
-import java.util.List;
+import cn.szhg.base.response.MultiResponse;
 
 /**
  * @author taosen
@@ -17,28 +16,28 @@ public interface AnimalPlantFacadeService {
      * @param requestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectSamplingInspectionDetail(AnimalPlantDetailRequestDto requestDto);
+    MultiResponse<CheckDetailResponseVo> selectSamplingInspectionDetail(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 获取动植查验时效分析模型详情数据
      * @param requestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectPrescriptionInspectionDetail(AnimalPlantDetailRequestDto requestDto);
+    MultiResponse<CheckDetailResponseVo> selectPrescriptionInspectionDetail(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 获取动植检连续跟科模型详情数据
      * @param requestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<HeadManifestExam> selectConcentrationInspectionDetail(AnimalPlantDetailRequestDto requestDto);
+    MultiResponse<HeadManifestExam> selectConcentrationInspectionDetail(AnimalPlantDetailRequestDto requestDto);
 
     /**
      * 获取动植检查验能力模型详情数据
      * @param requestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectConsistencyInspectionDetail(AnimalPlantDetailRequestDto requestDto);
+    MultiResponse<CheckDetailResponseVo> selectConsistencyInspectionDetail(AnimalPlantDetailRequestDto requestDto);
 
 
     /**
@@ -46,5 +45,5 @@ public interface AnimalPlantFacadeService {
      * @param requestDto 动植检监督统一入参
      * @return  todo
      */
-    List<HeadManifestExam> selectFreightInspection(AnimalPlantDetailRequestDto requestDto);
+    MultiResponse<HeadManifestExam> selectFreightInspection(AnimalPlantDetailRequestDto requestDto);
 }

@@ -66,7 +66,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
                             .eq(MachineReleaseContinuouslyEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(machineReleaseContinuouslyMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -98,7 +98,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public List<MachineReleaseStatisticsVo> queryMacReleaseStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)){
         List<CheckDetailResponseVo> checkDetailResponseVo = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         for (CheckDetailResponseVo vo : checkDetailResponseVo) {
@@ -143,7 +143,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public CheckSplashedVo queryMacReleaseSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
 
@@ -196,7 +196,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public CheckCustomInformationVo queryMacReleaseCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
             /*按照报关单号进行去重*/

@@ -78,6 +78,6 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
     @Override
     public List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        return animalPlantFacadeService.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
+        return animalPlantFacadeService.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto).getDatas();
     }
 }

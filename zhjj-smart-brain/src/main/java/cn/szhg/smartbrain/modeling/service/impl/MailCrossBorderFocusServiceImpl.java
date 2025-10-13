@@ -86,17 +86,17 @@ public class MailCrossBorderFocusServiceImpl implements MailCrossBorderFocusServ
 
     @Override
     public List<MailDetailResponseLocalVo> queryMailCrossBorderFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return CheckDetailConvertor.INSTANCE.mapMailCheckDetailToVo(mailFacadeService.selectMailFocusDetail(checkDetailRequestDto));
+        return CheckDetailConvertor.INSTANCE.mapMailCheckDetailToVo(mailFacadeService.selectMailFocusDetail(checkDetailRequestDto).getDatas());
     }
 
     @Override
     public List<MailFocusStatisticsVo> queryMailFocusStatistics(CheckDetailRequestDto checkDetailRequestDto) {
-        return mailFacadeService.selectMailFocusStatistics(checkDetailRequestDto);
+        return mailFacadeService.selectMailFocusStatistics(checkDetailRequestDto).getDatas();
     }
 
     @Override
     public MailCheckSplashedVo queryMailFocusSplashed(CheckDetailRequestDto checkDetailRequestDto) {
-        List<MailDetailResponseVo> mailDetailResponseVos = mailFacadeService.selectMailFocusDetail(checkDetailRequestDto);
+        List<MailDetailResponseVo> mailDetailResponseVos = mailFacadeService.selectMailFocusDetail(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(mailDetailResponseVos)){
             List<MailDetailResponseLocalVo> mailDetailResponseLocalVo = CheckDetailConvertor.INSTANCE.mapMailCheckDetailToVo(mailDetailResponseVos);
             List<MailDetailResponseLocalVo> mailDetailResponseLocalVoList = splitAndAddOnlyNameMail(mailDetailResponseLocalVo);

@@ -83,7 +83,7 @@ public class CheckRecordAbnormalServiceImpl implements CheckRecordAbnormalServic
 
     @Override
     public List<CheckDetailResponseVo> queryCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectCheckRecordAbnormalDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectCheckRecordAbnormalDetail(checkDetailRequestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

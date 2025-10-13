@@ -79,6 +79,6 @@ public class SamplingInspectionServiceImpl implements SamplingInspectionService 
     @Override
     public List<CheckDetailResponseVo> querySamplingInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        return animalPlantFacadeService.selectSamplingInspectionDetail(animalPlantDetailRequestDto);
+        return animalPlantFacadeService.selectSamplingInspectionDetail(animalPlantDetailRequestDto).getDatas();
     }
 }

@@ -102,7 +102,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     public DrivewayFocusDetailVo queryDrivewayFocusDetail(TravelDetailRequestDto travelDetailRequestDto) {
         DrivewayFocusDetailVo drivewayFocusDetailVo = new DrivewayFocusDetailVo();
 
-        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicence());
+        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicence()).getData();
         DrivewayFocusEntity drivewayFocusEntity = drivewayFocusMapper.selectById(travelDetailRequestDto.getId());
 
         drivewayFocusDetailVo.setIEFlag(drivewayFocusEntity.getIEFlag());
@@ -121,7 +121,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Override
     public TravelSplashedVo queryDrivewayFocusSplashed(TravelDetailRequestDto travelDetailRequestDto) {
-        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(passengerVehicles)){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
@@ -146,7 +146,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
     @Override
     public List<TravelPassOutVo> queryDrivewayFocusPassOut(TravelDetailRequestDto travelDetailRequestDto) {
-        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(passengerVehicles)) {
             List<TravelPassOutVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelPassOutToVo(passengerVehicles);
             travelResponseDetailVos.get(0).setTimeDiff("0");
@@ -176,7 +176,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
     @Override
     public List<CheckStatisticsVo> queryTravelStatistics(TravelDetailRequestDto travelDetailRequestDto) {
         // 查询当前企业数据
-        List<PassengerVehicle> currentPassengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> currentPassengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         List<TravelResponseDetailVo> currentList = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(currentPassengerVehicles);
 
         if (CollUtil.isEmpty(currentList)) {
@@ -186,7 +186,7 @@ public class DrivewayFocusServiceImpl implements DrivewayFocusService {
 
         // 查询全部企业数据
         travelDetailRequestDto.setLicence("");
-        List<PassengerVehicle> allPassengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> allPassengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         List<TravelResponseDetailVo> allList = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(allPassengerVehicles);
 
         // 根据人员类型处理 onlyPerson 字段（统一处理）
