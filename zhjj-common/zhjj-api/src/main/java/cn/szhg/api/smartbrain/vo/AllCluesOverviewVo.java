@@ -9,6 +9,7 @@ import cn.szhg.api.smartbrain.vo.overview.*;
 import cn.szhg.base.response.PageResponse;
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
@@ -18,6 +19,8 @@ import java.util.List;
 
 @Data
 public class AllCluesOverviewVo implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     /** 虚拟实体数据 */
     private List<VirtualLocalVo> virtualLocalVos;
 

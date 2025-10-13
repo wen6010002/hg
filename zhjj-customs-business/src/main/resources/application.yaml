@@ -19,6 +19,7 @@ dubbo:
   protocol:
     name: dubbo
     port: -1
+    payload: 16777216
 
 server:
   port: 8079
