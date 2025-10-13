@@ -1,6 +1,6 @@
 package cn.szhg.oa.facade;
 
-import cn.szhg.api.oa.response.data.BusDfljTable;
+import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.oa.domain.service.dflj.DfljTableService;
@@ -18,7 +18,7 @@ public class DfljTableFacadeServiceImpl implements DfljTableFacadeService {
 
     private final DfljTableService dfljTableService;
     @Override
-    public MultiResponse<BusDfljTable> getDataByCodeAndStatus(String code, String status) {
+    public MultiResponse<DfljTableVO> getDataByCodeAndStatus(String code, String status) {
         return MultiResponse.of(dfljTableService.getDataByCodeAndStatus(code, status));
     }
 }

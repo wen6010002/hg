@@ -1,9 +1,7 @@
 package cn.szhg.oa.domain.service.dflj;
 
-import cn.szhg.api.oa.response.data.BusDfljTable;
-import cn.szhg.base.utils.IPUtil;
+import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
-import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
 import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
 import cn.szhg.web.vo.Result;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -30,7 +28,7 @@ public interface DfljTableService extends IService<DfljTable> {
     /**
      * 根据关号和状态查询
      */
-    List<BusDfljTable> getDataByCodeAndStatus(String code, String status);
+    List<DfljTableVO> getDataByCodeAndStatus(String code, String status);
 
 
 

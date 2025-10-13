@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * @author jinwuang
  */
 @Data
-public class BusDfljTable implements Serializable {
+public class DfljTableVO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

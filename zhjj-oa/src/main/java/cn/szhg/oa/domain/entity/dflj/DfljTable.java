@@ -18,7 +18,7 @@ import java.util.List;
  * @TableName dflj_table
  */
 @Data
-@TableName(value = "dflj_table")
+@TableName(value = "dflj_table_new")
 @EqualsAndHashCode(callSuper = true)
 public class DfljTable extends BaseEntity implements Serializable {
 
