@@ -2,13 +2,13 @@ package cn.szhg.profile.domain.service.politicalPortrait.impl;
 
 import cn.szhg.base.enums.CustomsEnum;
 import cn.szhg.profile.domain.service.politicalPortrait.FourFormService;
-import cn.szhg.profile.infrastructure.async.AsyncTemplate;
 import cn.szhg.profile.infrastructure.mysql.mapper.FourFormMapper;
 import cn.szhg.profile.vo.politicalPortrait.fourform.FourFormCountVO;
 import cn.szhg.profile.vo.politicalPortrait.fourform.FourFormVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -26,25 +26,18 @@ public class FourFormServiceImpl implements FourFormService {
 
     private final FourFormMapper fourFormMapper;
 
-    private final AsyncTemplate asyncTemplate;
-
     @Override
     public FourFormCountVO getCount(String customCode) {
         String unitName = CustomsEnum.getCustomNameByCode(customCode);
-
-        // 定义异步任务列表
-        List<AsyncTemplate.AsyncTask<Object>> tasks = List.of(
-                AsyncTemplate.AsyncTaskBuilder.task(() -> fourFormMapper.firstFormInfo(unitName).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> fourFormMapper.secondFormInfo(unitName).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> fourFormMapper.thirdFormInfo(unitName).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> fourFormMapper.fourthFormInfo(unitName).size(), 0)
-        );
-
-        // 执行所有异步任务
-        List<Object> results = asyncTemplate.executeAllAsync(tasks, executorService);
-
+        // 异步获取四种形态数据
+        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(() -> fourFormMapper.firstFormInfo(unitName).size(), executorService);
+        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(() -> fourFormMapper.secondFormInfo(unitName).size(), executorService);
+        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(() -> fourFormMapper.thirdFormInfo(unitName).size(), executorService);
+        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(() -> fourFormMapper.fourthFormInfo(unitName).size(), executorService);
+        // 合并所有异步任务结果
+        CompletableFuture.allOf(f1, f2, f3, f4).join();
         // 提取结果
-        return new FourFormCountVO((Integer) results.get(0), (Integer) results.get(1), (Integer) results.get(2), (Integer) results.get(3));
+        return new FourFormCountVO(f1.getNow(0), f2.getNow(1), f3.getNow(2), f4.getNow(3));
     }
 
     @Override

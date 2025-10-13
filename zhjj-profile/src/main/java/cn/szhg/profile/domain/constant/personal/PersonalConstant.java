@@ -36,34 +36,9 @@ public final class PersonalConstant {
     public static final int ORGANIZATIONAL_OPINIONS_COUNT = 4;
 
     /**
-     * 评分数据 - 党风廉政
+     * 评分数据
      */
-    public static final int DEFAULT_SCORE_PARTY_CONDUCT = 89;
-
-    /**
-     * 评分数据 - 工作能力
-     */
-    public static final int DEFAULT_SCORE_WORK_ABILITY = 78;
-
-    /**
-     * 评分数据 - 履职尽责
-     */
-    public static final int DEFAULT_SCORE_DUTY_PERFORMANCE = 80;
-
-    /**
-     * 评分数据 - 团队合作
-     */
-    public static final int DEFAULT_SCORE_TEAMWORK = 90;
-
-    /**
-     * 评分数据 - 创新能力
-     */
-    public static final int DEFAULT_SCORE_INNOVATION = 88;
-
-    /**
-     * 评分数据 - 群众评议
-     */
-    public static final int DEFAULT_SCORE_PUBLIC_EVALUATION = 69;
+    public static final int DEFAULT_SCORE = 100;
 
     /**
      * 分隔符

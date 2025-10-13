@@ -1,10 +1,12 @@
-package cn.szhg.profile.domain.enums.politicalPortrait.executive;
+package cn.szhg.profile.domain.enums.executiveTrace;
 
 import lombok.Getter;
 
 import java.io.Serializable;
 
 /**
+ * 关系枚举
+ *
  * @author jin
  */
 @Getter

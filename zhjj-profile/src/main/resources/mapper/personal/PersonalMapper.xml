@@ -3,16 +3,24 @@
 <mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.PersonalMapper">
 
     <!--行政画像 + 入关时间-->
-    <select id="getBasicInfo" resultType="cn.szhg.profile.vo.personal.personal.PersonBasicInfoVO">
+    <select id="getBasicInfo" resultType="cn.szhg.api.neo4j.response.data.PersonBasicInfoVO">
         select emp.code,
                emp.name,
                emp.gender,
                emp.age,
-               concat(emp.full_graduation, "·", emp.full_degree) full_academic,
-               concat(syn.area, "-", syn.dept, "-", syn.section) dept,
+               CONCAT_WS('·',
+                         NULLIF(TRIM(emp.full_graduation), ''),
+                         NULLIF(TRIM(emp.full_degree), '')
+               ) AS full_academic,
+               CONCAT_WS('-',
+                         NULLIF(TRIM(syn.area), ''),
+                         NULLIF(TRIM(syn.dept), ''),
+                         NULLIF(TRIM(syn.section), '')
+               ) AS dept,
                emp.post,
                emp.level,
-               emp.join_work_time
+               emp.join_work_time,
+               emp.full_profession profession
         from employee_info emp
                  left join sys_user_syn syn on emp.code = syn.code
         where emp.code = #{code}
@@ -103,5 +111,23 @@
         from education_record
         where code = #{code}
         order by out_date
+    </select>
+    <select id="getBasicInfoByCodes" resultType="cn.szhg.api.neo4j.response.data.PersonBasicInfoVO">
+        select emp.code,
+               emp.name,
+               emp.gender,
+               emp.age,
+               concat(emp.full_graduation, "·", emp.full_degree) full_academic,
+               concat(syn.area, "-", syn.dept, "-", syn.section) dept,
+               emp.post,
+               emp.level,
+               emp.join_work_time
+        from employee_info emp
+                 left join sys_user_syn syn on emp.code = syn.code
+        where syn.del_flag = 0
+          and emp.code in
+          <foreach item="item" collection="codes" separator="," open="(" close=")">
+            #{item}
+          </foreach>
     </select>
 </mapper>

@@ -1,5 +1,6 @@
 package cn.szhg.profile.domain.service.personal;
 
+import cn.szhg.api.neo4j.response.data.PersonBasicInfoVO;
 import cn.szhg.profile.vo.personal.personal.*;
 
 import java.util.List;
@@ -124,4 +125,12 @@ public interface PersonalService {
      * @return 评分信息
      */
     ScoreVO getScore(String code);
+
+    /**
+     * 数字画像-获取GPT信息
+     *
+     * @param code 关号
+     * @return GPT信息
+     */
+    String getAllGptInfo(String code);
 }

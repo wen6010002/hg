@@ -4,13 +4,12 @@ import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
 import cn.szhg.profile.domain.service.personal.IntegrityService;
-import cn.szhg.profile.infrastructure.async.AsyncTemplate;
 import cn.szhg.profile.infrastructure.mysql.mapper.IntegrityMapper;
 import cn.szhg.profile.vo.personal.integrity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
@@ -30,34 +29,25 @@ public class IntegrityServiceImpl implements IntegrityService {
 
     private final IntegrityMapper integrityMapper;
 
-    private final AsyncTemplate asyncTemplate;
-
     @Override
     public IntegrityNumVO getIntegrity(String code) {
-        // 定义异步任务列表
-        List<AsyncTemplate.AsyncTask<Object>> tasks = List.of(
-                AsyncTemplate.AsyncTaskBuilder.task(() -> this.getTitleInfo(code).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> this.getClueInfo(code).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> this.listParty(code).size(), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countPetition(code), 0),
-                AsyncTemplate.AsyncTaskBuilder.task(() -> integrityMapper.countAskDuty(code), 0)
-        );
-
-        // 执行所有异步任务
-        List<Object> results = asyncTemplate.executeAllAsync(tasks, executorService);
-
-        // 提取结果
-        Integer titleCount = (Integer) results.get(0);
-        Integer clueCount = (Integer) results.get(1);
-        Integer party = (Integer) results.get(2);
-        Integer petitionCount = (Integer) results.get(3);
-        Integer askDutyCount = (Integer) results.get(4);
+        // 异步获取党纪处分
+        CompletableFuture<Integer> titleCount = CompletableFuture.supplyAsync(() -> this.getTitleInfo(code).size(), executorService);
+        // 异步获取组织处分数据
+        CompletableFuture<Integer> clueCount = CompletableFuture.supplyAsync(() -> this.getClueInfo(code).size(), executorService);
+        // 异步获取政务处分数据
+        CompletableFuture<Integer> party = CompletableFuture.supplyAsync(() -> this.listParty(code).size(), executorService);
+        // 异步获取四种形态数据
+        CompletableFuture<Integer> petitionCount = CompletableFuture.supplyAsync(() -> integrityMapper.countPetition(code), executorService);
+        CompletableFuture<Integer> askDutyCount = CompletableFuture.supplyAsync(() -> integrityMapper.countAskDuty(code), executorService);
+        // 合并所有异步任务结果
+        CompletableFuture.allOf(titleCount, clueCount, party, petitionCount, askDutyCount).join();
         return new IntegrityNumVO()
-                .setClue(clueCount)
-                .setParty(party)
-                .setPolitics(titleCount)
-                .setPetition(petitionCount)
-                .setAskDuty(askDutyCount);
+                .setClue(clueCount.getNow(0))
+                .setParty(party.getNow(0))
+                .setPolitics(titleCount.getNow(0))
+                .setPetition(petitionCount.getNow(0))
+                .setAskDuty(askDutyCount.getNow(0));
     }
 
     @Override

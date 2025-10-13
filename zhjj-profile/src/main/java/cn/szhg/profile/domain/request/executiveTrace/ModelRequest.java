@@ -1,4 +1,4 @@
-package cn.szhg.profile.domain.request.executive;
+package cn.szhg.profile.domain.request.executiveTrace;
 
 import lombok.Data;
 

@@ -29,7 +29,7 @@ public class CrossPrescriptionDetailResponseVo implements Serializable {
 
     /** 申报企业 */
     private String agentName;
-
+/**/
     /** 货主企业 */
     private String ownerName;
 

@@ -26,6 +26,7 @@ import cn.szhg.profile.vo.politicalPortrait.supervise.BanwenNumVO;
 import jodd.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;

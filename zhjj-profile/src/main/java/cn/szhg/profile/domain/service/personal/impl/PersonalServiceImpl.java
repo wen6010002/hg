@@ -3,19 +3,35 @@ package cn.szhg.profile.domain.service.personal.impl;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.minio.service.MinioFacadeService;
-import cn.szhg.api.oa.response.data.BusDfljTable;
+import cn.szhg.api.neo4j.response.data.PersonBasicInfoVO;
+import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.api.oa.response.data.XfProblemInfo;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
 import cn.szhg.api.oa.service.XfProblemFacadeService;
 import cn.szhg.profile.domain.constant.personal.PersonalConstant;
+import cn.szhg.profile.domain.entity.personal.*;
+import cn.szhg.profile.domain.enums.personal.AcheNameEnum;
+import cn.szhg.profile.domain.enums.personal.GptType;
 import cn.szhg.profile.domain.service.personal.PersonalService;
+import cn.szhg.profile.domain.strategy.personal.Strategy;
+import cn.szhg.profile.domain.strategy.personal.impl.GptStrategyFactory;
 import cn.szhg.profile.infrastructure.mysql.mapper.PersonalMapper;
+import cn.szhg.profile.infrastructure.mysql.mapper.PunishMapper;
 import cn.szhg.profile.vo.personal.personal.*;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 /**
@@ -35,49 +51,41 @@ public class PersonalServiceImpl implements PersonalService {
 
     private final MinioFacadeService minioFacadeService;
 
-    /**
-     * 获取个人基本信息
-     * 包含姓名、职务、头像等基本信息
-     *
-     * @param code 关员编号
-     * @return 个人基本信息对象，包含头像路径
-     */
+    private final StringRedisTemplate stringRedisTemplate;
+
+    private final PunishMapper punishMapper;
+
+    private final GptStrategyFactory gptStrategyFactory;
+
+    private final RestTemplate restTemplate;
+
+    private static final String GPT_URL = "http://10.94.81.135:8098/api/v1/openai/chat/completions";
+
+    private static final String MODEL = "7eb2f181-8c9a-4666-972a-33b9361d18da";
+
+    private static final String APIKEY = "HQ66NFK-AHM4DC5-KDRWCKY-HJX0AZZ";
+
+    private final ExecutorService executorService = new ThreadPoolExecutor(Runtime.getRuntime().availableProcessors(), Runtime.getRuntime().availableProcessors() * 5,
+            60L, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(Runtime.getRuntime().availableProcessors() * 5), new ThreadPoolExecutor.CallerRunsPolicy());
+
+
     @Override
     public PersonBasicInfoVO getBasicInfo(String code) {
         PersonBasicInfoVO basicInfo = personalMapper.getBasicInfo(code);
         return basicInfo == null ? new PersonBasicInfoVO() : basicInfo;
     }
 
-
-    /**
-     * 获取职务变动信息
-     *
-     * @param code 关员编号
-     * @return 职务变动列表
-     */
     @Override
     public List<WorkUpdateVO> getWorkUpdateInfo(String code) {
         return personalMapper.getWorkUpdateInfo(code);
     }
 
-    /**
-     * 获取考核情况
-     *
-     * @param code 关员编号
-     * @return 考核情况列表
-     */
     @Override
     public List<AssessmentVO> getAssessment(String code) {
         return personalMapper.getAssessment(code);
     }
 
-    /**
-     * 获取问题线索摘要数据
-     * 通过RPC获取问题数据并进行日期格式化处理
-     *
-     * @param code 关员编号
-     * @return 问题线索信息列表
-     */
     @Override
     public List<ProblemMainDataVO> getProblemMainData(String code) {
         return xfProblemFacadeService.getList(code).getDatas()
@@ -106,20 +114,12 @@ public class PersonalServiceImpl implements PersonalService {
         return problemMainData;
     }
 
-    /**
-     * 获取党廉意见回复情况数据
-     * 包含文件预览和下载链接
-     *
-     * @param code 关员编号
-     * @return 党廉意见数据列表
-     */
     @Override
     @Transactional(readOnly = true)
     public List<BusDfljTableVO> getDflzData(String code) {
-        return dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH)
-                .getDatas()
+        return dfljTableFacadeService.getDataByCodeAndStatus(code, PersonalConstant.STATUS_FINISH).getDatas()
                 .stream()
-                .map(this::convertToBusDfljTableVO)
+                .map(this::convertToDfljTableVO)
                 .collect(Collectors.toList());
     }
 
@@ -129,7 +129,7 @@ public class PersonalServiceImpl implements PersonalService {
      * @param busDfljTable 数据库对象
      * @return VO对象
      */
-    private BusDfljTableVO convertToBusDfljTableVO(BusDfljTable busDfljTable) {
+    private BusDfljTableVO convertToDfljTableVO(DfljTableVO busDfljTable) {
         BusDfljTableVO busDfljTableVO = new BusDfljTableVO();
         busDfljTableVO.setDate(busDfljTable.getDate());
         busDfljTableVO.setContent(busDfljTable.getContent());
@@ -142,36 +142,17 @@ public class PersonalServiceImpl implements PersonalService {
 
         return busDfljTableVO;
     }
-    /**
-     * 获取诚信档案信息
-     *
-     * @param code 关员编号
-     * @return 诚信档案信息列表
-     */
+
     @Override
     public List<IntegrityInfoVO> getIntegrityInfo(String code) {
         return personalMapper.getIntegrityInfo(code);
     }
 
-    /**
-     * 获取荣誉情况信息
-     *
-     * @param code 关员编号
-     * @return 荣誉情况列表
-     */
     @Override
     public List<RewardInfoVO> getRewardInfo(String code) {
         return personalMapper.getRewardInfo(code);
     }
 
-    /**
-     * 获取党组织和派驻纪检组评价意见
-     * 注意：当前为测试数据，需要根据实际业务更改
-     *
-     * @param code 关员编号
-     * @return 组织意见列表
-     * @deprecated 当前返回硬编码数据，需要替换为实际业务逻辑
-     */
     @Override
     public List<OrganizationalVO> organizationalOpinions(String code) {
         // TODO: 实现真实的业务逻辑，当前返回占位数据
@@ -182,79 +163,136 @@ public class PersonalServiceImpl implements PersonalService {
         return ans;
     }
 
-    /**
-     * 获取个人事项申报不符情况
-     *
-     * @param code 关员编号
-     * @return 不符情况列表
-     */
     @Override
     public List<UnderreportingVO> personNotMatch(String code) {
         return personalMapper.personNotMatch(code);
     }
 
-    /**
-     * 获取个人详细信息
-     *
-     * @param code 关员编号
-     * @return 个人详细信息
-     */
     @Override
     public EmployeeInfoVO getPersonalInfo(String code) {
         return personalMapper.getPersonalInfo(code);
     }
 
-    /**
-     * 获取个人履历信息
-     *
-     * @param code 关员编号
-     * @return 个人履历列表
-     */
     @Override
     public List<ResumeVO> getResume(String code) {
         return personalMapper.getResume(code);
     }
 
-    /**
-     * 获取家庭成员信息
-     *
-     * @param code 关员编号
-     * @return 家庭成员信息列表
-     */
     @Override
     public List<FamilyMemberInfoVO> getFamilyMember(String code) {
         return personalMapper.getFamilyMember(code);
     }
 
-    /**
-     * 获取学历情况信息
-     *
-     * @param code 关员编号
-     * @return 学历信息列表
-     */
     @Override
     public List<EducationRecordVO> getEducation(String code) {
         return personalMapper.getEducation(code);
     }
 
-    /**
-     * 获取评分信息
-     * 注意：当前返回模拟数据，因为没有实表
-     *
-     * @param code 关员编号
-     * @return 评分信息
-     * @deprecated 当前返回模拟数据，需要根据实际业务更改
-     */
+
     @Override
     public ScoreVO getScore(String code) {
         // TODO: 没有实表，当前返回默认评分数据
         return new ScoreVO(
-                PersonalConstant.DEFAULT_SCORE_PARTY_CONDUCT,
-                PersonalConstant.DEFAULT_SCORE_WORK_ABILITY,
-                PersonalConstant.DEFAULT_SCORE_DUTY_PERFORMANCE,
-                PersonalConstant.DEFAULT_SCORE_TEAMWORK,
-                PersonalConstant.DEFAULT_SCORE_INNOVATION,
-                PersonalConstant.DEFAULT_SCORE_PUBLIC_EVALUATION
+                PersonalConstant.DEFAULT_SCORE,
+                PersonalConstant.DEFAULT_SCORE,
+                PersonalConstant.DEFAULT_SCORE,
+                PersonalConstant.DEFAULT_SCORE,
+                PersonalConstant.DEFAULT_SCORE,
+                PersonalConstant.DEFAULT_SCORE
         );
     }
+
+    @Override
+    public String getAllGptInfo(String code) {
+        if (code == null || code.isEmpty()) {
+            throw new RuntimeException("海关编码不能为空");
+        }
+        String redisKey = getGptInfoRedisKey(code);
+        //判断缓存中是否存在
+        if (stringRedisTemplate.hasKey(redisKey)) {
+            return (String) stringRedisTemplate.opsForValue().get(redisKey);
+        }
+
+        // 使用CompletableFuture异步获取数据
+
+        //先获取惩戒信息 如果有惩戒信息就使用最严厉的语气
+        LambdaQueryWrapper<Punish> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Punish::getCode, code);
+        List<Punish> punishList = punishMapper.selectList(queryWrapper);
+        final boolean badFlag = !punishList.isEmpty();
+
+        List<CompletableFuture<String>> futures = new ArrayList<>();
+        for (GptType type : GptType.values()) {
+            CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> {
+                // 从策略工厂中获取策略
+                Strategy strategy = gptStrategyFactory.getStrategy(type);
+                // 使用策略获取数据
+                GptInfo gptInfo = strategy.getGptInfo(code,badFlag);
+                if (gptInfo == null || StringUtils.isEmpty(gptInfo.getDataJson())) {
+                    return "";
+                }
+                String requestOrder = gptInfo.toString();
+//                System.out.println(Thread.currentThread().getName() + "-requestOrder = " + requestOrder);
+                try {
+                    String result = getGptResponse(requestOrder);
+                    System.out.println(Thread.currentThread().getName() + "-result = " + result);
+                    return result;
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    return "";
+                }
+            }, executorService);
+            futures.add(future);
+        }
+        // 等待所有异步任务完成
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        StringBuilder builder = new StringBuilder();
+        futures.forEach(future -> {
+            try {
+                String s = future.get();
+                if (StringUtils.isNotBlank(s)) {
+                    builder.append(s.replaceAll("\n\n", "\n\t"));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+        String result = builder.toString();
+        stringRedisTemplate.opsForValue().set(redisKey, result, AcheNameEnum.GPT_INFO.getAcheTime(), TimeUnit.SECONDS);
+
+        return result;
+
+    }
+
+    /**
+     * 获取gpt信息缓存key
+     * @param code 关号
+     * @return 缓存key
+     */
+    private String getGptInfoRedisKey(String code) {
+        return AcheNameEnum.GPT_INFO.getAcheName() + ":" + code;
+    }
+
+    private String getGptResponse(String request) {
+        // 设置请求头
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.set("Authorization", "Bearer " + APIKEY);
+        //设置请求体
+        List<ChatCompletionMessage> messages = new ArrayList<>();
+        messages.add(ChatCompletionMessage.builder()
+                .content(request)
+                .role(ChatCompletionMessage.Role.USER.getName())
+                .build());
+        ChatCompletion chat = ChatCompletion.builder()
+                .model(MODEL)
+                .messages(messages)
+                .build();
+        HttpEntity<ChatCompletion> requestEntity = new HttpEntity<>(chat, requestHeaders);
+        ChatResponse chatResponse = restTemplate.postForObject(GPT_URL, requestEntity, ChatResponse.class);
+        String result = Optional.ofNullable(chatResponse).map(ChatResponse::getMessage).map(ChatCompletionMessage::getContent)
+                .orElseThrow(() -> new RuntimeException("响应异常"));
+        //通过正则表单式去掉开头的<think>和结尾为</think>直接的内容
+        return result.replaceAll("(?s)<think>.*?</think>", "");
+    }
+
 }

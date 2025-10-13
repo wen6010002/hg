@@ -1,5 +1,6 @@
 package cn.szhg.profile.infrastructure.mysql.mapper;
 
+import cn.szhg.api.neo4j.response.data.PersonBasicInfoVO;
 import cn.szhg.profile.vo.personal.personal.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -42,7 +43,7 @@ public interface PersonalMapper {
      * @param code 关员编号
      * @return 考核情况列表
      */
-    @Select("select assess_date, assess_result from assessment where code = #{code} order by assess_date desc limit 5")
+    @Select("select assess_date, assess_result from assessment where code = #{code} order by assess_date asc limit 5")
     List<AssessmentVO> getAssessment(String code);
 
     /**

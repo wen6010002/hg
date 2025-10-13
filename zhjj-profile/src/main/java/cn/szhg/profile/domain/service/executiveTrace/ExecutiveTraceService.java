@@ -51,6 +51,20 @@ public interface ExecutiveTraceService {
      */
     EchartOption<Integer> queryBarChartData(TraceRequest request);
 
+    /**
+     * 行权痕迹-疑似线索分析
+     *
+     * @param request 请求参数
+     * @return 疑似线索数据
+     */
     List<AllClueInfo> pageQueryClue(TraceRequest request);
 
+    /**
+     * 根据模型编码获取线索数据
+     *
+     * @param clueId    线索ID
+     * @param modelCode 模型编码
+     * @return 线索数据
+     */
+    Object getAllClueByModelCode(String clueId, String modelCode);
 }

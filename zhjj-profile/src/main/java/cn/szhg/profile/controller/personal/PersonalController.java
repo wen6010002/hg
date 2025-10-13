@@ -175,4 +175,16 @@ public class PersonalController {
     public Result<?> getScore(String code) {
         return Result.success(personalService.getScore(code));
     }
+
+
+    /**
+     * 获取GPT信息
+     *
+     * @param code 关号
+     * @return GPT信息
+     */
+    @GetMapping("/getGptInfo")
+    public Result<String> getGptInfo(String code) {
+        return Result.success(personalService.getAllGptInfo(code));
+    }
 }

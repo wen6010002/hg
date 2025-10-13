@@ -1,4 +1,4 @@
-package cn.szhg.profile.vo.personal.personal;
+package cn.szhg.api.neo4j.response.data;
 
 import lombok.Data;
 
@@ -16,6 +16,10 @@ public class PersonBasicInfoVO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+    /**
+     * 关号
+     */
+    private String code;
 
     /**
      * 姓名
@@ -61,4 +65,9 @@ public class PersonBasicInfoVO implements Serializable {
      * 入关时间
      */
     private String joinWorkTime;
+
+    /**
+     * 专业
+     */
+    private String profession;
 }
