@@ -10,7 +10,9 @@ import cn.szhg.api.customsbusiness.dto.search.SearchManDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
 
 import java.util.List;
 
@@ -24,71 +26,71 @@ public interface CheckFacadeService {
      *固定查询模型监管人数
      * @return 人数
      */
-    Long selectPersonName();
+    SingleResponse<Long> selectPersonName();
 
 
     /**
      * 货运散点查询
      * @return 散点详情数据
      */
-    List<HeadManifestExam>selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 审像散点查询
      * @return 散点详情数据
      */
-    List<HeadManifestExam>selectFreightImage(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam>selectFreightImage(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
      * 货运查验审批分布详情数据
      */
-    List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 连续跟科详情页
      */
-     List<HeadManifestExam>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
+     MultiResponse<HeadManifestExam>selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取中控未查验模型详情数据
      */
-    List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取中控未查验模型总览页查验记录详情数据
      */
-    List<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验集中度模型详情数据
      */
-    List<HeadManifestExam> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取审像查验集中度模型详情数据
      */
-    List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
      * 获取政治监督模型详情数据
      */
-    HeadManifestExam selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    SingleResponse<HeadManifestExam> selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验改派集中度模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取解控前删单模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    HeadManifestExam selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
+    SingleResponse<HeadManifestExam> selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取查验流程日志数据
@@ -108,14 +110,14 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取结关放行模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取申报商品数据，要分页
@@ -137,21 +139,21 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 许可证信息统一回参
      */
-    List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取属地查检时效模型详情数据
      * @param checkDetailRequestDto 货运查验监督统一入参
      * @return 货运查验统一回参
      */
-    List<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
+    MultiResponse<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto);
 
     /**
      * 获取报关单表头详细数据
      * @param checkRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto);
+    MultiResponse<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto);
 
     /**
      * 获取报关单表体详细数据
@@ -179,7 +181,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 报关单请求入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
+    MultiResponse<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto);
 
 
     /**
@@ -187,7 +189,7 @@ public interface CheckFacadeService {
      * @param checkDetailRequestDto 报关单请求入参
      * @return 虚拟实体统一回参
      */
-    VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto);
+    SingleResponse<VirtualVo> selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto);
 
 
     /**
@@ -196,7 +198,7 @@ public interface CheckFacadeService {
      * @param entryIdList 报关单list
      * @return 查验改派详情（查验集中度总览页）
      */
-    List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList);
+    MultiResponse<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList);
 
     /**
      * 人工查验

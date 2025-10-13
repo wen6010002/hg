@@ -13,7 +13,9 @@ import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
 import cn.szhg.infrastructure.clickhouse.mapper.TravelFacadeMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -36,23 +38,23 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     private final TravelFacadeMapper travelFacadeMapper;
 
     @Override
-    public String selectLicense(String license) {
-        return travelFacadeMapper.selectLicense(license);
+    public SingleResponse<String> selectLicense(String license) {
+        return SingleResponse.of(travelFacadeMapper.selectLicense(license));
     }
 
     @Override
-    public List<GoodsCategoryVo> selectGoodsCategory() {
-        return travelFacadeMapper.selectGoodsCategory();
+    public MultiResponse<GoodsCategoryVo> selectGoodsCategory() {
+        return MultiResponse.of(travelFacadeMapper.selectGoodsCategory());
     }
 
     @Override
-    public List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto) {
-        return travelFacadeMapper.selectTravelHall(travelHallDetailDto);
+    public MultiResponse<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto) {
+        return MultiResponse.of(travelFacadeMapper.selectTravelHall(travelHallDetailDto));
     }
 
     @Override
-    public List<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto) {
-        return travelFacadeMapper.selectTravelHallInspection(travelHallDetailDto);
+    public MultiResponse<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto) {
+        return MultiResponse.of(travelFacadeMapper.selectTravelHallInspection(travelHallDetailDto));
     }
 
     @Override
@@ -82,7 +84,7 @@ public class TravelFacadeServiceImpl implements TravelFacadeService {
     }
 
     @Override
-    public List<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto) {
-        return travelFacadeMapper.selectTravelDetail(travelDetailRequestDto);
+    public MultiResponse<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto) {
+        return MultiResponse.of(travelFacadeMapper.selectTravelDetail(travelDetailRequestDto));
     }
 }

@@ -216,7 +216,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      */
     @Override
     public List<CheckDetailResponseVo> getDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
-        return checkFacadeService.selectDeclarationHead(checkRequestDto);
+        return checkFacadeService.selectDeclarationHead(checkRequestDto).getDatas();
     }
 
     /**
@@ -248,7 +248,7 @@ public class ModelPublicServiceImpl implements ModelPublicService {
      */
     @Override
     public List<CheckDetailResponseVo> getChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectChangPending(checkDetailRequestDto);
+        return checkFacadeService.selectChangPending(checkDetailRequestDto).getDatas();
     }
 
     /**

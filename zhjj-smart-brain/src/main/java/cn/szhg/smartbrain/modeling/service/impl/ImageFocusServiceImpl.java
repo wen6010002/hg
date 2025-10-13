@@ -74,7 +74,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
                             .eq(ImageFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(imageFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -102,7 +102,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
     @Override
     public List<CheckDetailResponseVo> queryImageFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 
@@ -113,7 +113,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 2. 查询当前企业数据
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(headManifestExams)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
@@ -123,7 +123,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
 
         // 3. 查询全部企业数据（复用请求参数，清空企业名）
         checkDetailRequestDto.setEntityName("");
-        List<HeadManifestExam> headManifestExamAll = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExamAll = checkFacadeService.selectImageCheckFocusDetail(checkDetailRequestDto).getDatas();
         List<CheckDetailResponseVo> allList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExamAll);
 
         // 4. 根据人员类型处理数据并设置分组键
@@ -147,7 +147,7 @@ public class ImageFocusServiceImpl implements ImageFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 2. 查询数据
-        List<HeadManifestExam> examList = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> examList = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(examList)) {
             log.info("查询数据为空！");
             return new CheckSplashedVo();

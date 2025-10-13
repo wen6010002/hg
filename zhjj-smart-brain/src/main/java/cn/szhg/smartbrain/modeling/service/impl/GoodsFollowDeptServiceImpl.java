@@ -89,7 +89,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public List<CheckDetailResponseVo> queryGoodsFollowDeptDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto).getDatas();
         return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
     }
 
@@ -97,7 +97,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     public List<GoodsFollowDeptCustomStatisticsVo> queryGoodsFollowDeptCustomStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         // TODO: 2025/6/12 车牌需改
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectGoodsFollowDetail(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /* 按照 iEPort 和 dutyDept 分组，统计 entryId 的数量*/
@@ -146,7 +146,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public CheckSplashedVo queryGoodsFollowDeptSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
@@ -174,7 +174,7 @@ public class GoodsFollowDeptServiceImpl implements GoodsFollowDeptService {
     @Override
     public CheckCustomInformationVo queryGoodsFollowDeptCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 

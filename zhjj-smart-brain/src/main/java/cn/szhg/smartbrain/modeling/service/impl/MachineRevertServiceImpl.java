@@ -51,7 +51,7 @@ public class MachineRevertServiceImpl implements MachineRevertService {
                             .eq(MachineRevertEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(machineRevertMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {

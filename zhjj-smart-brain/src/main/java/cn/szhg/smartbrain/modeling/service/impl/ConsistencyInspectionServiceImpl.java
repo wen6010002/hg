@@ -94,7 +94,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     @Override
     public List<CheckDetailResponseVo> queryConsistencyInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        return animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+        return animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto).getDatas();
     }
 
     @Override
@@ -103,7 +103,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+        List<CheckDetailResponseVo> currentList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
@@ -111,7 +111,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
 
         // 查询全部企业数据
         animalPlantDetailRequestDto.setEntityName("");
-        List<CheckDetailResponseVo> allList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto);
+        List<CheckDetailResponseVo> allList = animalPlantFacadeService.selectConsistencyInspectionDetail(animalPlantDetailRequestDto).getDatas();
 
         // 根据人员类型处理 onlyPerson（统一入口）
         List<CheckDetailResponseVo> processedCurrentList = processPersonField(animalPlantDetailRequestDto, new ArrayList<>(currentList));
@@ -131,7 +131,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     @Override
     public CheckSplashedVo queryConsistencySplashed(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
 
@@ -206,7 +206,7 @@ public class ConsistencyInspectionServiceImpl implements ConsistencyInspectionSe
     @Override
     public CheckCustomInformationVo queryConsistencyCustomInformation(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = animalPlantFacadeService.selectFreightInspection(animalPlantDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/

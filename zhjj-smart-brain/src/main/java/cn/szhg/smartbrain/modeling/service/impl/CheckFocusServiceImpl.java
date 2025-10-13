@@ -68,7 +68,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
                             .eq(CheckFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(checkFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum(checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum(checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -96,7 +96,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
     }
 
     @Override
@@ -104,7 +104,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         if (CustomsConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityType())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
-            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto);
+            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto).getData();
             return checkFocusMapper.queryVirtual(virtualVos.getSource());
         }
     }
@@ -114,7 +114,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
+        List<CheckDetailResponseVo> currentList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询当前企业数据为空！");
             return Collections.emptyList();
@@ -122,7 +122,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
         //查询全部企业数据（清空企业名称）
         checkDetailRequestDto.setEntityName("");
-        List<CheckDetailResponseVo> allList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
+        List<CheckDetailResponseVo> allList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         if (CollUtil.isEmpty(allList)) {
             log.info("查询全部企业数据为空！");
             return Collections.emptyList();
@@ -150,7 +150,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 2. 查询数据
-        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(rawList)) {
             log.info("查询数据为空！");
             return new CheckSplashedVo();
@@ -183,7 +183,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckCustomInformationVo queryCheckFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
@@ -200,7 +200,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto));
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesTimes = processDuplicatesAndSetReassignment(checkDetailRequestDto,checkDetailResponseVoList);
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesEntry =  DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
@@ -216,8 +216,8 @@ public class CheckFocusServiceImpl implements CheckFocusService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        List<ReassignmentVo> reassignmentVoManifest = checkFacadeService.selectReassignment(ManifestIdList,null);
-        List<ReassignmentVo> reassignmentVoEntry = checkFacadeService.selectReassignment(null,EntryIDList);
+        List<ReassignmentVo> reassignmentVoManifest = checkFacadeService.selectReassignment(ManifestIdList,null).getDatas();
+        List<ReassignmentVo> reassignmentVoEntry = checkFacadeService.selectReassignment(null,EntryIDList).getDatas();
 
         /*封装返回结果*/
         CheckReassignmentVo checkReassignmentVo = new CheckReassignmentVo();
@@ -232,7 +232,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
+        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
@@ -245,7 +245,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         allRequestDto.setEntityName("");
 
         // 查询全部企业数据
-        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusInsApproval(allRequestDto);
+        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusInsApproval(allRequestDto).getDatas();
 
         // 根据人员类型处理数据
         List<CheckDetailResponseVo> processedCurrent;

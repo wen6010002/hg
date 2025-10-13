@@ -3,6 +3,7 @@ package cn.szhg.api.customsbusiness.dto.check;
 import cn.szhg.base.request.PageRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -12,6 +13,7 @@ import java.io.Serializable;
  */
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class CheckDetailRequestDto extends PageRequest implements Serializable {
 
 
@@ -74,6 +76,6 @@ public class CheckDetailRequestDto extends PageRequest implements Serializable {
         this.endTime = endTime;
         this.modelCode = modelCode;
     }
-    public CheckDetailRequestDto() {}
+
 }
 

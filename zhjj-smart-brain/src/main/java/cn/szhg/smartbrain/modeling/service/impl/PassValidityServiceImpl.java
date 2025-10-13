@@ -51,7 +51,7 @@ public class PassValidityServiceImpl implements PassValidityService {
                             .eq(PassValidityEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(passValidityMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {

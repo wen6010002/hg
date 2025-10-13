@@ -11,7 +11,9 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.*;
 import cn.szhg.api.customsbusiness.vo.search.SearchMachineDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchManDetailVo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
 import cn.szhg.constants.EntityTypeConstants;
 import cn.szhg.infrastructure.clickhouse.mapper.CheckFacadeMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -34,79 +36,79 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
 
     private  final CheckFacadeMapper checkFacadeMapper;
     @Override
-    public Long selectPersonName() {
-        return checkFacadeMapper.selectPersonName();
+    public SingleResponse<Long> selectPersonName() {
+        return SingleResponse.of(checkFacadeMapper.selectPersonName());
     }
 
     @Override
-    public List<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
+    public MultiResponse<HeadManifestExam> selectFreightInspection(CheckDetailRequestDto checkDetailRequestDto) {
         if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
-            return checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectFreightInspection5316(checkDetailRequestDto));
         }
         else{
-            return checkFacadeMapper.selectFreightInspection(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectFreightInspection(checkDetailRequestDto));
         }
     }
 
     @Override
-    public List<HeadManifestExam> selectFreightImage(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectFreightImage(checkDetailRequestDto);
+    public MultiResponse<HeadManifestExam> selectFreightImage(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectFreightImage(checkDetailRequestDto));
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
+    public MultiResponse<CheckDetailResponseVo> selectCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
         if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
-            return checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectCheckFocusInsApproval5316(checkDetailRequestDto));
         }
         else{
-            return checkFacadeMapper.selectCheckFocusInsApproval(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectCheckFocusInsApproval(checkDetailRequestDto));
         }
     }
 
     @Override
-    public List<HeadManifestExam> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
-       return checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto);
+    public MultiResponse<HeadManifestExam> selectGoodsFollowDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectGoodsFollowDetail(checkDetailRequestDto));
     }
 
 
     @Override
-    public List<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo());
+    public MultiResponse<CheckDetailResponseVo> selectHitNotCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectHitNotCheckDetail(checkDetailRequestDto.getRecordNo()));
     }
 
     @Override
-    public List<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectHitNotCheckInformation(checkDetailRequestDto.getRecordNo());
+    public MultiResponse<HitNotCheckInformation> selectHitNotCheckInformation(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectHitNotCheckInformation(checkDetailRequestDto.getRecordNo()));
     }
 
     @Override
-    public List<HeadManifestExam> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+    public MultiResponse<HeadManifestExam> selectCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         if(EntityTypeConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityName())){
-            return checkFacadeMapper.selectCheckFocusDetail5316(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectCheckFocusDetail5316(checkDetailRequestDto));
         }
         else{
-            return checkFacadeMapper.selectCheckFocusDetail(checkDetailRequestDto);
+            return MultiResponse.of(checkFacadeMapper.selectCheckFocusDetail(checkDetailRequestDto));
         }
     }
 
     @Override
-    public List<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectImageCheckFocusDetail(checkDetailRequestDto);
+    public MultiResponse<HeadManifestExam> selectImageCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectImageCheckFocusDetail(checkDetailRequestDto));
     }
 
     @Override
-    public HeadManifestExam selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectPoliticsCheckFocusDetail(checkDetailRequestDto.getEntryId());
+    public SingleResponse<HeadManifestExam> selectPoliticsCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return SingleResponse.of(checkFacadeMapper.selectPoliticsCheckFocusDetail(checkDetailRequestDto.getEntryId()));
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectModifyDistributionFocusDetail(checkDetailRequestDto);
+    public MultiResponse<CheckDetailResponseVo> selectModifyDistributionFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return  MultiResponse.of(checkFacadeMapper.selectModifyDistributionFocusDetail(checkDetailRequestDto));
     }
 
     @Override
-    public HeadManifestExam selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectControlDeleteOrderDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
+    public SingleResponse<HeadManifestExam> selectControlDeleteOrderDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return SingleResponse.of(checkFacadeMapper.selectControlDeleteOrderDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId()));
     }
 
     @Override
@@ -134,13 +136,13 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectCheckRecordAbnormalDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
+    public MultiResponse<HeadManifestExam> selectCheckRecordAbnormalDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectCheckRecordAbnormalDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId()));
     }
 
     @Override
-    public List<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectFinalClearanceDetail(checkDetailRequestDto);
+    public MultiResponse<HeadManifestExam> selectFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectFinalClearanceDetail(checkDetailRequestDto));
     }
 
     @Override
@@ -168,18 +170,18 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectLicenceSupervisionData(checkDetailRequestDto.getLicenseNoClean());
+    public MultiResponse<LicenceSupervisionDataVo> selectLicenceSupervisionData(CheckDetailRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectLicenceSupervisionData(checkDetailRequestDto.getLicenseNoClean()));
     }
 
     @Override
-    public List<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId());
+    public MultiResponse<HeadManifestExam> selectTerritorialTimeDetail(CheckDetailRequestDto checkDetailRequestDto) {
+        return  MultiResponse.of(checkFacadeMapper.selectTerritorialTimeDetail(checkDetailRequestDto.getRecordNo(),checkDetailRequestDto.getEntryId()));
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
-        return checkFacadeMapper.selectDeclarationHead(checkRequestDto);
+    public MultiResponse<CheckDetailResponseVo> selectDeclarationHead(CheckSplashedRequestDto checkRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectDeclarationHead(checkRequestDto));
     }
 
     @Override
@@ -219,18 +221,18 @@ public class CheckFacadeServiceImpl implements CheckFacadeService {
     }
 
     @Override
-    public List<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectChangPending(checkDetailRequestDto);
+    public MultiResponse<CheckDetailResponseVo> selectChangPending(CheckSplashedRequestDto checkDetailRequestDto) {
+        return MultiResponse.of(checkFacadeMapper.selectChangPending(checkDetailRequestDto));
     }
 
     @Override
-    public VirtualVo selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeMapper.selectVirtualDate(checkDetailRequestDto.getEntityName());
+    public SingleResponse<VirtualVo> selectVirtualDate(CheckDetailRequestDto checkDetailRequestDto) {
+        return SingleResponse.of(checkFacadeMapper.selectVirtualDate(checkDetailRequestDto.getEntityName()));
     }
 
     @Override
-    public List<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList) {
-        return checkFacadeMapper.selectReassignment(manifestIdList,entryIdList);
+    public MultiResponse<ReassignmentVo> selectReassignment(List<String> manifestIdList,List<String> entryIdList) {
+        return MultiResponse.of(checkFacadeMapper.selectReassignment(manifestIdList,entryIdList));
     }
 
     @Override

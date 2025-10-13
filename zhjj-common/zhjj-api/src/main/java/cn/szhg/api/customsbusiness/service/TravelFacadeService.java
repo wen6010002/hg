@@ -11,9 +11,9 @@ import cn.szhg.api.customsbusiness.vo.search.SearchLaneDetailVo;
 import cn.szhg.api.customsbusiness.vo.search.SearchTrajectoryDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.GoodsCategoryVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelHallDetailVo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
-
-import java.util.List;
+import cn.szhg.base.response.SingleResponse;
 
 /**
  * @author taosen
@@ -25,26 +25,26 @@ public interface TravelFacadeService {
      *车辆备案信息
      * @return 人数
      */
-    String selectLicense(String license);
+    SingleResponse<String> selectLicense(String license);
 
 
     /**
      *物品类别
      * @return 类别字典list
      */
-    List<GoodsCategoryVo> selectGoodsCategory();
+    MultiResponse<GoodsCategoryVo> selectGoodsCategory();
 
     /**
      *旅检大厅详情
      * @return 大厅实体
      */
-    List<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
+    MultiResponse<TravelHallDetailVo> selectTravelHall(TravelHallDetailDto travelHallDetailDto);
 
     /**
      *旅检大厅散点
      * @return 大厅散点数据
      */
-    List<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto);
+    MultiResponse<PassengerIeUnique> selectTravelHallInspection(TravelHallDetailDto travelHallDetailDto);
 
     /**
      *旅客轨迹详情
@@ -64,6 +64,6 @@ public interface TravelFacadeService {
     /**
      *旅检详情信息
      */
-    List<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto);
+    MultiResponse<PassengerVehicle> selectTravelDetail(TravelDetailRequestDto travelDetailRequestDto);
 
 }
