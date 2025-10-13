@@ -1,6 +1,7 @@
 package cn.szhg.api.admin.response.data;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.io.Serial;
@@ -13,6 +14,7 @@ import java.io.Serializable;
  * @author jinwuang
  */
 @Data
+@AllArgsConstructor
 public class UserNumInDeptVO implements Serializable {
 
     @Serial
@@ -21,15 +23,15 @@ public class UserNumInDeptVO implements Serializable {
     /**
      * 处级干部数量
      */
-    public String deptLevel;
+    private Integer deptLevel;
 
     /**
      * 科级干部数量
      */
-    public String sectionLevel;
+    private Integer sectionLevel;
 
     /**
      * 其它级别数量
      */
-    public String elseLevel;
+    private Integer elseLevel;
 }

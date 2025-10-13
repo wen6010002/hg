@@ -52,4 +52,13 @@ public class Relation implements Serializable {
      */
     private  String type;
 
+    /**
+     * 科室
+     */
+    private String dept;
+
+    /**
+     * 学历
+     */
+    private String profession;
 }

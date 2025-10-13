@@ -76,7 +76,7 @@
         s.username AS code,
         MAX(s.realname) AS name,
         MAX(s.user_all_path) AS area,
-        MAX(r.rank_name) AS rank
+        MAX(s.rank_name) AS rank
         FROM sys_user_dept sud
         INNER JOIN sys_user s ON s.id = sud.user_id
         <where>
@@ -88,27 +88,36 @@
             <if test="name != null and name != ''">
                 AND s.realname LIKE CONCAT('%', #{name}, '%')
             </if>
-            <if test="deptId != null and deptId != ''">
-                AND sud.dept_id = #{deptId}
+            <if test="deptIds != null and !deptIds.isEmpty()">
+                AND sud.dept_id IN
+                <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
             </if>
         </where>
-        GROUP BY s.username
+        GROUP BY s.username, s.id
+        ORDER BY MIN(sud.user_sort) asc
     </select>
 
-    <!--搜索(按部门搜索)统计-->
     <select id="getCountByDept" resultType="cn.szhg.api.admin.response.data.UserNumInDeptVO">
-        select ifnull(sum(deptlevel), 0)    as dept_level,
-               ifnull(sum(sectionlevel), 0) as section_level,
-               ifnull(sum(elselevel), 0)    as else_level
-        from (select case when s.position_name like '%处%' then 1 else 0 end                              as deptlevel,
-                     case when s.position_name like '%科%' then 1 else 0 end                              as sectionlevel,
-                     case when s.position_name not like '%科%' and s.position_name not like '%处%' then 1 else 0 end as elselevel
-              from sys_user_dept sud
-                       left join sys_user s on s.id = sud.user_id
-              where sud.del_flag = '0' and s.del_flag = '0'
-                <if test="deptId != null and deptId != ''">
-                    and sud.dept_id = #{deptId}
-                </if>
-                ) as tmp;
+        SELECT
+        IFNULL(SUM(deptlevel), 0)    AS deptLevel,
+        IFNULL(SUM(sectionlevel), 0) AS sectionLevel,
+        IFNULL(SUM(elselevel), 0)    AS elseLevel
+        FROM (
+        SELECT DISTINCT
+        s.id,
+        CASE WHEN s.rank_name LIKE '%处%' THEN 1 ELSE 0 END AS deptlevel,
+        CASE WHEN s.rank_name LIKE '%科%' THEN 1 ELSE 0 END AS sectionlevel,
+        CASE WHEN s.rank_name NOT LIKE '%科%' AND s.rank_name NOT LIKE '%处%' THEN 1 ELSE 0 END AS elselevel
+        FROM sys_user_dept sud
+        INNER JOIN sys_user s ON s.id = sud.user_id
+        WHERE sud.del_flag = '0'
+        AND s.del_flag = '0'
+        AND sud.dept_id IN
+        <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) AS tmp;
     </select>
 </mapper>

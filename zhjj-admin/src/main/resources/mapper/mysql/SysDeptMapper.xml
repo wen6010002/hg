@@ -61,12 +61,4 @@
         </foreach>
     </select>
 
-    <select id="getDeptListAndNum" resultType="cn.szhg.api.admin.response.data.DeptTreeInfo">
-        select count(*) deptCnt,sys_dept.id deptId, sys_dept.name deptName, sys_dept.parent_id parentId
-        from sys_user_dept
-                 left join sys_dept on sys_dept.id = sys_user_dept.dept_id
-        where sys_dept.del_flag = '0' and sys_user_dept.del_flag = '0'
-        group by dept_id
-    </select>
-
 </mapper>

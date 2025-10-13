@@ -1,7 +1,6 @@
 package cn.szhg.admin.infrastructure.mysql.mapper;
 
 import cn.szhg.admin.domain.entity.SysDept;
-import cn.szhg.api.admin.response.data.DeptTreeInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import java.util.List;
@@ -26,8 +25,6 @@ public interface SysDeptMapper extends BaseMapper<SysDept> {
      * @return sort字段
      */
     List<SysDept> getSortByIds(List<String> deptIds);
-
-    List<DeptTreeInfo> getDeptListAndNum();
 }
 
 

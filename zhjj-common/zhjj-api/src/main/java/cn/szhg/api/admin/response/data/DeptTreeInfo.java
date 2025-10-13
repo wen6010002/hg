@@ -16,6 +16,8 @@ public class DeptTreeInfo implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    private String id;
+
     /**
      * 部门ID
      */
@@ -30,9 +32,4 @@ public class DeptTreeInfo implements Serializable {
      * 父级部门ID
      */
     private String parentId;
-
-    /**
-     * 部门人数
-     */
-    private String deptCnt;
 }

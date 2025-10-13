@@ -71,6 +71,11 @@ public class SysUserDeptFacadeServiceImpl implements SysUserDeptFacadeService {
         return MultiResponse.of(userDeptService.getCheckUser(userId));
     }
 
+    @Override
+    public MultiResponse<UserDeptRelation> getAllUserDeptRelations() {
+        return MultiResponse.of(userDeptService.getAllUserDeptRelations());
+    }
+
 
     public UserInfo convertor(SysUser sysUser) {
         if (sysUser == null) {
