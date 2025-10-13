@@ -9,6 +9,7 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.ReassignmentVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
 import cn.szhg.api.smartbrain.vo.overview.*;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -20,7 +21,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -293,13 +293,15 @@ public class CheckFocusServiceImpl implements CheckFocusService {
                 checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
         CheckFocusDataVO checkFocusDataVO = new CheckFocusDataVO();
         if (checkDetailRequestDto.getEntityType().contains(ParamsType.VIRTUAL.getCode())) {
-            checkFocusDataVO.setVirtualLocalVos(queryCheckFocusVirtual(checkDetailRequestDto));
+            List<VirtualLocalVo> virtualLocalVos = queryCheckFocusVirtual(checkDetailRequestDto);
         }
-        checkFocusDataVO.setCheckStatisticsVos(queryCheckStatistics(checkDetailRequestDto));
+        List<CheckStatisticsVo> checkStatisticsVos = queryCheckStatistics(checkDetailRequestDto);
+        List<CheckInsApprovalVo> checkInsApprovalVos = queryCheckFocusInsApproval(checkDetailRequestDto);
+        checkFocusDataVO.setCheckStatisticsVos(checkStatisticsVos);
         checkFocusDataVO.setCheckSplashedVo(queryCheckFocusSplashed(checkDetailRequestDto));
         checkFocusDataVO.setCheckCustomInformationVo(queryCheckFocusCustomInformation(checkDetailRequestDto));
         checkFocusDataVO.setCheckReassignmentVo(queryReassignment(checkDetailRequestDto));
-        checkFocusDataVO.setCheckInsApprovalVos(queryCheckFocusInsApproval(checkDetailRequestDto));
+        checkFocusDataVO.setCheckInsApprovalVos(checkInsApprovalVos);
         return checkFocusDataVO;
     }
 
@@ -383,9 +385,18 @@ public class CheckFocusServiceImpl implements CheckFocusService {
      */
     private List<CheckDetailResponseVo> processByPersonType(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {
         if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-            List<CheckDetailResponseVo> duplicates = new ArrayList<>(list);
-            duplicates.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
-            return duplicates;
+            return list.stream()
+                    .map(vo -> {
+                        CheckDetailResponseVo temp = null;
+                        try {
+                            temp = (CheckDetailResponseVo) vo.clone();
+                        } catch (CloneNotSupportedException e) {
+                            throw new RuntimeException(e);
+                        }
+                        temp.setOnlyPerson(temp.getChief());
+                        return temp;
+                    })
+                    .collect(Collectors.toList());
         } else {
             return splitAndAddOnlyName(list);
         }

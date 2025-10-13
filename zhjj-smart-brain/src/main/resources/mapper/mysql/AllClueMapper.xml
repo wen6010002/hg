@@ -39,21 +39,20 @@
     <!--根据状态获取all_clue列表-->
     <select id="getCustomClueList" resultType="cn.szhg.api.smartbrain.response.data.AllClueInfo">
         SELECT
-            all_clue.custom_code as dept,
-            all_clue.entity_name,
-            model_info.model_name as problem_model,
-            all_clue.start_time as problem_time,
-            all_clue.clue_id,
-            all_clue.entity_name as problem_entity,
+            custom_code as dept,
+            entity_name,
+            model_name as problem_model,
+            start_time as problem_time,
+            clue_id,
+            entity_name as problem_entity,
             CASE
-                WHEN all_clue.i_e_flag = 'I' THEN '入'
-                WHEN all_clue.i_e_flag = 'E' THEN '出'
+                WHEN i_e_flag = 'I' THEN '入'
+                WHEN i_e_flag = 'E' THEN '出'
                 ELSE ""
             END AS ieFlag,
-            all_clue.entity_type,
-            all_clue.model_code
+            entity_type,
+            model_code
         FROM all_clue
-        left join model_info on all_clue.model_code = model_info.model_code
         <where>
             <if test="request.code != null and request.code != ''">
                 and all_clue.ascription like concat('%', #{request.code}, '%')
@@ -62,16 +61,13 @@
                 and custom_code = #{request.custom}
             </if>
             <if test="request.beginTime != null and request.beginTime != ''">
-                and all_clue.create_time &gt;= #{request.beginTime}
+                and create_time &gt;= #{request.beginTime}
             </if>
             <if test="request.endTime != null and request.endTime != ''">
-                and all_clue.create_time &lt;= #{request.endTime}
+                and create_time &lt;= #{request.endTime}
             </if>
         </where>
-        ORDER BY all_clue.end_time DESC
-        <if test="request.current != null and request.current != '' and request.size != null and request.size != ''">
-            limit #{request.current},#{request.size}
-        </if>
+        ORDER BY end_time DESC
     </select>
     <select id="getCustomsClues" resultType="cn.szhg.api.smartbrain.vo.AbnormalCluesVo">
         select customs_code as customsCode, count(id) as allCluesCount,sum(case when active = 1 then 1 else 0 end) as processedCount,
