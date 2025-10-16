@@ -1,9 +1,21 @@
 package cn.szhg.neo4j.domain.constant;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+
 /**
  * neo4j常量类
+ * @author jin
  */
-public final class Neo4jConstant {
+@Configuration
+public class Neo4jConstant {
+
+    @Value("${neo4j.default.image.code}")
+    private String defaultImageCode;
+
+    @Value("${neo4j.default.image.ip}")
+    private String defaultImageIp;
 
     //关系类型
     public static final String RELATION_TYPE_PERSON = "person";
@@ -23,10 +35,30 @@ public final class Neo4jConstant {
     // 默认值常量
     public static final String DEFAULT_VALUE_NOT_FOUND = "未获取";
     public static final String DEFAULT_GENDER = "男性";
-    public static final String DEFAULT_IMAGE_CODE = "defaultImg";
+
+    // 静态字段，用于存储值
+    public static String DEFAULT_IMAGE_CODE;
+    public static String DEFAULT_IMAGE_IP;
+
+    @PostConstruct
+    public void init() {
+        DEFAULT_IMAGE_CODE = this.defaultImageCode;
+        DEFAULT_IMAGE_IP = this.defaultImageIp;
+    }
+
+    //协议http
+    public static final String PROTOCOL_HTTP = "http://";
+    //分隔符“/”
+    public static final String SEPARATOR = "/";
     
-    // 图片路径模板
-    public static final String IMAGE_PATH_TEMPLATE = "/file/image/%s.jpg";
+    // minio文件桶名
+    public static final String MINIO_BUCKET_NAME = "images";
+
+    //图片URI
+    public static final String IMAGE_URI = "picture/";
+
+    //图片路径后缀
+    public static final String IMAGE_PATH_SUFFIX = ".jpg";
     
     // 排除条件常量
     public static final String EXCLUDE_DEPARTMENT_TRAINING = "新入关培训班";

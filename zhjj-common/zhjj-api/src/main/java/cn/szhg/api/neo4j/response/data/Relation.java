@@ -61,4 +61,9 @@ public class Relation implements Serializable {
      * 学历
      */
     private String profession;
+
+    /**
+     * 学历
+     */
+    private String fullAcademic;
 }
