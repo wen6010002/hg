@@ -98,7 +98,7 @@ public class MinioController {
      * 生成文件下载链接（预签名URL）
      *
      * @param bucketName 桶名
-     * @param fileName 文件名（含路径）
+     * @param fileName 文件名
      * @param uri 路径
      * @return 下载链接
      * @throws Exception 生成失败时抛出异常
@@ -115,6 +115,22 @@ public class MinioController {
         if(bucketName == null || bucketName.length() < 3 || bucketName.length() > 63)return Result.error("500", "生成下载链接失败！bucketName长度小于3或大于63");
         fileName = uri + fileName;
         return Result.success(minioUtil.getDownloadObjectUrl(bucketName, fileName));
+    }
+
+
+    /**
+     * 是否存在
+     *
+     * @param bucketName 桶名
+     * @param fileName 文件名
+     * @param uri 路径
+     * @return 是否存在
+     */
+    @GetMapping("/isExist")
+    public Result<?> isExist(@RequestParam(value = "bucketName")String bucketName,
+                             @RequestParam(value = "fileName")String fileName,
+                             @RequestParam(value = "uri")  String uri) {
+        return Result.success(minioUtil.isExist(bucketName, fileName, uri));
     }
 
 }
