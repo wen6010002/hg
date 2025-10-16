@@ -45,7 +45,7 @@ public final class PersonalConstant {
      */
     public static final String SEPARATOR = "/";
     /**
-     * 共事单位
+     * neo4j节点类型
      */
-    public static final String COOPERATIVE_UNIT = "共事单位";
+    public static final String TYPE_UNIT = "unit";
 }

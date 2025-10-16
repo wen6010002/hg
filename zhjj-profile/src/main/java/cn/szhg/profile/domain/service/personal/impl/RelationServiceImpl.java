@@ -4,6 +4,7 @@ import cn.szhg.api.neo4j.response.data.Atlas;
 import cn.szhg.api.neo4j.response.data.PersonBasicInfoVO;
 import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
+import cn.szhg.profile.domain.constant.personal.PersonalConstant;
 import cn.szhg.profile.domain.service.personal.PersonalService;
 import cn.szhg.profile.domain.service.personal.RelationService;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,7 @@ public class RelationServiceImpl implements RelationService {
             relation.setName(basicInfo.getName());
             relation.setDept(basicInfo.getDept());
             relation.setProfession(basicInfo.getProfession());
+            relation.setFullAcademic(basicInfo.getFullAcademic());
         });
         return data;
     }
@@ -47,6 +49,7 @@ public class RelationServiceImpl implements RelationService {
             relation.setName(basicInfo.getName());
             relation.setDept(basicInfo.getDept());
             relation.setProfession(basicInfo.getProfession());
+            relation.setFullAcademic(basicInfo.getFullAcademic());
         });
         return data;
     }
@@ -59,6 +62,7 @@ public class RelationServiceImpl implements RelationService {
             relation.setName(basicInfo.getName());
             relation.setDept(basicInfo.getDept());
             relation.setProfession(basicInfo.getProfession());
+            relation.setFullAcademic(basicInfo.getFullAcademic());
         });
         return data;
     }
@@ -72,10 +76,13 @@ public class RelationServiceImpl implements RelationService {
     public Atlas getColleagueInfoByUnitId(String code, String unitId) {
         Atlas data = personGraphFacadeService.getColleagueInfoByUnitId(code, unitId).getData();
         data.getRelations().forEach(relation -> {
-            PersonBasicInfoVO basicInfo = personalService.getBasicInfo(relation.getId());
-            relation.setName(basicInfo.getName());
-            relation.setDept(basicInfo.getDept());
-            relation.setProfession(basicInfo.getProfession());
+            if(!PersonalConstant.TYPE_UNIT.equals(relation.getType())){
+                PersonBasicInfoVO basicInfo = personalService.getBasicInfo(relation.getId());
+                relation.setName(basicInfo.getName());
+                relation.setDept(basicInfo.getDept());
+                relation.setProfession(basicInfo.getProfession());
+                relation.setFullAcademic(basicInfo.getFullAcademic());
+            }
         });
         return data;
     }
@@ -88,6 +95,7 @@ public class RelationServiceImpl implements RelationService {
             relation.setName(basicInfo.getName());
             relation.setDept(basicInfo.getDept());
             relation.setProfession(basicInfo.getProfession());
+            relation.setFullAcademic(basicInfo.getFullAcademic());
         });
         return data;
     }

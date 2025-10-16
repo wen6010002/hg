@@ -83,7 +83,7 @@ public class PersonalServiceImpl implements PersonalService {
 
     @Override
     public List<AssessmentVO> getAssessment(String code) {
-        return personalMapper.getAssessment(code);
+        return personalMapper.getAssessment(code).reversed();
     }
 
     @Override
