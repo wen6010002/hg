@@ -316,7 +316,7 @@ public class SysProcessServiceImpl extends ServiceImpl<SysProcessMapper, SysProc
                 .last("LIMIT 1"));
     }
 
-    @Override
+
     public SysProcess getRecentProcess(String mainId, String userId, List<String> deptIdList, Integer operationType) {
         LambdaQueryWrapper<SysProcess> queryWrapper = new LambdaQueryWrapper<>();
         if (ObjUtil.isNotNull(operationType)) {
