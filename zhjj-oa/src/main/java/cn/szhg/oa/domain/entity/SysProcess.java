@@ -75,6 +75,12 @@ public class SysProcess extends BaseEntity implements Serializable {
     private String operateType;
 
     /**
+     * 审核意见
+     */
+    @TableField(value = "suggest")
+    private String suggest;
+
+    /**
      * 操作意见
      */
     @TableField(value = "operate_opinion")
@@ -144,10 +150,22 @@ public class SysProcess extends BaseEntity implements Serializable {
 
 
     /**
-     * 操作之前的信息
+     * 阶段创建人
      */
     @TableField(value = "stage_creator_id")
     private String stageCreatorId;
+
+    /**
+     * 预览链接
+     */
+    @TableField(exist = false)
+    private String previewUrl;
+
+    /**
+     * 下载链接
+     */
+    @TableField(exist = false)
+    private String downloadUrl;
 
 
     @Serial

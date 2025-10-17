@@ -113,7 +113,7 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         List<DfljTablePerson> list=dfljTable.getPersonList();
         dfljTablePersonService.saveBatch(list);
         // 3.生成流程信息(添加流程)
-        sysProcessService.saveDraft(dfljTable.getId(), OaModelTypeEnums.DFLJ,"123");
+        sysProcessService.saveDraft(dfljTable.getId(), OaModelTypeEnums.DFLJ, "123",null,null,null);
         return true;
     }
 
