@@ -191,11 +191,6 @@ public class ExamineServiceImpl extends ServiceImpl<ExamineMapper, Examine> impl
     @Override
     public List<SysProcess> queryProcessById(String mainId) {
 
-        LambdaQueryWrapper<SysProcess> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(SysProcess::getMainId,mainId)
-                .groupBy(SysProcess::getStageCreatorId);
-
-        List<Map<String, Object>> processList = sysProcessService.listMaps(queryWrapper);
         // TODO 不同操作人有不同的查询权限
 
         // TODO 获取预览地址和下载地址

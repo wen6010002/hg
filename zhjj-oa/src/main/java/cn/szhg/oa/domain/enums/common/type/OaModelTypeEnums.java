@@ -69,13 +69,14 @@ public enum OaModelTypeEnums {
     ZZJD("jdgz-zzjd", "政治监督");
 
     /**
-     * 类型标签
-     */
-    private final String modelName;
-    /**
      * 类型代码
      */
     private final String code;
+    /**
+     * 类型标签
+     */
+    private final String modelName;
+
 
 
     OaModelTypeEnums(String code, String modelName) {
