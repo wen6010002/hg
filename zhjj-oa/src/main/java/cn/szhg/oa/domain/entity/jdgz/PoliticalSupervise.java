@@ -20,7 +20,7 @@ public class PoliticalSupervise extends BaseEntity implements Serializable {
 
 
     /**
-     * 监督类型 0-政治监督 1-日常监督
+     * 监督类型
      */
     @TableField("type")
     private String type;

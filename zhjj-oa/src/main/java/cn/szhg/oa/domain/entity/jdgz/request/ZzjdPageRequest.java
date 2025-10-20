@@ -12,6 +12,11 @@ import java.time.LocalDateTime;
 public class ZzjdPageRequest extends PageRequest {
 
     /**
+     * 监督工作类型
+     */
+    private String type;
+
+    /**
      * 监督工作情况
      */
     private String workSituation;

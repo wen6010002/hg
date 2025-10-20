@@ -30,6 +30,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,9 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
         // 查询创建者为当前用户
         LambdaQueryWrapper<PoliticalSupervise> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(PoliticalSupervise::getCreateBy, userId);
+
+        // 设置监督类型
+        queryWrapper.eq(PoliticalSupervise::getType,request.getType());
 
         // 查询主表状态为【保存】、【已退回】、【待反馈】、【反馈后已退回，待反馈】
         queryWrapper.in(PoliticalSupervise::getStatus,
@@ -113,7 +117,7 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
                                 .or()
                                 .eq(SysProcess::getCurrentObjId, currentUserId)
                         )
-                        .eq(SysProcess::getMainType, OaModelTypeEnums.ZZJD.getCode()),
+                        .eq(SysProcess::getMainType, request.getType()),
                 obj -> (String) obj
         );
 
@@ -168,7 +172,7 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
                                 .or()
                                 .eq(SysProcess::getCurrentObjId, currentUserId)
                         )
-                        .eq(SysProcess::getMainId, OaModelTypeEnums.ZZJD.getCode()),
+                        .eq(SysProcess::getMainId, request.getType()),
                 obj -> (String) obj
         );
 
@@ -238,10 +242,13 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
 
     @Override
     public Boolean deleteById(String id) {
+        // 删除问题和意见记录
+        superviseWorkLogService.remove(new LambdaQueryWrapper<SuperviseWorkLog>().eq(SuperviseWorkLog::getMainId,id));
+
         return removeById(id) && sysProcessService.remove(new LambdaQueryWrapper<SysProcess>().eq(SysProcess::getMainId, id));
     }
 
-    @Override
+    @Transactional
     public Boolean createOnlySave(PoliticalSupervise politicalSupervise) {
 
         // 获取当前用户id
@@ -258,11 +265,27 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
         // 保存主表
         save(politicalSupervise);
 
+        // 保存监督问题记录
+        if(CollUtil.isNotEmpty(politicalSupervise.getProblemContents())){
+            List<SuperviseWorkLog> workLogs = new ArrayList<>();
+
+            for(String problem : politicalSupervise.getProblemContents()){
+                SuperviseWorkLog workLog = new SuperviseWorkLog();
+                workLog.setMainId(politicalSupervise.getId());
+                workLog.setType(SuperviseWorkLogTypeEnums.PROBLEM.getCode());
+                workLog.setContent(problem);
+                workLogs.add(workLog);
+            }
+
+            // 批处理
+            superviseWorkLogService.saveBatch(workLogs);
+        }
+
         if (StrUtil.isBlank(politicalSupervise.getId())) {
             // 生成保存流程
             sysProcessService.saveDraft(
                     politicalSupervise.getId(),
-                    OaModelTypeEnums.ZZJD,
+                    OaModelTypeEnums.getByCode(politicalSupervise.getType()),
                     politicalSupervise.getCreateBy(),
                     null, null, null
             );
@@ -271,9 +294,24 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
         return false;
     }
 
-    @Override
+    @Transactional
     public Boolean createAndSubmit(PoliticalSupervise politicalSupervise, String checkManId, String checkManName, String checkManDeptId) {
-        // TODO 判断是否是派驻组组员
+
+        // 保存监督问题记录
+        if(CollUtil.isNotEmpty(politicalSupervise.getProblemContents())){
+            List<SuperviseWorkLog> workLogs = new ArrayList<>();
+
+            for(String problem : politicalSupervise.getProblemContents()){
+                SuperviseWorkLog workLog = new SuperviseWorkLog();
+                workLog.setMainId(politicalSupervise.getId());
+                workLog.setType(SuperviseWorkLogTypeEnums.PROBLEM.getCode());
+                workLog.setContent(problem);
+                workLogs.add(workLog);
+            }
+
+            // 批处理
+            superviseWorkLogService.saveBatch(workLogs);
+        }
 
         // 获取当前用户id
         String userId = (String) StpUtil.getLoginId();
@@ -294,7 +332,7 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
             // 生成保存流程
             SysProcess saveProcess = sysProcessService.saveDraft(
                     politicalSupervise.getId(),
-                    OaModelTypeEnums.ZZJD,
+                    OaModelTypeEnums.getByCode(politicalSupervise.getType()),
                     politicalSupervise.getCreateBy(),
                     null, null, null
             );
@@ -303,7 +341,7 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
             SysProcess submit = sysProcessService.submit(
                     saveProcess.getId(),
                     checkManDeptId,
-                    OaModelTypeEnums.ZZJD,
+                    OaModelTypeEnums.getByCode(politicalSupervise.getType()),
                     null, null, null
             );
 
@@ -328,13 +366,51 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
 
     @Override
     public Boolean updateOnlySave(PoliticalSupervise politicalSupervise) {
+
+        // 删除监督问题记录
+        superviseWorkLogService.remove(new LambdaQueryWrapper<SuperviseWorkLog>().eq(SuperviseWorkLog::getMainId,politicalSupervise.getId()));
+
+        // 保存监督问题记录
+        if(CollUtil.isNotEmpty(politicalSupervise.getProblemContents())){
+            List<SuperviseWorkLog> workLogs = new ArrayList<>();
+
+            for(String problem : politicalSupervise.getProblemContents()){
+                SuperviseWorkLog workLog = new SuperviseWorkLog();
+                workLog.setMainId(politicalSupervise.getId());
+                workLog.setType(SuperviseWorkLogTypeEnums.PROBLEM.getCode());
+                workLog.setContent(problem);
+                workLogs.add(workLog);
+            }
+
+            // 批处理
+            superviseWorkLogService.saveBatch(workLogs);
+        }
+
         return updateById(politicalSupervise);
     }
 
     @Override
     public Boolean updateAndSubmit(PoliticalSupervise politicalSupervise, String checkManId, String checkManName, String checkManDeptId) {
 
-        // TODO 判断是否是派驻组组员
+        // 删除监督问题记录
+        superviseWorkLogService.remove(new LambdaQueryWrapper<SuperviseWorkLog>().eq(SuperviseWorkLog::getMainId,politicalSupervise.getId()));
+
+        // 保存监督问题记录
+        if(CollUtil.isNotEmpty(politicalSupervise.getProblemContents())){
+            List<SuperviseWorkLog> workLogs = new ArrayList<>();
+
+            for(String problem : politicalSupervise.getProblemContents()){
+                SuperviseWorkLog workLog = new SuperviseWorkLog();
+                workLog.setMainId(politicalSupervise.getId());
+                workLog.setType(SuperviseWorkLogTypeEnums.PROBLEM.getCode());
+                workLog.setContent(problem);
+                workLogs.add(workLog);
+            }
+
+            // 批处理
+            superviseWorkLogService.saveBatch(workLogs);
+        }
+
         // 获取当前用户id
         String userId = (String) StpUtil.getLoginId();
 
@@ -345,7 +421,7 @@ public class PoliticalSuperviseServiceImpl extends ServiceImpl<PoliticalSupervis
         SysProcess submit = sysProcessService.submit(
                 recentProcess.getId(),
                 checkManDeptId,
-                OaModelTypeEnums.ZZJD,
+                OaModelTypeEnums.getByCode(politicalSupervise.getType()),
                 null, null, null
         );
 

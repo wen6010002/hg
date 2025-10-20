@@ -6,6 +6,7 @@ import cn.szhg.oa.domain.entity.jdgz.SuperviseWorkLog;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdFeedbackRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdPageRequest;
+import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
 import cn.szhg.oa.service.jdgz.PoliticalSuperviseService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class PoliticalSuperviseController {
      */
     @GetMapping("/pageCreate")
     public Result<?> pageQueryCreate(ZzjdPageRequest request){
+        request.setType(JdgzTypeEnums.ZZJD.getCode());
         return Result.success(superviseService.pageQueryCreate(request));
     }
 
@@ -40,6 +42,7 @@ public class PoliticalSuperviseController {
      */
     @GetMapping("/pageTodo")
     public Result<?> pageQueryTodo(ZzjdPageRequest request) {
+        request.setType(JdgzTypeEnums.ZZJD.getCode());
         return Result.success(superviseService.pageQueryTodo(request));
     }
 
@@ -50,6 +53,7 @@ public class PoliticalSuperviseController {
      */
     @GetMapping("/pageSummary")
     public Result<?> pageQuerySummary(ZzjdPageRequest request) {
+        request.setType(JdgzTypeEnums.ZZJD.getCode());
         return Result.success(superviseService.pageQuerySummary(request));
     }
 
@@ -90,6 +94,7 @@ public class PoliticalSuperviseController {
      */
     @PostMapping("/save")
     public Result<?> createOnlySave(@RequestBody PoliticalSupervise politicalSupervise){
+        politicalSupervise.setType(JdgzTypeEnums.ZZJD.getCode());
         return Result.success(superviseService.createOnlySave(politicalSupervise));
     }
 
@@ -106,6 +111,7 @@ public class PoliticalSuperviseController {
                                      @RequestParam String checkManId,
                                      @RequestParam String checkManName,
                                      @RequestParam String checkManDeptId) {
+        politicalSupervise.setType(JdgzTypeEnums.ZZJD.getCode());
         return Result.success(superviseService.createAndSubmit
                 (politicalSupervise,checkManId,checkManName,checkManDeptId));
     }
