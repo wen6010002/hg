@@ -1,4 +1,4 @@
-package cn.szhg.profile.vo.politicalPortrait.fourform;
+package cn.szhg.profile.vo.politicalPortrait.politicalportrait;
 
 import lombok.Data;
 
@@ -18,37 +18,32 @@ public class FourFormVO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 日期
-     */
-    private String impDate;
-
-    /**
-     * 姓名
+     * 实施对象
      */
     private String name;
 
     /**
-     * 级别
-     */
-    private String impSort;
-
-    /**
-     * 类型
-     */
-    private String impType;
-
-    /**
-     * 原因
-     */
-    private String reason;
-
-    /**
-     * 职位
+     * 职务
      */
     private String job;
 
     /**
-     * 组织
+     * 实施方式
      */
-    private String partyOrg;
+    private String type;
+
+    /**
+     * 实施时间
+     */
+    private String date;
+
+    /**
+     * 所在党组织
+     */
+    private String unit;
+
+    /**
+     * 事由
+     */
+    private String reason;
 }

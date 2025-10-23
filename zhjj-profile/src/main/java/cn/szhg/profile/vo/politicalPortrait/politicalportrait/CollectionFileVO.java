@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 政治画像收集文件实体类
@@ -43,4 +44,29 @@ public class CollectionFileVO implements Serializable {
      * 文件名称
      */
     private String fileName;
+
+    /**
+     * 文件年份列表（请求用）
+     */
+    private List<String> fileYears;
+
+    /**
+     * 预览链接
+     */
+    private String previewUrl;
+
+    /**
+     * 下载链接
+     */
+    private String downloadUrl;
+
+    /**
+     * 桶名
+     */
+    private String bucketName;
+
+    /**
+     * 修改后文件名（带路径）
+     */
+    private String nickname;
 }

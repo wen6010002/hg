@@ -1,8 +1,8 @@
 package cn.szhg.profile.controller.politicalPortrait;
 
-import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO;
 import cn.szhg.api.oa.request.TimeCondition;
 import cn.szhg.profile.domain.service.politicalPortrait.PoliticalPortraitService;
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO;
 import cn.szhg.web.vo.Result;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +35,30 @@ public class PoliticalPortraitController {
     }
 
     /**
+     * 政治生态画像-获取智慧大脑问题线索统计信息
+     *
+     * @param customCode 部门名称
+     * @param timeCondition 时间范围
+     * @return 问题线索统计信息
+     */
+    @GetMapping("/getAnalysisStatistic")
+    public Result<?> getAnalysisStatistic(String customCode, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getAnalysisStatistic(customCode, timeCondition));
+    }
+
+    /**
+     * 政治生态画像-获取关区疑似问题
+     *
+     * @param customCode 部门名称
+     * @param timeCondition 时间范围
+     * @return 关区疑似问题列表
+     */
+    @GetMapping("/getCustomClueList")
+    public Result<?> getCustomClueList(String customCode, @Valid TimeCondition timeCondition) {
+        return Result.success(politicalPortraitService.getCustomClueList(customCode, timeCondition));
+    }
+
+    /**
      * 政治生态画像-会议材料
      *
      * @param customCode 单位名称
@@ -60,41 +84,27 @@ public class PoliticalPortraitController {
     }
 
     /**
-     * 政治生态画像-工作总结、巡查报告、审计报告
-     * 下载doc文件
+     * 政治生态画像-四种形态
+     * 各形态数量
      *
-     * @param id 文件ID
-     * @return 文件下载链接
+     * @param customCode 单位名称
+     * @return 四种形态数量统计
      */
-    @GetMapping("/downloadDocFile")
-    public Result<?> downloadDocFile(String id){
-        return Result.success(politicalPortraitService.downloadDocFile(id));
-    }
-
-
-
-    /**
-     * 政治生态画像-获取智慧大脑问题线索统计信息
-     *
-     * @param customCode 部门名称
-     * @param timeCondition 时间范围
-     * @return 问题线索统计信息
-     */
-    @GetMapping("/getAnalysisStatistic")
-    public Result<?> getAnalysisStatistic(String customCode, @Valid TimeCondition timeCondition) {
-        return Result.success(politicalPortraitService.getAnalysisStatistic(customCode, timeCondition));
+    @GetMapping("/fourForm/getCount")
+    public Result<?> getCount(String customCode) {
+        return Result.success(politicalPortraitService.getCount(customCode));
     }
 
     /**
-     * 政治生态画像-获取关区疑似问题
+     * 政治生态画像-四种形态
+     * 获取某种形态列表
      *
-     * @param customCode 部门名称
-     * @param timeCondition 时间范围
-     * @return 关区疑似问题列表
+     * @param customCode 单位名称
+     * @return 某种形态信息列表
      */
-    @GetMapping("/getCustomClueList")
-    public Result<?> getCustomClueList(String customCode, @Valid TimeCondition timeCondition) {
-        return Result.success(politicalPortraitService.getCustomClueList(customCode, timeCondition));
+    @GetMapping("/fourForm/getFourFormInfo")
+    public Result<?> getFourFormInfo(String customCode, String status) {
+        return Result.success(politicalPortraitService.getFourFormInfo(customCode, status));
     }
 
 }

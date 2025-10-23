@@ -28,12 +28,12 @@ public interface PersonalMapper {
 
     /**
      * 获取职务变动信息列表
-     * 查询工作变动表中最近3条记录，按时间倒序排列，包含工作日期、变动类型、工作单位等信息
+     * 查询工作变动表，按时间倒序排列，包含工作日期、变动类型、工作单位等信息
      *
      * @param code 关员编号
      * @return 职务变动信息列表
      */
-    @Select("select work_date, update_type, unit from work_update where code = #{code} order by work_date desc limit 3")
+    @Select("select work_date, update_type, unit from work_update where code = #{code} order by work_date desc")
     List<WorkUpdateVO> getWorkUpdateInfo(String code);
 
     /**

@@ -2,27 +2,34 @@ package cn.szhg.profile.domain.service.politicalPortrait.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
 import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.base.enums.CustomsEnum;
-import cn.szhg.profile.domain.constant.politicalPortrait.FileConstant;
 import cn.szhg.profile.domain.constant.politicalPortrait.PoliticalPortraitConstant;
-import cn.szhg.api.smartbrain.request.TraceRequest;
+import cn.szhg.profile.domain.enums.politicalPortrait.DocumentTypeEnums;
+import cn.szhg.profile.domain.enums.politicalPortrait.FourFormEnum;
 import cn.szhg.profile.domain.service.politicalPortrait.PoliticalPortraitService;
 import cn.szhg.profile.infrastructure.mysql.mapper.PoliticalPortraitMapper;
-import cn.szhg.profile.vo.politicalPortrait.politicalportrait.AnalysisStatisticVO;
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.FourFormCountVO;
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.FourFormVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO;
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CountFilesVO;
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.AnalysisStatisticVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CustomInfoVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.ResumeVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -43,25 +50,14 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
 
     private final AllClueFacadeService allClueFacadeService;
 
+    private final ExecutorService executorService = Executors.newCachedThreadPool();
+
 
     @Override
     public ResumeVO getReview(String customCode) {
         Calendar instance = Calendar.getInstance();
         String years = String.valueOf(instance.get(Calendar.YEAR));
         return politicalPortraitMapper.selectZjscCount(customCode, years);
-    }
-
-    @Override
-    public List<CollectionFileVO> countFiles(String customCode, TimeCondition timeCondition) {
-        List<String> yearList = new ArrayList<>();
-        if (timeCondition.isNotEmpty()) {
-            int startYear = Integer.parseInt(timeCondition.getBeginTime().split(PoliticalPortraitConstant.SPLIT)[0]);
-            int endYear = Integer.parseInt(timeCondition.getEndTime().split(PoliticalPortraitConstant.SPLIT)[0]);
-            for (int y = startYear; y <= endYear; y++) {
-                yearList.add(String.valueOf(y));
-            }
-        }
-        return politicalPortraitMapper.countFiles(customCode, yearList);
     }
 
     @Override
@@ -138,15 +134,6 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     }
 
     @Override
-    public String downloadDocFile(String id) {
-        String filePath = politicalPortraitMapper.getFilePathById(id);
-        if (StrUtil.isBlank(filePath)) {
-            return null;
-        }
-        return minioFacadeService.getDownloadUrl(filePath, FileConstant.PROFILE_MINIO_BUCKET, FileConstant.PROFILE_MINIO_FILE_URI).getData();
-    }
-
-    @Override
     public List<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition) {
         //调整时间格式
         timeCondition.formatTime();
@@ -162,7 +149,64 @@ public class PoliticalPortraitServiceImpl implements PoliticalPortraitService {
     }
 
     @Override
+    public CountFilesVO countFiles(String customCode, TimeCondition timeCondition) {
+        List<String> yearList = new ArrayList<>();
+        if (timeCondition.isNotEmpty()) {
+            int startYear = Integer.parseInt(timeCondition.getBeginTime().split(PoliticalPortraitConstant.SPLIT)[0]);
+            int endYear = Integer.parseInt(timeCondition.getEndTime().split(PoliticalPortraitConstant.SPLIT)[0]);
+            for (int y = startYear; y <= endYear; y++) {
+                yearList.add(String.valueOf(y));
+            }
+        }
+        CollectionFileVO request = new CollectionFileVO();
+        request.setCustomCode(customCode);
+        request.setFileYears(yearList);
+        // 民主生活会
+        request.setFileType(DocumentTypeEnums.DEMOCRASTIC_MEETING.getDisplayName());
+        int democraticNum = politicalPortraitMapper.listFiles(request).size();
+        //会商会
+        request.setFileType(DocumentTypeEnums.CONSULTATIVE_MEETING.getDisplayName());
+        int consultativeNum = politicalPortraitMapper.listFiles(request).size();
+        //全面从严治党
+        request.setFileType(DocumentTypeEnums.COMPREHENSIVELY_PARTY.getDisplayName());
+        int partyNum = politicalPortraitMapper.listFiles(request).size();
+        return new CountFilesVO(democraticNum, consultativeNum, partyNum);
+    }
+
+    @Override
     public List<CollectionFileVO> listFiles(CollectionFileVO request) {
-        return politicalPortraitMapper.listFiles(request);
+        //todo rpc到minio，common_file表应该放在minio
+        List<CollectionFileVO> collectionFiles = politicalPortraitMapper.listFiles(request);
+        collectionFiles.forEach(file -> {
+            String nickname = file.getNickname();
+            int ind = nickname == null ? -1 : nickname.lastIndexOf("/");
+            if(ind != -1){
+                String name = nickname.substring(ind + 1);
+                nickname = nickname.substring(0, ind);
+                file.setPreviewUrl(minioFacadeService.getPreviewUrl(name, file.getBucketName(), nickname).getData());
+                file.setDownloadUrl(minioFacadeService.getDownloadUrl(name, file.getBucketName(), nickname).getData());
+            }
+            file.setBucketName("");
+            file.setNickname("");
+        });
+        return collectionFiles;
+    }
+
+    @Override
+    public FourFormCountVO getCount(String customCode) {
+        // 异步获取四种形态数据
+        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(customCode, null, FourFormEnum.FIRST.getCode()).size(), executorService);
+        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(customCode, null, FourFormEnum.SECOND.getCode()).size(), executorService);
+        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(customCode, null, FourFormEnum.THIRD.getCode()).size(), executorService);
+        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(customCode, null, FourFormEnum.FOURTH.getCode()).size(), executorService);
+        // 合并所有异步任务结果
+        CompletableFuture.allOf(f1, f2, f3, f4).join();
+        // 提取结果
+        return new FourFormCountVO(f1.getNow(0), f2.getNow(1), f3.getNow(2), f4.getNow(3));
+    }
+
+    @Override
+    public List<FourFormVO> getFourFormInfo(String customCode, String status) {
+        return politicalPortraitMapper.getFourFormInfo(customCode, null, status);
     }
 }

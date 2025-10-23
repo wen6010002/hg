@@ -1,4 +1,4 @@
-package cn.szhg.profile.vo.politicalPortrait.fourform;
+package cn.szhg.profile.vo.politicalPortrait.politicalportrait;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

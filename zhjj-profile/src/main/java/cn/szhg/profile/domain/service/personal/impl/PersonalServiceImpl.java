@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.*;
@@ -83,7 +84,14 @@ public class PersonalServiceImpl implements PersonalService {
 
     @Override
     public List<AssessmentVO> getAssessment(String code) {
-        return personalMapper.getAssessment(code).reversed();
+        return personalMapper.getAssessment(code)
+                .stream()
+                .sorted(Collections.reverseOrder())
+                .peek(assessmentVO -> {
+                    // 创建新对象或修改后返回
+                    assessmentVO.setAssessDate(assessmentVO.getAssessDate().substring(0, 4));
+                })
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -210,7 +218,7 @@ public class PersonalServiceImpl implements PersonalService {
         String redisKey = getGptInfoRedisKey(code);
         //判断缓存中是否存在
         if (stringRedisTemplate.hasKey(redisKey)) {
-            return (String) stringRedisTemplate.opsForValue().get(redisKey);
+            return stringRedisTemplate.opsForValue().get(redisKey);
         }
 
         // 使用CompletableFuture异步获取数据

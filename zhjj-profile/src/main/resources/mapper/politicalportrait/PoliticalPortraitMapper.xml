@@ -12,42 +12,46 @@
         limit 1
     </select>
 
-    <!--    查询文件数量-->
-    <select id="countFiles" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CountFilesVO">
-        select file_type, COUNT(id) as file_num
-        from collection_file
-        where 1 = 1
-        <if test="customCode != null and customCode != ''">
-            and custom_code=#{customCode}
-        </if>
-        <if test="yearList != null and !yearList.isEmpty()">
-            and (
-            <foreach collection="yearList" item="year" separator=" or ">
-                file_year like concat('%', #{year}, '%')
-            </foreach>
-            )
-        </if>
-        group by file_type
-    </select>
-
     <select id="getAllCustomToGroup" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CustomInfoVO">
         select custom_id, group_id, custom_name, group_name, custom_code, simple_group_name
         from sys_customs_to_group
     </select>
 
     <select id="listFiles" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO">
-        select id, custom_code, file_year, file_name, file_type
-        from collection_file
+        select pfl.id, pfl.custom_code, pfl.file_year, file_type, cf.original_file_name file_name, cf.bucket_name, cf.nickname
+        from profile_file_list pfl
+        left join common_file cf on pfl.id = cf.main_id
         where 1 = 1
         <if test="request.customCode != null and request.customCode != 'undefined' and request.customCode != ''">
-            and custom_code like concat('%',#{request.customCode},'%')
+            and pfl.custom_code = #{request.customCode}
         </if>
         <if test="request.fileType != null and request.fileType != 'undefined' and request.fileType != ''">
-            and file_type like concat('%',#{request.fileType},'%')
+            and pfl.file_type like concat('%',#{request.fileType},'%')
         </if>
-        <if test="request.fileYear != null and request.fileYear != 'undefined' and request.fileYear != ''">
-            and file_year like concat('%',#{request.fileYear},'%')
+        <if test="request.fileYears != null and request.fileYears.size() > 0">
+            AND pfl.file_year IN
+            <foreach collection="request.fileYears" item="fileYear" open="(" separator="," close=")">
+                #{fileYear}
+            </foreach>
         </if>
-        order by file_year desc
+        order by pfl.file_year desc
+    </select>
+
+    <select id="getFourFormInfo" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.FourFormVO">
+        select name, job, type, `date`, unit, reason
+        from four_form
+        <where>
+            del_flag = '0'
+            <if test="code != null and code != ''">
+                and code = #{code}
+            </if>
+            <if test="customCode != null and customCode != ''">
+                and custom_code = #{customCode}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by `date` desc
     </select>
 </mapper>

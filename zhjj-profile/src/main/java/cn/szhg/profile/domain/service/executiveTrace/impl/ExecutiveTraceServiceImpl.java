@@ -5,13 +5,14 @@ import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.service.AllClueFacadeService;
 import cn.szhg.profile.domain.entity.EchartOption;
 import cn.szhg.profile.domain.enums.executiveTrace.ClueModelType;
+import cn.szhg.profile.domain.enums.politicalPortrait.FourFormEnum;
 import cn.szhg.profile.domain.request.politicalPortrait.CareerRequest;
 import cn.szhg.profile.domain.service.executiveTrace.ExecutiveTraceService;
 import cn.szhg.profile.domain.service.personal.IntegrityService;
 import cn.szhg.profile.domain.service.politicalPortrait.CareerService;
 import cn.szhg.profile.domain.strategy.executiveTrace.ClueModelStrategyFactory;
 import cn.szhg.profile.infrastructure.mysql.mapper.ExecutiveTraceMapper;
-import cn.szhg.profile.infrastructure.mysql.mapper.FourFormMapper;
+import cn.szhg.profile.infrastructure.mysql.mapper.PoliticalPortraitMapper;
 import cn.szhg.profile.vo.executiveTrace.PunishSituationVO;
 import cn.szhg.profile.vo.executiveTrace.ResumeVO;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +43,7 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
 
     private final IntegrityService integrityService;
 
-    private final FourFormMapper fourFormMapper;
+    private final PoliticalPortraitMapper politicalPortraitMapper;
 
     private final AllClueFacadeService allClueFacadeService;
 
@@ -57,10 +58,10 @@ public class ExecutiveTraceServiceImpl implements ExecutiveTraceService {
         // 异步获取政务处分数据
         CompletableFuture<Integer> party = CompletableFuture.supplyAsync(() -> integrityService.listParty(code).size(), executorService);
         // 异步获取四种形态数据
-        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(() -> fourFormMapper.firstFormInfoByCode(code).size(), executorService);
-        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(() -> fourFormMapper.secondFormInfoByCode(code).size(), executorService);
-        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(() -> fourFormMapper.thirdFormInfoByCode(code).size(), executorService);
-        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(() -> fourFormMapper.fourthFormInfoByCode(code).size(), executorService);
+        CompletableFuture<Integer> f1 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(null, code, FourFormEnum.FIRST.getCode()).size(), executorService);
+        CompletableFuture<Integer> f2 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(null, code, FourFormEnum.SECOND.getCode()).size(), executorService);
+        CompletableFuture<Integer> f3 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(null, code, FourFormEnum.THIRD.getCode()).size(), executorService);
+        CompletableFuture<Integer> f4 = CompletableFuture.supplyAsync(() -> politicalPortraitMapper.getFourFormInfo(null, code, FourFormEnum.FOURTH.getCode()).size(), executorService);
         // 合并所有异步任务结果
         CompletableFuture.allOf(titleCount, clueCount, party, f1, f2, f3, f4).join();
         // 构建返回对象

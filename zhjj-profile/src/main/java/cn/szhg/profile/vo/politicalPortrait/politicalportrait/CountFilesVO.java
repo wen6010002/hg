@@ -1,30 +1,34 @@
 package cn.szhg.profile.vo.politicalPortrait.politicalportrait;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 文件统计视图对象
- * 用于封装政治画像模块中各类文件的数量统计信息
+ * 统计会议材料数量VO
  *
  * @author jinwuang
  */
 @Data
-@NoArgsConstructor
+@AllArgsConstructor
 public class CountFilesVO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
     /**
-     * 文件类型
+     * 民主生活会
      */
-    private String fileType;
+    private Integer democraticNum;
 
     /**
-     * 文件数量
+     * 会商会
      */
-    private Integer fileNum;
+    private Integer consultativeNum;
+
+    /**
+     * 全面从严治党
+     */
+    private Integer partyNum;
 }

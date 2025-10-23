@@ -1,11 +1,11 @@
 package cn.szhg.profile.infrastructure.mysql.mapper;
 
+import cn.szhg.profile.vo.politicalPortrait.politicalportrait.FourFormVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CollectionFileVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.CustomInfoVO;
 import cn.szhg.profile.vo.politicalPortrait.politicalportrait.ResumeVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -27,15 +27,6 @@ public interface PoliticalPortraitMapper {
     ResumeVO selectZjscCount(String customCode, String years);
 
     /**
-     * 政治生态画像-会议材料
-     *
-     * @param customCode 部门名称
-     * @param yearList 年份列表
-     * @return 会议材料文件列表
-     */
-    List<CollectionFileVO> countFiles(String customCode, List<String> yearList);
-
-    /**
      * 获取所有海关单位
      *
      * @return 海关单位信息列表
@@ -53,12 +44,13 @@ public interface PoliticalPortraitMapper {
     List<CollectionFileVO> listFiles(@Param("request") CollectionFileVO request);
 
     /**
-     * 政治生态画像-工作总结
-     * 获取文件路径
+     * 政治生态画像-获取四种形态列表
      *
-     * @param id 文件id
-     * @return 文件路径
+     * @param customCode 关区号
+     * @param code 关号
+     * @param status 状态
+     *
+     * @return 某种形态信息列表
      */
-    @Select("select file_path from collection_file where id = #{id}")
-    String getFilePathById(String id);
+    List<FourFormVO> getFourFormInfo(@Param("customCode") String customCode, @Param("code") String code, @Param("status") String status);
 }
