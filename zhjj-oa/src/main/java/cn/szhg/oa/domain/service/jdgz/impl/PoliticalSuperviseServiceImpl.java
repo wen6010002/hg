@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.jdgz.impl;
+package cn.szhg.oa.domain.service.jdgz.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -8,7 +8,6 @@ import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.service.SysUserDeptFacadeService;
 import cn.szhg.oa.domain.entity.SysProcess;
-import cn.szhg.oa.domain.entity.jdgz.JdgzydLabel;
 import cn.szhg.oa.domain.entity.jdgz.PoliticalSupervise;
 import cn.szhg.oa.domain.entity.jdgz.SuperviseWorkLog;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
@@ -20,10 +19,10 @@ import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.status.PoliticalSuperviseStatusEnums;
 import cn.szhg.oa.domain.enums.jdgz.type.SuperviseApplicationTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.type.SuperviseWorkLogTypeEnums;
+import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.jdgz.PoliticalSuperviseService;
+import cn.szhg.oa.domain.service.jdgz.SuperviseWorkLogService;
 import cn.szhg.oa.infrastructure.mysql.mapper.PoliticalSuperviseMapper;
-import cn.szhg.oa.service.common.SysProcessService;
-import cn.szhg.oa.service.jdgz.PoliticalSuperviseService;
-import cn.szhg.oa.service.jdgz.SuperviseWorkLogService;
 import cn.szhg.oa.util.UserInfoUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -31,7 +30,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;

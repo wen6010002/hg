@@ -1,18 +1,14 @@
 package cn.szhg.oa.controller.jdgz;
 
-import cn.szhg.oa.domain.entity.jdgz.JdgzydLabel;
 import cn.szhg.oa.domain.entity.jdgz.PoliticalSupervise;
-import cn.szhg.oa.domain.entity.jdgz.SuperviseWorkLog;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdFeedbackRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdPageRequest;
 import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
-import cn.szhg.oa.service.jdgz.PoliticalSuperviseService;
+import cn.szhg.oa.domain.service.jdgz.PoliticalSuperviseService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * 监督工作-政治监督控制器

@@ -4,7 +4,7 @@ import cn.szhg.oa.domain.entity.xczg.Examine;
 import cn.szhg.oa.domain.entity.xczg.request.ExamineCheckRequest;
 import cn.szhg.oa.domain.entity.xczg.request.ExaminePageRequest;
 import cn.szhg.oa.domain.enums.xczg.XczgTypeEnums;
-import cn.szhg.oa.service.xczg.ExamineService;
+import cn.szhg.oa.domain.service.xczg.ExamineService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

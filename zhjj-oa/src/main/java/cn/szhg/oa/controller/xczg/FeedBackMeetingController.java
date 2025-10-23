@@ -2,7 +2,7 @@ package cn.szhg.oa.controller.xczg;
 
 import cn.szhg.oa.domain.entity.xczg.FeedBackMeeting;
 import cn.szhg.oa.domain.entity.xczg.request.FeedBackMeetingQueryPageRequest;
-import cn.szhg.oa.service.xczg.FeedBackMeetingService;
+import cn.szhg.oa.domain.service.xczg.FeedBackMeetingService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

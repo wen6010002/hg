@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.xczg.impl;
+package cn.szhg.oa.domain.service.xczg.impl;
 
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
@@ -18,9 +18,9 @@ import cn.szhg.oa.domain.enums.common.type.ProcessCheckTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.xczg.FeedBackMeetingFlagEnums;
 import cn.szhg.oa.domain.enums.xczg.XczgTypeEnums;
+import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.xczg.FeedBackMeetingService;
 import cn.szhg.oa.infrastructure.mysql.mapper.FeedBackMeetingMapper;
-import cn.szhg.oa.service.common.SysProcessService;
-import cn.szhg.oa.service.xczg.FeedBackMeetingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

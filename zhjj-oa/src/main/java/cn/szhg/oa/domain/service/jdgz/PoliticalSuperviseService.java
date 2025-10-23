@@ -1,8 +1,7 @@
-package cn.szhg.oa.service.jdgz;
+package cn.szhg.oa.domain.service.jdgz;
 
 import cn.szhg.oa.domain.entity.SysProcess;
 import cn.szhg.oa.domain.entity.jdgz.PoliticalSupervise;
-import cn.szhg.oa.domain.entity.jdgz.SuperviseWorkLog;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdFeedbackRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdPageRequest;

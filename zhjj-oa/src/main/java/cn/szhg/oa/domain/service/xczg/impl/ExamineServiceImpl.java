@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.xczg.impl;
+package cn.szhg.oa.domain.service.xczg.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
@@ -17,9 +17,9 @@ import cn.szhg.oa.domain.enums.common.type.ProcessCheckTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.xczg.ExamineStatusEnums;
 import cn.szhg.oa.domain.enums.xczg.XczgTypeEnums;
+import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.xczg.ExamineService;
 import cn.szhg.oa.infrastructure.mysql.mapper.ExamineMapper;
-import cn.szhg.oa.service.common.SysProcessService;
-import cn.szhg.oa.service.xczg.ExamineService;
 import cn.szhg.oa.util.UserInfoUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -29,7 +29,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service

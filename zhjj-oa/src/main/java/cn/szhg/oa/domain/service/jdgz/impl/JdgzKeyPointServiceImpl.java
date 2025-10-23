@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.jdgz.impl;
+package cn.szhg.oa.domain.service.jdgz.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -12,13 +12,13 @@ import cn.szhg.oa.domain.entity.jdgz.request.JdgzydPageRequest;
 import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessCheckTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
-import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.status.JdgzydStatusEnums;
+import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.type.JdgzydTypeEnums;
+import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.service.jdgz.JdgzKeyPointService;
 import cn.szhg.oa.domain.vo.jdgz.JdgzydVO;
 import cn.szhg.oa.infrastructure.mysql.mapper.JdgzydLabelMapper;
-import cn.szhg.oa.service.common.SysProcessService;
-import cn.szhg.oa.service.jdgz.JdgzKeyPointService;
 import cn.szhg.oa.util.UserInfoUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,7 +26,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 

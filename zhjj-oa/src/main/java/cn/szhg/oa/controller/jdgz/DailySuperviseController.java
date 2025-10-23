@@ -5,7 +5,7 @@ import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdFeedbackRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.ZzjdPageRequest;
 import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
-import cn.szhg.oa.service.jdgz.PoliticalSuperviseService;
+import cn.szhg.oa.domain.service.jdgz.PoliticalSuperviseService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

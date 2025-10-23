@@ -1,4 +1,4 @@
-package cn.szhg.oa.service.xczg;
+package cn.szhg.oa.domain.service.xczg;
 
 import cn.szhg.oa.domain.entity.SysProcess;
 import cn.szhg.oa.domain.entity.xczg.FeedBackMeeting;
