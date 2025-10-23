@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 
 /**
  * 档案流转表服务实现
- *
  * @author system
  * @since 2025-08-20
  */
@@ -40,7 +39,7 @@ import java.util.stream.Collectors;
 public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable> implements DfljTableService {
 
 
-    private final DfljTablePersonService dfljTablePersonService;
+    private  final DfljTablePersonService dfljTablePersonService;
 
     private final SysProcessService sysProcessService;
 
@@ -127,7 +126,7 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
         List<DfljTablePerson> list = dfljTable.getPersonList();
         dfljTablePersonService.saveBatch(list);
         // 3.生成流程信息(添加流程)
-        sysProcessService.saveDraft(dfljTable.getId(), OaModelTypeEnums.DFLJ, "123");
+        sysProcessService.saveDraft(dfljTable.getId(), OaModelTypeEnums.DFLJ, "123",null,null,null);
         return true;
     }
 

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.JdgzydLabelMapper">
+
+
+    <!-- 分页查询出一级标签和二级标签 -->
+    <select id="pageQueryWithSecondLabel" resultType="cn.szhg.oa.domain.vo.jdgz.JdgzydVO">
+        SELECT
+            fir.id AS id,
+            fir.name AS  firstName,
+            fir.description AS firstDescription,
+            fir.status AS status,
+            fir.dept_name AS deptName,
+            fir.create_by AS createBy,
+            fir.create_time AS createTime,
+            fir.create_name AS createName,
+            GROUP_CONCAT(
+                CONCAT(sec.sort, ': ', sec.name)
+                ORDER BY sec.sort ASC
+                SEPARATOR '\n'
+            ) AS secondNames,
+            GROUP_CONCAT(
+                CONCAT(sec.sort, ': ', sec.description)
+                ORDER BY sec.sort ASC
+                SEPARATOR '\n'
+            ) AS secondDescriptions
+        FROM
+            sup_label fir
+        LEFT JOIN
+            sup_label sec ON fir.id = sec.parent_id
+        WHERE
+            fir.del_flag = '0'
+            AND sec.type = '1'
+        <if test="userId != null and userId != ''">
+            AND fir.create_by = #{userId}
+        </if>
+        <if test="mainIds != null and mainIds.size() >0">
+            AND fir.id IN
+            <foreach collection="mainIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="request.firstName != null and request.firstName != ''">
+            AND fir.name LIKE CONCAT('%', #{request.firstName}, '%')
+        </if>
+        <if test="request.secondName != null and request.secondName != ''">
+            AND fir.id IN
+                (
+                    SELECT DISTINCT sec.parent_id
+                    FROM sup_label sec
+                    WHERE sec.type = '2'
+                    AND sec.name LIKE CONCAT('%', #{request.secondName}, '%')
+            )
+        </if>
+        <if test="statusList != null and statusList.size() > 0">
+            AND fir.status IN
+            <foreach collection="statusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        GROUP BY
+            fir.id
+        <if test="request.orderByColumn != null and request.orderByColumn != ''">
+            <if test="request.orderByColumn == 'createTime'">
+                ORDER BY fir.create_time
+                <choose>
+                    <when test="request.isAsc == true">
+                        ASC
+                    </when>
+                    <otherwise>
+                        DESC
+                    </otherwise>
+                </choose>
+            </if>
+        </if>
+    </select>
+
+    <select id="queryByIdWithSecondLabel" resultType="cn.szhg.oa.domain.vo.jdgz.JdgzydVO"
+            parameterType="java.lang.String">
+        SELECT
+            fir.id AS id,
+            fir.name AS  firstName,
+            fir.description AS firstDescription,
+            fir.status AS status,
+            fir.dept_name AS deptName,
+            fir.create_by AS creatBy,
+            fir.create_time AS createTime,
+            fir.create_name AS createName,
+            GROUP_CONCAT(
+                    CONCAT(sec.sort, ': ', sec.name)
+                        ORDER BY sec.sort ASC
+                SEPARATOR '\n'
+            ) AS secondNames,
+            GROUP_CONCAT(
+                    CONCAT(sec.sort, ': ', sec.description)
+                        ORDER BY sec.sort ASC
+                SEPARATOR '\n'
+            ) AS secondDescriptions
+        FROM
+            sup_label fir
+                LEFT JOIN
+            sup_label sec ON fir.id = sec.parent_id AND sec.type = '2'
+        WHERE
+            fir.del_flag = '0'
+            AND fir.id = #{id}
+        GROUP BY
+            fir.id
+    </select>
+</mapper>
