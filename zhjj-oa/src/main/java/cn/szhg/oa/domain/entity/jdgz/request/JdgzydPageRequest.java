@@ -28,4 +28,9 @@ public class JdgzydPageRequest extends PageRequest {
      */
     private Boolean isAsc;
 
+    /**
+     * 模型类型
+     */
+    private String modelType;
+
 }

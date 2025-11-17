@@ -52,6 +52,15 @@ public enum OaModelTypeEnums {
      */
     JDGZYD("jdgz-keyPoint", "监督工作要点"),
     /**
+     * 监督工作-年度计划
+     */
+    ANNEL_PLAN("jdgz-annualPlan", "年度计划"),
+    /**
+     * 监督工作-工作提示
+     */
+    WORK_PROMPT("jdgz-workPrompt", "工作提示"),
+
+    /**
      * 监督工作-专项监督
      */
     ZXJD("jdgz-zxjd", "专项监督"),

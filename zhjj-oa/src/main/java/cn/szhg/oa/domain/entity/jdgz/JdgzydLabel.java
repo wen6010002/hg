@@ -36,6 +36,12 @@ public class JdgzydLabel extends BaseEntity implements Serializable {
     private String type;
 
     /**
+     * 模型类型 0为年度计划 1为监督要点 2为工作提示
+     */
+    @TableField(value = "model_type")
+    private String modelType;
+
+    /**
      * 主表状态
      */
     @TableField(value = "status")
