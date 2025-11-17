@@ -10,10 +10,13 @@ import lombok.Getter;
 @Getter
 public enum DfljStateEnum {
 
-    DRAFT(1, "草稿"),
+    DRAFT(1, "隶属关未提交"),
     APPROVING(2, "审批中"),
-    APPROVED(3, "已批准"),
-    REJECTED(4, "已拒绝");
+    REJECTED(4, "已拒绝"),
+    SUBMIT_TODO_APPROVE(5, "隶属关提交待审核"),
+    JIANCHA_TODO_HANDLE(6, "待监察室科员办理"),
+    JIANCHA_TODO_APPROVE(7, "待监察室审批"),
+    FINISH(3, "已办结");
 
     // 获取状态码（用于数据库存储或接口传输）
     private final int code;

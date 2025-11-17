@@ -1,5 +1,6 @@
 package cn.szhg.admin.domain.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.service.SysDeptService;
@@ -78,7 +79,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         wrapper.like(SysUser::getUsername, keyWord)
                 .or()
                 .like(SysUser::getRealname, keyWord);
-        return this.getOne(wrapper);
+        SysUser one = this.getOne(wrapper);
+        if(StrUtil.isNotBlank(one.getUserAllPath())){
+            String[] split = one.getUserAllPath().split("\\\\");
+            one.setDept(split.length > 3 ? split[3] : "");
+            one.setUnit(split.length > 2 ? split[3] : "");
+        }
+        return one;
     }
 
     @Override

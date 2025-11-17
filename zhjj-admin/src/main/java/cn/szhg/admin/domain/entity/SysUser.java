@@ -3,8 +3,9 @@ package cn.szhg.admin.domain.entity;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.io.Serializable;
 import lombok.Data;
+
+import java.io.Serializable;
 
 /**
  * 
@@ -81,4 +82,16 @@ public class SysUser extends BaseEntity implements Serializable {
 
     @TableField(exist = false)
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 单位
+     */
+    @TableField(exist = false)
+    private String unit;
+
+    /**
+     * 科室
+     */
+    @TableField(exist = false)
+    private String dept;
 }

@@ -1,7 +1,7 @@
-package cn.szhg.oa.controller;
+package cn.szhg.oa.controller.dflj;
 
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
-import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.entity.dflj.request.DfljPageQueryRequest;
 import cn.szhg.oa.domain.enums.dflj.type.DfljTypeEnum;
 import cn.szhg.oa.domain.service.dflj.DfljTableService;
 import cn.szhg.web.vo.Result;
@@ -30,11 +30,11 @@ public class DfljTableController {
      * @return 分页结果
      */
     @GetMapping("/page")
-    public Result<?> page(DfljTablePageQueryRequest request) {
+    public Result<?> page(DfljPageQueryRequest request) {
         return Result.success(dfljTableService.queryPage(request));
     }
 
-    public Result<?> pageforLianzheng(DfljTablePageQueryRequest request){
+    public Result<?> pageforLianzheng(DfljPageQueryRequest request){
         return Result.success(dfljTableService.queryPageForLianzheng(request));
     }
 
@@ -131,7 +131,7 @@ public class DfljTableController {
      * @return 党廉数据
      */
     @GetMapping("/statistics")
-    public Result<?> previewDfljTable(DfljTablePageQueryRequest request) {
+    public Result<?> previewDfljTable(DfljPageQueryRequest request) {
         return Result.success(dfljTableService.statisticsDfljTable(request.getCreateTimeStart(),request.getCreateTimeEnd()));
     }
 
@@ -141,7 +141,7 @@ public class DfljTableController {
      * 导出excel
      */
     @GetMapping("/export/data")
-    public void exportDataDfljTable(DfljTablePageQueryRequest request) {
+    public void exportDataDfljTable(DfljPageQueryRequest request) {
         dfljTableService.exportDataDfljTable(request);
     }
 
@@ -151,7 +151,7 @@ public class DfljTableController {
      * 导出函文件
      */
     @GetMapping("/export/letter")
-    public void exportLetterDfljTable(DfljTablePageQueryRequest request) {
+    public void exportLetterDfljTable(DfljPageQueryRequest request) {
         dfljTableService.exportLetterDfljTable(request);
     }
 }

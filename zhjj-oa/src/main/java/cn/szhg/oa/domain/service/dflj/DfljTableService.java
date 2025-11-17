@@ -2,7 +2,7 @@ package cn.szhg.oa.domain.service.dflj;
 
 import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
-import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.entity.dflj.request.DfljPageQueryRequest;
 import cn.szhg.web.vo.Result;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -23,7 +23,7 @@ public interface DfljTableService extends IService<DfljTable> {
      * @param request 参数对象
      * @return 分页对象
      */
-    IPage<DfljTable> queryPage(DfljTablePageQueryRequest request);
+    IPage<DfljTable> queryPage(DfljPageQueryRequest request);
 
     /**
      * 根据关号和状态查询
@@ -81,9 +81,9 @@ public interface DfljTableService extends IService<DfljTable> {
     Object statisticsDfljTable(LocalDate createTimeStart, LocalDate createTimeEnd);
 
 
-    void exportDataDfljTable(DfljTablePageQueryRequest request);
+    void exportDataDfljTable(DfljPageQueryRequest request);
 
-    void exportLetterDfljTable(DfljTablePageQueryRequest request);
+    void exportLetterDfljTable(DfljPageQueryRequest request);
 
     /**
      * 撤回申请
@@ -92,5 +92,5 @@ public interface DfljTableService extends IService<DfljTable> {
      */
     Result rollBack(String id);
 
-    IPage<DfljTable> queryPageForLianzheng(DfljTablePageQueryRequest request);
+    IPage<DfljTable> queryPageForLianzheng(DfljPageQueryRequest request);
 }

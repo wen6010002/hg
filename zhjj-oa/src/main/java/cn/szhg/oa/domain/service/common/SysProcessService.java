@@ -84,7 +84,7 @@ public interface SysProcessService extends IService<SysProcess> {
      * @param suggest          审批意见
      * @param opinion          审批意见
      * @param nextProcessId    下一个流程id
-     * @param afterMainStatus  审批意见
+     * @param afterMainStatus  审批后状态
      * @param operateAfterInfo 操作后状态
      * @param url              巡察整改用于存储文件路径（可为空）
      * @param fileName         巡察整改用于存储文件名称（可为空）

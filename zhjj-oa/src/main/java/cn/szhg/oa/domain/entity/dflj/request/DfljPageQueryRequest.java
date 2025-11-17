@@ -13,7 +13,7 @@ import java.time.LocalDate;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class DfljTablePageQueryRequest extends PageRequest {
+public class DfljPageQueryRequest extends PageRequest {
 
     /**
      * 创建时间
@@ -31,7 +31,7 @@ public class DfljTablePageQueryRequest extends PageRequest {
     /**
      * 来函单位
      */
-    private String profileFromName;
+    private String appDeptName;
 
 
 
@@ -39,7 +39,7 @@ public class DfljTablePageQueryRequest extends PageRequest {
     /**
      * 审核对象
      */
-    private String personInfoDetail;
+    private String auditName;
 
 
     /**

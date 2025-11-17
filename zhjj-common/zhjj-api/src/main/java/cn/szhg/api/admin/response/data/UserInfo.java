@@ -4,7 +4,6 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 用户信息
@@ -51,4 +50,14 @@ public class UserInfo implements Serializable {
      * 用户角色
      */
     private String roleList;
+
+    /**
+     * 单位
+     */
+    private String unit;
+
+    /**
+     * 科室
+     */
+    private String dept;
 }

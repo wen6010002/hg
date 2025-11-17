@@ -6,7 +6,7 @@ import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.oa.domain.entity.dflj.BusDfljPerson;
 import cn.szhg.oa.domain.entity.dflj.DfljTable;
 import cn.szhg.oa.domain.entity.dflj.DfljTablePerson;
-import cn.szhg.oa.domain.entity.dflj.request.DfljTablePageQueryRequest;
+import cn.szhg.oa.domain.entity.dflj.request.DfljPageQueryRequest;
 import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.dflj.state.DfljStateEnum;
@@ -46,7 +46,7 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
     private final BusDfljPersonService busDfljPersonService;
 
     @Override
-    public IPage<DfljTable> queryPage(DfljTablePageQueryRequest request) {
+    public IPage<DfljTable> queryPage(DfljPageQueryRequest request) {
         // 创建分页对象
         Page<DfljTable> page = new Page<>(request.getCurrentPage(), request.getPageSize());
 
@@ -55,8 +55,8 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
 
 
         // 根据用户要求的字段构建查询条件
-        queryWrapper.like(StrUtil.isNotBlank(request.getProfileFromName()), DfljTable::getProfileFromName, request.getProfileFromName())
-                .like(StrUtil.isNotBlank(request.getPersonInfoDetail()), DfljTable::getPersonInfoDetail, request.getPersonInfoDetail())
+        queryWrapper.like(StrUtil.isNotBlank(request.getAppDeptName()), DfljTable::getProfileFromName, request.getAppDeptName())
+                .like(StrUtil.isNotBlank(request.getAuditName()), DfljTable::getPersonInfoDetail, request.getAuditName())
                 .eq(StrUtil.isNotBlank(request.getState()), DfljTable::getState, request.getState())
                 .ge(ObjectUtil.isNotEmpty(request.getCallBackTimeStart()), DfljTable::getAdditDate, request.getCallBackTimeStart())
                 .le(ObjectUtil.isNotEmpty(request.getCallBackTimeEnd()), DfljTable::getAdditDate, request.getCallBackTimeEnd())
@@ -70,7 +70,7 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
     }
 
     @Override
-    public IPage<DfljTable> queryPageForLianzheng(DfljTablePageQueryRequest request) {
+    public IPage<DfljTable> queryPageForLianzheng(DfljPageQueryRequest request) {
 //        Page<DfljTable> page=new Page<>(request.getCurrentPage(), request.getPageSize());
 //
 //        LambdaQueryWrapper<DfljTable> queryWrapper = new LambdaQueryWrapper<>();
@@ -163,12 +163,12 @@ public class DfljTableServiceImpl extends ServiceImpl<DfljTableMapper, DfljTable
     }
 
     @Override
-    public void exportDataDfljTable(DfljTablePageQueryRequest request) {
+    public void exportDataDfljTable(DfljPageQueryRequest request) {
         // 查询数据然后导出
     }
 
     @Override
-    public void exportLetterDfljTable(DfljTablePageQueryRequest request) {
+    public void exportLetterDfljTable(DfljPageQueryRequest request) {
         // 查询文件信息 然后打包成zip 然后导出
 
     }
