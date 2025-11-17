@@ -60,6 +60,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public List<ProjectEstablishVO> zzjdProjectEstablishment(String module, String customCode, TimeCondition timeCondition) {
+        customCode = fixedCode(customCode);
         String groupName = CustomsEnum.getCustomGroupByCode(customCode);
         String tableName = ModuleTableEnums.getTableByModule(module);
         String unitName = CustomsEnum.getCustomNameByCode(customCode);
@@ -158,6 +159,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public List<XsxcVO> listQueryXsxc(String module, String customCode, TimeCondition timeCondition) {
+        customCode = fixedCode(customCode);
         String unitName = CustomsEnum.getCustomNameByCode(customCode);
         List<XsxcVO> collect = new ArrayList<>();
 
@@ -244,6 +246,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public List<BanWenVO> getImportantDoc(String customCode, TimeCondition timeCondition) {
+        customCode = fixedCode(customCode);
         //调整格式
         timeCondition.formatTime();
         //return unitBanWenDao.getImportantDocBYCusName(unitName, timeCondition);
@@ -261,6 +264,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public List<BanWenVO> getWeiBanWen(String customCode, TimeCondition timeCondition){
+        customCode = fixedCode(customCode);
         timeCondition.formatTime();
         //return unitBanWenDao.getWeiBanWenBYCusName(unitName, timeCondition);
 
@@ -278,6 +282,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public BanwenNumVO getBanWenStatistic(String customCode, TimeCondition timeCondition) {
+        customCode = fixedCode(customCode);
         timeCondition.formatTime();
 //        JSONObject result = new JSONObject();
 //        //重要文件
@@ -300,6 +305,7 @@ public class SuperviseServiceImpl implements SuperviseService {
      */
     @Override
     public SupervisionStatsVO jdStatisticCount(String customCode, TimeCondition timeCondition) {
+        customCode = fixedCode(customCode);
         String unitName = CustomsEnum.getCustomNameByCode(customCode);
         // 获取基础监督统计数据
         SupervisionStatsVO data = superviseFacadeService.getSupervisionStats(unitName, timeCondition).getData();
@@ -324,5 +330,12 @@ public class SuperviseServiceImpl implements SuperviseService {
         data.setUnreadPersonCount(data.getUnreadPersonCount() + data.getInspectionReport() + data.getAuditReport());
         return data;
     }
-
+    /**
+     * 修正关区代码（特判深圳海关
+     * @param customCode 关区代码
+     * @return 修正后的关区代码
+     */
+    private String fixedCode(String customCode) {
+        return "null".equals(customCode) ? null : customCode;
+    }
 }

@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 数字画像-人物关系
+ * 数字画像-人物关系控制器
+ * 提供关员人物关系图谱和关系统计的查询接口，包括同乡、同学、同事、亲属、
+ * 同榜等多维度关系查询功能
  *
  * @author jinwuang
  */
@@ -20,10 +22,11 @@ public class RelationController {
     private final RelationService relationService;
 
     /**
-     * 数字画像-获取关系数量
+     * 获取数字画像-人物关系数量统计
+     * 查询关员与各类人物的关系数量统计信息
      *
-     * @param code 关号
-     * @return 关系数量统计结果
+     * @param code 关员编号/关号
+     * @return 关系数量统计结果数据
      */
     @GetMapping("/getRelationNum")
     public Result<?> getRelationNum(String code) {
@@ -31,9 +34,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-同乡关系图谱
+     * 获取数字画像-同乡关系图谱
+     * 查询关员与同乡人士的关系网络图谱数据
      *
-     * @param code 关号
+     * @param code 关员编号/关号
      * @return 同乡关系图谱数据结果
      */
     @GetMapping("/getTownsMenInfo")
@@ -42,9 +46,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-同学关系图谱
+     * 获取数字画像-同学关系图谱
+     * 查询关员与同学人士的关系网络图谱数据
      *
-     * @param code 关号
+     * @param code 关员编号/关号
      * @return 同学关系图谱数据结果
      */
     @GetMapping("/getClassMateInfo")
@@ -53,9 +58,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-同事单位关系图谱
+     * 获取数字画像-同事单位关系图谱
+     * 查询关员在各单位的同事关系网络图谱数据
      *
-     * @param code 关号
+     * @param code 关员编号/关号
      * @return 同事单位关系图谱数据结果
      */
     @GetMapping("/getColleagueUnit")
@@ -64,9 +70,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-亲属关系图谱
+     * 获取数字画像-亲属关系图谱
+     * 查询关员的亲属关系网络图谱数据
      *
-     * @param code 关员编号
+     * @param code 关员编号/关号
      * @return 亲属关系图谱数据结果
      */
     @GetMapping("/getRelativesInfo")
@@ -75,9 +82,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-同榜关系图谱
+     * 获取数字画像-同榜关系图谱
+     * 查询关员与同年录取/入关人员的关系网络图谱数据
      *
-     * @param code 关号
+     * @param code 关员编号/关号
      * @return 同榜关系图谱数据结果
      */
     @GetMapping("/getSameMannerInfo")
@@ -86,9 +94,10 @@ public class RelationController {
     }
 
     /**
-     * 数字画像-根据单位获得同事关系图谱
+     * 获取数字画像-指定单位同事关系图谱
+     * 根据指定单位ID查询关员在该单位的同事关系网络图谱数据
      *
-     * @param code   关号
+     * @param code   关员编号/关号
      * @param unitId 单位ID
      * @return 指定单位的同事关系图谱数据结果
      */

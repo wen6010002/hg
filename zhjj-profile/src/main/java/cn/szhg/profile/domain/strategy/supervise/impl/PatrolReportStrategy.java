@@ -9,7 +9,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 专项监督-监督报告策略
+ * 专项监督-监督报告策略实现类
+ * 实现监督统计策略接口，处理专项监督监督报告的统计逻辑。
+ * 该策略负责统计专项监督监督报告的相关数据
  *
  * @author jinwuang
  */
@@ -19,11 +21,27 @@ public class PatrolReportStrategy implements SupervisionStatisticsStrategy {
 
     private final SuperviseFacadeService superviseFacadeService;
 
+    /**
+     * 获取专项监督-监督报告统计数量
+     * 根据组名、单位名和时间条件查询专项监督报告的统计数据
+     *
+     * @param groupName 组名称
+     * @param unitName 单位名称
+     * @param timeCondition 时间条件（开始日期、结束日期等）
+     * @return 专项监督报告的统计数量
+     */
     @Override
     public int getStatisticsCount(String groupName, String unitName, TimeCondition timeCondition) {
         return superviseFacadeService.getPatrolReportNum(groupName, unitName, timeCondition).getData();
     }
 
+    /**
+     * 判断策略是否支持指定模块
+     * 检查模块是否为专项监督监督报告类型
+     *
+     * @param module 模块名称
+     * @return 是否为专项监督报告模块
+     */
     @Override
     public boolean supports(String module) {
         return StringUtil.equals(module, ModuleTypeEnums.ZXJD_JDBG.getCode());

@@ -10,8 +10,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 线索模型策略工厂
- * 用于根据模型类型获取对应的处理策略
+ * 线索模型策略工厂类
+ * 工厂类用于管理线索模型处理策略，支持按模型类型获取对应的策略实现。
+ * 采用策略模式隔离不同线索模型的处理逻辑
  *
  * @author jinwuang
  */
@@ -19,15 +20,22 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ClueModelStrategyFactory {
 
+    /**
+     * 所有线索模型策略实现列表
+     */
     private final List<ClueModelStrategy<?>> strategies;
 
+    /**
+     * 模型类型与策略实现的映射缓存
+     */
     private Map<ClueModelType, ClueModelStrategy<?>> strategyMap;
 
     /**
-     * 根据模型类型获取对应策略
+     * 根据模型类型获取对应的策略实现
+     * 使用懒加载初始化策略映射表，提高第一次访问的性能
      *
-     * @param modelType 模型类型
-     * @return 对应的策略实现
+     * @param modelType 线索模型类型枚举
+     * @return 对应模型类型的策略实现
      * @throws UnsupportedOperationException 当找不到对应策略时抛出
      */
     public ClueModelStrategy<?> getStrategy(ClueModelType modelType) {
@@ -44,11 +52,12 @@ public class ClueModelStrategyFactory {
     }
 
     /**
-     * 根据模型编码获取对应策略（兼容旧接口）
+     * 根据模型编码获取对应的策略实现
+     * 支持字符串模型编码的查询，用于兼容旧接口
      *
-     * @param modelCode 模型编码
-     * @return 对应的策略实现
-     * @throws UnsupportedOperationException 当找不到对应策略时抛出
+     * @param modelCode 模型编码字符串
+     * @return 对应模型编码的策略实现
+     * @throws UnsupportedOperationException 当找不到对应策略或模型编码无效时抛出
      */
     public ClueModelStrategy<?> getStrategy(String modelCode) {
         ClueModelType modelType = ClueModelType.fromCode(modelCode);
@@ -60,6 +69,7 @@ public class ClueModelStrategyFactory {
 
     /**
      * 初始化策略映射表
+     * 将所有策略实现按支持的模型类型映射到Map中，便于快速查询
      */
     private void initStrategyMap() {
         strategyMap = strategies.stream()

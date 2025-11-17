@@ -9,8 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 政治生态画像-行权画像与工作强度指标
- * 对应career表查数据
+ * 政治生态画像-行权画像与工作强度指标控制器
+ * 提供行权画像和工作强度指标的查询接口，支持按单位、科室、关区、人员等维度
+ * 查询对应的柱状图统计数据
  *
  * @author jinwuang
  */
@@ -22,11 +23,11 @@ public class CareerController {
     private final CareerService careerService;
 
     /**
-     * 政治生态画像-行权画像 and 工作强度指标
-     * 根据海关名称获取该海关下所有科室
+     * 获取政治生态画像-科室列表
+     * 根据关区编码获取该关区下所有科室
      *
-     * @param customCode 关区名称
-     * @return 科室名称列表
+     * @param customCode 关区编码
+     * @return 科室名称列表数据
      */
     @GetMapping("/getDeptNameByCustomName")
     public Result<?> getDeptNameByCustomCode(String customCode) {
@@ -35,11 +36,11 @@ public class CareerController {
 
 
     /**
-     * 政治生态画像-行权画像
-     * 获取单位作业量趋势行权痕迹柱状图数据
+     * 获取政治生态画像-行权画像（单位维度）
+     * 查询单位作业量趋势的行权痕迹柱状图数据
      *
-     * @param request 请求参数
-     * @return 单位作业量趋势行权痕迹柱状图数据
+     * @param request 查询请求参数
+     * @return 单位作业量趋势柱状图数据
      */
     @GetMapping("/getTraceUnitEChart")
     public Result<?> getTraceUnitBarChartOption(CareerRequest request) {
@@ -48,11 +49,11 @@ public class CareerController {
 
 
     /**
-     * 政治生态画像-行权画像
-     * 获取单位科室作业量趋势行权痕迹柱状图数据
+     * 获取政治生态画像-行权画像（科室维度）
+     * 查询单位科室作业量趋势的行权痕迹柱状图数据
      *
-     * @param request 请求参数
-     * @return 单位科室作业量趋势行权痕迹柱状图数据
+     * @param request 查询请求参数
+     * @return 单位科室作业量趋势柱状图数据
      */
     @GetMapping("/getDeptTraceUnitEChart")
     public Result<?> getTraceUnitDeptBarChartOption(CareerRequest request) {
@@ -61,11 +62,11 @@ public class CareerController {
 
 
     /**
-     * 政治生态画像-行权画像
-     * 获取单位关区作业量趋势行权痕迹柱状图数据
+     * 获取政治生态画像-行权画像（关区维度）
+     * 查询单位关区作业量趋势的行权痕迹柱状图数据
      *
-     * @param request 请求参数
-     * @return 单位关区作业量趋势行权痕迹柱状图数据
+     * @param request 查询请求参数
+     * @return 单位关区作业量趋势柱状图数据
      */
     @GetMapping("/getCustomTraceUnitEChart")
     public Result<?> getTraceUnitCustomBarChartOption(CareerRequest request) {
@@ -73,11 +74,11 @@ public class CareerController {
     }
 
     /**
-     * 政治生态画像-行权画像 and 工作强度指标
-     * 获取单位人员作业量趋势行权痕迹柱状图数据
+     * 获取政治生态画像-行权画像（人员维度）
+     * 查询单位人员作业量趋势的行权痕迹柱状图数据
      *
-     * @param request 请求参数
-     * @return 单位人员作业量趋势行权痕迹柱状图数据
+     * @param request 查询请求参数
+     * @return 单位人员作业量趋势柱状图数据
      */
     @GetMapping("/getPersonEChart")
     public Result<?> getTraceUnitPersonBarChartOption(CareerRequest request) {
@@ -85,11 +86,11 @@ public class CareerController {
     }
 
     /**
-     * 政治生态画像-工作强度指标
-     * 获取单位工作强度指标画像柱状图详情
+     * 获取政治生态画像-工作强度指标（单位维度）
+     * 查询单位工作强度指标画像的柱状图数据
      *
-     * @param request 请求参数
-     * @return 单位工作强度指标画像柱状图数据
+     * @param request 查询请求参数
+     * @return 单位工作强度指标柱状图数据
      */
     @GetMapping("/getWorkIndexEChart")
     public Result<?> getTraceUnitWorkIndexBarChartOption(CareerRequest request) {
@@ -97,11 +98,11 @@ public class CareerController {
     }
 
     /**
-     * 政治生态画像-工作强度指标
-     * 获取单位科室工作强度指标画像数据
+     * 获取政治生态画像-工作强度指标（科室维度）
+     * 查询单位科室工作强度指标画像数据
      *
-     * @param request 请求参数
-     * @return 单位科室工作强度指标画像数据
+     * @param request 查询请求参数
+     * @return 单位科室工作强度指标数据
      */
     @GetMapping("/getDeptWorkIndexEChart")
     public Result<?> getTraceUnitDeptWorkIndexBarChartOption(CareerRequest request) {
@@ -109,11 +110,11 @@ public class CareerController {
     }
 
     /**
-     * 政治生态画像-工作强度指标
-     * 获取单位关区工作强度指标画像数据
+     * 获取政治生态画像-工作强度指标（关区维度）
+     * 查询单位关区工作强度指标画像数据
      *
-     * @param request 请求参数
-     * @return 单位关区工作强度指标画像数据
+     * @param request 查询请求参数
+     * @return 单位关区工作强度指标数据
      */
     @GetMapping("/getCustomWorkIndexEChart")
     public Result<?> getTraceUnitCustomWorkIndexBarChartOption(CareerRequest request) {
