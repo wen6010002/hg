@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
@@ -59,7 +60,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
                             .eq(CrossPrescriptionEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(crossPrescriptionMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -86,7 +87,7 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
 
     @Override
     public CrossPrescriptionDetailResponse queryCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeService.selectCrossPrescriptionDetail(crossDetailRequestDto);
+        return crossFacadeService.selectCrossPrescriptionDetail(crossDetailRequestDto).getData();
     }
 
     @Override
@@ -97,6 +98,20 @@ public class CrossPrescriptionServiceImpl implements CrossPrescriptionService {
     @Override
     public PageResponse<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(CrossDetailRequestDto crossDetailRequestDto) {
         return crossFacadeService.selectCrossGoodsDetail(crossDetailRequestDto);
+    }
+
+    @Override
+    public PageResponse<CrossPrescriptionDetailResponseVo> getCrossModelOverview(String id) {
+        CrossPrescriptionEntity crossPrescriptionEntity = crossPrescriptionMapper.selectById(id);
+        if (ObjectUtil.isNull(crossPrescriptionEntity)) {
+            log.info("获取电商查验时效总览数据为空！");
+            return null;
+        }
+        CrossDetailRequestDto dto = new CrossDetailRequestDto();
+        dto.setEntityName(crossPrescriptionEntity.getLogisticsName());
+        dto.setBillNO(crossPrescriptionEntity.getBillNo());
+        dto.setCustomsCode(crossPrescriptionEntity.getCustomsCode());
+        return pageCrossPrescriptionDetail(dto);
     }
 
 }

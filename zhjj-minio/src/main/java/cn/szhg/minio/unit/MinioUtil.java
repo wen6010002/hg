@@ -6,6 +6,8 @@ import cn.szhg.minio.domain.constant.Constant;
 import cn.szhg.minio.entity.CommonsMultipartFile;
 import cn.szhg.minio.entity.UploadResponse;
 import io.minio.*;
+import io.minio.errors.ErrorResponseException;
+import io.minio.errors.MinioException;
 import io.minio.http.Method;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.Random;
 
@@ -48,13 +52,14 @@ public class MinioUtil {
 
     /**
      * 获取预览的url
+     *
      * @param fileName   文件名称
      * @param bucketName 桶名称
      * @return 预览路径
      */
-    public String getPreviewUrl(String fileName,String uri,String bucketName) throws Exception {
+    public String getPreviewUrl(String fileName, String uri, String bucketName) throws Exception {
         try {
-            if (uri ==  null){
+            if (uri == null) {
                 uri = "";
             }
             System.out.println(fileName + "   " + bucketName + "   " + uri);
@@ -82,7 +87,7 @@ public class MinioUtil {
             GetPresignedObjectUrlArgs urlArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(fileName)
                     .method(Method.GET).expiry(expiry).build();
             return minioClient.getPresignedObjectUrl(urlArgs);
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error(e.getMessage());
         }
         return null;
@@ -104,6 +109,7 @@ public class MinioUtil {
 
     /**
      * 创建bucket
+     *
      * @param bucketName 桶名称
      */
     public void createBucket(String bucketName) throws Exception {
@@ -114,10 +120,11 @@ public class MinioUtil {
 
     /**
      * 上传文件
-     * @param file 文件对象
+     *
+     * @param file       文件对象
      * @param bucketName 桶名称
-     * @param pre  文件的存储路径 如:/xxxx/2025/
-     * @return  UploadResponse
+     * @param pre        文件的存储路径 如:/xxxx/2025/
+     * @return UploadResponse
      */
     public UploadResponse uploadFile(MultipartFile file, String bucketName, String pre) throws Exception {
         //判断文件是否为空
@@ -131,7 +138,7 @@ public class MinioUtil {
         //新的文件名 = 时间戳_随机数.后缀名
         assert originalFilename != null;
         long now = System.currentTimeMillis() / 1000;
-        if (pre == null){
+        if (pre == null) {
             pre = "";
         }
         String fileName = pre + DateUtil.format(DateUtil.date(), "yyyyMMdd") + "_" + now + "_" + new Random().nextInt(1000) +
@@ -189,13 +196,13 @@ public class MinioUtil {
      * 删除⽂件
      *
      * @param bucketName bucket名称
-     * @param uri ⽂件地址
+     * @param uri        ⽂件地址
      * @param objectName ⽂件名称
      * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
      */
-    public Boolean removeObject(String objectName,String uri, String bucketName)  {
-        objectName = uri+objectName;
-        log.info("删除桶 {} 下的 {} 文件", bucketName,objectName);
+    public Boolean removeObject(String objectName, String uri, String bucketName) {
+        objectName = uri + objectName;
+        log.info("删除桶 {} 下的 {} 文件", bucketName, objectName);
         try {
             minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
         } catch (Exception e) {
@@ -265,9 +272,6 @@ public class MinioUtil {
 //    }
 
 
-
-
-
 //    /**
 //     * 获取⽂件信息
 //     *
@@ -278,7 +282,6 @@ public class MinioUtil {
 //    public StatObjectResponse getObjectInfo(String bucketName, String objectName) throws Exception {
 //        return minioClient.statObject(StatObjectArgs.builder().bucket(bucketName).object(objectName).build());
 //    }
-
 
 
 //
@@ -322,7 +325,7 @@ public class MinioUtil {
      *
      * @param fileName 文件名
      */
-    public void fileDownload(String fileName, String bucketName, String uri,HttpServletResponse response) {
+    public void fileDownload(String fileName, String bucketName, String uri, HttpServletResponse response) {
         InputStream inputStream = null;
         OutputStream outputStream = null;
         try {
@@ -333,7 +336,7 @@ public class MinioUtil {
                 ps.write(data.getBytes(StandardCharsets.UTF_8));
                 return;
             }
-            if (uri ==  null){
+            if (uri == null) {
                 uri = "";
             }
             fileName = uri + fileName;
@@ -381,5 +384,24 @@ public class MinioUtil {
     }
 
 
+    public boolean isExist(String bucketName, String fileName, String uri) {
+        String objectName = uri + fileName;
 
+        try {
+            StatObjectResponse stat = minioClient.statObject(
+                    StatObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build()
+            );
+            // 如果成功获取元数据，说明对象存在
+            return true;
+        } catch (ErrorResponseException e) {
+            // 这是 MinIO 返回的明确错误
+            return !("NoSuchKey".equals(e.errorResponse().code()) || "NoSuchBucket".equals(e.errorResponse().code()));
+        } catch (MinioException | IOException | InvalidKeyException | NoSuchAlgorithmException e) {
+            // 网络问题、配置错误等，属于系统异常，不应返回 false
+            return true;
+        }
+    }
 }

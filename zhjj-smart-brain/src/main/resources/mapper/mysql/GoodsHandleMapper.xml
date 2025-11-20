@@ -98,7 +98,7 @@
     <select id="selectCustomsNum" resultType="java.lang.Integer">
         select count(DISTINCT customs_code) from zhjj_analysis_result.travel_goods_disposal_clue
     </select>
-    <select id="selectId" resultType="cn.szhg.smartbrain.modeling.entity.travel.GoodsHandleDetailEntity">
+    <select id="selectId" resultType="cn.szhg.api.smartbrain.entity.GoodsHandleDetailEntity">
         select
             id,
             clue_id as clueId,

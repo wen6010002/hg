@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
@@ -82,6 +84,7 @@ public class FinalClearanceServiceImpl implements FinalClearanceService {
 
     @Override
     public List<CheckDetailResponseVo> queryFinalClearanceDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFinalClearanceDetail(checkDetailRequestDto).getDatas();
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

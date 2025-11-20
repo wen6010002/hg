@@ -18,7 +18,7 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
-import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -91,7 +91,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
     public TravelDrivewayDetailVo queryTravelDrivewayDetail(TravelDetailRequestDto travelDetailRequestDto) {
         TravelDrivewayDetailVo travelDrivewayDetailVo = new TravelDrivewayDetailVo();
 
-        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicense());
+        String license = travelFacadeService.selectLicense(travelDetailRequestDto.getLicence()).getData();
         TravelDrivewayEntity travelDrivewayEntity = travelDrivewayMapper.selectById(travelDetailRequestDto.getId());
 
         travelDrivewayDetailVo.setIEFlag(travelDrivewayEntity.getIEFlag());
@@ -108,7 +108,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     @Override
     public TravelSplashedVo queryTravelDrivewaySplashed(TravelDetailRequestDto travelDetailRequestDto) {
-        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(passengerVehicles)){
             List<TravelResponseDetailVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelDetailToVo(passengerVehicles);
 
@@ -133,7 +133,7 @@ public class TravelDrivewayServiceImpl implements TravelDrivewayService {
 
     @Override
     public List<TravelPassOutVo> queryTravelDrivewayPassOut(TravelDetailRequestDto travelDetailRequestDto) {
-        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto);
+        List<PassengerVehicle> passengerVehicles = travelFacadeService.selectTravelDetail(travelDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(passengerVehicles)) {
             List<TravelPassOutVo> travelResponseDetailVos = TravelDetailConvertor.INSTANCE.mapTravelPassOutToVo(passengerVehicles);
             travelResponseDetailVos.get(0).setTimeDiff("0");

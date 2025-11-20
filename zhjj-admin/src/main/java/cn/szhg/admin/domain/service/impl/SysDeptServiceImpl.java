@@ -63,11 +63,6 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
     }
 
     @Override
-    public List<SysDept> getDeptList() {
-        return this.list();
-    }
-
-    @Override
     public List<SysDept> getSortByIds(List<String> deptIds) {
         return baseMapper.getSortByIds(deptIds);
     }
@@ -77,6 +72,11 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
         LambdaQueryWrapper<SysDept> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(SysDept::getName, name);
         return this.getOne(lambdaQueryWrapper).getId();
+    }
+
+    @Override
+    public List<SysDept> getDeptList() {
+        return this.list();
     }
 
 

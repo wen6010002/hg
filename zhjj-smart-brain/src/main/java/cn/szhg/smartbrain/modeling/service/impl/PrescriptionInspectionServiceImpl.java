@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.AnimalPlantFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
@@ -76,8 +76,8 @@ public class PrescriptionInspectionServiceImpl implements PrescriptionInspection
     }
 
     @Override
-    public List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public List<CheckDetailResponseVo> queryPrescriptionInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         animalPlantDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(animalPlantDetailRequestDto.getEntityType()));
-        return animalPlantFacadeService.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto);
+        return animalPlantFacadeService.selectPrescriptionInspectionDetail(animalPlantDetailRequestDto).getDatas();
     }
 }

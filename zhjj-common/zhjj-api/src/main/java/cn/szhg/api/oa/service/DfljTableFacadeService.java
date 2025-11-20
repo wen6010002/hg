@@ -1,6 +1,6 @@
 package cn.szhg.api.oa.service;
 
-import cn.szhg.api.oa.response.data.BusDfljTable;
+import cn.szhg.api.oa.response.data.DfljTableVO;
 import cn.szhg.base.response.MultiResponse;
 
 /**
@@ -14,5 +14,5 @@ public interface DfljTableFacadeService {
     /**
      * 根据code和status查询
      */
-    MultiResponse<BusDfljTable> getDataByCodeAndStatus(String code, String statusFinish);
+    MultiResponse<DfljTableVO> getDataByCodeAndStatus(String code, String statusFinish);
 }

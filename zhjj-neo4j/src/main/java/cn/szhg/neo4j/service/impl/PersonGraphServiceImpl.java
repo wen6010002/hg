@@ -1,6 +1,11 @@
 package cn.szhg.neo4j.service.impl;
 
-import cn.szhg.api.neo4j.response.data.*;
+import cn.hutool.core.util.StrUtil;
+import cn.szhg.api.minio.service.MinioFacadeService;
+import cn.szhg.api.neo4j.response.data.Atlas;
+import cn.szhg.api.neo4j.response.data.Relation;
+import cn.szhg.api.neo4j.response.data.RelationLine;
+import cn.szhg.api.neo4j.response.data.RelationNum;
 import cn.szhg.neo4j.domain.constant.Neo4jConstant;
 import cn.szhg.neo4j.domain.entity.PersonRelationShip;
 import cn.szhg.neo4j.domain.enums.RelationTypeEnums;
@@ -12,6 +17,7 @@ import org.neo4j.driver.*;
 import org.neo4j.driver.types.Node;
 import org.neo4j.driver.types.Relationship;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -30,6 +36,8 @@ public class PersonGraphServiceImpl implements PersonGraphService {
     private final ExecutorService executorService = Executors.newCachedThreadPool();
 
     private final Driver neo4jDriver;
+
+    private final MinioFacadeService minioFacadeService;
 
     @Override
     public RelationNum getRelationNum(String code) {
@@ -113,8 +121,12 @@ public class PersonGraphServiceImpl implements PersonGraphService {
             for (Value value : record.values()) {
                 Node node = value.asNode();
                 Relation relation = processDepartmentNode(node);
+                String id = relation.getId();
+                if(StrUtil.isNotBlank(id) && id.split(Neo4jConstant.SEPARATOR).length < 3) {
+                    continue;
+                }
                 unitRelations.add(relation);
-                RelationLine relationLine = new RelationLine(Neo4jConstant.COLLEGE_UNIT, code, relation.getId());
+                RelationLine relationLine = new RelationLine(Neo4jConstant.COLLEGE_UNIT, code, id);
                 relationLines.add(relationLine);
             }
         }
@@ -133,7 +145,6 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         mainUnit.setName(unitId);
         mainUnit.setId(unitId);
         mainUnit.setType(Neo4jConstant.RELATION_TYPE_UNIT);
-
         List<Relation> colleagueRelations = new ArrayList<>();
         List<RelationLine> relationLines = new ArrayList<>();
         while (colleagueResult.hasNext()) {
@@ -150,7 +161,7 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         relations.add(mainUnit);
         relations.addAll(colleagueRelations);
         return new Atlas(relations, relationLines);
-    }
+     }
 
 
     private Integer getRelationNumByCode(String code, RelationTypeEnums relationName) {
@@ -182,8 +193,8 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         return lines;
     }
 
-    private String getImageAddr(String code) {
-        return String.format(Neo4jConstant.IMAGE_PATH_TEMPLATE, code);
+    private String getImageAddr() {
+        return Neo4jConstant.PROTOCOL_HTTP + Neo4jConstant.DEFAULT_IMAGE_IP + Neo4jConstant.SEPARATOR + Neo4jConstant.MINIO_BUCKET_NAME + Neo4jConstant.SEPARATOR + Neo4jConstant.IMAGE_URI;
     }
 
     /**
@@ -212,7 +223,6 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         if (map.containsKey(Neo4jConstant.FIELD_CODE)) {
             String nodeCode = map.get(Neo4jConstant.FIELD_CODE).toString();
             relation.setId(nodeCode);
-            relation.setAvatar(getImageAddr(nodeCode));
             if (code.equals(nodeCode)) {
                 relation.setRelationName(null);
                 relation.setClickEnable(false);
@@ -220,9 +230,18 @@ public class PersonGraphServiceImpl implements PersonGraphService {
                 relation.setRelationName(relationName);
                 relation.setClickEnable(true);
             }
+            String avatar = getImageAddr();
+            Boolean data = minioFacadeService.isExist(Neo4jConstant.MINIO_BUCKET_NAME, nodeCode + Neo4jConstant.IMAGE_PATH_SUFFIX, Neo4jConstant.IMAGE_URI).getData();
+            if(data) {
+                avatar += nodeCode;
+            } else {
+                avatar += Neo4jConstant.DEFAULT_IMAGE_CODE;
+            }
+            avatar += Neo4jConstant.IMAGE_PATH_SUFFIX;
+            relation.setAvatar(avatar);
         } else {
             relation.setId(Neo4jConstant.DEFAULT_VALUE_NOT_FOUND);
-            relation.setAvatar(getImageAddr(Neo4jConstant.DEFAULT_IMAGE_CODE));
+            relation.setAvatar(getImageAddr() + Neo4jConstant.DEFAULT_IMAGE_CODE + Neo4jConstant.IMAGE_PATH_SUFFIX);
             relation.setRelationName(null);
             relation.setClickEnable(false);
         }
@@ -242,9 +261,17 @@ public class PersonGraphServiceImpl implements PersonGraphService {
         mainPerson.setName(map.get(Neo4jConstant.FIELD_NAME) == null ? "" : map.get(Neo4jConstant.FIELD_NAME).toString());
         mainPerson.setRelationName(code.equals(map.get(Neo4jConstant.FIELD_CODE)) ? null : Neo4jConstant.COLLEGE_UNIT);
         mainPerson.setGender(map.get(Neo4jConstant.FIELD_GENDER) == null ? Neo4jConstant.DEFAULT_GENDER : map.get(Neo4jConstant.FIELD_GENDER).toString());
-        mainPerson.setAvatar(getImageAddr(map.get(Neo4jConstant.FIELD_CODE).toString()));
         mainPerson.setClickEnable(!code.equals(map.get(Neo4jConstant.FIELD_CODE)));
         mainPerson.setType(Neo4jConstant.RELATION_TYPE_PERSON);
+
+        String avatar = getImageAddr();
+        if(minioFacadeService.isExist(Neo4jConstant.MINIO_BUCKET_NAME, map.get(Neo4jConstant.FIELD_CODE) + Neo4jConstant.IMAGE_PATH_SUFFIX, Neo4jConstant.IMAGE_URI).getData()) {
+            avatar += map.get(Neo4jConstant.FIELD_CODE);
+        } else {
+            avatar += Neo4jConstant.DEFAULT_IMAGE_CODE;
+        }
+        avatar += Neo4jConstant.IMAGE_PATH_SUFFIX;
+        mainPerson.setAvatar(avatar);
         
         return mainPerson;
     }

@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
-import java.util.Arrays;
 import java.util.Map;
 
 import static cn.szhg.base.response.ResponseCode.SYSTEM_ERROR;
@@ -31,8 +30,8 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义方法参数校验异常处理器
      *
-     * @param ex
-     * @return
+     * @param ex  异常信息
+     * @return 错误信息
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -51,15 +50,15 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义方法参数校验异常处理器
      *
-     * @param ex
-     * @return
+     * @param ex 方法参数校验异常
+     * @return 错误信息
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public Result handlerMethodValidationException(HandlerMethodValidationException ex) {
+    public Result<String> handlerMethodValidationException(HandlerMethodValidationException ex) {
         log.error("MethodArgumentNotValidException occurred.", ex);
-        Result result = new Result<>();
+        Result<String> result = new Result<>();
         String errorMessage = StringUtils.join(ex.getDetailMessageArguments(), ",");
         result.setCode("METHOD_VALIDATION_EXCEPTION");
         result.setMessage(errorMessage);
@@ -70,15 +69,15 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义业务异常处理器
      *
-     * @param bizException
-     * @return
+     * @param bizException 业务异常
+     * @return            错误信息
      */
     @ExceptionHandler(BizException.class)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public Result exceptionHandler(BizException bizException) {
+    public Result<String> exceptionHandler(BizException bizException) {
         log.error("bizException occurred.", bizException);
-        Result result = new Result();
+        Result<String> result = new Result<>();
         result.setCode(bizException.getErrorCode().getCode());
         if (bizException.getMessage() == null) {
             result.setMessage(bizException.getErrorCode().getMessage());
@@ -92,15 +91,15 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义系统异常处理器
      *
-     * @param systemException
-     * @return
+     * @param systemException 系统异常
+     * @return 错误信息
      */
     @ExceptionHandler(SystemException.class)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public Result systemExceptionHandler(SystemException systemException) {
+    public Result<String> systemExceptionHandler(SystemException systemException) {
         log.error("systemException occurred.", systemException);
-        Result result = new Result();
+        Result<String> result = new Result<>();
         result.setCode(systemException.getErrorCode().getCode());
         if (systemException.getMessage() == null) {
             result.setMessage(systemException.getErrorCode().getMessage());
@@ -114,15 +113,15 @@ public class GlobalWebExceptionHandler {
     /**
      * 自定义系统异常处理器
      *
-     * @param throwable
-     * @return
+     * @param throwable 系统异常
+     * @return 错误信息
      */
     @ExceptionHandler(Throwable.class)
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public Result throwableHandler(Throwable throwable) {
+    public Result<String> throwableHandler(Throwable throwable) {
         log.error("throwable occurred.", throwable);
-        Result result = new Result();
+        Result<String> result = new Result<>();
         result.setCode(SYSTEM_ERROR.name());
         result.setMessage("哎呀，当前网络比较拥挤，请您稍后再试~");
         result.setSuccess(false);

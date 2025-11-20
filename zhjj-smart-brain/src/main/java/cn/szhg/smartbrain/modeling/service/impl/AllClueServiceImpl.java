@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.smartbrain.largeScreen.infrastructure.mysql.mapper.ScreenCluesMapper;
@@ -33,8 +34,8 @@ public class AllClueServiceImpl extends ServiceImpl<AllClueMapper, AllCluesEntit
     }
 
     @Override
-    public List<AllClueInfo> getCustomClueList(String customCode, TimeCondition timeCondition) {
-        return baseMapper.getCustomClueList(customCode, timeCondition);
+    public List<AllClueInfo> getCustomClueList(TraceRequest request) {
+        return baseMapper.getCustomClueList(request);
     }
 
     @Override

@@ -7,7 +7,7 @@ import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.travel.TravelDrivewayVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.TravelDrivewayDetailVo;
 import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
-import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;

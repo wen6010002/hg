@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.politicalPortrait.infrastructure.mysql.mapper.CareerMapper">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.CareerMapper">
 
-    <select id="getDeptNameByCustomName" resultType="cn.szhg.profile.politicalPortrait.vo.career.CareerVO">
+    <select id="getDeptNameByCustomCode" resultType="cn.szhg.profile.vo.politicalPortrait.career.AllCareerVO">
         select CAREER career, ASSIGN_DEPT_NAME dept_name
         from career
-        where CUSTOMS_CODE = #{customName}
+        where CUSTOMS_CODE = #{customCode}
         group by CAREER, ASSIGN_DEPT_NAME
     </select>
 
     <!--获取行权痕迹柱状图数据-->
-    <select id="queryCareerBarChartData" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
+    <select id="queryCareerBarChartData" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CareerVO">
         select MONTH,
         <choose>
-            <when test="request.groupBy == 'RESULT'">RESULT as result,</when>
-            <when test="request.groupBy == 'ROLE'">ROLE as role,</when>
+            <when test="request.groupBy == 'RESULT'">RESULT,</when>
+            <when test="request.groupBy == 'ROLE'">ROLE,</when>
             <when test="request.groupBy == 'ASSIGN_DEPT_NAME'">ASSIGN_DEPT_NAME as deptName,</when>
             <when test="request.groupBy == 'CUSTOMS_CODE'">CUSTOMS_CODE as customsCode,</when>
             <otherwise>RESULT,</otherwise>
@@ -22,6 +22,9 @@
         ifnull(sum(WORKLOAD), 0) as CAREER_NUM
         from career
         where 1=1
+        <if test="request.code != null and request.code != ''">
+            and PERSON_CODE like concat('%', #{request.code}, '%')
+        </if>
         <if test="request.beginTime != null and request.beginTime != ''">
             and left(MONTH, 7) >= #{request.beginTime}
         </if>
@@ -31,7 +34,7 @@
         <if test="request.career != null and request.career != ''">
             and CAREER = #{request.career}
         </if>
-        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' and request.custom != '全部口岸'">
             and CUSTOMS_CODE = #{request.custom}
         </if>
         <if test="request.ieFlag != null and request.ieFlag != ''">
@@ -56,7 +59,7 @@
     </select>
 
 
-    <select id="getTraceUnitPersonBarChartOption" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
+    <select id="getTraceUnitPersonBarChartOption" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CareerVO">
         select PERSON_CODE as personCode, IFNULL(sum(WORKLOAD),0) as CAREER_NUM
         from career
         where 1 = 1
@@ -69,7 +72,7 @@
         <if test="request.role != null and request.role != ''">
             and career.ROLE = #{request.role}
         </if>
-        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' ">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' and request.custom != '全部口岸'">
             and career.CUSTOMS_CODE = #{request.custom}
         </if>
         <if test="request.ieFlag != null and request.ieFlag != ''">
@@ -85,7 +88,7 @@
     </select>
 
     <!--    获取单位工作强度指标画像数据-->
-    <select id="queryWorkIndexBarChartData" resultType="cn.szhg.profile.politicalPortrait.domain.entity.career.CareerEntity">
+    <select id="queryWorkIndexBarChartData" resultType="cn.szhg.profile.vo.politicalPortrait.politicalportrait.CareerVO">
         select MONTH,
         <choose>
             <when test="request.groupBy == 'RESULT'">RESULT,</when>
@@ -106,7 +109,7 @@
         <if test="request.career != null and request.career != ''">
             and CAREER = #{request.career}
         </if>
-        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关'">
+        <if test="request.custom != null and request.custom != '' and request.custom != '总关' and request.custom != '深圳海关' and request.custom != '全部口岸'">
             and CUSTOMS_CODE = #{request.custom}
         </if>
         <if test="request.ieFlag != null and request.ieFlag != ''">

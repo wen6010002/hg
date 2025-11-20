@@ -106,7 +106,7 @@ public class  SecurityConfig {
                 .exceptionHandling(exception->exception.authenticationEntryPoint(unauthorizedHandler)
                         .accessDeniedHandler(accessDeniedHandler))
 
-        // 设置 URL 安全权限
+                // 设置 URL 安全权限
                 // 过滤请求
                 .authorizeHttpRequests(authorize->authorize
                                 .requestMatchers("/login", "/authLoginByRedisToken", "/register", "/treasure/license/*","/h2-console/**","/error").permitAll()

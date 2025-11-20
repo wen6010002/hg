@@ -1,19 +1,24 @@
 package cn.szhg.admin.domain.service.impl;
 
+import cn.szhg.admin.domain.entity.SysDept;
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.SysUserSynVO;
+import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author 30597
@@ -21,8 +26,12 @@ import java.util.Map;
  * @createDate 2025-04-14 10:40:29
  */
 @Service
+@RequiredArgsConstructor
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         implements SysUserService {
+
+    private final SysDeptService sysDeptService;
+    private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
@@ -75,6 +84,77 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
     @Override
     public Long getCoveredPeopleNumber() {
         return baseMapper.getCoveredPeopleNumber();
+    }
+
+    @Override
+    public PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request) {
+        if (request.getCurrent() <= 0 || request.getSize() <= 0) {
+            return PageResponse.empty();
+        }
+
+        Page<SysUserSynVO> page = new Page<>(request.getCurrent(), request.getSize());
+
+        // 获取所有部门列表
+        List<SysDept> allDeptList = sysDeptService.getDeptList();
+
+        // 处理 deptId：获取该部门及其所有子部门的 ID 集合
+        Collection<String> targetDeptIds = null;
+        if (request.getDeptId() != null && !request.getDeptId().isEmpty()) {
+            targetDeptIds = getAllSubDeptIds(request.getDeptId(), allDeptList);
+            if (targetDeptIds.isEmpty()) {
+                return PageResponse.of(Collections.emptyList(), 0, request.getSize(), request.getCurrent());
+            }
+        }
+
+        // 执行查询
+        Page<SysUserSynVO> ans = baseMapper.selectMyPage(page, request.getCode(), request.getName(), targetDeptIds);
+        List<SysUserSynVO> records = ans.getRecords();
+
+        // 解析 area 字段（建议后续优化为独立字段）
+        records.forEach(sysUserSynVO -> {
+            String[] parts = sysUserSynVO.getArea().split("\\\\");
+            String area = parts.length >= 3 ? parts[2].trim() : null;
+            String dept = parts.length > 4 ? parts[3].trim() : null;
+            sysUserSynVO.setArea(area);
+            sysUserSynVO.setDept(dept);
+        });
+
+        return PageResponse.of(records, (int) ans.getTotal(), request.getSize(), request.getCurrent());
+    }
+
+    public Set<String> getAllSubDeptIds(String rootDeptId, List<SysDept> allDepts) {
+        Set<String> result = new HashSet<>();
+        collectSubDeptIds(rootDeptId, allDepts, result);
+        return result;
+    }
+
+    private void collectSubDeptIds(String parentId, List<SysDept> allDepts, Set<String> result) {
+        result.add(parentId);
+        for (SysDept dept : allDepts) {
+            if (Objects.equals(dept.getParentId(), parentId)) {
+                collectSubDeptIds(dept.getId(), allDepts, result);
+            }
+        }
+    }
+
+    @Override
+    public UserNumInDeptVO getCountByDept(String deptId) {
+        if (deptId == null || deptId.isEmpty()) {
+            return new UserNumInDeptVO(0, 0, 0);
+        }
+
+        // 获取所有部门列表（建议缓存）
+        List<SysDept> allDeptList = sysDeptService.getDeptList();
+
+        // 获取该部门及其所有子部门的 ID 集合
+        Set<String> deptIds = getAllSubDeptIds(deptId, allDeptList);
+
+        if (deptIds.isEmpty()) {
+            return new UserNumInDeptVO(0, 0, 0);
+        }
+
+        // 查询统计
+        return baseMapper.getCountByDept(deptIds);
     }
 }
 

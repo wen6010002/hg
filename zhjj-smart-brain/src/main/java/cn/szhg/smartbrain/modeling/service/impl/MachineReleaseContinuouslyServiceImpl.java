@@ -1,11 +1,16 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.ImageDataVO;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.dto.image.MachineReleaseContinuouslyRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.enums.ParamsType;
@@ -14,9 +19,6 @@ import cn.szhg.smartbrain.modeling.entity.utils.*;
 import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.MachineReleaseContinuouslyMapper;
 import cn.szhg.smartbrain.modeling.service.MachineReleaseContinuouslyService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.MachineReleaseStatisticsVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyDetailVo;
 import cn.szhg.smartbrain.modeling.vo.image.MachineReleaseContinuouslyVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -24,11 +26,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
 import static cn.szhg.smartbrain.modeling.entity.utils.CheckStatisticsUtils.splitAndAddOnlyNameImage;
 import static cn.szhg.smartbrain.modeling.entity.utils.DropDuplicatesUtils.processDuplicatesAndSetCheckPerson;
 
@@ -64,7 +68,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
                             .eq(MachineReleaseContinuouslyEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(machineReleaseContinuouslyMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -96,7 +100,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public List<MachineReleaseStatisticsVo> queryMacReleaseStatistics(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)){
         List<CheckDetailResponseVo> checkDetailResponseVo = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
         for (CheckDetailResponseVo vo : checkDetailResponseVo) {
@@ -141,7 +145,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public CheckSplashedVo queryMacReleaseSplashed(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)) {
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
 
@@ -194,7 +198,7 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
     @Override
     public CheckCustomInformationVo queryMacReleaseCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto);
+        List<HeadManifestExam> headManifestExams = checkFacadeService.selectFreightImage(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(headManifestExams)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
             /*按照报关单号进行去重*/
@@ -207,5 +211,24 @@ public class MachineReleaseContinuouslyServiceImpl implements MachineReleaseCont
             log.info("查询数据为空！");
             return new CheckCustomInformationVo();
         }
+    }
+
+    @Override
+    public ImageDataVO getMaReOverview(String id, String modelCode) {
+        MachineReleaseContinuouslyEntity machineReleaseContinuouslyEntity = machineReleaseContinuouslyMapper.selectById(id);
+        if (ObjectUtil.isNull(machineReleaseContinuouslyEntity)) {
+            log.info("获取机检连续直放总览数据为空！");
+            return new ImageDataVO();
+        }
+        CheckDetailRequestDto checkDetailRequestDto =new CheckDetailRequestDto(machineReleaseContinuouslyEntity.getEntityName(),machineReleaseContinuouslyEntity.getEntityType(),
+                machineReleaseContinuouslyEntity.getPersonName(),machineReleaseContinuouslyEntity.getPersonType(),machineReleaseContinuouslyEntity.getFlag(),
+                null,null,machineReleaseContinuouslyEntity.getCustomsCode(),
+                machineReleaseContinuouslyEntity.getStartTime(),machineReleaseContinuouslyEntity.getEndTime(),modelCode);
+
+        ImageDataVO imageDataVO = new ImageDataVO();
+        imageDataVO.setMachineReleaseStatisticsVos(queryMacReleaseStatistics(checkDetailRequestDto));
+        imageDataVO.setCheckSplashedVo(queryMacReleaseSplashed(checkDetailRequestDto));
+        imageDataVO.setCheckCustomInformationVo(queryMacReleaseCustomInformation(checkDetailRequestDto));
+        return imageDataVO;
     }
 }

@@ -1,6 +1,8 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
+import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
@@ -79,6 +81,7 @@ public class ExportControlCheckServiceImpl implements ExportControlCheckService 
 
     @Override
     public CheckDetailResponseVo queryExportControlCheckDetail(CheckDetailRequestDto checkDetailRequestDto) {
-        return checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto);
+        HeadManifestExam headManifestExams = checkFacadeService.selectPoliticsCheckFocusDetail(checkDetailRequestDto).getData();
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(headManifestExams);
     }
 }

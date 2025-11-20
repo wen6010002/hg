@@ -43,14 +43,6 @@ public interface SysDeptFacadeService {
     MultiResponse<DeptInfo> getPaiZhuJianDuGuanLiDeptInfos();
 
     /**
-     * 获取部门列表
-     * @return 部门列表
-     */
-    MultiResponse<DeptInfo> getDeptList();
-
-
-
-    /**
      * 根据部门ID获取sort字段
      * @param deptIds 部门ID列表
      * @return sort字段
@@ -61,4 +53,9 @@ public interface SysDeptFacadeService {
      * 根据部门名称获取id
      */
     SingleResponse<String> getDeptIdByName(String name);
+
+    /**
+     * 获取部门列表
+     */
+    MultiResponse<DeptInfo> getDeptList();
 }

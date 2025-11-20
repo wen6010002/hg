@@ -18,7 +18,7 @@ public class TravelDetailRequestDto implements Serializable {
     private String id;
 
     /** 车牌 */
-    private String license;
+    private String licence;
 
     /** 开始时间 */
     private String startTime;
@@ -40,6 +40,9 @@ public class TravelDetailRequestDto implements Serializable {
 
     /** 人员类型 */
     private String personType;
+
+    /** 关区 */
+    private String customsCode;
 
 
 }

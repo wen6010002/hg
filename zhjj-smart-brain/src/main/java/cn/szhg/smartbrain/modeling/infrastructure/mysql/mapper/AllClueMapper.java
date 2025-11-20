@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper;
 
 import cn.szhg.api.oa.request.TimeCondition;
+import cn.szhg.api.smartbrain.request.TraceRequest;
 import cn.szhg.api.smartbrain.response.data.AllClueInfo;
 import cn.szhg.api.smartbrain.vo.AbnormalCluesVo;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
@@ -30,8 +31,7 @@ public interface AllClueMapper extends BaseMapper<AllCluesEntity> {
     /**
      * 获取all_clue列表
      */
-    List<AllClueInfo> getCustomClueList(@Param("customCode") String customCode,
-                                          @Param("timeCondition") TimeCondition timeCondition);
+    List<AllClueInfo> getCustomClueList(@Param("request") TraceRequest request);
 
     List<AbnormalCluesVo> getCustomsClues(@Param("tableName") String tableName, @Param("customsCode")String customsCode);
 }

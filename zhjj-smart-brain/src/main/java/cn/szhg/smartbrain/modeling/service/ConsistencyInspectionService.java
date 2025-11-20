@@ -1,15 +1,15 @@
 package cn.szhg.smartbrain.modeling.service;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -47,26 +47,26 @@ public interface ConsistencyInspectionService {
      * @param animalPlantDetailRequestDto 动植检监督统一入参
      * @return 货运查验统一回参
      */
-    List<CheckDetailResponseVo> queryConsistencyInspectionDetail(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckDetailResponseVo> queryConsistencyInspectionDetail(AnimalPlantDetailRequestDto animalPlantDetailRequestDto);
 
     /**
      * 动植检查验能力总览页-查验/审批统计
      * @param animalPlantDetailRequestDto 动植检监督统一入参
      * @return 货运查验审批信息统计
      */
-    List<CheckStatisticsVo> queryConsistencyStatistics(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    List<CheckStatisticsVo> queryConsistencyStatistics(AnimalPlantDetailRequestDto animalPlantDetailRequestDto);
 
     /**
      * 动植检查验能力总览页-查验分布散点
      * @param animalPlantDetailRequestDto  动植检监督统一入参
      * @return 货运查验模型散点回参
      */
-    CheckSplashedVo queryConsistencySplashed(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    CheckSplashedVo queryConsistencySplashed(AnimalPlantDetailRequestDto animalPlantDetailRequestDto);
 
     /**
      * 动植检查验能力总览页-基础信息统计
      * @param animalPlantDetailRequestDto 动植检监督统一入参
      * @return 货运查验基础信息统计
      */
-    CheckCustomInformationVo queryConsistencyCustomInformation(animalPlantDetailRequestDto animalPlantDetailRequestDto);
+    CheckCustomInformationVo queryConsistencyCustomInformation(AnimalPlantDetailRequestDto animalPlantDetailRequestDto);
 }

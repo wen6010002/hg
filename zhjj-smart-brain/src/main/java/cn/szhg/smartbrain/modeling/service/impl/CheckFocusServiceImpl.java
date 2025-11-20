@@ -1,6 +1,7 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.HeadManifestExam;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CheckDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.check.CheckDetailRequestDto;
@@ -8,6 +9,8 @@ import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.check.ReassignmentVo;
 import cn.szhg.api.customsbusiness.vo.check.VirtualVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.CheckFocusDataVO;
+import cn.szhg.api.smartbrain.vo.overview.*;
 import cn.szhg.smartbrain.modeling.dto.check.CheckFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.check.CheckFocusEntity;
@@ -18,11 +21,11 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CheckFocusMapper;
 import cn.szhg.smartbrain.modeling.service.CheckFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.check.CheckFocusVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -65,7 +68,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
                             .eq(CheckFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(checkFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum(checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum(checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -93,7 +96,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public List<CheckDetailResponseVo> queryCheckFocusDetail(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        return checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        return CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
     }
 
     @Override
@@ -101,7 +104,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         if (CustomsConstants.getEntityTypeList().contains(checkDetailRequestDto.getEntityType())) {
             return checkFocusMapper.queryVirtualLocal(checkDetailRequestDto.getEntityName());
         } else {
-            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto);
+            VirtualVo virtualVos = checkFacadeService.selectVirtualDate(checkDetailRequestDto).getData();
             return checkFocusMapper.queryVirtual(virtualVos.getSource());
         }
     }
@@ -111,7 +114,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 查询当前企业数据
-        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> currentList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         if (CollUtil.isEmpty(currentList)) {
             log.info("查询当前企业数据为空！");
             return Collections.emptyList();
@@ -119,7 +122,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
         //查询全部企业数据（清空企业名称）
         checkDetailRequestDto.setEntityName("");
-        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> allList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         if (CollUtil.isEmpty(allList)) {
             log.info("查询全部企业数据为空！");
             return Collections.emptyList();
@@ -147,7 +150,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
 
         // 2. 查询数据
-        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> rawList = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isEmpty(rawList)) {
             log.info("查询数据为空！");
             return new CheckSplashedVo();
@@ -175,84 +178,12 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
         // 9. 构造返回结果
         return buildCheckSplashedVo(detailTimes, detailEntry, checkDetailRequestDto);
-
-//        checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-//        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
-//        if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
-//            List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
-//
-//            List<CheckDetailResponseVo> checkDetailResponseEntry = new ArrayList<>(checkDetailResponseVoList);
-//
-//            /* 当人员类型是审批科长*/
-//            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-//                processDuplicatesAndSetChief(checkDetailRequestDto, checkDetailResponseVoList);
-//                /*按照查验时间进行分配*/
-//                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-//                    vo.setOnlyPerson(vo.getChief());
-//                    vo.setScatterTime(vo.getManChkStartTime());
-//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-//                }
-//
-//                /*按照报关号进行去重*/
-//                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseEntry);
-//                /*按照查验时间进行分配*/
-//                for (CheckDetailResponseVo vo : uniqueEntryList) {
-//                    vo.setOnlyPerson(vo.getChief());
-//                    vo.setScatterTime(vo.getManChkStartTime());
-//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-//                }
-//
-//                /*封装返回结果*/
-//                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-//                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
-//                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
-//                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-//                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
-//
-//                return checkSplashedVo;
-//
-//            }
-//            /* 当人员类型是查验人员*/
-//            else {
-//                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
-//
-//                List<CheckDetailResponseVo> checkDetailResponseCheckPersonEntry = new ArrayList<>(checkDetailResponseDuplicates);
-//
-//                processDuplicatesAndSetCheckPerson(checkDetailRequestDto, checkDetailResponseDuplicates);
-//
-//                /*按照查验时间进行分配*/
-//                for (CheckDetailResponseVo vo : checkDetailResponseVoList) {
-//                    vo.setScatterTime(vo.getManChkStartTime());
-//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-//                }
-//
-//                /*按照报关号进行去重*/
-//                List<CheckDetailResponseVo> uniqueEntryList = DropDuplicatesUtils.dropDuplicatesForEntryCheckPerson(checkDetailResponseCheckPersonEntry);
-//                /*按照查验时间进行分配*/
-//                for (CheckDetailResponseVo vo : uniqueEntryList) {
-//                    vo.setScatterTime(vo.getManChkStartTime());
-//                    vo.setScatterYaxis(vo.getCmCheckCustomsCode()+"-"+vo.getManChkDeptName()+"-"+vo.getOnlyPerson());
-//                }
-//
-//                /*封装返回结果*/
-//                CheckSplashedVo checkSplashedVo = new CheckSplashedVo();
-//                checkSplashedVo.setDetailEntry(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(uniqueEntryList));
-//                checkSplashedVo.setDetailTimes(AssignValuesBasedOnTimeUtils.assignValuesBasedOnTime(checkDetailResponseVoList));
-//                checkSplashedVo.setStartTime(checkDetailRequestDto.getStartTime());
-//                checkSplashedVo.setEndTime(checkDetailRequestDto.getEndTime());
-//
-//                return checkSplashedVo;
-//            }
-//        }else {
-//            log.info("查询数据为空！");
-//            return new CheckSplashedVo();
-//        }
     }
 
     @Override
     public CheckCustomInformationVo queryCheckFocusCustomInformation(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto);
+        List<HeadManifestExam> checkDetailResponseVoLists = checkFacadeService.selectFreightInspection(checkDetailRequestDto).getDatas();
         if (CollUtil.isNotEmpty(checkDetailResponseVoLists)){
             List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkDetailResponseVoLists);
             /*按照报关单号进行去重*/
@@ -269,7 +200,7 @@ public class CheckFocusServiceImpl implements CheckFocusService {
     @Override
     public CheckReassignmentVo queryReassignment(CheckDetailRequestDto checkDetailRequestDto) {
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto);
+        List<CheckDetailResponseVo> checkDetailResponseVoList = CheckDetailConvertor.INSTANCE.mapCheckDetailToVo(checkFacadeService.selectCheckFocusDetail(checkDetailRequestDto).getDatas());
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesTimes = processDuplicatesAndSetReassignment(checkDetailRequestDto,checkDetailResponseVoList);
         List<CheckDetailResponseVo> checkDetailResponseVoDuplicatesEntry =  DropDuplicatesUtils.dropDuplicatesForEntry(checkDetailResponseVoList);
 
@@ -285,8 +216,8 @@ public class CheckFocusServiceImpl implements CheckFocusService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        List<ReassignmentVo> reassignmentVoManifest = checkFacadeService.selectReassignment(ManifestIdList,null);
-        List<ReassignmentVo> reassignmentVoEntry = checkFacadeService.selectReassignment(null,EntryIDList);
+        List<ReassignmentVo> reassignmentVoManifest = checkFacadeService.selectReassignment(ManifestIdList,null).getDatas();
+        List<ReassignmentVo> reassignmentVoEntry = checkFacadeService.selectReassignment(null,EntryIDList).getDatas();
 
         /*封装返回结果*/
         CheckReassignmentVo checkReassignmentVo = new CheckReassignmentVo();
@@ -297,74 +228,81 @@ public class CheckFocusServiceImpl implements CheckFocusService {
 
     @Override
     public List<CheckInsApprovalVo> queryCheckFocusInsApproval(CheckDetailRequestDto checkDetailRequestDto) {
+        // 设置实体类型映射
         checkDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(checkDetailRequestDto.getEntityType()));
-        /* 筛选当前企业*/
-        List<CheckDetailResponseVo> checkDetailResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
-        if (CollUtil.isNotEmpty(checkDetailResponseVoList)){
-            /* 筛选全部企业*/
-            checkDetailRequestDto.setEntityName("");
-            List<CheckDetailResponseVo> checkDetailAllResponseVoList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto);
-            /* 当人员类型是审批科长*/
-            if (checkDetailRequestDto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = new ArrayList<>(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = new ArrayList<>(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-                /* 统一分组单位*/
-                for (CheckDetailResponseVo vo : checkDetailResponseDuplicates) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                for (CheckDetailResponseVo vo : checkDetailAllResponseVoList) {
-                    vo.setOnlyPerson(vo.getChief());
-                }
-                /* 统计当前企业的数据*/
-                Map<String, CheckInsApprovalVo> statisticsMap = groupAndApprovalCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckInsApprovalVo> allStatisticsMap = groupAndApprovalCount(checkDetailAllResponseDuplicates);
 
-                /* 将统计结果合并到一个列表中*/
-                List<CheckInsApprovalVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckInsApprovalVo vo = statisticsMap.get(key);
-                    CheckInsApprovalVo allVo = allStatisticsMap.get(key);
-
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setAllRatio(allVo.getRatio());
-                    vo.setProportionDifference(vo.getRatio() - allVo.getRatio());
-                    result.add(vo);
-                }
-
-                return result;
-            }
-            /* 当人员类型是查验人员*/
-            else {
-                List<CheckDetailResponseVo> checkDetailResponseDuplicates = splitAndAddOnlyName(checkDetailResponseVoList);
-                List<CheckDetailResponseVo> checkDetailAllResponseDuplicates = splitAndAddOnlyName(checkDetailAllResponseVoList);
-                processDuplicatesAndSetOnlyKey(checkDetailRequestDto, checkDetailResponseDuplicates, checkDetailAllResponseDuplicates);
-
-                /* 统计当前企业的数据*/
-                Map<String, CheckInsApprovalVo> statisticsMap = groupAndApprovalCount(checkDetailResponseDuplicates);
-                /* 统计全部企业的数据*/
-                Map<String, CheckInsApprovalVo> allStatisticsMap = groupAndApprovalCount(checkDetailAllResponseDuplicates);
-
-                /* 将统计结果合并到一个列表中*/
-                List<CheckInsApprovalVo> result = new ArrayList<>();
-                for (String key : statisticsMap.keySet()) {
-                    CheckInsApprovalVo vo = statisticsMap.get(key);
-                    CheckInsApprovalVo allVo = allStatisticsMap.get(key);
-
-                    vo.setCheckAllCount(allVo.getCheckCount());
-                    vo.setAllRatio(allVo.getRatio());
-                    vo.setProportionDifference(vo.getRatio() - allVo.getRatio());
-
-                    result.add(vo);
-                }
-
-                return result;
-            }
-        }else {
+        // 查询当前企业数据
+        List<CheckDetailResponseVo> currentList = checkFacadeService.selectCheckFocusInsApproval(checkDetailRequestDto).getDatas();
+        if (CollUtil.isEmpty(currentList)) {
             log.info("查询数据为空！");
             return new ArrayList<>();
         }
+
+        // 创建查询全部企业数据的请求
+        CheckDetailRequestDto allRequestDto = new CheckDetailRequestDto();
+        // 复制原始请求参数
+        BeanUtils.copyProperties(checkDetailRequestDto, allRequestDto);
+        allRequestDto.setEntityName("");
+
+        // 查询全部企业数据
+        List<CheckDetailResponseVo> allList = checkFacadeService.selectCheckFocusInsApproval(allRequestDto).getDatas();
+
+        // 根据人员类型处理数据
+        List<CheckDetailResponseVo> processedCurrent;
+        List<CheckDetailResponseVo> processedAll;
+
+        if (ParamsType.CHIEF.getCode().equals(checkDetailRequestDto.getPersonType())) {
+            // 审批科长：使用科长作为唯一标识
+            processedCurrent = new ArrayList<>(currentList);
+            processedAll = new ArrayList<>(allList);
+
+            // 设置唯一人员为科长
+            processedCurrent.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
+            processedAll.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
+        } else {
+            // 查验人员：拆分并添加唯一名称
+            processedCurrent = splitAndAddOnlyName(currentList);
+            processedAll = splitAndAddOnlyName(allList);
+        }
+
+        // 处理重复数据并设置唯一键
+        processDuplicatesAndSetOnlyKey(checkDetailRequestDto, processedCurrent, processedAll);
+
+        // 统计分组数据
+        Map<String, CheckInsApprovalVo> currentStats = groupAndApprovalCount(processedCurrent);
+        Map<String, CheckInsApprovalVo> allStats = groupAndApprovalCount(processedAll);
+
+        // 合并结果
+        return mergeStatisticsApproval(checkDetailRequestDto,currentStats, allStats);
+    }
+
+
+    /**
+     * 为画像提供总览页面参数+返回总览页全部数据
+     */
+    @Override
+    public CheckFocusDataVO getCheckOverview(String id,String modelCode) {
+        CheckFocusEntity checkFocusEntity = checkFocusMapper.selectById(id);
+        if (ObjectUtil.isNull(checkFocusEntity)) {
+            log.info("获取查验集中度总览数据为空！");
+            return new CheckFocusDataVO();
+        }
+        CheckDetailRequestDto checkDetailRequestDto = new CheckDetailRequestDto(checkFocusEntity.getRegulatoryObjectName(),checkFocusEntity.getRegulatoryObjectType(),
+                checkFocusEntity.getSupervisoryObjectName(),checkFocusEntity.getSupervisoryObjectType(),checkFocusEntity.getIEFlag(),
+                checkFocusEntity.getAssignDeptName(),checkFocusEntity.getTrafModeCn(),checkFocusEntity.getCustomsCode(),
+                checkFocusEntity.getStartTime(),checkFocusEntity.getEndTime(),modelCode);
+        CheckFocusDataVO checkFocusDataVO = new CheckFocusDataVO();
+        if (checkDetailRequestDto.getEntityType().contains(ParamsType.VIRTUAL.getCode())) {
+            List<VirtualLocalVo> virtualLocalVos = queryCheckFocusVirtual(checkDetailRequestDto);
+        }
+        List<CheckStatisticsVo> checkStatisticsVos = queryCheckStatistics(checkDetailRequestDto);
+        List<CheckInsApprovalVo> checkInsApprovalVos = queryCheckFocusInsApproval(checkDetailRequestDto);
+        checkFocusDataVO.setCheckStatisticsVos(checkStatisticsVos);
+        checkFocusDataVO.setCheckSplashedVo(queryCheckFocusSplashed(checkDetailRequestDto));
+        checkFocusDataVO.setCheckCustomInformationVo(queryCheckFocusCustomInformation(checkDetailRequestDto));
+        checkFocusDataVO.setCheckReassignmentVo(queryReassignment(checkDetailRequestDto));
+        checkFocusDataVO.setCheckInsApprovalVos(checkInsApprovalVos);
+        return checkFocusDataVO;
     }
 
     /**
@@ -447,9 +385,18 @@ public class CheckFocusServiceImpl implements CheckFocusService {
      */
     private List<CheckDetailResponseVo> processByPersonType(CheckDetailRequestDto dto, List<CheckDetailResponseVo> list) {
         if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
-            List<CheckDetailResponseVo> duplicates = new ArrayList<>(list);
-            duplicates.forEach(vo -> vo.setOnlyPerson(vo.getChief()));
-            return duplicates;
+            return list.stream()
+                    .map(vo -> {
+                        CheckDetailResponseVo temp = null;
+                        try {
+                            temp = (CheckDetailResponseVo) vo.clone();
+                        } catch (CloneNotSupportedException e) {
+                            throw new RuntimeException(e);
+                        }
+                        temp.setOnlyPerson(temp.getChief());
+                        return temp;
+                    })
+                    .collect(Collectors.toList());
         } else {
             return splitAndAddOnlyName(list);
         }
@@ -526,5 +473,41 @@ public class CheckFocusServiceImpl implements CheckFocusService {
         result.setStartTime(dto.getStartTime());
         result.setEndTime(dto.getEndTime());
         return result;
+    }
+
+
+    /**
+     * 合并当前企业和全部企业的统计数据
+     */
+    private List<CheckInsApprovalVo> mergeStatisticsApproval(CheckDetailRequestDto checkDetailRequestDto,Map<String, CheckInsApprovalVo> currentStats,
+                                                     Map<String, CheckInsApprovalVo> allStats) {
+        return currentStats.values().stream()
+                .map(currentVo -> {
+                    CheckInsApprovalVo resultVo = new CheckInsApprovalVo();
+                    // 复制当前企业统计数据
+                    BeanUtils.copyProperties(currentVo, resultVo);
+
+                    // 获取全部企业统计数据
+                    CheckInsApprovalVo allVo = allStats.get(getKey(checkDetailRequestDto,currentVo));
+                    if (allVo != null) {
+                        resultVo.setCheckAllCount(allVo.getCheckCount());
+                        resultVo.setAllRatio(allVo.getRatio());
+                        resultVo.setProportionDifference(currentVo.getRatio() - allVo.getRatio());
+                    }
+
+                    return resultVo;
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 获取统计项的唯一键（可根据实际业务调整）
+     */
+    private String getKey(CheckDetailRequestDto dto,CheckInsApprovalVo vo) {
+        if (dto.getPersonType().contains(ParamsType.CHIEF.getCode())) {
+            return vo.getChief() + "_" + vo.getDeptName();
+        } else {
+            return vo.getCheckPerson() + "_" + vo.getDeptName();
+        }
     }
 }

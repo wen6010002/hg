@@ -9,7 +9,9 @@ import cn.szhg.api.customsbusiness.service.CrossFacadeService;
 import cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponse;
 import cn.szhg.api.customsbusiness.vo.cross.CrossPrescriptionDetailResponseVo;
+import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
+import cn.szhg.base.response.SingleResponse;
 import cn.szhg.infrastructure.clickhouse.mapper.CrossFacadeMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -32,16 +34,16 @@ public class CrossFacadeServiceImpl implements CrossFacadeService {
     private final CrossFacadeMapper crossFacadeMapper;
 
     @Override
-    public List<CrossFocusDetail> selectCrossFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
-        return crossFacadeMapper.selectCrossFocusDetail(crossDetailRequestDto);
+    public MultiResponse<CrossFocusDetail> selectCrossFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
+        return MultiResponse.of(crossFacadeMapper.selectCrossFocusDetail(crossDetailRequestDto));
     }
 
     @Override
-    public CrossPrescriptionDetailResponse selectCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
+    public SingleResponse<CrossPrescriptionDetailResponse> selectCrossPrescriptionDetail(CrossDetailRequestDto crossDetailRequestDto) {
         List<CrossPrescriptionDetail> details = crossFacadeMapper.selectCrossPrescriptionDetail(crossDetailRequestDto);
         List<CrossPrescriptionDetailResponseVo> checkDetailResponseVoList = CrossDetailConvertor.INSTANCE.mapCheckDetailToVo(details);
         Integer total = details.size();
-        return new CrossPrescriptionDetailResponse(checkDetailResponseVoList, total);
+        return SingleResponse.of(new CrossPrescriptionDetailResponse(checkDetailResponseVoList, total));
     }
 
     @Override

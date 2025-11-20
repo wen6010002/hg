@@ -2,6 +2,8 @@ package cn.szhg.profile.config;
 
 import cn.szhg.api.admin.service.ModelInfoFacadeService;
 import cn.szhg.api.admin.service.SysDeptFacadeService;
+import cn.szhg.api.admin.service.SysUserDeptFacadeService;
+import cn.szhg.api.admin.service.SysUserFacadeService;
 import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.api.neo4j.service.PersonGraphFacadeService;
 import cn.szhg.api.oa.service.DfljTableFacadeService;
@@ -27,6 +29,9 @@ public class DubboConfig {
     private SysDeptFacadeService sysDeptFacadeService;
 
     @DubboReference(version = "1.0.0")
+    private SysUserFacadeService sysUserFacadeService;
+
+    @DubboReference(version = "1.0.0")
     private XfProblemFacadeService xfProblemFacadeService;
 
     @DubboReference(version = "1.0.0")
@@ -46,6 +51,9 @@ public class DubboConfig {
 
     @DubboReference(version = "1.0.0")
     private AllClueFacadeService allClueFacadeService;
+
+    @DubboReference(version = "1.0.0")
+    private SysUserDeptFacadeService sysUserDeptFacadeService;
 
     @Bean
     @ConditionalOnMissingBean(name = "sysDeptFacadeService")
@@ -93,5 +101,17 @@ public class DubboConfig {
     @ConditionalOnMissingBean(name = "allClueFacadeService")
     public AllClueFacadeService allClueFacadeService() {
         return allClueFacadeService;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "allClueFacadeService")
+    public SysUserFacadeService sysUserFacadeService() {
+        return sysUserFacadeService;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "allClueFacadeService")
+    public SysUserDeptFacadeService sysUserDeptFacadeService() {
+        return sysUserDeptFacadeService;
     }
 }

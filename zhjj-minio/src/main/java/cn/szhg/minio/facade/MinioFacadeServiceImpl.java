@@ -68,4 +68,9 @@ public class MinioFacadeServiceImpl implements MinioFacadeService {
             return SingleResponse.fail("500", "获取下载链接失败：" + e.getMessage());
         }
     }
+
+    @Override
+    public SingleResponse<Boolean> isExist(String bucketName, String fileName, String uri) {
+        return SingleResponse.of(minioUtil.isExist(bucketName, fileName, uri));
+    }
 }

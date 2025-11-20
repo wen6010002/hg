@@ -8,6 +8,7 @@ import cn.szhg.admin.domain.service.SysUserDeptService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysDeptMapper;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserDeptMapper;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
+import cn.szhg.api.admin.response.data.UserDeptRelation;
 import cn.szhg.base.entity.TreeNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -166,6 +167,11 @@ public class SysUserDeptServiceImpl extends ServiceImpl<SysUserDeptMapper, SysUs
         }
 
         return filterEmptyDeptNodes(new ArrayList<>(parentDeptMap.values()));
+    }
+
+    @Override
+    public List<UserDeptRelation> getAllUserDeptRelations() {
+        return sysUserDeptMapper.getAllUserDeptRelations();
     }
 
     // 工具方法：查找或创建部门节点

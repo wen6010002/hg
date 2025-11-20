@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
@@ -9,9 +9,9 @@ import cn.szhg.smartbrain.modeling.dto.animalplant.ConsistencyInspectionRequestD
 import cn.szhg.smartbrain.modeling.service.ConsistencyInspectionService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.animalplant.ConsistencyInspectionVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckCustomInformationVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckSplashedVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckCustomInformationVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckSplashedVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 
@@ -57,7 +57,7 @@ public class ConsistencyInspectionController {
      * @return 货运查验统一回参
      */
     @PostMapping ("/queryConsistencyInspectionDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryConsistencyInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<List<CheckDetailResponseVo>> queryConsistencyInspectionDetail(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(consistencyInspectionService.queryConsistencyInspectionDetail(animalPlantDetailRequestDto));
     }
 
@@ -66,7 +66,7 @@ public class ConsistencyInspectionController {
      * @return 货运查验审批信息统计
      */
     @PostMapping ("/queryConsistencyStatistics")
-    public ResponseEntity<List<CheckStatisticsVo>> queryConsistencyStatistics(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<List<CheckStatisticsVo>> queryConsistencyStatistics(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(consistencyInspectionService.queryConsistencyStatistics(animalPlantDetailRequestDto));
     }
 
@@ -76,7 +76,7 @@ public class ConsistencyInspectionController {
      * @return 货运查验模型散点回参
      */
     @PostMapping ("/queryConsistencySplashed")
-    public ResponseEntity<CheckSplashedVo> queryConsistencySplashed(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<CheckSplashedVo> queryConsistencySplashed(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(consistencyInspectionService.queryConsistencySplashed(animalPlantDetailRequestDto));
     }
 
@@ -86,7 +86,7 @@ public class ConsistencyInspectionController {
      * @return 货运查验基础信息统计
      */
     @PostMapping ("/queryConsistencyCustomInformation")
-    public ResponseEntity<CheckCustomInformationVo> queryConsistencyCustomInformation(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<CheckCustomInformationVo> queryConsistencyCustomInformation(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(consistencyInspectionService.queryConsistencyCustomInformation(animalPlantDetailRequestDto));
     }
 }

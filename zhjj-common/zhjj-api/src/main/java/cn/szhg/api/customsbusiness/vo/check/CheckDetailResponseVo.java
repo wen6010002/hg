@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,7 +15,8 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CheckDetailResponseVo extends FreightInspectionVo implements Cloneable,Serializable{
-
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /** 报关单号 */
     private String entryId;
@@ -100,7 +102,7 @@ public class CheckDetailResponseVo extends FreightInspectionVo implements Clonea
     private String manChkEndTime;
 
     /** 查验描述 */
-    private String checkNotes;
+    private String manChkNotes;
 
     /** 查验结果 */
     private String checkResult;

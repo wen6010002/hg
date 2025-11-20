@@ -11,7 +11,7 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.DisclosureWorkMap
 import cn.szhg.smartbrain.modeling.service.DisclosureWorkService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.inspect.DisclosureWorkVo;
-import cn.szhg.smartbrain.modeling.vo.inspect.detail.DisclosureWorkDetailVo;
+import cn.szhg.api.smartbrain.vo.DisclosureWorkDetailVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -78,5 +78,12 @@ public class DisclosureWorkServiceImpl implements DisclosureWorkService {
     @Override
     public DisclosureWorkDetailVo queryDisclosureWorkDetail(TravelDetailRequestDto travelDetailRequestDto) {
         return disclosureWorkMapper.queryDisclosureWorkDetail(travelDetailRequestDto.getId());
+    }
+
+    @Override
+    public DisclosureWorkDetailVo getDisclosureOverview(String id) {
+        TravelDetailRequestDto travelDetailRequestDto = new TravelDetailRequestDto();
+        travelDetailRequestDto.setId(id);
+        return queryDisclosureWorkDetail(travelDetailRequestDto);
     }
 }

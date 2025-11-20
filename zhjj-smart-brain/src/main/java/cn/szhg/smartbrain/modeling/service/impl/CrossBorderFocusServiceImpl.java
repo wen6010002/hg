@@ -1,12 +1,14 @@
 package cn.szhg.smartbrain.modeling.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail;
 import cn.szhg.api.customsbusiness.domain.entity.convertor.CrossDetailConvertor;
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.service.CheckFacadeService;
 import cn.szhg.api.customsbusiness.service.CrossFacadeService;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CrossCheckSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.entity.cross.CrossBorderFocusEntity;
@@ -18,7 +20,6 @@ import cn.szhg.smartbrain.modeling.infrastructure.mysql.mapper.CrossBorderFocusM
 import cn.szhg.smartbrain.modeling.service.CrossBorderFocusService;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -63,7 +64,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
                             .eq(CrossBorderFocusEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(crossBorderFocusMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {
@@ -91,7 +92,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     @Override
     public List<CrossFocusDetailResponseVo> queryCrossBorderFocusDetail(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto).getDatas();
 
         return CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
     }
@@ -99,7 +100,7 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
     @Override
     public CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto) {
         crossDetailRequestDto.setEntityType(EntityTypeMapperUtils.getMappingValue(crossDetailRequestDto.getEntityType()));
-        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto);
+        List<CrossFocusDetail> crossFocusDetails = crossFacadeService.selectCrossFocusDetail(crossDetailRequestDto).getDatas();
         List<CrossFocusDetailResponseVo> crossFocusDetailResponseVos = CrossDetailConvertor.INSTANCE.mapCheckFocusDetailToVo(crossFocusDetails);
         if (CollUtil.isNotEmpty(crossFocusDetailResponseVos)){
             /*按照报关号进行去重*/
@@ -122,6 +123,23 @@ public class CrossBorderFocusServiceImpl implements CrossBorderFocusService {
             log.info("查询数据为空！");
             return new CrossCheckSplashedVo();
         }
+    }
+
+    @Override
+    public CrossCheckSplashedVo getBorderOverview(String id) {
+        CrossBorderFocusEntity crossBorderFocusEntity = crossBorderFocusMapper.selectById(id);
+        if (ObjectUtil.isNull(crossBorderFocusEntity)) {
+            log.info("获取电商集中度总览数据为空！");
+            return new CrossCheckSplashedVo();
+        }
+        CrossDetailRequestDto dto = new CrossDetailRequestDto();
+        dto.setEntityName(crossBorderFocusEntity.getRegulatoryObjectName());
+        dto.setEntityType(crossBorderFocusEntity.getRegulatoryObjectType());
+        dto.setFlag(crossBorderFocusEntity.getIEFlag());
+        dto.setStartTime(crossBorderFocusEntity.getStartTime());
+        dto.setEndTime(crossBorderFocusEntity.getEndTime());
+        dto.setCustomsCode(crossBorderFocusEntity.getCustomsCode());
+        return queryCrossBorderFocusSplashed(dto);
     }
 
 }

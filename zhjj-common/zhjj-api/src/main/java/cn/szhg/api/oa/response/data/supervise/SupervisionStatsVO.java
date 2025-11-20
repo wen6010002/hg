@@ -5,6 +5,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * 监督工作统计信息VO
@@ -103,4 +104,18 @@ public class SupervisionStatsVO implements Serializable {
      */
     private Integer auditReport = 0;
 
+    /**
+     * 办文 - 重要文件数量
+     */
+    private Integer importantDocumentCount = 0;
+
+    /**
+     * 办文 - 办公时效（单位：小时/天等，保留一位小数）
+     */
+    private BigDecimal officeEfficiency = BigDecimal.ZERO.setScale(1);
+
+    /**
+     * 办文 - 未办阅人数
+     */
+    private Integer unreadPersonCount = 0;
 }

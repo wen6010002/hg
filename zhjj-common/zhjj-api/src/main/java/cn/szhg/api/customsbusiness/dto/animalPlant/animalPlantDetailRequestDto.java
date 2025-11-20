@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class animalPlantDetailRequestDto implements Serializable {
+public class AnimalPlantDetailRequestDto implements Serializable {
 
 
     /** 问题主体 */

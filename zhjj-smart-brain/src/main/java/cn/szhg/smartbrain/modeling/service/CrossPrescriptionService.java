@@ -61,4 +61,12 @@ public interface CrossPrescriptionService {
      * @return 跨境电商查验时效详情回参
      */
     PageResponse<CrossGoodsDetailResponseVo> pageCrossGoodsDetail(CrossDetailRequestDto crossDetailRequestDto);
+
+
+    /**
+     * 获取电商查验时效总览页所需参数+总览页数据
+     * @param id 线索号
+     * @return 总览页参数
+     */
+    PageResponse<CrossPrescriptionDetailResponseVo> getCrossModelOverview(String id);
 }

@@ -113,7 +113,7 @@
             <if test="dto.dutyDept!=null and dto.dutyDept!=''">
                 AND duty_dept like concat('%',#{dto.dutyDept},'%')
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.endTime!=''">
                 AND pass_time between #{dto.startTime} and #{dto.endTime}
             </if>
         </where>
@@ -148,7 +148,7 @@
             <if test="dto.inspectNo!=null and dto.inspectNo!=''">
                 and INSPECTIONINFONO like concat('%',#{dto.inspectNo},'%')
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.endTime!=''">
                 and I_E_TIME between #{dto.startTime} and #{dto.endTime}
             </if>
             <if test="dto.inspectionuserFirst!=null and dto.inspectionuserFirst!=''">
@@ -179,15 +179,12 @@
         select
             DOMESTIC_LISENCE_NO as licence,
             DUTY_DEPT as dutyDept,
-            case when INSPECTIONRESULT = '0' then '未见异常'
-            when INSPECTIONRESULT = '1' then '发现异常'
-            else INSPECTIONRESULT
-            end as inspectionResult,
+            INSPECTIONRESULT as inspectionResult,
             OPINION as opinion,
             INSPECTIONINFONO as inspectionInfoNo,
             INSPECTIONRECORD as inspectionRecord,
             I_E_TIME as iETime,
-            I_E_FlAG as flag,
+            I_E_FLAG as flag,
             concat(INSPECTIONUSER1NUMBER,' ',INSPECTIONUSER1NAME) as inspectionUserFirst,
             concat(INSPECTIONUSER2NUMBER,' ',INSPECTIONUSER2NAME) as inspectionUserSecond,
             concat(CHECKUSERNUMBER,' ',CHECKUSERNAME) as chief,
@@ -201,19 +198,19 @@
         from
             passenger_vehicle
         <where>
-            <if test="dto.licence!=null and dto.licence!=''">
-                and DOMESTIC_LISENCE_NO=#{dto.license}
+            <if test="dto.licence !=null and dto.licence !=''">
+                and DOMESTIC_LISENCE_NO=#{dto.licence}
             </if>
-            <if test="dto.flag!=null and dto.flag!=''">
+            <if test="dto.flag !=null and dto.flag !=''">
                 and I_E_FLAG=#{dto.flag}
             </if>
-            <if test="dto.startTime!=null and dto.endTime!=null and dto.startTime!='' and dto.emdTime!=''">
+            <if test="dto.startTime !=null and dto.endTime!=null and dto.startTime !='' and dto.endTime!=''">
                 and I_E_TIME between #{dto.startTime} and #{dto.endTime}
             </if>
-            <if test="dto.deptName!=null and dto.deptName != '' and dto.modelCode == 'DrivewayFocus'">
+            <if test="dto.deptName !=null and dto.deptName != '' and dto.modelCode == 'DrivewayFocus'">
                 and DEPARTMENTNAME=#{dto.deptName}
             </if>
-            <if test="dto.modelCode!=null and dto.modelCode == 'DrivewayFocus'">
+            <if test="dto.modelCode !=null and dto.modelCode == 'DrivewayFocus'">
                 and INSPECTIONRESULT is not null
             </if>
         </where>
@@ -234,9 +231,6 @@
             </if>
             <if test="dto.customsName != null and dto.customsName != '' and dto.isPeer == 0">
                 and customs_name = #{dto.customsName}
-            </if>
-            <if test="dto.locationName != null and dto.locationName != '' and dto.isPeer == 0">
-                and location_name = #{dto.locationName}
             </if>
             <if test="dto.startTime != null and dto.startTime != '' ">
                 and pass_time <![CDATA[ >= ]]> #{dto.startTime}

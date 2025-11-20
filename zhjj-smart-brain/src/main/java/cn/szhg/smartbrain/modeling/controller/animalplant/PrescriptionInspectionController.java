@@ -1,7 +1,7 @@
 package cn.szhg.smartbrain.modeling.controller.animalplant;
 
 
-import cn.szhg.api.customsbusiness.dto.animalPlant.animalPlantDetailRequestDto;
+import cn.szhg.api.customsbusiness.dto.animalPlant.AnimalPlantDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.check.CheckDetailResponseVo;
 import cn.szhg.base.result.ResponseEntity;
 import cn.szhg.smartbrain.modeling.dto.animalplant.PrescriptionInspectionRequestDto;
@@ -52,7 +52,7 @@ public class PrescriptionInspectionController {
      * @return 货运查验统一回参
      */
     @PostMapping ("/queryPrescriptionInspectionDetail")
-    public ResponseEntity<List<CheckDetailResponseVo>> queryPrescriptionInspectionDetail(@RequestBody animalPlantDetailRequestDto animalPlantDetailRequestDto) {
+    public ResponseEntity<List<CheckDetailResponseVo>> queryPrescriptionInspectionDetail(@RequestBody AnimalPlantDetailRequestDto animalPlantDetailRequestDto) {
         return ResponseEntity.ok(prescriptionInspectionService.queryPrescriptionInspectionDetail(animalPlantDetailRequestDto));
     }
 }

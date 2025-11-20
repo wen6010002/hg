@@ -29,4 +29,14 @@ public interface MinioFacadeService {
      * @return 下载URL
      */
     SingleResponse<String> getDownloadUrl(String fileName, String bucketName, String uri);
+
+    /**
+     * 是否存在
+     *
+     * @param bucketName 桶名
+     * @param fileName 文件名
+     * @param uri 路径
+     * @return 是否存在
+     */
+    SingleResponse<Boolean> isExist(String bucketName, String fileName, String uri);
 }

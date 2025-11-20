@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.szhg.profile.personal.infrastructure.mysql.mapper.IntegrityMapper">
-    <select id="getAskDutyInfo" resultType="cn.szhg.profile.personal.vo.integrity.AskDutyInfoVO">
+<mapper namespace="cn.szhg.profile.infrastructure.mysql.mapper.IntegrityMapper">
+    <select id="getAskDutyInfo" resultType="cn.szhg.profile.vo.personal.integrity.AskDutyInfoVO">
         select ask_person, current_work, ask_unit, ask_type, ask_decide_date, number, ask_reason
         from ask_duty ask
         where ask.code = #{code}

@@ -1,12 +1,14 @@
 package cn.szhg.api.admin.service;
 
+import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.api.admin.response.data.UserModelCustomInfo;
+import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.PageResponse;
 import cn.szhg.base.response.SingleResponse;
-
 
 import java.util.List;
 import java.util.Map;
@@ -84,4 +86,14 @@ public interface SysUserFacadeService {
      * @return 关员信息
      */
     MultiResponse<UserInfo> selectUserInfo();
+
+    /**
+     * 干部廉政档案-分页查询
+     *
+     * @param request 用户查询请求
+     * @return 分页查询结果
+     */
+    PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request);
+
+    SingleResponse<UserNumInDeptVO> getCountByDept(String deptId);
 }

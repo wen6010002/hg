@@ -51,7 +51,7 @@ public class ImageExceptionOperateServiceImpl implements ImageExceptionOperateSe
                             .eq(ImageExceptionOperateEntity::getActive, 1)
             ));
             dataTopVoNew.setCustomsNum(imageExceptionOperateMapper.selectCustomsNum());
-            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName());
+            dataTopVoNew.setPersonNum( checkFacadeService.selectPersonName().getData());
 
             return dataTopVoNew;
         } catch (Exception e) {

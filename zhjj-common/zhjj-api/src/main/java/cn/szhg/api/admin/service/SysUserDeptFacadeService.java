@@ -2,6 +2,7 @@ package cn.szhg.api.admin.service;
 
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.UserDeptInfo;
+import cn.szhg.api.admin.response.data.UserDeptRelation;
 import cn.szhg.api.admin.response.data.UserInfo;
 import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.MultiResponse;
@@ -30,4 +31,9 @@ public interface SysUserDeptFacadeService {
      */
     MultiResponse<TreeNode> getCheckUser(String userId);
 
+    /**
+     * 获取所有用户部门关系
+     * @return 用户部门关系列表
+     */
+    MultiResponse<UserDeptRelation> getAllUserDeptRelations();
 }

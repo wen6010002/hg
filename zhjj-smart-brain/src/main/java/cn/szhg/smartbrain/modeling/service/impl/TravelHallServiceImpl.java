@@ -91,12 +91,12 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     @Override
     public List<TravelHallDetailVo> queryTravelHallDetail(TravelHallDetailDto travelHallDetailDto) {
-        return travelFacadeService.selectTravelHall(travelHallDetailDto);
+        return travelFacadeService.selectTravelHall(travelHallDetailDto).getDatas();
     }
 
     @Override
     public TravelHallSplashedVo queryTravelDrivewaySplashed(TravelHallDetailDto travelHallDetailDto) {
-        List<PassengerIeUnique> passengerIeUniques = travelFacadeService.selectTravelHallInspection(travelHallDetailDto);
+        List<PassengerIeUnique> passengerIeUniques = travelFacadeService.selectTravelHallInspection(travelHallDetailDto).getDatas();
         if (CollUtil.isNotEmpty(passengerIeUniques)) {
             List<SearchTrajectoryDetailVo> travelHallDetails = TravelDetailConvertor.INSTANCE.mapCheckSearchTrajectoryDetailToVo(passengerIeUniques);
 
@@ -120,7 +120,7 @@ public class TravelHallServiceImpl implements TravelHallService {
 
     @Override
     public List<PeerRelationshipVo> queryPeerRelationship(TravelHallDetailDto travelHallDetailDto) {
-        List<PassengerIeUnique> passengerIeUniques = travelFacadeService.selectTravelHallInspection(travelHallDetailDto);
+        List<PassengerIeUnique> passengerIeUniques = travelFacadeService.selectTravelHallInspection(travelHallDetailDto).getDatas();
         if (CollUtil.isNotEmpty(passengerIeUniques)) {
             List<SearchTrajectoryDetailVo> travelHallDetails = TravelDetailConvertor.INSTANCE.mapCheckSearchTrajectoryDetailToVo(passengerIeUniques);
             // 解析目标成员

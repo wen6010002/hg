@@ -20,13 +20,6 @@ public interface SysDeptService extends IService<SysDept> {
     List<SysDept> getPaiZhuJianDuGuanLiDeptInfos();
 
     /**
-     * 根据父级部门id查询部门列表
-     *
-     * @return 部门列表
-     */
-    List<SysDept> getDeptList();
-
-    /**
      * 根据部门ID获取sort字段
      * @param deptIds 部门ID列表
      * @return sort字段
@@ -37,4 +30,9 @@ public interface SysDeptService extends IService<SysDept> {
      * 根据部门名称获取id
      */
     String getDeptIdByName(String name);
+
+    /**
+     * 获取部门列表
+     */
+    List<SysDept> getDeptList();
 }

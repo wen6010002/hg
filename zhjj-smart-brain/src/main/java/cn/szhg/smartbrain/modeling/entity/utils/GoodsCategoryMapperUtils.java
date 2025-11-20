@@ -25,7 +25,7 @@ public class GoodsCategoryMapperUtils {
 
     @PostConstruct
     public void init() {
-        List<GoodsCategoryVo> goodsCategoryVos = travelFacadeService.selectGoodsCategory();
+        List<GoodsCategoryVo> goodsCategoryVos = travelFacadeService.selectGoodsCategory().getDatas();
         for (GoodsCategoryVo goodsCategoryVo : goodsCategoryVos) {
             CATEGORY_MAPPING.put(goodsCategoryVo.getCategoryCode(), goodsCategoryVo.getCategoryName());
         }

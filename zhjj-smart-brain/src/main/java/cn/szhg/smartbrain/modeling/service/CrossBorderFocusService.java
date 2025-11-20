@@ -3,11 +3,11 @@ package cn.szhg.smartbrain.modeling.service;
 
 import cn.szhg.api.customsbusiness.dto.cross.CrossDetailRequestDto;
 import cn.szhg.api.customsbusiness.vo.cross.CrossFocusDetailResponseVo;
+import cn.szhg.api.smartbrain.vo.overview.CrossCheckSplashedVo;
 import cn.szhg.smartbrain.modeling.dto.cross.CrossBorderFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
 import cn.szhg.smartbrain.modeling.vo.cross.CrossBorderFocusVo;
-import cn.szhg.smartbrain.modeling.vo.cross.overview.CrossCheckSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -53,4 +53,12 @@ public interface CrossBorderFocusService {
      * @return 跨境电商查验模型散点回参
      */
     CrossCheckSplashedVo queryCrossBorderFocusSplashed(CrossDetailRequestDto crossDetailRequestDto);
+
+
+    /**
+     * 获取电商集中度总览页所需参数+总览页数据
+     * @param id 线索号
+     * @return 总览页参数
+     */
+    CrossCheckSplashedVo getBorderOverview(String id);
 }

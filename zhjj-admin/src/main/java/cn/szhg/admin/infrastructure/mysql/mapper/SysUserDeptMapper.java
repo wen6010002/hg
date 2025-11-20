@@ -2,7 +2,9 @@ package cn.szhg.admin.infrastructure.mysql.mapper;
 
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.SysUserDept;
+import cn.szhg.api.admin.response.data.UserDeptRelation;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -19,6 +21,13 @@ public interface SysUserDeptMapper extends BaseMapper<SysUserDept> {
 
     // 根据部门ID和排序查询用户
     List<SysUser> getUsersByDeptIdAndSort(String deptId, Integer sort);
+
+    /**
+     * 获取用户-部门信息
+     * @return 用户-部门信息列表
+     */
+    @Select("select dept_id, user_id from sys_user_dept where del_flag = '0'")
+    List<UserDeptRelation> getAllUserDeptRelations();
 }
 
 

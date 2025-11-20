@@ -1,15 +1,16 @@
 package cn.szhg.smartbrain.modeling.service;
 
 
-import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
-import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
 import cn.szhg.api.customsbusiness.dto.travel.TravelDetailRequestDto;
+import cn.szhg.api.customsbusiness.vo.travel.TravelPassOutVo;
+import cn.szhg.api.smartbrain.vo.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.overview.TravelSplashedVo;
+import cn.szhg.smartbrain.modeling.dto.travel.DrivewayFocusRequestDto;
 import cn.szhg.smartbrain.modeling.entity.AllCluesEntity;
 import cn.szhg.smartbrain.modeling.vo.DataTopVo;
-import cn.szhg.smartbrain.modeling.vo.check.overview.CheckStatisticsVo;
+import cn.szhg.api.smartbrain.vo.executiveTrace.TravelDataVO;
 import cn.szhg.smartbrain.modeling.vo.travel.DrivewayFocusVo;
 import cn.szhg.smartbrain.modeling.vo.travel.detail.DrivewayFocusDetailVo;
-import cn.szhg.smartbrain.modeling.vo.travel.overview.TravelSplashedVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.time.LocalDateTime;
@@ -69,4 +70,11 @@ public interface DrivewayFocusService {
      * @return 货运查验审批信息统计
      */
     List<CheckStatisticsVo> queryTravelStatistics(TravelDetailRequestDto travelDetailRequestDto);
+
+    /**
+     * 车道集中总览页参数所需参数+总览页全部数据
+     * @param id 线索号
+     * @return 详情数据
+     */
+    TravelDataVO getDriveFocusOverview(String id, String modelCode);
 }

@@ -2,6 +2,7 @@ package cn.szhg.api.customsbusiness.vo.check;
 
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -9,6 +10,9 @@ import java.io.Serializable;
 * */
 @Data
 public class FreightInspectionVo implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     /** 散点位置 */
     private Double scatterValue;
 
