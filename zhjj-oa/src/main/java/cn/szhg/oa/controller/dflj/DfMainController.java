@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
  * @author jin
  */
 @RestController
-@RequestMapping("/dflj")
+@RequestMapping("/dflj_main")
 @RequiredArgsConstructor
 public class DfMainController {
 
