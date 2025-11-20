@@ -1,4 +1,4 @@
-package cn.szhg.minio.entity;
+package cn.szhg.api.minio.data.response;
 
 
 import lombok.AllArgsConstructor;

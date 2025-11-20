@@ -1,7 +1,7 @@
 package cn.szhg.minio.controller;
 
 
-import cn.szhg.minio.entity.UploadResponse;
+import cn.szhg.api.minio.data.response.UploadResponse;
 import cn.szhg.minio.unit.MinioUtil;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;

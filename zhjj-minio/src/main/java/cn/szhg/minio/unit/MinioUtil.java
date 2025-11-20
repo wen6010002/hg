@@ -4,7 +4,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.szhg.minio.config.MinioProperties;
 import cn.szhg.minio.domain.constant.Constant;
 import cn.szhg.minio.entity.CommonsMultipartFile;
-import cn.szhg.minio.entity.UploadResponse;
+import cn.szhg.api.minio.data.response.UploadResponse;
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;

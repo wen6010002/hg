@@ -1,6 +1,8 @@
 package cn.szhg.api.minio.service;
 
+import cn.szhg.api.minio.data.response.UploadResponse;
 import cn.szhg.base.response.SingleResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * MinIO文件服务Facade接口
@@ -39,4 +41,6 @@ public interface MinioFacadeService {
      * @return 是否存在
      */
     SingleResponse<Boolean> isExist(String bucketName, String fileName, String uri);
+
+    SingleResponse<UploadResponse> uploadFile(MultipartFile file, String bucketName, String uri);
 }

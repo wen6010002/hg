@@ -1,5 +1,6 @@
 package cn.szhg.minio.facade;
 
+import cn.szhg.api.minio.data.response.UploadResponse;
 import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.base.response.SingleResponse;
 import cn.szhg.minio.unit.MinioUtil;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * MinIO文件服务Facade实现
@@ -72,5 +74,16 @@ public class MinioFacadeServiceImpl implements MinioFacadeService {
     @Override
     public SingleResponse<Boolean> isExist(String bucketName, String fileName, String uri) {
         return SingleResponse.of(minioUtil.isExist(bucketName, fileName, uri));
+    }
+
+    @Override
+    public SingleResponse<UploadResponse> uploadFile(MultipartFile file, String bucketName, String uri){
+        UploadResponse response = null;
+        try {
+            response = minioUtil.uploadFile(file, bucketName,uri);
+        } catch (Exception e) {
+            log.error("上传失败", e);
+        }
+        return SingleResponse.of(response);
     }
 }
