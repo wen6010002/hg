@@ -4,7 +4,7 @@ import cn.szhg.oa.domain.entity.jdgz.JdgzydLabel;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzydPageRequest;
 import cn.szhg.oa.domain.enums.jdgz.type.JdgzydLabelType;
-import cn.szhg.oa.service.jdgz.JdgzKeyPointService;
+import cn.szhg.oa.domain.service.jdgz.JdgzKeyPointService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

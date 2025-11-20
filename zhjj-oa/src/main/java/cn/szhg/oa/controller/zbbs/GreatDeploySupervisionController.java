@@ -2,7 +2,7 @@ package cn.szhg.oa.controller.zbbs;
 
 import cn.szhg.oa.domain.entity.zbbs.GreatDeploySupervision;
 import cn.szhg.oa.domain.entity.zbbs.request.GreatDeploySupervisionPageQueryRequest;
-import cn.szhg.oa.service.zbbs.GreatDeploySupervisionService;
+import cn.szhg.oa.domain.service.zbbs.GreatDeploySupervisionService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

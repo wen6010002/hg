@@ -1,7 +1,7 @@
 package cn.szhg.oa.controller.supervise;
 
 import cn.szhg.api.oa.request.TimeCondition;
-import cn.szhg.oa.service.supervise.ZzjdZxjdProjectApprovalService;
+import cn.szhg.oa.domain.service.supervise.ZzjdZxjdProjectApprovalService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
