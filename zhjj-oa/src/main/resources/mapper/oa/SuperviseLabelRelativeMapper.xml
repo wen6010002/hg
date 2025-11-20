@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.szhg.oa.infrastructure.mysql.mapper.SuperviseLabelRelativeMapper">
+    <!-- 获取标签 ID 列表 -->
+    <select id="selectLabelIdsBySupId" resultType="java.lang.String">
+        SELECT slr.label_id
+        FROM sup_label_rel slr
+        WHERE slr.sup_id = #{id}
+          AND slr.type = 0
+    </select>
+
+    <!-- 获取标签名称列表 -->
+    <select id="selectLabelNamesBySupId" resultType="java.lang.String">
+        SELECT sl.name
+        FROM sup_label_rel slr
+                 JOIN sup_label sl ON sl.id = slr.label_id
+        WHERE slr.sup_id = #{id}
+          AND slr.type = 0
+    </select>
+
+    <!-- 获取标签描述列表 -->
+    <select id="selectLabelDescriptionsBySupId" resultType="java.lang.String">
+        SELECT sl.description
+        FROM sup_label_rel slr
+                 JOIN sup_label sl ON sl.id = slr.label_id
+        WHERE slr.sup_id = #{id}
+          AND slr.type = 0
+    </select>
+</mapper>

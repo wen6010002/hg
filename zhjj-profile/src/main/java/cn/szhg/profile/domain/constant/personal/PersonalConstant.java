@@ -1,0 +1,51 @@
+package cn.szhg.profile.domain.constant.personal;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * 数字画像-常量类
+ *
+ * @author jinwuang
+ */
+public final class PersonalConstant {
+
+    /**
+     * 已办理 函文件公开
+     */
+    public static final String STATUS_FINISH = "5";
+
+    /**
+     * LocalDate日期格式
+     */
+    public static final String LOCAL_DATE_FORMAT = "yyyy-MM-dd";
+
+    /**
+     * 党纪处分列举类型
+     */
+    public static final List<String> LIST_PARTY_LIST = Arrays.asList("警告", "记过", "记大过", "降级", "撤职", "开除");
+
+    /**
+     * 政务处分列举类型
+     */
+    public static final List<String> TATLE_INFO_LIST = Arrays.asList("党内警告", "严重警告", "撤销党内职务", "留党察看", "开除党籍");
+
+    /**
+     * 组织意见数据条数
+     */
+    public static final int ORGANIZATIONAL_OPINIONS_COUNT = 4;
+
+    /**
+     * 评分数据
+     */
+    public static final int DEFAULT_SCORE = 100;
+
+    /**
+     * 分隔符
+     */
+    public static final String SEPARATOR = "/";
+    /**
+     * neo4j节点类型
+     */
+    public static final String TYPE_UNIT = "unit";
+}

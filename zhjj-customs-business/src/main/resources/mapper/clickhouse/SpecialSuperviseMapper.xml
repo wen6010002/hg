@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.szhg.infrastructure.clickhouse.mapper.CrossFacadeMapper">
+
+
+    <select id="selectCrossFocusDetail"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossFocusDetail">
+        SELECT DISTINCT
+            BILL_NO as billNo,CUSTOMS_CODE as customsCode,I_E_FLAG as flag,
+            EBC_CODE as ebcCode,EBC_NAME as ebcName,LOGISTICS_CODE as logisticsCode,LOGISTICS_NAME as logisticsName,
+            OPERATE_USER_1 as ChkPersonFirst,OPERATE_USER_2_CLEAN as ChkPersonSecond,
+            CHECK_DATE as checkDate,NOTE as notes,CHK_DEPT_NAME as deptName,INVT_NO as invtNo,
+            case when CHECK_RESULT = '1' then '未见异常'
+                 when CHECK_RESULT = '2' then '发现异常'
+                 else '无'
+                end as checkResult
+        FROM
+            gbase.cbee_elist_have_exam
+        WHERE
+            CHECK_DATE BETWEEN #{dto.startTime} AND #{dto.endTime}
+          AND CUSTOMS_CODE = #{dto.customsCode}
+          AND I_E_FLAG = #{dto.flag}
+          AND ${dto.entityType} = #{dto.entityName}
+          AND CHECK_RESULT IS NOT NULL
+          AND CHECK_USER IS NOT NULL
+        ORDER BY CHECK_DATE;
+    </select>
+    <select id="selectCrossPrescriptionDetail"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail">
+        select distinct EBC_NAME as ebcName,LOGISTICS_NAME as logisticsName,INVT_NO as invtNo,CHK_CUSTOMS_CODE as customsCode,
+                        PORT_CODE as declCustomsCode,I_E_DATE as iEDate,AGENT_NAME as agentName,TRAF_NAME as trafName,NOTE as notes,
+                        BILL_NO as billNo,ARRIVAL_TIME as arrivalTime,OWNER_NAME as ownerName,LAST_MODIFY_DESC as lastModifyDesc,
+                        CHK_DEPT_NAME as chkDeptName,OPERATE_USER_1 as ChkPersonFirst,
+                        case when t2.USER_NAME is null then OPERATE_USER_2 else t2.USER_NAME end as ChkPersonSecond,
+                        case when CHECK_RESULT = '1' then '未见异常'
+                             when CHECK_RESULT = '2' then '发现异常' end as checkResult,
+                        case when TRAF_MODE = '4' then '公路运输'
+                             when TRAF_MODE = '5' then '航空运输'
+                             when TRAF_MODE = '2' then '水路运输'
+                             when TRAF_MODE = '6' then '邮件运输' end as trafMode,
+                        RISK_TYPE as riskType,CHECK_DATE as checkDate,
+                        DATEDIFF('minute',ARRIVAL_TIME,CHECK_DATE) as examMinute
+        from cbee_elist_have_exam t1
+            global left join sys_user t2 on OPERATE_USER_2 = t2.USER_CODE
+        where ARRIVAL_TIME IS NOT NULL AND CHECK_DATE IS NOT NULL and LAST_MODIFY_USER !='9999' and ARRIVAL_TIME >= '2024-05-01'
+          and ((LAST_MODIFY_DESC not like '%撤单%' and LAST_MODIFY_DESC not like '%退运%' and LAST_MODIFY_DESC not like '%挂起%' and LAST_MODIFY_DESC not like '%查验发现异常%') or LAST_MODIFY_DESC is null )
+          and CHK_CUSTOMS_CODE =#{dto.customsCode}
+          and BILL_NO = #{dto.billNO}
+          and LOGISTICS_NAME = #{dto.entityName}
+    </select>
+    <select id="selectCrossPrescriptionDetailPage"
+            resultType="cn.szhg.api.customsbusiness.domain.entity.CrossPrescriptionDetail">
+        select distinct INVT_NO as invtNo, ARRIVAL_TIME as arrivalTime,
+        case when TRAF_MODE = '4' then '公路运输'
+        when TRAF_MODE = '5' then '航空运输'
+        when TRAF_MODE = '2' then '水路运输'
+        when TRAF_MODE = '6' then '邮件运输' end as trafMode,
+        CHECK_DATE as checkDate
+        from cbee_elist_have_exam t1
+        left join sys_user t2 on t1.OPERATE_USER_2 = t2.USER_CODE
+        <where>
+            <if test="dto.invtNO != null and dto.invtNO != ''">
+                and INVT_NO = #{dto.invtNO}
+            </if>
+            and CHK_CUSTOMS_CODE = #{dto.customsCode}
+            and BILL_NO = #{dto.billNO}
+            and LOGISTICS_NAME = #{dto.entityName}
+            and ARRIVAL_TIME IS NOT NULL
+            and CHECK_DATE IS NOT NULL
+            and LAST_MODIFY_USER != '9999'
+            and ARRIVAL_TIME >= '2024-05-01'
+            and (
+            (LAST_MODIFY_DESC not like '%撤单%' and LAST_MODIFY_DESC not like '%退运%' and LAST_MODIFY_DESC not like '%挂起%' and LAST_MODIFY_DESC not like '%查验发现异常%')
+            or LAST_MODIFY_DESC is null
+            )
+        </where>
+        order by ARRIVAL_TIME desc
+    </select>
+    <select id="selectCrossGoodsDetail"
+            resultType="cn.szhg.api.customsbusiness.vo.cross.CrossGoodsDetailResponseVo">
+        select distinct INVT_NO as invtNo,ITEM_NAME as itemName,G_NAME as goodsName,G_MODEL as goodsModel,PRICE as price,
+                        TOTAL_PRICE_RMB as totalPrice,NOTE as note
+        from cbee_elist_item
+        where INVT_NO = #{invtNO}
+        order by CREATE_DATE desc
+    </select>
+</mapper>
