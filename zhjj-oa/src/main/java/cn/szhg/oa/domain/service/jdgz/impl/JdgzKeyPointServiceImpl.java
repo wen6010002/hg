@@ -13,12 +13,12 @@ import cn.szhg.oa.domain.enums.common.type.OaModelTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessCheckTypeEnums;
 import cn.szhg.oa.domain.enums.common.type.ProcessOperateTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.status.JdgzydStatusEnums;
-import cn.szhg.oa.domain.enums.jdgz.type.JdgzTypeEnums;
 import cn.szhg.oa.domain.enums.jdgz.type.JdgzydTypeEnums;
-import cn.szhg.oa.domain.service.common.SysProcessService;
+import cn.szhg.oa.domain.enums.jdgz.type.JdgzydLabelType;
 import cn.szhg.oa.domain.service.jdgz.JdgzKeyPointService;
 import cn.szhg.oa.domain.vo.jdgz.JdgzydVO;
 import cn.szhg.oa.infrastructure.mysql.mapper.JdgzydLabelMapper;
+import cn.szhg.oa.domain.service.common.SysProcessService;
 import cn.szhg.oa.util.UserInfoUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,6 +26,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,11 +62,15 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
 
         // 获取当前用户信息
         String currentUserId = (String) StpUtil.getLoginId();
+        
+        // 根据modelType获取对应的主要类型
+        OaModelTypeEnums mainType = getMainTypeByModelType(request.getModelType());
+        
         // 查询预期操作对象为当前用户的主表id
         List<String> mainIds = sysProcessService.listObjs(new LambdaQueryWrapper<SysProcess>()
                         .select(SysProcess::getMainId)
                         .eq(SysProcess::getExpectObjId, currentUserId)
-                        .eq(SysProcess::getMainId, JdgzTypeEnums.JDGZYD.getCode()),
+                        .eq(SysProcess::getMainType, mainType.getCode()),
                 obj -> (String) obj
         );
 
@@ -82,6 +87,9 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
 
         // 获取当前用户信息
         String currentUserId = (String) StpUtil.getLoginId();
+        
+        // 根据modelType获取对应的主要类型
+        OaModelTypeEnums mainType = getMainTypeByModelType(request.getModelType());
 
         // 查询当前操作对象为当前用户或预期操作对象为当前用户的主表id
         List<String> mainIds = sysProcessService.listObjs(new LambdaQueryWrapper<SysProcess>()
@@ -89,7 +97,7 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
                         .eq(SysProcess::getExpectObjId, currentUserId)
                         .or()
                         .eq(SysProcess::getCurrentObjId,currentUserId)
-                        .eq(SysProcess::getMainId, JdgzTypeEnums.JDGZYD.getCode()),
+                        .eq(SysProcess::getMainType, mainType.getCode()),
                 obj -> (String) obj
         );
 
@@ -133,6 +141,10 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
         jdgzydLabel.setStatus(JdgzydStatusEnums.SAVE.getValue());
         // 生成一级标签记录
         jdgzydLabel.setType(JdgzydTypeEnums.FIRST.getCode());
+        // 设置模型类型，如果未设置则默认为监督要点
+        if (StrUtil.isBlank(jdgzydLabel.getModelType())) {
+            jdgzydLabel.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
+        }
         save(jdgzydLabel);
 
         // 保存一级标签记录id作为二级标签记录的父id
@@ -143,13 +155,13 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
             List<String> names = jdgzydLabel.getSecondNames();
             List<String> descriptions = jdgzydLabel.getSecondDescription();
 
-            // 批处理
-            List<JdgzydLabel> labels = generateSecond(names, descriptions, firstId,jdgzydLabel.getCreateBy());
+            // 批处理 - 设置二级标签的modelType
+            List<JdgzydLabel> labels = generateSecond(names, descriptions, firstId, jdgzydLabel.getCreateBy(), jdgzydLabel.getModelType());
             saveBatch(labels);
 
             // 生成流程表待提交记录 一级标签记录作为主表id
-            sysProcessService.saveDraft(firstId, OaModelTypeEnums.JDGZYD,userId,
-                    null,null,null);
+            SysProcess saveProcess = sysProcessService.saveDraft(firstId, getMainTypeByModelType(jdgzydLabel.getModelType()), userId,
+                    null, null, null);
             return true;
         }
         return false;
@@ -169,6 +181,10 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
         jdgzydLabel.setStatus(JdgzydStatusEnums.SAVE.getValue());
         // 生成一级标签记录
         jdgzydLabel.setType(JdgzydTypeEnums.FIRST.getCode());
+        // 设置模型类型，如果未设置则默认为监督要点
+        if (StrUtil.isBlank(jdgzydLabel.getModelType())) {
+            jdgzydLabel.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
+        }
         save(jdgzydLabel);
 
         // 保存一级标签记录id作为二级标签记录的父id
@@ -179,16 +195,16 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
             List<String> names = jdgzydLabel.getSecondNames();
             List<String> descriptions = jdgzydLabel.getSecondDescription();
 
-            // 批处理
-            List<JdgzydLabel> labels = generateSecond(names, descriptions, firstId, jdgzydLabel.getCreateBy());
+            // 批处理 - 设置二级标签的modelType
+            List<JdgzydLabel> labels = generateSecond(names, descriptions, firstId, jdgzydLabel.getCreateBy(), jdgzydLabel.getModelType());
             saveBatch(labels);
 
             // 生成流程表待提交记录 一级标签记录作为主表id
-            SysProcess saveProcess = sysProcessService.saveDraft(firstId, OaModelTypeEnums.JDGZYD, userId,
+            SysProcess saveProcess = sysProcessService.saveDraft(firstId, getMainTypeByModelType(jdgzydLabel.getModelType()), userId,
                     null, null, null);
 
             // 生成提交流程记录
-            SysProcess submitProcess = sysProcessService.submit(saveProcess.getId(), checkManId, OaModelTypeEnums.JDGZYD,
+            SysProcess submitProcess = sysProcessService.submit(saveProcess.getId(), checkManId, getMainTypeByModelType(jdgzydLabel.getModelType()),
                     null, null, null);
 
             sysProcessService.generateTodoProcess(submitProcess.getId(),checkManDeptId,checkManId,checkManName,
@@ -215,8 +231,8 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
         // 新增二级标签
         List<String> names = jdgzydLabel.getSecondNames();
         List<String> descriptions = jdgzydLabel.getSecondDescription();
-        // 批处理
-        List<JdgzydLabel> labels = generateSecond(names, descriptions, id,jdgzydLabel.getCreateBy());
+        // 批处理 - 设置二级标签的modelType
+        List<JdgzydLabel> labels = generateSecond(names, descriptions, id, jdgzydLabel.getCreateBy(), jdgzydLabel.getModelType());
         saveBatch(labels);
 
         return true;
@@ -235,8 +251,8 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
         // 新增二级标签
         List<String> names = jdgzydLabel.getSecondNames();
         List<String> descriptions = jdgzydLabel.getSecondDescription();
-        // 批处理
-        List<JdgzydLabel> labels = generateSecond(names, descriptions, id,jdgzydLabel.getCreateBy());
+        // 批处理 - 设置二级标签的modelType
+        List<JdgzydLabel> labels = generateSecond(names, descriptions, id, jdgzydLabel.getCreateBy(), jdgzydLabel.getModelType());
         saveBatch(labels);
 
         // 获取用户id
@@ -245,7 +261,7 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
         SysProcess recentProcess = sysProcessService.getRecentProcess(id, userId);
 
         // 生成提交流程记录
-        SysProcess submitProcess = sysProcessService.submit(recentProcess.getId(), checkManId, OaModelTypeEnums.JDGZYD,
+        SysProcess submitProcess = sysProcessService.submit(recentProcess.getId(), checkManId, getMainTypeByModelType(jdgzydLabel.getModelType()),
                 null, null, null);
 
         // 生成待办流程
@@ -356,9 +372,11 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
      * @param names 二级标签名称列表
      * @param descriptions 二级标签描述
      * @param parentId 一级标签id
+     * @param creatBy 创建人
+     * @param modelType 模型类型
      * @return 二级标签列表
      */
-    private List<JdgzydLabel> generateSecond(List<String> names,List<String> descriptions,String parentId,String creatBy) {
+    private List<JdgzydLabel> generateSecond(List<String> names,List<String> descriptions,String parentId,String creatBy, String modelType) {
         List<JdgzydLabel> labels = new ArrayList<>();
         if(CollUtil.isNotEmpty(names)){
             for(int i = 0;i < names.size();i++) {
@@ -369,9 +387,33 @@ public class JdgzKeyPointServiceImpl extends ServiceImpl<JdgzydLabelMapper, Jdgz
                 second.setParentId(parentId);
                 second.setSort(i+1);
                 second.setCreateBy(creatBy);
+                second.setModelType(modelType);  // 设置模型类型
                 labels.add(second);
             }
         }
         return labels;
+    }
+    
+    /**
+     * 根据modelType获取对应的主类型枚举
+     * @param modelType 模型类型
+     * @return 对应的OaModelTypeEnums
+     */
+    private OaModelTypeEnums getMainTypeByModelType(String modelType) {
+        if (StrUtil.isBlank(modelType)) {
+            // 默认为监督要点
+            return OaModelTypeEnums.JDGZYD;
+        }
+        
+        switch (modelType) {
+            case "0": // 年度计划
+                return OaModelTypeEnums.ANNEL_PLAN;
+            case "1": // 监督要点
+                return OaModelTypeEnums.JDGZYD;
+            case "2": // 工作提示
+                return OaModelTypeEnums.WORK_PROMPT;
+            default:
+                return OaModelTypeEnums.JDGZYD; // 默认为监督要点
+        }
     }
 }

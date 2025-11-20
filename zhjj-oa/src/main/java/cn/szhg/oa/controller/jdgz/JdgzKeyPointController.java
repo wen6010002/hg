@@ -3,6 +3,7 @@ package cn.szhg.oa.controller.jdgz;
 import cn.szhg.oa.domain.entity.jdgz.JdgzydLabel;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzCheckRequest;
 import cn.szhg.oa.domain.entity.jdgz.request.JdgzydPageRequest;
+import cn.szhg.oa.domain.enums.jdgz.type.JdgzydLabelType;
 import cn.szhg.oa.domain.service.jdgz.JdgzKeyPointService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,8 @@ public class JdgzKeyPointController {
      */
     @GetMapping("/pageCreate")
     public Result<?> pageQueryCreate(JdgzydPageRequest request){
+        // 设置请求类型为监督要点
+        request.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.pageQueryCreate(request));
     }
 
@@ -35,6 +38,7 @@ public class JdgzKeyPointController {
      */
     @GetMapping("/pageTodo")
     public Result<?> pageQueryTodo(JdgzydPageRequest request) {
+        request.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.pageQueryTodo(request));
     }
 
@@ -45,6 +49,7 @@ public class JdgzKeyPointController {
      */
     @GetMapping("/pageSummary")
     public Result<?> pageQuerySummary(JdgzydPageRequest request) {
+        request.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.pageQuerySummary(request));
     }
 
@@ -85,6 +90,7 @@ public class JdgzKeyPointController {
      */
     @PostMapping("/save")
     public Result<?> createOnlySave(@RequestBody JdgzydLabel jdgzydLabel){
+        jdgzydLabel.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.createOnlySave(jdgzydLabel));
     }
 
@@ -101,6 +107,7 @@ public class JdgzKeyPointController {
                                      @RequestParam String checkManId,
                                      @RequestParam String checkManName,
                                      @RequestParam String checkManDeptId) {
+        label.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.createAndSubmit
                 (label,checkManId,checkManName,checkManDeptId));
     }
@@ -112,6 +119,7 @@ public class JdgzKeyPointController {
      */
     @PostMapping("/updateAndSave")
     public Result<?> updateOnlySave(@RequestBody JdgzydLabel jdgzydLabel){
+        jdgzydLabel.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.updateOnlySave(jdgzydLabel));
     }
 
@@ -128,6 +136,7 @@ public class JdgzKeyPointController {
                                      @RequestParam String checkManId,
                                      @RequestParam String checkManName,
                                      @RequestParam String checkManDeptId) {
+        label.setModelType(JdgzydLabelType.SUPERVISION_KEY_POINT.getCode());
         return Result.success(jdgzKeyPointService.updateAndSubmit
                 (label,checkManId,checkManName,checkManDeptId));
     }

@@ -60,4 +60,9 @@ public class JdgzydVO implements Serializable {
      */
     private String createTime;
 
+    /**
+     * 模型类型 0为年度计划 1为监督要点 2为工作提示
+     */
+    private String modelType;
+
 }

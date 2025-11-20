@@ -14,6 +14,7 @@
             fir.create_by AS createBy,
             fir.create_time AS createTime,
             fir.create_name AS createName,
+            fir.model_type AS modelType,
             GROUP_CONCAT(
                 CONCAT(sec.sort, ': ', sec.name)
                 ORDER BY sec.sort ASC
@@ -31,6 +32,9 @@
         WHERE
             fir.del_flag = '0'
             AND sec.type = '1'
+        <if test="request.modelType != null and request.modelType != ''">
+            AND fir.model_type = #{request.modelType}
+        </if>
         <if test="userId != null and userId != ''">
             AND fir.create_by = #{userId}
         </if>
@@ -48,7 +52,7 @@
                 (
                     SELECT DISTINCT sec.parent_id
                     FROM sup_label sec
-                    WHERE sec.type = '2'
+                    WHERE sec.type = '1'  -- 修改为正确的type值，二级标签的type应为'1'
                     AND sec.name LIKE CONCAT('%', #{request.secondName}, '%')
             )
         </if>
@@ -86,6 +90,7 @@
             fir.create_by AS creatBy,
             fir.create_time AS createTime,
             fir.create_name AS createName,
+            fir.model_type AS modelType,
             GROUP_CONCAT(
                     CONCAT(sec.sort, ': ', sec.name)
                         ORDER BY sec.sort ASC
@@ -99,7 +104,7 @@
         FROM
             sup_label fir
                 LEFT JOIN
-            sup_label sec ON fir.id = sec.parent_id AND sec.type = '2'
+            sup_label sec ON fir.id = sec.parent_id AND sec.type = '1'
         WHERE
             fir.del_flag = '0'
             AND fir.id = #{id}

@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:zhjj-profile/src/main/java/cn/szhg/profile/vo/politicalPortrait/politicalportrait/FourFormVO.java
 package cn.szhg.profile.vo.politicalPortrait.politicalportrait;
+========
+package cn.szhg.profile.vo.politicalPortrait.fourform;
+>>>>>>>> zjx:zhjj-profile/src/main/java/cn/szhg/profile/vo/politicalPortrait/fourform/FourFormVO.java
 
 import lombok.Data;
 
