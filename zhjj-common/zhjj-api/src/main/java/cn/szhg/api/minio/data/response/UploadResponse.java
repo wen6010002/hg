@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 /**
  * <p>
  * 用途
@@ -19,7 +22,10 @@ import lombok.experimental.Accessors;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UploadResponse {
+public class UploadResponse implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private String bucketName;
 
