@@ -1,10 +1,10 @@
 package cn.szhg.minio.unit;
 
 import cn.hutool.core.date.DateUtil;
-import cn.szhg.minio.config.MinioProperties;
-import cn.szhg.minio.domain.constant.Constant;
-import cn.szhg.minio.entity.CommonsMultipartFile;
 import cn.szhg.api.minio.data.response.UploadResponse;
+import cn.szhg.minio.domain.constant.Constant;
+import cn.szhg.minio.domain.service.CommonFileService;
+import cn.szhg.minio.entity.CommonFile;
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;
@@ -12,13 +12,9 @@ import io.minio.http.Method;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.coobird.thumbnailator.Thumbnails;
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.FileItemFactory;
-import org.apache.commons.fileupload.disk.DiskFileItemFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,20 +30,18 @@ import java.util.Random;
  * &#064;Description
  * &#064;Author  skipper
  * &#064;Date  2023/6/14 10:15
- **/
+ *
+ * @author jin
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class MinioUtil {
 
-
-    private final MinioProperties minioProperties;
-
-
     private final MinioClient minioClient;
 
 
-    private final Long maxSize = (long) (1024 * 1024);
+    private final CommonFileService commonFileService;
 
 
     /**
@@ -94,20 +88,6 @@ public class MinioUtil {
     }
 
     /**
-     * 查看文件是否存在
-     */
-    public Boolean checkFileIsExist(String bucketName, String objectName) {
-        try {
-            minioClient.statObject(
-                    StatObjectArgs.builder().bucket(bucketName).object(objectName).build()
-            );
-        } catch (Exception e) {
-            return false;
-        }
-        return true;
-    }
-
-    /**
      * 创建bucket
      *
      * @param bucketName 桶名称
@@ -118,54 +98,100 @@ public class MinioUtil {
         }
     }
 
-    /**
-     * 上传文件
-     *
-     * @param file       文件对象
-     * @param bucketName 桶名称
-     * @param pre        文件的存储路径 如:/xxxx/2025/
-     * @return UploadResponse
-     */
-    public UploadResponse uploadFile(MultipartFile file, String bucketName, String pre) throws Exception {
-        //判断文件是否为空
-        if (null == file || 0 == file.getSize()) {
-            return null;
-        }
-        //判断存储桶是否存在  不存在则创建
-        createBucket(bucketName);
-        //文件名
-        String originalFilename = file.getOriginalFilename();
-        //新的文件名 = 时间戳_随机数.后缀名
-        assert originalFilename != null;
-        long now = System.currentTimeMillis() / 1000;
-        if (pre == null) {
-            pre = "";
-        }
-        String fileName = pre + DateUtil.format(DateUtil.date(), "yyyyMMdd") + "_" + now + "_" + new Random().nextInt(1000) +
-                originalFilename.substring(originalFilename.lastIndexOf("."));
-        //开始上传
-        log.info("file压缩前大小:{}", file.getSize());
-        if (file.getSize() > maxSize && isImageFile(fileName)) {
-            // 对图片就行压缩
-            FileItemFactory fileItemFactory = new DiskFileItemFactory();
-            FileItem fileItem = fileItemFactory.createItem(fileName, "text/plain", true, fileName);
-            OutputStream outputStream = fileItem.getOutputStream();
-            Thumbnails.of(file.getInputStream()).scale(1f).outputFormat(originalFilename.substring(originalFilename.lastIndexOf(".") + 1)).outputQuality(0.25f).toOutputStream(outputStream);
-            file = new CommonsMultipartFile(fileItem);
-        }
-        log.info("file压缩后大小:{}", file.getSize());
-        minioClient.putObject(
-                PutObjectArgs.builder().bucket(bucketName).object(fileName).stream(
-                                file.getInputStream(), file.getSize(), -1)
-                        .contentType(file.getContentType())
-                        .build());
-        return new UploadResponse().setMinioFileName(fileName).setBucketName(bucketName);
-    }
+//    /**
+//     * 上传文件
+//     *
+//     * @param file       文件对象
+//     * @param bucketName 桶名称
+//     * @param pre        文件的存储路径 如:/xxxx/2025/
+//     * @return UploadResponse
+//     */
+//    public UploadResponse uploadFile(MultipartFile file, String bucketName, String pre) throws Exception {
+//        //判断文件是否为空
+//        if (null == file || 0 == file.getSize()) {
+//            return null;
+//        }
+//        //判断存储桶是否存在  不存在则创建
+//        createBucket(bucketName);
+//        //文件名
+//        String originalFilename = file.getOriginalFilename();
+//        //新的文件名 = 时间戳_随机数.后缀名
+//        assert originalFilename != null;
+//        long now = System.currentTimeMillis() / 1000;
+//        if (pre == null) {
+//            pre = "";
+//        }
+//        String fileName = pre + DateUtil.format(DateUtil.date(), "yyyyMMdd") + "_" + now + "_" + new Random().nextInt(1000) +
+//                originalFilename.substring(originalFilename.lastIndexOf("."));
+//        //开始上传
+//        log.info("file压缩前大小:{}", file.getSize());
+//        long maxSize = 1024L * 1024L;
+//        if (file.getSize() > maxSize && isImageFile(fileName)) {
+//            // 对图片就行压缩
+//            FileItemFactory fileItemFactory = new DiskFileItemFactory();
+//            FileItem fileItem = fileItemFactory.createItem(fileName, "text/plain", true, fileName);
+//            OutputStream outputStream = fileItem.getOutputStream();
+//            Thumbnails.of(file.getInputStream()).scale(1f).outputFormat(originalFilename.substring(originalFilename.lastIndexOf(".") + 1)).outputQuality(0.25f).toOutputStream(outputStream);
+//            file = new CommonsMultipartFile(fileItem);
+//        }
+//        log.info("file压缩后大小:{}", file.getSize());
+//        minioClient.putObject(
+//                PutObjectArgs.builder().bucket(bucketName).object(fileName).stream(
+//                                file.getInputStream(), file.getSize(), -1)
+//                        .contentType(file.getContentType())
+//                        .build());
+//        return new UploadResponse().setMinioFileName(fileName).setBucketName(bucketName);
+//    }
 
     private boolean isImageFile(String fileExtension) {
         return fileExtension.equals("jpg") || fileExtension.equals("jpeg") || fileExtension.equals("png") || fileExtension.equals("gif");
     }
 
+    /**
+     * 获取上传文件预签名URL
+     *
+     * @param bucketName 桶名称
+     * @param originalFileName   文件名称
+     * @param uri        请求路径
+     * @param mainId     主键ID
+     * @return 预签名URL
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public UploadResponse requestUploadUrl(String bucketName, String originalFileName, String uri, Long mainId) {
+        // 安全生成唯一文件名
+        long now = System.currentTimeMillis() / 1000;
+        if (uri == null) {
+            uri = "";
+        }
+        String fileType =  originalFileName.substring(originalFileName.lastIndexOf(".") + 1);
+        if(!uri.isEmpty() && !uri.endsWith("/")){
+            uri = uri + "/";
+        }
+        String fileName = uri + DateUtil.format(DateUtil.date(), "yyyyMMdd") + "_" + now + "_" + new Random().nextInt(1000) + "." + fileType;
+
+        CommonFile commonFile = new CommonFile().setOriginalFileName(originalFileName).setNickname(fileName).setBucketName(bucketName).setMainId(mainId).setType(fileType);
+        //插入数据到数据库通用文件表
+        boolean save = commonFileService.save(commonFile);
+        if (!save) {
+            throw new RuntimeException("保存文件失败");
+        }
+
+        // 3. 生成预签名 PUT URL（有效期 10 分钟）
+        try {
+            String uploadUrl = minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.PUT)
+                            .bucket(bucketName)
+                            .object(fileName)
+                            .expiry(600)
+                            .build()
+            );
+            return new UploadResponse(uploadUrl, commonFile.getId());
+        } catch (Exception e) {
+            log.error("Generate presigned URL failed", e);
+            throw new RuntimeException("Failed to generate upload URL", e);
+        }
+    }
 
     /**
      * 获取⽂件
@@ -179,38 +205,45 @@ public class MinioUtil {
     }
 
     /**
-     * 上传⽂件
-     *
-     * @param bucketName bucket名称
-     * @param objectName ⽂件名称
-     * @param stream     ⽂件流
-     * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-api-reference.html#putObject">...</a>
-     */
-    public void putObject(String bucketName, String objectName, InputStream stream) throws
-            Exception {
-        minioClient.putObject(PutObjectArgs.builder().bucket(bucketName).object(objectName).stream(stream, stream.available(), -1).contentType(objectName.substring(objectName.lastIndexOf("."))).build());
-    }
-
-
-    /**
      * 删除⽂件
      *
-     * @param bucketName bucket名称
-     * @param uri        ⽂件地址
-     * @param objectName ⽂件名称
-     * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
+     * @param fileId 文件Id
      */
-    public Boolean removeObject(String objectName, String uri, String bucketName) {
-        objectName = uri + objectName;
-        log.info("删除桶 {} 下的 {} 文件", bucketName, objectName);
+    public Boolean removeObject(String fileId) {
+        CommonFile file = commonFileService.getById(fileId);
+        if (file == null) {
+            return Boolean.FALSE;
+        }
         try {
-            minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
+            minioClient.removeObject(RemoveObjectArgs.builder().bucket(file.getBucketName()).object(file.getNickname()).build());
+            commonFileService.removeById(fileId);
         } catch (Exception e) {
             log.error("删除失败", e);
             return Boolean.FALSE;
         }
         return Boolean.TRUE;
     }
+
+//    /**
+//     * 删除⽂件
+//     *
+//     * @param bucketName bucket名称
+//     * @param uri        ⽂件地址
+//     * @param objectName ⽂件名称
+//     * @throws Exception <a href="https://docs.minio.io/cn/java-minioClient-apireference.html#removeObject">...</a>
+//     */
+//    public Boolean removeObject(String objectName, String uri, String bucketName) {
+//        objectName = uri + objectName;
+//        log.info("删除桶 {} 下的 {} 文件", bucketName, objectName);
+//        try {
+//            minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
+//
+//        } catch (Exception e) {
+//            log.error("删除失败", e);
+//            return Boolean.FALSE;
+//        }
+//        return Boolean.TRUE;
+//    }
 
 //    /**
 //     * 删除多个⽂件

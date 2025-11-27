@@ -2,6 +2,7 @@ package cn.szhg.minio.controller;
 
 
 import cn.szhg.api.minio.data.response.UploadResponse;
+import cn.szhg.base.utils.MinioDirectUploader;
 import cn.szhg.minio.unit.MinioUtil;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
@@ -27,23 +28,24 @@ public class MinioController {
 
 
     /**
-     * @param file 文件对象
-     * @param bucketName 桶名称
-     * @param uri 文件路径 /2025/
-     * @return UploadResponse
+     * 测试文件上传接口
+     *
+     * @param file   用户上传的文件
+     * @param bucket MinIO 桶名（可选，默认 "test"）
+     * @param uri    存储路径前缀（可选，如 "user/avatar"）
+     * @return 上传结果（含文件 ID 和访问路径）
      */
     @PostMapping("/upload")
-    public Result<?> minioUpload(@RequestParam(value = "file") MultipartFile file,
-                                 @RequestParam(value = "bucketName") String bucketName,
-                                 @RequestParam(value = "uri") String uri) {
-        UploadResponse response = null;
-        try {
-            response = minioUtil.uploadFile(file, bucketName,uri);
-        } catch (Exception e) {
-            log.error("上传失败", e);
-            return Result.error("500","上传失败");
-        }
-        return Result.success(response);
+    public Result<?> uploadFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "bucket") String bucket,
+            @RequestParam(value = "fileName") String fileName,
+            @RequestParam(value = "uri") String uri) {
+
+        UploadResponse data = minioUtil.requestUploadUrl(bucket, fileName, uri, 111L);
+        Boolean upload = MinioDirectUploader.upload(file, data.getUploadUrl());
+        System.out.println(upload);
+        return Result.success(data);
     }
 
 //
@@ -84,14 +86,11 @@ public class MinioController {
 
     /**
      * 删除文件
-     * @param fileName 文件
-     * @param bucketName  桶名
+     * @param fileId 文件Id
      */
-    @GetMapping("/remove")
-    public Result<?> deleteFile(@RequestParam(value = "fileName") String fileName,
-                                @RequestParam(value = "bucketName") String bucketName,
-                                @RequestParam(value = "uri") String uri) throws  Exception {
-        return Result.success(minioUtil.removeObject(fileName,uri, bucketName));
+    @PostMapping("/remove/{fileId}")
+    public Result<?> deleteFile(@PathVariable String fileId) {
+        return Result.success(minioUtil.removeObject(fileId));
     }
 
     /**

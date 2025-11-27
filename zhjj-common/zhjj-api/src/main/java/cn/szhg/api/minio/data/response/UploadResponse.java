@@ -29,25 +29,14 @@ public class UploadResponse implements Serializable {
 
     private String bucketName;
 
-    private String minIoUrl;
-
-    private String nginxUrl;
+    private String uploadUrl;
 
     private String minioFileName;
 
-    private String tempMinIoUrl;
+    private Long fileId;
 
-    public UploadResponse(String minIoUrl, String nginxUrl) {
-        this.minIoUrl = minIoUrl;
-        this.nginxUrl = nginxUrl;
-    }
-
-    public UploadResponse(String minIoUrl, String tempMinIoUrl, String minioFileName) {
-        this.minIoUrl = minIoUrl;
-        this.tempMinIoUrl = tempMinIoUrl;
-        this.minioFileName = minioFileName;
-    }
-    public UploadResponse(String tempMinIoUrl) {
-        this.tempMinIoUrl = tempMinIoUrl;
+    public UploadResponse(String uploadUrl, Long fileId) {
+        this.uploadUrl = uploadUrl;
+        this.fileId = fileId;
     }
 }

@@ -2,7 +2,7 @@ spring:
   application:
     name: zhjj-minio
   config:
-    import: classpath:cache.yml
+    import: classpath:mysql.yaml,classpath:cache.yml
 server:
   port: 9004
   tomcat:

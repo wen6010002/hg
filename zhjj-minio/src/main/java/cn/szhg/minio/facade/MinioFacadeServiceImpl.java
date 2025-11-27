@@ -3,14 +3,12 @@ package cn.szhg.minio.facade;
 import cn.szhg.api.minio.data.response.UploadResponse;
 import cn.szhg.api.minio.service.MinioFacadeService;
 import cn.szhg.base.response.SingleResponse;
-import cn.szhg.minio.entity.ByteArrayMultipartFile;
 import cn.szhg.minio.unit.MinioUtil;
 import cn.szhg.rpc.facade.Facade;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * MinIO文件服务Facade实现
@@ -76,25 +74,10 @@ public class MinioFacadeServiceImpl implements MinioFacadeService {
     public SingleResponse<Boolean> isExist(String bucketName, String fileName, String uri) {
         return SingleResponse.of(minioUtil.isExist(bucketName, fileName, uri));
     }
+
     @Override
-    public SingleResponse<UploadResponse> uploadFile(
-            byte[] fileBytes,
-            String originalFilename,
-            String bucketName,
-            String uri) {
-
-        if (fileBytes == null || fileBytes.length == 0) {
-            return SingleResponse.fail("FILE_EMPTY", "文件内容为空");
-        }
-        try {
-            // 构造伪 MultipartFile
-            MultipartFile fakeFile = new ByteArrayMultipartFile(fileBytes, originalFilename);
-
-            UploadResponse response = minioUtil.uploadFile(fakeFile, bucketName, uri);
-            return SingleResponse.of(response);
-        } catch (Exception e) {
-            log.error("上传失败, filename={}, bucket={}", originalFilename, bucketName, e);
-            return SingleResponse.fail("UPLOAD_ERROR", "文件上传失败: " + e.getMessage());
-        }
+    public SingleResponse<UploadResponse> requestUploadUrl(String bucketName, String originalFileName, String uri, Long mainId) {
+        return SingleResponse.of(minioUtil.requestUploadUrl(bucketName, originalFileName, uri, mainId));
     }
+
 }

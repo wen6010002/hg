@@ -43,11 +43,11 @@ public interface MinioFacadeService {
 
     /**
      * 上传文件
-     * @param fileBytes 文件字节数组
-     * @param fileName 文件名
+     * @param originalFileName 文件名
      * @param bucketName 桶名
      * @param uri 路径
+     * @param mainId 主表Id
      * @return 上传响应
      */
-    SingleResponse<UploadResponse> uploadFile(byte[] fileBytes, String fileName, String bucketName, String uri);
+    SingleResponse<UploadResponse> requestUploadUrl(String bucketName, String originalFileName, String uri, Long mainId);
 }
