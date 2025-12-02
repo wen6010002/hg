@@ -7,6 +7,7 @@ import cn.szhg.admin.infrastructure.mysql.mapper.SysRoleMapper;
 import cn.szhg.api.admin.request.RolePageQueryRequest;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.base.response.PageResponse;
+import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -37,9 +38,12 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole>
         }
 
         Page<SysRole> page = new Page<>(request.getCurrentPage(), request.getPageSize());
-        SysRole query = SysRoleConvertor.INSTANCE.mapToEntity(request);
-        QueryWrapper<SysRole> queryWrapper = new QueryWrapper<>(query);
-
+        QueryWrapper<SysRole> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(StringUtils.isNotBlank(request.getId()), SysRole::getId, request.getId())
+                .like(StringUtils.isNotBlank(request.getName()), SysRole::getName, request.getName())
+                .eq(StringUtils.isNotBlank(request.getCode()), SysRole::getCode, request.getCode())
+                .eq(request.getUsable() != null, SysRole::getUsable, request.getUsable());
         Page<SysRole> rolePage = this.baseMapper.selectPage(page, queryWrapper);
         return PageResponse.of(
                 SysRoleConvertor.INSTANCE.mapToVo(rolePage.getRecords()),

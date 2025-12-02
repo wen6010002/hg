@@ -20,6 +20,8 @@ public interface SysUserRoleService extends IService<SysUserRole> {
      */
     List<RoleInfo> getRolesByUserId(String userId);
 
+    List<String> getRolesIdsByUserId(String userId);
+
     /**
      * 更新用户角色
      *

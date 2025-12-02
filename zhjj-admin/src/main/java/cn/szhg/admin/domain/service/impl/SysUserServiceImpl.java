@@ -2,16 +2,20 @@ package cn.szhg.admin.domain.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.szhg.admin.domain.entity.SysDept;
+import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.admin.domain.entity.SysUser;
-import cn.szhg.admin.domain.service.SysDeptService;
-import cn.szhg.admin.domain.service.SysUserService;
+import cn.szhg.admin.domain.service.*;
+import cn.szhg.admin.infrastructure.mysql.mapper.SysUserDeptMapper;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysUserMapper;
 import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.RoleInfo;
+import cn.szhg.api.admin.response.data.RoleVO;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +24,7 @@ import org.springframework.data.web.config.PageableHandlerMethodArgumentResolver
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author 30597
@@ -33,23 +38,62 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
 
     private final SysDeptService sysDeptService;
     private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
+    private final SysUserDeptService sysUserDeptService;
+
+    @Override
+    public PageResponse<SysUser> pageQuery(UserPageQueryRequest request, String deptId) {
+        if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
+            return PageResponse.empty();
+        }
+
+        // 查部门用户
+        List<String> userIds = null;
+        if (StringUtils.isNotBlank(deptId)) {
+            userIds = sysUserDeptService.getUserIdsByDeptId(deptId);
+            if (userIds.isEmpty()) {
+                return PageResponse.empty();
+            }
+        }
+
+        // 构造查询条件
+        LambdaQueryWrapper<SysUser> wrapper = buildWrapper(request);
+        if (userIds != null) {
+            wrapper.in(SysUser::getId, userIds);
+        }
+
+        Page<SysUser> page = this.page(buildPage(request), wrapper);
+        return PageResponse.of(page.getRecords(), (int) page.getTotal(),
+                request.getPageSize(), request.getCurrentPage());
+    }
+
 
     @Override
     public PageResponse<SysUser> pageQuery(UserPageQueryRequest request) {
         if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
             return PageResponse.empty();
         }
-        Page<SysUser> page = new Page<>(request.getCurrentPage(), request.getPageSize());
+
+        Page<SysUser> page = this.page(buildPage(request), buildWrapper(request));
+        return PageResponse.of(page.getRecords(), (int) page.getTotal(),
+                request.getPageSize(), request.getCurrentPage());
+    }
+    private LambdaQueryWrapper<SysUser> buildWrapper(UserPageQueryRequest request) {
         LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+
         wrapper.eq(StringUtils.isNotBlank(request.getUserId()), SysUser::getId, request.getUserId());
         wrapper.eq(StringUtils.isNotBlank(request.getUsername()), SysUser::getUsername, request.getUsername());
         wrapper.like(StringUtils.isNotBlank(request.getRealname()), SysUser::getRealname, request.getRealname());
         wrapper.like(StringUtils.isNotBlank(request.getPhone()), SysUser::getPhone, request.getPhone());
         wrapper.like(StringUtils.isNotBlank(request.getRankName()), SysUser::getRankName, request.getRankName());
         wrapper.like(StringUtils.isNotBlank(request.getPositionName()), SysUser::getPositionName, request.getPositionName());
-        Page<SysUser> userPage = this.page(page, wrapper);
-        return PageResponse.of(userPage.getRecords(), (int) userPage.getTotal(), request.getPageSize(), request.getCurrentPage());
+
+        return wrapper;
     }
+    private Page<SysUser> buildPage(UserPageQueryRequest request) {
+        return new Page<>(request.getCurrentPage(), request.getPageSize());
+    }
+
+
 
     @Override
     public SysUser findByUsername(String username) {

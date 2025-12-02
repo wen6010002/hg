@@ -3,6 +3,8 @@ package cn.szhg.admin.domain.service;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.RoleInfo;
+import cn.szhg.api.admin.response.data.RoleVO;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.response.PageResponse;
@@ -23,6 +25,7 @@ public interface SysUserService extends IService<SysUser> {
      * @param request
      * @return
      */
+    PageResponse<SysUser> pageQuery(UserPageQueryRequest request, String deptId);
     PageResponse<SysUser> pageQuery(UserPageQueryRequest request);
 
     /**
@@ -72,4 +75,5 @@ public interface SysUserService extends IService<SysUser> {
     PageResponse<SysUserSynVO> selectMyPage(LianzhengRequest request);
 
     UserNumInDeptVO getCountByDept(String deptId);
+
 }

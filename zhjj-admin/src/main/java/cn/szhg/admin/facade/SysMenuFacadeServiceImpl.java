@@ -10,6 +10,7 @@ import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.service.SysMenuFacadeService;
 import cn.szhg.base.response.MultiResponse;
 import cn.szhg.base.response.SingleResponse;
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -23,12 +24,13 @@ import java.util.List;
  * @since 2025-04-14 14:45
  */
 @DubboService(version = "1.0.0", interfaceClass = SysMenuFacadeService.class)
+@RequiredArgsConstructor
 public class SysMenuFacadeServiceImpl implements SysMenuFacadeService {
 
-    @Autowired
-    private SysMenuService sysMenuService;
-    @Autowired
-    private SysUserService sysUserService;
+
+    private final SysMenuService sysMenuService;
+
+    private final SysUserService sysUserService;
 
     @Override
     public SingleResponse<MenuInfo> getMenuById(String id) {

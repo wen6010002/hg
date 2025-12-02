@@ -41,6 +41,4 @@ public class UserPageQueryRequest extends PageRequest {
      */
     private String positionName;
 
- 
-
 }

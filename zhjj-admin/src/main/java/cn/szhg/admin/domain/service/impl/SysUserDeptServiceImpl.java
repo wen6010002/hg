@@ -174,6 +174,15 @@ public class SysUserDeptServiceImpl extends ServiceImpl<SysUserDeptMapper, SysUs
         return sysUserDeptMapper.getAllUserDeptRelations();
     }
 
+    @Override
+    public List<String> getUserIdsByDeptId(String deptId) {
+        return this.list(
+                new LambdaQueryWrapper<SysUserDept>()
+                        .eq(SysUserDept::getDeptId, deptId)
+        ).stream().map(SysUserDept::getUserId).toList();
+    }
+
+
     // 工具方法：查找或创建部门节点
     private TreeNode findOrCreateDeptNode(TreeNode parentTreeNode, SysDept dept) {
         return parentTreeNode.getChildren().stream()

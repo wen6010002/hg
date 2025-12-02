@@ -1,8 +1,10 @@
 package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysMenu;
+import cn.szhg.api.admin.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
+import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -47,4 +49,6 @@ public interface SysMenuService extends IService<SysMenu> {
      * @return 权限ID列表
      */
     List<String> getPermissionsIdByType(String type);
+
+    PageResponse<SysMenu> pageQuery(MenuPageQueryRequest request);
 }

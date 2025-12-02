@@ -61,6 +61,10 @@ public class SysUserRoleServiceImpl extends ServiceImpl<SysUserRoleMapper, SysUs
         return cachedRoles;
     }
 
+    @Override
+    public List<String> getRolesIdsByUserId(String userId) {
+        return this.baseMapper.getRoleIdsByUserId(userId);
+    }
 
 
     @Override

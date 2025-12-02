@@ -51,4 +51,6 @@ public interface SysUserDeptService extends IService<SysUserDept> {
      * @return 用户-部门信息列表
      */
     List<UserDeptRelation> getAllUserDeptRelations();
+
+    List<String> getUserIdsByDeptId(String deptId);
 }

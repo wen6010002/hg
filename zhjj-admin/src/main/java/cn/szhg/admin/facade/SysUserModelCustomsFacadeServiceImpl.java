@@ -17,8 +17,7 @@ import java.util.List;
 @DubboService(version = "1.0.0")
 public class SysUserModelCustomsFacadeServiceImpl implements SysUserModelCustomsFacadeService {
 
-    @Autowired
-    private SysUserModelCustomsService sysUserModelCustomService;
+    private final SysUserModelCustomsService sysUserModelCustomService;
 
     @Override
     public MultiResponse<UserModelCustomInfo> getUserModelCustomsInfosByUserId(String userId) {
