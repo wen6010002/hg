@@ -53,4 +53,6 @@ public interface SysUserDeptService extends IService<SysUserDept> {
     List<UserDeptRelation> getAllUserDeptRelations();
 
     List<String> getUserIdsByDeptId(String deptId);
+
+    List<UserDeptRelation> getAllUsersWithDept();
 }

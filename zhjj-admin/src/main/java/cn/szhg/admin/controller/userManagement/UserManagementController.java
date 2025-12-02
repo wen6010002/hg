@@ -3,13 +3,11 @@ package cn.szhg.admin.controller.userManagement;
 import cn.szhg.admin.domain.service.SysAuthRoleService;
 import cn.szhg.admin.domain.service.SysDeptService;
 import cn.szhg.admin.domain.service.SysUserService;
+import cn.szhg.api.admin.request.AuthRoleRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -44,5 +42,28 @@ public class UserManagementController {
     @GetMapping("/authRole")
     public Result<?> authRole(@RequestParam String userId) {
         return Result.success(sysAuthRoleService.authRole(userId));
+    }
+
+    @GetMapping("/multChar")
+    public Result<?> multChar() {
+        return Result.success(sysAuthRoleService.multChar());
+    }
+
+    @GetMapping("/multUser")
+    public Result<?> multUser() {
+        return Result.success(sysUserService.getAllUserTreeList());
+    }
+
+
+    @PostMapping("/authRole")
+    public Result<?> authRole(@RequestBody AuthRoleRequest request) {
+        if(sysAuthRoleService.authRole(request)) return Result.success("添加角色成功");
+        return Result.error("500", "添加角色失败");
+    }
+
+    @PostMapping("multAuthRole")
+    public Result<?> multAuthRole(@RequestBody AuthRoleRequest request) {
+        if(sysAuthRoleService.multAuthRole(request)) return Result.success("添加角色成功");
+        return Result.error("500", "添加角色失败");
     }
 }

@@ -3,6 +3,7 @@ package cn.szhg.admin.domain.entity.convertor;
 import cn.szhg.admin.domain.entity.SysUserDept;
 import cn.szhg.api.admin.request.DeptPageQueryRequest;
 import cn.szhg.api.admin.response.data.UserDeptInfo;
+import cn.szhg.api.admin.response.data.UserDeptRelation;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;
@@ -26,4 +27,6 @@ public interface SysUserDeptConvertor {
     List<UserDeptInfo> mapToVo(List<SysUserDept> sysUserDept);
 
     SysUserDept mapToEntity(DeptPageQueryRequest request);
+
+    SysUserDept mapToEntity(UserDeptRelation userDeptRelation);
 }

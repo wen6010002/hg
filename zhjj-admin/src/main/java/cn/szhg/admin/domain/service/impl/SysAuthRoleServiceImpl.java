@@ -1,15 +1,20 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.szhg.admin.domain.entity.SysRole;
+import cn.szhg.admin.domain.entity.SysUserRole;
 import cn.szhg.admin.domain.service.SysAuthRoleService;
 import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.domain.service.SysUserRoleService;
+import cn.szhg.api.admin.request.AuthRoleRequest;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.api.admin.response.data.RoleVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -19,30 +24,27 @@ public class SysAuthRoleServiceImpl implements SysAuthRoleService {
 
     private final SysRoleService sysRoleService;
     private final SysUserRoleService sysUserRoleService;
-    @Override
-    public List<RoleVO> authRole(String userId) {
-        // 1. 用户已拥有的角色ID
-        List<String> userRoleIds = sysUserRoleService.getRolesIdsByUserId(userId);
 
-        // 2. 查询所有角色，并按类型排序
+    private List<RoleVO> buildRoleVOs(List<String> userRoleIds) {
+        // 查询所有角色，并按 type 排序
         QueryWrapper<SysRole> wrapper = new QueryWrapper<>();
         wrapper.lambda().orderByAsc(SysRole::getType);
         List<SysRole> roles = sysRoleService.list(wrapper);
 
-        // 3. 按 type 分组
+        // 分组
         Map<String, List<SysRole>> grouped = roles.stream()
                 .collect(Collectors.groupingBy(r -> {
                     String t = r.getType();
                     return t == null ? "默认" : t;
                 }));
 
-        // 4. 转成前端要的结构
+        // 转成 RoleVO 列表
         return grouped.entrySet().stream()
                 .map(entry -> {
                     String type = entry.getKey();
                     List<SysRole> roleList = entry.getValue();
 
-                    // 转换为 RoleInfo 列表
+                    // 转换 RoleInfo 列表
                     List<RoleInfo> infos = roleList.stream()
                             .map(role -> {
                                 RoleInfo info = new RoleInfo();
@@ -52,13 +54,14 @@ public class SysAuthRoleServiceImpl implements SysAuthRoleService {
                             })
                             .collect(Collectors.toList());
 
-                    // 过滤：用户拥有哪些属于当前类型的角色
-                    List<String> selectedIds = roleList.stream()
+                    // 若 userRoleIds 为空表示不需要筛选
+                    List<String> selectedIds = (userRoleIds == null)
+                            ? Collections.emptyList()
+                            : roleList.stream()
                             .map(SysRole::getId)
                             .filter(userRoleIds::contains)
                             .collect(Collectors.toList());
 
-                    // 封装 RoleVO
                     RoleVO vo = new RoleVO();
                     vo.setName(type);
                     vo.setList(infos);
@@ -67,4 +70,110 @@ public class SysAuthRoleServiceImpl implements SysAuthRoleService {
                 })
                 .collect(Collectors.toList());
     }
+
+
+    /**
+     * 旧方法：需要查用户已拥有角色
+     */
+    @Override
+    public List<RoleVO> authRole(String userId) {
+        List<String> userRoleIds = sysUserRoleService.getRolesIdsByUserId(userId);
+        return buildRoleVOs(userRoleIds);
+    }
+
+
+    /**
+     * 新方法：不需要过滤用户角色
+     */
+    @Override
+    public List<RoleVO> multChar() {
+        return buildRoleVOs(null); // 或 Collections.emptyList()
+    }
+
+    /**
+     * 给单个用户授权（删除旧角色 + 插入新角色）
+     */
+    private boolean applyRoleForSingleUser(String userId, List<String> newRoleIds) {
+
+        // 删除用户所有角色
+        sysUserRoleService.remove(
+                new LambdaQueryWrapper<SysUserRole>()
+                        .eq(SysUserRole::getUserId, userId)
+        );
+
+
+        // 插入新角色
+        if (!newRoleIds.isEmpty()) {
+            List<SysUserRole> inserts = newRoleIds.stream().map(roleId -> {
+                SysUserRole item = new SysUserRole();
+                item.setUserId(userId);
+                item.setRoleId(roleId);
+                return item;
+            }).toList();
+
+            sysUserRoleService.saveBatch(inserts);
+
+        }
+
+        return true;
+    }
+    @Transactional
+    public boolean authRole(AuthRoleRequest request) {
+        String userId = request.getUserId();
+
+        try {
+            // 扁平化角色ID
+            List<String> newRoleIds = request.getSelectedIds().stream()
+                    .flatMap(info -> info.getSelectedIds().stream())
+                    .distinct()
+                    .toList();
+
+            return applyRoleForSingleUser(userId, newRoleIds);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    @Transactional
+    public boolean multAuthRole(AuthRoleRequest request) {
+
+        List<String> userIds = request.getMultUserCheckID();
+
+        System.out.println("进入 multAuthRole");
+        System.out.println("userIds = " + userIds);
+
+        if (userIds == null) {
+            System.out.println("userIds 是 null");
+        }
+        if (userIds != null && userIds.isEmpty()) {
+            System.out.println("userIds 是空数组");
+        }
+
+        if (userIds == null || userIds.isEmpty()) {
+            return false;
+        }
+
+        try {
+            List<String> newRoleIds = request.getSelectedIds().stream()
+                    .flatMap(info -> info.getSelectedIds().stream())
+                    .distinct()
+                    .toList();
+
+            for (String userId : userIds) {
+                System.out.println("真正循环授权 userId = " + userId);
+                boolean ok = applyRoleForSingleUser(userId, newRoleIds);
+                if (!ok) return false;
+            }
+            return true;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+
+
+
 }

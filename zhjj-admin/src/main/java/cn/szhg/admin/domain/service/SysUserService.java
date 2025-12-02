@@ -7,6 +7,7 @@ import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.api.admin.response.data.RoleVO;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
+import cn.szhg.base.entity.TreeNode;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -44,6 +45,7 @@ public interface SysUserService extends IService<SysUser> {
      */
     List<SysUser> getUsersByUserSantongyiId(List<String> userSantongyiIds);
 
+
     /**
      * 根据用户的关区代码和模型ID查询
      * @param customCode
@@ -76,4 +78,5 @@ public interface SysUserService extends IService<SysUser> {
 
     UserNumInDeptVO getCountByDept(String deptId);
 
+    List<TreeNode> getAllUserTreeList();
 }

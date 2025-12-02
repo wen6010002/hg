@@ -1,7 +1,9 @@
 package cn.szhg.admin.domain.entity.convertor;
 
 import cn.szhg.admin.domain.entity.SysUser;
+import cn.szhg.admin.domain.entity.SysUserDept;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
+import cn.szhg.api.admin.response.data.UserDeptRelation;
 import cn.szhg.api.admin.response.data.UserInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -31,4 +33,6 @@ public interface SysUserConvertor {
 
     @Mapping(target = "id", source = "request.userId")
     SysUser mapToEntity(UserPageQueryRequest request);
+
+    SysUser mapToEntity(UserDeptRelation userDeptRelation);
 }
