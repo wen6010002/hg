@@ -1,7 +1,7 @@
 package cn.szhg.admin.domain.service;
 
 import cn.szhg.admin.domain.entity.SysMenu;
-import cn.szhg.api.admin.request.MenuPageQueryRequest;
+import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.base.response.PageResponse;

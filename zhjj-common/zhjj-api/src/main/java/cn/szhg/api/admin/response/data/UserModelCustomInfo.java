@@ -41,7 +41,7 @@ public class UserModelCustomInfo implements Serializable {
     private String status;
 
     /**
-     *
+     * 数据权限码
      */
     private String customsCode;
 }

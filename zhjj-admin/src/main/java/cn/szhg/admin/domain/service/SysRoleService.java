@@ -3,6 +3,7 @@ package cn.szhg.admin.domain.service;
 import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.api.admin.request.RolePageQueryRequest;
 import cn.szhg.api.admin.response.data.RoleInfo;
+import cn.szhg.admin.domain.entity.info.RoleWithUsersCountInfo;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -28,8 +29,16 @@ public interface SysRoleService extends IService<SysRole> {
      */
     PageResponse<RoleInfo> pageQuery(RolePageQueryRequest request);
 
+    PageResponse<RoleWithUsersCountInfo> pageQueryWithUsersCount(RolePageQueryRequest request);
+
     /**
      * 根据模块类型获取角色名称列表
      */
     List<String> getRoleListByType(List<String> ids);
+
+    boolean addRole(RoleInfo sysRole);
+
+    boolean deleteRole(String roleId);
+
+    boolean updateRole(SysRole sysRole);
 }

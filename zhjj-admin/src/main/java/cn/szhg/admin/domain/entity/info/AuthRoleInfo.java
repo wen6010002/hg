@@ -1,4 +1,4 @@
-package cn.szhg.api.admin.response.data;
+package cn.szhg.admin.domain.entity.info;
 
 import lombok.Data;
 

@@ -43,6 +43,7 @@ public class PageResponse<T> extends MultiResponse<T> {
         return pageResponse;
     }
 
+
     public static <T> PageResponse<T> empty() {
         PageResponse<T> pageResponse = new PageResponse<>();
         pageResponse.setSuccess(true);

@@ -3,7 +3,6 @@ package cn.szhg.admin.domain.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
-import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
 import cn.szhg.admin.domain.service.SysMenuService;
@@ -11,7 +10,7 @@ import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
-import cn.szhg.api.admin.request.MenuPageQueryRequest;
+import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.PermissionInfo;
@@ -21,7 +20,6 @@ import com.alicp.jetcache.CacheManager;
 import com.alicp.jetcache.anno.CacheType;
 import com.alicp.jetcache.template.QuickConfig;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.PostConstruct;
@@ -175,15 +173,51 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     public PageResponse<SysMenu> pageQuery(MenuPageQueryRequest request) {
+
         if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
             return PageResponse.empty();
         }
+
+        // ------- 1. 查顶级菜单（分页） -------
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
-        Page<SysMenu> page =  this.page(buildPage(request), wrapper);
-        return PageResponse.of(page.getRecords(), (int) page.getTotal(),
-                request.getPageSize(), request.getCurrentPage());
+        wrapper.isNull(SysMenu::getParentId);
+
+        Page<SysMenu> page = this.page(buildPage(request), wrapper);
+        List<SysMenu> parentNodes = page.getRecords();
+
+
+        // ------- 2. 查询所有子菜单（不分页） -------
+        LambdaQueryWrapper<SysMenu> wra = new LambdaQueryWrapper<>();
+        wra.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
+        wra.isNotNull(SysMenu::getParentId);
+
+        List<SysMenu> childNodes = this.list(wra);
+
+
+        // ------- 3. 构建 parentId -> List<TreeNode> 映射 -------
+        Map<String, List<SysMenu>> childrenMap = childNodes.stream()
+                .collect(Collectors.groupingBy(SysMenu::getParentId));
+
+
+        // ------- 4. 挂接子节点 -------
+        for (SysMenu parent : parentNodes) {
+            List<SysMenu> children = childrenMap.get(parent.getId());
+            if (children != null) {
+                parent.setChildren(children);
+            }
+        }
+
+
+        // ------- 5. 返回分页的顶级菜单树结构 -------
+        return PageResponse.of(
+                parentNodes,                      // 当前页的树结构数据
+                (int) page.getTotal(),            // 顶级菜单总数
+                request.getPageSize(),
+                request.getCurrentPage()
+        );
     }
+
 
     private Page<SysMenu> buildPage(MenuPageQueryRequest request) {
         return new Page<>(request.getCurrentPage(), request.getPageSize());

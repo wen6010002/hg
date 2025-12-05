@@ -8,6 +8,7 @@ import cn.szhg.api.admin.response.data.UserModelCustomInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
@@ -26,5 +27,7 @@ public interface SysUserModelCustomConvertor {
     UserModelCustomInfo mapToVo(SysUserModelCustoms sysUserDept);
 
     List<UserModelCustomInfo> mapToVo(List<SysUserModelCustoms> sysUserDept);
+
+
 
 }

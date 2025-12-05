@@ -1,4 +1,4 @@
-package cn.szhg.api.admin.request;
+package cn.szhg.admin.domain.entity.request;
 
 import cn.szhg.base.request.PageRequest;
 import lombok.Data;

@@ -3,6 +3,7 @@ package cn.szhg.admin.domain.entity.convertor;
 import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.api.admin.response.data.DeptInfo;
 import cn.szhg.api.admin.response.data.MenuInfo;
+import cn.szhg.base.entity.TreeNode;
 import org.mapstruct.Mapper;
 import org.mapstruct.NullValueCheckStrategy;
 import org.mapstruct.factory.Mappers;
@@ -31,4 +32,5 @@ public interface SysMenuConvertor {
      */
     public List<MenuInfo> mapToVo(List<SysMenu> request);
 
+    List<TreeNode> mapToTreeNode(List<SysMenu> records);
 }

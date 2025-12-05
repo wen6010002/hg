@@ -1,6 +1,7 @@
-package cn.szhg.api.admin.response.data;
+package cn.szhg.admin.domain.entity.vo;
 
 
+import cn.szhg.api.admin.response.data.RoleInfo;
 import lombok.Data;
 import java.io.Serial;
 

@@ -66,4 +66,8 @@ public class SysMenu extends BaseEntity implements Serializable {
     @TableField(value = "component")
     private String component;
 
+
+    @TableField(exist = false)
+    private List<SysMenu> children;
+
 }

@@ -279,6 +279,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
                 .collect(Collectors.toMap(SysUser::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
 
         // 5. 在内存中按 deptId 分组并去重（按 userId 保证唯一）
+//        Map<String, List<SysUser>> deptUserMap = new HashMap<>();
+//        for (UserDeptRelation rel : relations) {
+//            String deptId = rel.getDeptId();
+//            String uid = rel.getUserId();
+//            if (deptId == null || uid == null) continue;
+//
+//            SysUser sysUser = userMap.get(uid);
+//            if (sysUser == null) continue; // 可能用户已被删除，忽略
+//
+//            // 使用LinkedHashMap临时去重并保持顺序
+//            List<SysUser> list = deptUserMap.computeIfAbsent(deptId, k -> new ArrayList<>());
+//            boolean exists = list.stream().anyMatch(u -> u.getId().equals(uid));
+//            if (!exists) list.add(sysUser);
+//        }
         Map<String, List<SysUser>> deptUserMap = new HashMap<>();
         for (UserDeptRelation rel : relations) {
             String deptId = rel.getDeptId();
@@ -286,9 +300,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
             if (deptId == null || uid == null) continue;
 
             SysUser sysUser = userMap.get(uid);
-            if (sysUser == null) continue; // 可能用户已被删除，忽略
+            if (sysUser == null) continue;
 
-            // 使用LinkedHashMap临时去重并保持顺序
+            //得到deptId作为key，SysUser产生列表作为value
+            //computeIfAbsent方法是一个类似getValue的方法，用来返回dept对应value，但返回的是引用，意味着对返回值进行修改，原本map中的value也会变
+            //这方法用来建立一个map，遍历应该称为map的key的数组，如果key不存在，就插入，如果key对应的value不存在，就计算一个后插入，返回这个value，用来后续修改
             List<SysUser> list = deptUserMap.computeIfAbsent(deptId, k -> new ArrayList<>());
             boolean exists = list.stream().anyMatch(u -> u.getId().equals(uid));
             if (!exists) list.add(sysUser);

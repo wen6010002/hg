@@ -3,8 +3,6 @@ package cn.szhg.admin.domain.service;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.api.admin.request.LianzhengRequest;
 import cn.szhg.api.admin.request.UserPageQueryRequest;
-import cn.szhg.api.admin.response.data.RoleInfo;
-import cn.szhg.api.admin.response.data.RoleVO;
 import cn.szhg.api.admin.response.data.SysUserSynVO;
 import cn.szhg.api.admin.response.data.UserNumInDeptVO;
 import cn.szhg.base.entity.TreeNode;

@@ -1,13 +1,18 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.szhg.admin.domain.entity.SysRole;
+import cn.szhg.admin.domain.entity.SysUserModelCustoms;
 import cn.szhg.admin.domain.entity.SysUserRole;
-import cn.szhg.admin.domain.service.SysAuthRoleService;
+import cn.szhg.admin.domain.entity.convertor.SysUserModelCustomConvertor;
+import cn.szhg.admin.domain.service.SysAuthorizationService;
 import cn.szhg.admin.domain.service.SysRoleService;
+import cn.szhg.admin.domain.service.SysUserModelCustomsService;
 import cn.szhg.admin.domain.service.SysUserRoleService;
-import cn.szhg.api.admin.request.AuthRoleRequest;
+import cn.szhg.admin.domain.entity.request.AuthRoleRequest;
 import cn.szhg.api.admin.response.data.RoleInfo;
-import cn.szhg.api.admin.response.data.RoleVO;
+import cn.szhg.admin.domain.entity.vo.RoleVO;
+import cn.szhg.api.admin.response.data.UserModelCustomInfo;
+import cn.szhg.admin.domain.entity.vo.UserModelCustomVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +25,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
-public class SysAuthRoleServiceImpl implements SysAuthRoleService {
+public class SysAuthorizationServiceImpl implements SysAuthorizationService {
 
     private final SysRoleService sysRoleService;
     private final SysUserRoleService sysUserRoleService;
+    private final SysUserModelCustomsService sysUserModelCustomsService;
 
     private List<RoleVO> buildRoleVOs(List<String> userRoleIds) {
         // 查询所有角色，并按 type 排序
@@ -71,7 +77,87 @@ public class SysAuthRoleServiceImpl implements SysAuthRoleService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<UserModelCustomVO> authData(String userId) {
+        List<String> userModelCustomsIds = sysUserModelCustomsService.getUserModelCustomsIdsByUserId(userId);
+        return buildUserModelCustomsVOs(userModelCustomsIds);
+    }
 
+    private boolean applyDataForSingleUser(String userId, List<String> newModelCustomsIds){
+        // 删除旧的数据权限
+        sysUserModelCustomsService.remove(
+                new LambdaQueryWrapper<SysUserModelCustoms>()
+                        .eq(SysUserModelCustoms::getUserId, userId)
+        );
+
+        // 添加新数据权限
+        if (newModelCustomsIds != null && !newModelCustomsIds.isEmpty()) {
+            List<SysUserModelCustoms> userModelCustomsList = newModelCustomsIds.stream()
+                    .map(id -> {
+                        SysUserModelCustoms userModelCustoms = new SysUserModelCustoms();
+                        userModelCustoms.setUserId(userId);
+                        userModelCustoms.setModelId(id);
+                        return userModelCustoms;
+                    })
+                    .toList();
+            return sysUserModelCustomsService.saveBatch(userModelCustomsList);
+        }
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean authData(AuthRoleRequest request) {
+        String userId = request.getUserId();
+
+        try {
+            // 扁平化数据权限id
+            List<String> modelCustomsIds = request.getSelectedIds().stream()
+                    .flatMap(info -> info.getSelectedIds().stream())
+                    .distinct()
+                    .toList();
+
+            return applyDataForSingleUser(userId, modelCustomsIds);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private List<UserModelCustomVO> buildUserModelCustomsVOs(List<String> userModelCustomsIds) {
+        QueryWrapper<SysUserModelCustoms> wrapper = new QueryWrapper<>();
+        wrapper.lambda().orderByAsc(SysUserModelCustoms::getModelId);
+        List<SysUserModelCustoms> roles = sysUserModelCustomsService.list(wrapper);
+
+        // 分组
+        Map<String, List<SysUserModelCustoms>> grouped = roles.stream()
+                .collect(Collectors.groupingBy(r -> {
+                    String t = r.getModelId();
+                    return t == null ? "默认" : t;
+                }));
+
+        // 转成 UserModelCustomVO 列表
+        return grouped.entrySet().stream()
+                .map(entry -> {
+                    String modelId = entry.getKey();
+                    List<SysUserModelCustoms> userModelCustomsList = entry.getValue();
+
+                    List<UserModelCustomInfo> infos = SysUserModelCustomConvertor.INSTANCE.mapToVo(userModelCustomsList);
+
+                    List<String> selectedIds = (userModelCustomsIds == null)
+                            ? Collections.emptyList()
+                            : userModelCustomsList.stream()
+                            .map(SysUserModelCustoms::getId)
+                            .filter(userModelCustomsIds::contains)
+                            .toList();
+                    UserModelCustomVO vo = new UserModelCustomVO();
+                    vo.setModelId(modelId);
+                    vo.setList(infos);
+                    vo.setSelectedIds(selectedIds);
+                    return vo;
+                })
+                .collect(Collectors.toList());
+    }
     /**
      * 旧方法：需要查用户已拥有角色
      */
@@ -114,7 +200,6 @@ public class SysAuthRoleServiceImpl implements SysAuthRoleService {
             sysUserRoleService.saveBatch(inserts);
 
         }
-
         return true;
     }
     @Transactional
