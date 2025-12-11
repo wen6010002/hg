@@ -17,7 +17,10 @@ public enum AdminErrorCode implements ErrorCode {
     ROLE_NOT_FOUND("ROLE_NOT_FOUND", "角色不存在"),
     PERMISSION_NOT_FOUND("PERMISSION_NOT_FOUND", "权限不存在"),
     MENU_NOT_FOUND("MENU_NOT_FOUND", "菜单不存在"),
-    USER_DEPT_NOT_EXIST("USER_DEPT_NOT_EXIST","用户部门消息不存在" );
+    USER_DEPT_NOT_EXIST("USER_DEPT_NOT_EXIST","用户部门消息不存在"),
+    MENU_PARENT_NOT_FOUND("MENU_PARENT_NOT_FOUND", "父级菜单不存在"),
+    INVALID_PARENT("INVALID_PARENT", "不能将菜单的父级设置为自己");
+
     private String code;
 
     private String message;
@@ -29,11 +32,11 @@ public enum AdminErrorCode implements ErrorCode {
 
     @Override
     public String getCode() {
-        return "";
+        return this.code;
     }
 
     @Override
     public String getMessage() {
-        return "";
+        return this.message;
     }
 }

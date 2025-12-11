@@ -1,19 +1,24 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
+import cn.szhg.admin.domain.entity.request.MenuCreateRequest;
+import cn.szhg.admin.domain.entity.request.MenuUpdateRequest;
 import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.admin.domain.service.SysUserService;
+import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
 import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.PermissionInfo;
+import cn.szhg.base.exception.BizException;
 import cn.szhg.base.response.PageResponse;
 import com.alicp.jetcache.Cache;
 import com.alicp.jetcache.CacheManager;
@@ -25,7 +30,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -249,6 +256,75 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         }
         return root;
 
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String createMenu(MenuCreateRequest request) {
+        // 验证父菜单是否存在（如果有parentId）
+        if (StringUtils.isNotBlank(request.getParentId())) {
+            SysMenu parentMenu = this.getById(request.getParentId());
+            if (parentMenu == null) {
+                throw new BizException(AdminErrorCode.MENU_PARENT_NOT_FOUND);
+            }
+        }
+
+        // 创建菜单实体
+        SysMenu sysMenu = new SysMenu();
+        BeanUtils.copyProperties(request, sysMenu);
+        sysMenu.setId(IdUtil.getSnowflakeNextIdStr());
+
+        // 保存菜单
+        this.save(sysMenu);
+        return sysMenu.getId();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateMenu(MenuUpdateRequest request) {
+        // 验证菜单是否存在
+        SysMenu existingMenu = this.getById(request.getId());
+        if (existingMenu == null) {
+            throw new BizException(AdminErrorCode.MENU_NOT_FOUND);
+        }
+
+        // 更新菜单
+        SysMenu updateMenu = new SysMenu();
+        BeanUtils.copyProperties(request, updateMenu);
+        return this.updateById(updateMenu);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteMenuWithChildren(String menuId) {
+        // 验证菜单是否存在
+        SysMenu menu = this.getById(menuId);
+        if (menu == null) {
+            throw new BizException(AdminErrorCode.MENU_NOT_FOUND);
+        }
+
+        // 递归删除所有子菜单
+        deleteMenuAndChildrenRecursive(menuId);
+        return true;
+    }
+
+    /**
+     * 递归删除菜单及其所有子菜单
+     * @param menuId 菜单ID
+     */
+    private void deleteMenuAndChildrenRecursive(String menuId) {
+        // 查询所有子菜单
+        LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysMenu::getParentId, menuId);
+        List<SysMenu> children = this.list(wrapper);
+
+        // 递归删除所有子菜单
+        for (SysMenu child : children) {
+            deleteMenuAndChildrenRecursive(child.getId());
+        }
+
+        // 删除当前菜单
+        this.removeById(menuId);
     }
 
 
