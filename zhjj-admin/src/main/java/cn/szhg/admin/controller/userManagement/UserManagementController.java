@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/user")
+@RequestMapping("/system/user")
 public class UserManagementController {
 
     private final SysDeptService sysDeptService;

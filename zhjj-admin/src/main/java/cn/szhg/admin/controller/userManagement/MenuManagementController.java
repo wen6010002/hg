@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/menu")
+@RequestMapping("/system/menu")
 public class MenuManagementController {
     private final SysMenuService sysMenuService;
 
