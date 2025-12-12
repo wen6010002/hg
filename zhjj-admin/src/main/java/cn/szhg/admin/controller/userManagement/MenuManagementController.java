@@ -64,27 +64,16 @@ public class MenuManagementController {
     }
 
     /**
-     * 创建父级菜单
-     * @param request 菜单创建请求参数（parentId为空）
+     * 创建菜单
+     * @param request 菜单创建请求参数（parentId为空时创建父菜单，不为空时创建子菜单）
      * @return 创建成功的菜单ID
      */
-    @PostMapping("/parent")
-    public Result<String> createParentMenu(@RequestBody MenuCreateRequest request) {
-        // 确保parentId为空，这是创建顶级菜单
-        request.setParentId(null);
-        String menuId = sysMenuService.createMenu(request);
-        return Result.success(menuId);
-    }
-
-    /**
-     * 创建子菜单
-     * @param request 菜单创建请求参数（parentId必填）
-     * @return 创建成功的菜单ID
-     */
-    @PostMapping("/child")
-    public Result<String> createChildMenu(@RequestBody MenuCreateRequest request) {
+    @PostMapping
+    public Result<String> createMenu(@RequestBody MenuCreateRequest request) {
+        // 根据parentId判断是创建父菜单还是子菜单
         if (request.getParentId() == null || request.getParentId().trim().isEmpty()) {
-            return Result.error("INVALID_PARAM", "创建子菜单时，父级菜单ID不能为空");
+            // 创建父菜单，确保parentId为null
+            request.setParentId(null);
         }
         String menuId = sysMenuService.createMenu(request);
         return Result.success(menuId);
