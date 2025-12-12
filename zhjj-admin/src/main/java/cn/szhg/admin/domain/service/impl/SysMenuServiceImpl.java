@@ -185,19 +185,21 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             return PageResponse.empty();
         }
 
-        // ------- 1. 查顶级菜单（分页） -------
+        // ------- 1. 查顶级菜单（分页），按sort降序排列 -------
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
         wrapper.isNull(SysMenu::getParentId);
+        wrapper.orderByDesc(SysMenu::getSort);
 
         Page<SysMenu> page = this.page(buildPage(request), wrapper);
         List<SysMenu> parentNodes = page.getRecords();
 
 
-        // ------- 2. 查询所有子菜单（不分页） -------
+        // ------- 2. 查询所有子菜单（不分页），按sort降序排列 -------
         LambdaQueryWrapper<SysMenu> wra = new LambdaQueryWrapper<>();
         wra.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
         wra.isNotNull(SysMenu::getParentId);
+        wra.orderByDesc(SysMenu::getSort);
 
         List<SysMenu> childNodes = this.list(wra);
 
