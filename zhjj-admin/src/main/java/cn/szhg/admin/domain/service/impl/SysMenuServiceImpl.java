@@ -185,31 +185,113 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             return PageResponse.empty();
         }
 
-        // ------- 1. 查顶级菜单（分页），按sort降序排列 -------
+        boolean hasName = StringUtils.isNotBlank(request.getName());
+        boolean hasType = StringUtils.isNotBlank(request.getType());
+
+        // ------- 情况1：按名称查询，返回匹配的菜单及其子菜单组成的树 -------
+        if (hasName) {
+            // 查找名称匹配的菜单（精准匹配或模糊匹配）
+            LambdaQueryWrapper<SysMenu> nameWrapper = new LambdaQueryWrapper<>();
+            nameWrapper.like(SysMenu::getName, request.getName());
+            nameWrapper.eq(hasType, SysMenu::getType, request.getType());
+            nameWrapper.orderByDesc(SysMenu::getSort);
+
+            Page<SysMenu> page = this.page(buildPage(request), nameWrapper);
+            List<SysMenu> matchedMenus = page.getRecords();
+
+            if (matchedMenus.isEmpty()) {
+                return PageResponse.of(matchedMenus, 0, request.getPageSize(), request.getCurrentPage());
+            }
+
+            // 获取匹配菜单的ID列表
+            List<String> matchedIds = matchedMenus.stream().map(SysMenu::getId).toList();
+
+            // 查询所有子菜单
+            LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
+            childWrapper.in(SysMenu::getParentId, matchedIds);
+            childWrapper.eq(hasType, SysMenu::getType, request.getType());
+            childWrapper.orderByDesc(SysMenu::getSort);
+            List<SysMenu> childMenus = this.list(childWrapper);
+
+            // 构建 parentId -> children 映射
+            Map<String, List<SysMenu>> childrenMap = childMenus.stream()
+                    .collect(Collectors.groupingBy(SysMenu::getParentId));
+
+            // 挂载子菜单
+            for (SysMenu menu : matchedMenus) {
+                List<SysMenu> children = childrenMap.get(menu.getId());
+                if (children != null) {
+                    menu.setChildren(children);
+                }
+            }
+
+            return PageResponse.of(
+                    matchedMenus,
+                    (int) page.getTotal(),
+                    request.getPageSize(),
+                    request.getCurrentPage()
+            );
+        }
+
+        // ------- 情况2：仅按类型查询，返回该类型的菜单树 -------
+        if (hasType) {
+            // 查询该类型的顶级菜单（分页）
+            LambdaQueryWrapper<SysMenu> parentWrapper = new LambdaQueryWrapper<>();
+            parentWrapper.eq(SysMenu::getType, request.getType());
+            parentWrapper.isNull(SysMenu::getParentId);
+            parentWrapper.orderByDesc(SysMenu::getSort);
+
+            Page<SysMenu> page = this.page(buildPage(request), parentWrapper);
+            List<SysMenu> parentNodes = page.getRecords();
+
+            // 查询该类型的所有子菜单
+            LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
+            childWrapper.eq(SysMenu::getType, request.getType());
+            childWrapper.isNotNull(SysMenu::getParentId);
+            childWrapper.orderByDesc(SysMenu::getSort);
+            List<SysMenu> childNodes = this.list(childWrapper);
+
+            // 构建 parentId -> children 映射
+            Map<String, List<SysMenu>> childrenMap = childNodes.stream()
+                    .collect(Collectors.groupingBy(SysMenu::getParentId));
+
+            // 挂载子菜单
+            for (SysMenu parent : parentNodes) {
+                List<SysMenu> children = childrenMap.get(parent.getId());
+                if (children != null) {
+                    parent.setChildren(children);
+                }
+            }
+
+            return PageResponse.of(
+                    parentNodes,
+                    (int) page.getTotal(),
+                    request.getPageSize(),
+                    request.getCurrentPage()
+            );
+        }
+
+        // ------- 情况3：无查询条件，返回所有菜单树 -------
+
+        // 查顶级菜单（分页）
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
         wrapper.isNull(SysMenu::getParentId);
         wrapper.orderByDesc(SysMenu::getSort);
 
         Page<SysMenu> page = this.page(buildPage(request), wrapper);
         List<SysMenu> parentNodes = page.getRecords();
 
+        // 查询所有子菜单
+        LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
+        childWrapper.isNotNull(SysMenu::getParentId);
+        childWrapper.orderByDesc(SysMenu::getSort);
+        List<SysMenu> childNodes = this.list(childWrapper);
 
-        // ------- 2. 查询所有子菜单（不分页），按sort降序排列 -------
-        LambdaQueryWrapper<SysMenu> wra = new LambdaQueryWrapper<>();
-        wra.like(StringUtils.isNotBlank(request.getName()), SysMenu::getName, request.getName());
-        wra.isNotNull(SysMenu::getParentId);
-        wra.orderByDesc(SysMenu::getSort);
-
-        List<SysMenu> childNodes = this.list(wra);
-
-
-        // ------- 3. 构建 parentId -> List<TreeNode> 映射 -------
+        // 构建 parentId -> children 映射
         Map<String, List<SysMenu>> childrenMap = childNodes.stream()
                 .collect(Collectors.groupingBy(SysMenu::getParentId));
 
-
-        // ------- 4. 挂接子节点 -------
+        // 挂载子菜单
         for (SysMenu parent : parentNodes) {
             List<SysMenu> children = childrenMap.get(parent.getId());
             if (children != null) {
@@ -217,11 +299,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             }
         }
 
-
-        // ------- 5. 返回分页的顶级菜单树结构 -------
         return PageResponse.of(
-                parentNodes,                      // 当前页的树结构数据
-                (int) page.getTotal(),            // 顶级菜单总数
+                parentNodes,
+                (int) page.getTotal(),
                 request.getPageSize(),
                 request.getCurrentPage()
         );

@@ -1,49 +1,61 @@
 package cn.szhg.admin.domain.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
-import cn.szhg.admin.domain.constant.CacheNameConstant;
+import cn.hutool.core.util.IdUtil;
 import cn.szhg.admin.domain.entity.SysPermission;
-import cn.szhg.admin.domain.entity.SysRole;
-import cn.szhg.admin.domain.entity.SysRolePermission;
-import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.convertor.SysPermissionConvertor;
+import cn.szhg.admin.domain.entity.request.PermissionCreateRequest;
+import cn.szhg.admin.domain.entity.request.PermissionPageQueryRequest;
+import cn.szhg.admin.domain.entity.request.PermissionUpdateRequest;
 import cn.szhg.admin.domain.service.SysPermissionService;
-import cn.szhg.admin.domain.service.SysRolePermissionService;
-import cn.szhg.admin.domain.service.SysRoleService;
-import cn.szhg.admin.domain.service.SysUserService;
+import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysPermissionMapper;
-import cn.szhg.api.admin.request.PermissionPageQueryRequest;
 import cn.szhg.api.admin.response.data.PermissionInfo;
-import cn.szhg.api.admin.response.data.RoleInfo;
+import cn.szhg.base.exception.BizException;
 import cn.szhg.base.response.PageResponse;
-import com.alicp.jetcache.Cache;
-import com.alicp.jetcache.CacheManager;
-import com.alicp.jetcache.anno.CacheType;
-import com.alicp.jetcache.template.QuickConfig;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 权限表 服务实现类
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, SysPermission>
         implements SysPermissionService {
 
     @Override
-    public PageResponse<PermissionInfo> pageQuery(PermissionPageQueryRequest request) {
+    public PageResponse<SysPermission> pageQuery(PermissionPageQueryRequest request) {
+        if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
+            return PageResponse.empty();
+        }
+
+        LambdaQueryWrapper<SysPermission> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.isNotBlank(request.getName()), SysPermission::getName, request.getName());
+        wrapper.like(StringUtils.isNotBlank(request.getPermit()), SysPermission::getPermit, request.getPermit());
+        wrapper.orderByDesc(SysPermission::getCreateTime);
+
+        Page<SysPermission> page = new Page<>(request.getCurrentPage(), request.getPageSize());
+        Page<SysPermission> permissionPage = this.page(page, wrapper);
+
+        return PageResponse.of(
+                permissionPage.getRecords(),
+                (int) permissionPage.getTotal(),
+                request.getPageSize(),
+                request.getCurrentPage()
+        );
+    }
+
+    @Override
+    public PageResponse<PermissionInfo> pageQuery(cn.szhg.api.admin.request.PermissionPageQueryRequest request) {
         if (request.getCurrentPage() <= 0 || request.getPageSize() <= 0) {
             return PageResponse.empty();
         }
@@ -61,5 +73,38 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
         );
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String createPermission(PermissionCreateRequest request) {
+        SysPermission permission = new SysPermission();
+        BeanUtils.copyProperties(request, permission);
+        permission.setId(IdUtil.getSnowflakeNextIdStr());
 
+        this.save(permission);
+        return permission.getId();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updatePermission(PermissionUpdateRequest request) {
+        SysPermission existing = this.getById(request.getId());
+        if (existing == null) {
+            throw new BizException(AdminErrorCode.PERMISSION_NOT_FOUND);
+        }
+
+        SysPermission updatePermission = new SysPermission();
+        BeanUtils.copyProperties(request, updatePermission);
+        return this.updateById(updatePermission);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deletePermission(String id) {
+        SysPermission existing = this.getById(id);
+        if (existing == null) {
+            throw new BizException(AdminErrorCode.PERMISSION_NOT_FOUND);
+        }
+        // 使用MyBatis Plus的逻辑删除，会自动将del_flag设置为1
+        return this.removeById(id);
+    }
 } 
