@@ -1,5 +1,6 @@
 package cn.szhg.admin.domain.entity;
 
+import cn.szhg.api.admin.response.data.Meta;
 import cn.szhg.mysql.entity.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -69,5 +70,8 @@ public class SysMenu extends BaseEntity implements Serializable {
 
     @TableField(exist = false)
     private List<SysMenu> children;
+
+    @TableField(exist = false)
+    private Meta meta;
 
 }

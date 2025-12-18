@@ -66,6 +66,8 @@ public class MenuInfo implements Serializable {
      */
     private LocalDateTime createTime;
 
+    private Meta meta;
+
 
     /**
      * 子菜单

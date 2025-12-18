@@ -3,7 +3,7 @@ nacos:
   server:
     # 外网
     #server-addr: 10.94.81.132:8848
-    server-addr: 47.115.57.164:8848
+    server-addr: 183.60.4.219:8848
     group: admin
     namespace: schedule
 dubbo:

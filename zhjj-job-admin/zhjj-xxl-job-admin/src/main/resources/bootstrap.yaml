@@ -2,7 +2,7 @@ spring:
   application:
     name: xxl-job-admin
   config:
-    import: classpath:base-job-admin-ems.yml,classpath:config.yml
+    import: classpath:base-job-admin.yml,classpath:config.yml
 
 logging:
   level:

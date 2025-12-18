@@ -21,6 +21,11 @@ public class PermissionCreateRequest implements Serializable {
     private String permit;
 
     /**
+     * 权限类型
+     */
+    private String type;
+
+    /**
      * 备注
      */
     private String remark;

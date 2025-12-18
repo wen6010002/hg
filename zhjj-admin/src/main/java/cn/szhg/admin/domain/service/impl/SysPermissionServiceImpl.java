@@ -41,6 +41,7 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
         LambdaQueryWrapper<SysPermission> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(request.getName()), SysPermission::getName, request.getName());
         wrapper.like(StringUtils.isNotBlank(request.getPermit()), SysPermission::getPermit, request.getPermit());
+        wrapper.eq(StringUtils.isNotBlank(request.getType()), SysPermission::getType, request.getType());
         wrapper.orderByDesc(SysPermission::getCreateTime);
 
         Page<SysPermission> page = new Page<>(request.getCurrentPage(), request.getPageSize());

@@ -17,6 +17,7 @@ import cn.szhg.api.admin.constant.MenuTypeEnum;
 import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
+import cn.szhg.api.admin.response.data.Meta;
 import cn.szhg.api.admin.response.data.PermissionInfo;
 import cn.szhg.base.exception.BizException;
 import cn.szhg.base.response.PageResponse;
@@ -225,6 +226,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                 }
             }
 
+            // 设置meta字段
+            setMetaForMenus(matchedMenus);
+
             return PageResponse.of(
                     matchedMenus,
                     (int) page.getTotal(),
@@ -251,6 +255,26 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             childWrapper.orderByDesc(SysMenu::getSort);
             List<SysMenu> childNodes = this.list(childWrapper);
 
+            // 如果没有该类型的父菜单，直接返回子菜单列表
+            if (parentNodes.isEmpty() && !childNodes.isEmpty()) {
+                // 对子菜单进行分页处理
+                int total = childNodes.size();
+                int start = (request.getCurrentPage() - 1) * request.getPageSize();
+                int end = Math.min(start + request.getPageSize(), total);
+
+                List<SysMenu> pagedChildNodes = start < total ? childNodes.subList(start, end) : new ArrayList<>();
+
+                // 设置meta字段
+                setMetaForMenus(pagedChildNodes);
+
+                return PageResponse.of(
+                        pagedChildNodes,
+                        total,
+                        request.getPageSize(),
+                        request.getCurrentPage()
+                );
+            }
+
             // 构建 parentId -> children 映射
             Map<String, List<SysMenu>> childrenMap = childNodes.stream()
                     .collect(Collectors.groupingBy(SysMenu::getParentId));
@@ -262,6 +286,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                     parent.setChildren(children);
                 }
             }
+
+            // 设置meta字段
+            setMetaForMenus(parentNodes);
 
             return PageResponse.of(
                     parentNodes,
@@ -299,6 +326,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             }
         }
 
+        // 设置meta字段
+        setMetaForMenus(parentNodes);
+
         return PageResponse.of(
                 parentNodes,
                 (int) page.getTotal(),
@@ -312,6 +342,23 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         return new Page<>(request.getCurrentPage(), request.getPageSize());
     }
 
+    /**
+     * 为菜单及其子菜单递归设置meta字段
+     */
+    private void setMetaForMenus(List<SysMenu> menus) {
+        if (menus == null) {
+            return;
+        }
+        for (SysMenu menu : menus) {
+            Meta meta = new Meta();
+            meta.setTitle(menu.getName());
+            menu.setMeta(meta);
+            if (menu.getChildren() != null) {
+                setMetaForMenus(menu.getChildren());
+            }
+        }
+    }
+
     private List<MenuInfo> buildTree(List<MenuInfo> menuInfos) {
         Map<String, MenuInfo> menuInfoMap = menuInfos.stream()
                 .collect(Collectors.toMap(MenuInfo::getId, menuInfo -> menuInfo));
@@ -322,6 +369,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         for (MenuInfo current : menuInfos) {
             //获取当前
             if (current != null) {
+                // 设置meta字段
+                Meta meta = new Meta();
+                meta.setTitle(current.getName());
+                current.setMeta(meta);
+
                 if (StringUtils.isBlank(current.getParentId())) {
                     root.add(current);
                 } else {

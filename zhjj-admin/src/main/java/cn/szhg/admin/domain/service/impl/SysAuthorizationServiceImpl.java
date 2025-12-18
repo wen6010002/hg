@@ -1,14 +1,21 @@
 package cn.szhg.admin.domain.service.impl;
 
+import cn.szhg.admin.domain.entity.SysPermission;
 import cn.szhg.admin.domain.entity.SysRole;
 import cn.szhg.admin.domain.entity.SysUserModelCustoms;
 import cn.szhg.admin.domain.entity.SysUserRole;
+import cn.szhg.admin.domain.entity.convertor.SysPermissionConvertor;
 import cn.szhg.admin.domain.entity.convertor.SysUserModelCustomConvertor;
+import cn.szhg.admin.domain.entity.request.AuthPermissionRequest;
 import cn.szhg.admin.domain.service.SysAuthorizationService;
+import cn.szhg.admin.domain.service.SysPermissionService;
+import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.admin.domain.service.SysRoleService;
 import cn.szhg.admin.domain.service.SysUserModelCustomsService;
 import cn.szhg.admin.domain.service.SysUserRoleService;
 import cn.szhg.admin.domain.entity.request.AuthRoleRequest;
+import cn.szhg.admin.domain.entity.vo.PermissionVO;
+import cn.szhg.api.admin.response.data.PermissionInfo;
 import cn.szhg.api.admin.response.data.RoleInfo;
 import cn.szhg.admin.domain.entity.vo.RoleVO;
 import cn.szhg.api.admin.response.data.UserModelCustomInfo;
@@ -30,6 +37,8 @@ public class SysAuthorizationServiceImpl implements SysAuthorizationService {
     private final SysRoleService sysRoleService;
     private final SysUserRoleService sysUserRoleService;
     private final SysUserModelCustomsService sysUserModelCustomsService;
+    private final SysPermissionService sysPermissionService;
+    private final SysRolePermissionService sysRolePermissionService;
 
     private List<RoleVO> buildRoleVOs(List<String> userRoleIds) {
         // 查询所有角色，并按 type 排序
@@ -258,7 +267,63 @@ public class SysAuthorizationServiceImpl implements SysAuthorizationService {
         }
     }
 
+    /**
+     * 获取角色已授权的权限（支持按条件筛选）
+     * @param roleId 角色ID
+     * @param name 权限名称（可选，模糊查询）
+     * @param permit 权限标识（可选，模糊查询）
+     * @param type 权限类型（可选，精确匹配）
+     * @return 权限视图对象
+     */
+    @Override
+    public PermissionVO authPermission(String roleId, String name, String permit, String type) {
+        // 构建查询条件
+        LambdaQueryWrapper<SysPermission> queryWrapper = new LambdaQueryWrapper<>();
 
+        // 权限名称模糊查询
+        if (name != null && !name.trim().isEmpty()) {
+            queryWrapper.like(SysPermission::getName, name.trim());
+        }
+        // 权限标识模糊查询
+        if (permit != null && !permit.trim().isEmpty()) {
+            queryWrapper.like(SysPermission::getPermit, permit.trim());
+        }
+        // 权限类型精确匹配
+        if (type != null && !type.trim().isEmpty()) {
+            queryWrapper.eq(SysPermission::getType, type.trim());
+        }
+
+        // 获取符合条件的权限（如果没有筛选条件则返回所有权限）
+        List<SysPermission> permissions = sysPermissionService.list(queryWrapper);
+        List<PermissionInfo> permissionInfos = SysPermissionConvertor.INSTANCE.mapToVo(permissions);
+
+        // 获取角色已拥有的权限ID（不受筛选条件影响）
+        List<PermissionInfo> rolePermissions = sysRolePermissionService.getPermissionsByRoleId(roleId);
+        List<String> selectedIds = rolePermissions.stream()
+                .map(PermissionInfo::getId)
+                .toList();
+
+        PermissionVO vo = new PermissionVO();
+        vo.setList(permissionInfos);
+        vo.setSelectedIds(selectedIds);
+        return vo;
+    }
+
+    /**
+     * 为角色授权权限
+     * @param request 授权权限请求
+     * @return 是否成功
+     */
+    @Override
+    @Transactional
+    public boolean authPermission(AuthPermissionRequest request) {
+        try {
+            return sysRolePermissionService.updateRolePermissions(request.getRoleId(), request.getPermissionIds());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
 
 }

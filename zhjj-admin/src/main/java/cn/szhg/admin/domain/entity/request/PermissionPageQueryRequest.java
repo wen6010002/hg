@@ -20,4 +20,9 @@ public class PermissionPageQueryRequest extends PageRequest {
      * 权限标识（模糊查询）
      */
     private String permit;
+
+    /**
+     * 权限类型（精确查询）
+     */
+    private String type;
 }
