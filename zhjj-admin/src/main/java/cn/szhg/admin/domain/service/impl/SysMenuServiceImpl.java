@@ -1,20 +1,19 @@
 package cn.szhg.admin.domain.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.szhg.admin.domain.constant.CacheNameConstant;
 import cn.szhg.admin.domain.entity.SysMenu;
 import cn.szhg.admin.domain.entity.SysUser;
 import cn.szhg.admin.domain.entity.convertor.SysMenuConvertor;
-import cn.szhg.admin.domain.entity.request.MenuCreateRequest;
-import cn.szhg.admin.domain.entity.request.MenuUpdateRequest;
+import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
+import cn.szhg.admin.domain.entity.request.MenuRequest;
 import cn.szhg.admin.domain.service.SysMenuService;
+import cn.szhg.admin.domain.service.SysPermissionMenuService;
 import cn.szhg.admin.domain.service.SysRolePermissionService;
 import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
-import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.Meta;
@@ -52,6 +51,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         implements SysMenuService {
 
     private final SysRolePermissionService sysRolePermissionService;
+
+    private final SysPermissionMenuService sysPermissionMenuService;
 
     private final CacheManager cacheManager;
 
@@ -207,24 +208,16 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             // 获取匹配菜单的ID列表
             List<String> matchedIds = matchedMenus.stream().map(SysMenu::getId).toList();
 
-            // 查询所有子菜单
-            LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
-            childWrapper.in(SysMenu::getParentId, matchedIds);
-            childWrapper.eq(hasType, SysMenu::getType, request.getType());
-            childWrapper.orderByDesc(SysMenu::getSort);
-            List<SysMenu> childMenus = this.list(childWrapper);
+            // 递归查询所有后代子菜单
+            List<SysMenu> allDescendants = new ArrayList<>();
+            collectDescendantMenus(matchedIds, request.getType(), hasType, allDescendants);
 
             // 构建 parentId -> children 映射
-            Map<String, List<SysMenu>> childrenMap = childMenus.stream()
+            Map<String, List<SysMenu>> childrenMap = allDescendants.stream()
                     .collect(Collectors.groupingBy(SysMenu::getParentId));
 
-            // 挂载子菜单
-            for (SysMenu menu : matchedMenus) {
-                List<SysMenu> children = childrenMap.get(menu.getId());
-                if (children != null) {
-                    menu.setChildren(children);
-                }
-            }
+            // 递归挂载子菜单
+            buildSysMenuTreeRecursive(matchedMenus, childrenMap);
 
             // 设置meta字段
             setMetaForMenus(matchedMenus);
@@ -279,13 +272,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             Map<String, List<SysMenu>> childrenMap = childNodes.stream()
                     .collect(Collectors.groupingBy(SysMenu::getParentId));
 
-            // 挂载子菜单
-            for (SysMenu parent : parentNodes) {
-                List<SysMenu> children = childrenMap.get(parent.getId());
-                if (children != null) {
-                    parent.setChildren(children);
-                }
-            }
+            // 递归挂载子菜单
+            buildSysMenuTreeRecursive(parentNodes, childrenMap);
 
             // 设置meta字段
             setMetaForMenus(parentNodes);
@@ -318,13 +306,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         Map<String, List<SysMenu>> childrenMap = childNodes.stream()
                 .collect(Collectors.groupingBy(SysMenu::getParentId));
 
-        // 挂载子菜单
-        for (SysMenu parent : parentNodes) {
-            List<SysMenu> children = childrenMap.get(parent.getId());
-            if (children != null) {
-                parent.setChildren(children);
-            }
-        }
+        // 递归挂载子菜单
+        buildSysMenuTreeRecursive(parentNodes, childrenMap);
 
         // 设置meta字段
         setMetaForMenus(parentNodes);
@@ -357,6 +340,56 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                 setMetaForMenus(menu.getChildren());
             }
         }
+    }
+
+    /**
+     * 递归构建SysMenu树形结构
+     * @param parentNodes 父级菜单列表
+     * @param childrenMap parentId -> children 映射
+     */
+    private void buildSysMenuTreeRecursive(List<SysMenu> parentNodes, Map<String, List<SysMenu>> childrenMap) {
+        if (parentNodes == null || parentNodes.isEmpty()) {
+            return;
+        }
+        for (SysMenu parent : parentNodes) {
+            List<SysMenu> children = childrenMap.get(parent.getId());
+            if (children != null && !children.isEmpty()) {
+                parent.setChildren(children);
+                // 递归为子菜单挂载它们的子菜单
+                buildSysMenuTreeRecursive(children, childrenMap);
+            }
+        }
+    }
+
+    /**
+     * 递归收集所有后代菜单
+     * @param parentIds 父级ID列表
+     * @param type 菜单类型
+     * @param hasType 是否有类型过滤
+     * @param result 收集结果列表
+     */
+    private void collectDescendantMenus(List<String> parentIds, String type, boolean hasType, List<SysMenu> result) {
+        if (parentIds == null || parentIds.isEmpty()) {
+            return;
+        }
+
+        // 查询直接子菜单
+        LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
+        childWrapper.in(SysMenu::getParentId, parentIds);
+        childWrapper.eq(hasType, SysMenu::getType, type);
+        childWrapper.orderByDesc(SysMenu::getSort);
+        List<SysMenu> children = this.list(childWrapper);
+
+        if (children.isEmpty()) {
+            return;
+        }
+
+        // 添加到结果列表
+        result.addAll(children);
+
+        // 递归查询子菜单的子菜单
+        List<String> childIds = children.stream().map(SysMenu::getId).toList();
+        collectDescendantMenus(childIds, type, hasType, result);
     }
 
     private List<MenuInfo> buildTree(List<MenuInfo> menuInfos) {
@@ -394,7 +427,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String createMenu(MenuCreateRequest request) {
+    public String createMenu(MenuRequest request) {
         // 验证父菜单是否存在（如果有parentId）
         if (StringUtils.isNotBlank(request.getParentId())) {
             SysMenu parentMenu = this.getById(request.getParentId());
@@ -406,16 +439,25 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         // 创建菜单实体
         SysMenu sysMenu = new SysMenu();
         BeanUtils.copyProperties(request, sysMenu);
-        sysMenu.setId(IdUtil.getSnowflakeNextIdStr());
+        // 如果前端传了id，使用前端传的id；否则让MyBatis Plus自动生成
+        if (StringUtils.isNotBlank(request.getId())) {
+            sysMenu.setId(request.getId());
+        }
 
         // 保存菜单
         this.save(sysMenu);
+
+        // 保存权限菜单关联
+        if (CollUtil.isNotEmpty(request.getAuths())) {
+            sysPermissionMenuService.updateMenuPermissions(sysMenu.getId(), request.getAuths());
+        }
+
         return sysMenu.getId();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateMenu(MenuUpdateRequest request) {
+    public boolean updateMenu(MenuRequest request) {
         // 验证菜单是否存在
         SysMenu existingMenu = this.getById(request.getId());
         if (existingMenu == null) {
@@ -425,7 +467,14 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         // 更新菜单
         SysMenu updateMenu = new SysMenu();
         BeanUtils.copyProperties(request, updateMenu);
-        return this.updateById(updateMenu);
+        boolean result = this.updateById(updateMenu);
+
+        // 更新权限菜单关联
+        if (request.getAuths() != null) {
+            sysPermissionMenuService.updateMenuPermissions(request.getId(), request.getAuths());
+        }
+
+        return result;
     }
 
     @Override
@@ -437,7 +486,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             throw new BizException(AdminErrorCode.MENU_NOT_FOUND);
         }
 
-        // 递归删除所有子菜单
+        // 递归删除所有子菜单及其权限关联
         deleteMenuAndChildrenRecursive(menuId);
         return true;
     }
@@ -456,6 +505,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         for (SysMenu child : children) {
             deleteMenuAndChildrenRecursive(child.getId());
         }
+
+        // 删除当前菜单的权限关联
+        sysPermissionMenuService.deleteByMenuId(menuId);
 
         // 删除当前菜单
         this.removeById(menuId);

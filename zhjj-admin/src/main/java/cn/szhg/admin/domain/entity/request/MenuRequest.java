@@ -3,12 +3,20 @@ package cn.szhg.admin.domain.entity.request;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
- * 菜单创建请求对象
+ * 菜单创建/更新请求对象
  */
 @Data
-public class MenuCreateRequest implements Serializable {
+public class MenuRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 菜单ID（更新时必填，创建时为空）
+     */
+    private String id;
 
     /**
      * 菜单类型
@@ -50,4 +58,10 @@ public class MenuCreateRequest implements Serializable {
      * 路由组件
      */
     private String component;
+
+    /**
+     * 菜单对应的权限标识列表
+     * 例如: ["system:user:da", "system:user:oa"]
+     */
+    private List<String> auths;
 }

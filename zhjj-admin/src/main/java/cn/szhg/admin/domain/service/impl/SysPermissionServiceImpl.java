@@ -1,6 +1,5 @@
 package cn.szhg.admin.domain.service.impl;
 
-import cn.hutool.core.util.IdUtil;
 import cn.szhg.admin.domain.entity.SysPermission;
 import cn.szhg.admin.domain.entity.convertor.SysPermissionConvertor;
 import cn.szhg.admin.domain.entity.request.PermissionCreateRequest;
@@ -79,7 +78,7 @@ public class SysPermissionServiceImpl extends ServiceImpl<SysPermissionMapper, S
     public String createPermission(PermissionCreateRequest request) {
         SysPermission permission = new SysPermission();
         BeanUtils.copyProperties(request, permission);
-        permission.setId(IdUtil.getSnowflakeNextIdStr());
+        // ID由MyBatis Plus的ASSIGN_ID策略自动生成
 
         this.save(permission);
         return permission.getId();

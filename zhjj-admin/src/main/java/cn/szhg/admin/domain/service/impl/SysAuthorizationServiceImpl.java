@@ -187,29 +187,10 @@ public class SysAuthorizationServiceImpl implements SysAuthorizationService {
 
     /**
      * 给单个用户授权（删除旧角色 + 插入新角色）
+     * 使用 SysUserRoleService.updateUserRoles 方法，该方法会正确清除缓存
      */
     private boolean applyRoleForSingleUser(String userId, List<String> newRoleIds) {
-
-        // 删除用户所有角色
-        sysUserRoleService.remove(
-                new LambdaQueryWrapper<SysUserRole>()
-                        .eq(SysUserRole::getUserId, userId)
-        );
-
-
-        // 插入新角色
-        if (!newRoleIds.isEmpty()) {
-            List<SysUserRole> inserts = newRoleIds.stream().map(roleId -> {
-                SysUserRole item = new SysUserRole();
-                item.setUserId(userId);
-                item.setRoleId(roleId);
-                return item;
-            }).toList();
-
-            sysUserRoleService.saveBatch(inserts);
-
-        }
-        return true;
+        return sysUserRoleService.updateUserRoles(userId, newRoleIds);
     }
     @Transactional
     public boolean authRole(AuthRoleRequest request) {

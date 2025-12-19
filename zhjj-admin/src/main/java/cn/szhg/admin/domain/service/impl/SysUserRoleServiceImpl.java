@@ -81,8 +81,8 @@ public class SysUserRoleServiceImpl extends ServiceImpl<SysUserRoleMapper, SysUs
         // 2.1 删除用户原有角色
         this.remove(new LambdaQueryWrapper<SysUserRole>()
                 .eq(SysUserRole::getUserId, userId));
+
         // 2.2 添加新角色
-        boolean res = false;
         if (roleIds != null && !roleIds.isEmpty()) {
             List<SysUserRole> roles = roleIds.stream()
                     .map(roleId -> {
@@ -91,13 +91,13 @@ public class SysUserRoleServiceImpl extends ServiceImpl<SysUserRoleMapper, SysUs
                         userRole.setRoleId(roleId);
                         return userRole;
                     }).toList();
-            res = this.saveBatch(roles);
+            this.saveBatch(roles);
         }
-        if (res) {
-            // 3.清除缓存
-            userRolesCache.remove(userId);
-            StpUtil.logout(userId);
-        }
-        return res;
+
+        // 3.清除缓存（无论是否有新角色都需要清除）
+        userRolesCache.remove(userId);
+        StpUtil.logout(userId);
+
+        return true;
     }
 }

@@ -2,10 +2,9 @@ package cn.szhg.admin.controller.userManagement;
 
 import cn.szhg.admin.domain.constant.MenuTypeEnum;
 import cn.szhg.admin.domain.entity.SysMenu;
-import cn.szhg.admin.domain.entity.request.MenuCreateRequest;
-import cn.szhg.admin.domain.entity.request.MenuUpdateRequest;
-import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.admin.domain.entity.request.MenuPageQueryRequest;
+import cn.szhg.admin.domain.entity.request.MenuRequest;
+import cn.szhg.admin.domain.service.SysMenuService;
 import cn.szhg.web.vo.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -65,11 +64,11 @@ public class MenuManagementController {
 
     /**
      * 创建菜单
-     * @param request 菜单创建请求参数（parentId为空时创建父菜单，不为空时创建子菜单）
+     * @param request 菜单请求参数（parentId为空时创建父菜单，不为空时创建子菜单）
      * @return 创建成功的菜单ID
      */
     @PostMapping
-    public Result<String> createMenu(@RequestBody MenuCreateRequest request) {
+    public Result<String> createMenu(@RequestBody MenuRequest request) {
         // 根据parentId判断是创建父菜单还是子菜单
         if (request.getParentId() == null || request.getParentId().trim().isEmpty()) {
             // 创建父菜单，确保parentId为null
@@ -81,11 +80,11 @@ public class MenuManagementController {
 
     /**
      * 更新菜单
-     * @param request 菜单更新请求参数
+     * @param request 菜单请求参数
      * @return 更新是否成功
      */
     @PutMapping
-    public Result<Boolean> updateMenu(@RequestBody MenuUpdateRequest request) {
+    public Result<Boolean> updateMenu(@RequestBody MenuRequest request) {
         if (request.getId() == null || request.getId().trim().isEmpty()) {
             return Result.error("INVALID_PARAM", "菜单ID不能为空");
         }
