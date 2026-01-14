@@ -196,7 +196,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             LambdaQueryWrapper<SysMenu> nameWrapper = new LambdaQueryWrapper<>();
             nameWrapper.like(SysMenu::getName, request.getName());
             nameWrapper.eq(hasType, SysMenu::getType, request.getType());
-            nameWrapper.orderByDesc(SysMenu::getSort);
+            nameWrapper.orderByAsc(SysMenu::getSort);
 
             Page<SysMenu> page = this.page(buildPage(request), nameWrapper);
             List<SysMenu> matchedMenus = page.getRecords();

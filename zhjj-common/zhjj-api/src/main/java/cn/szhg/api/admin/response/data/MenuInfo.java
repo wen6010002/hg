@@ -29,7 +29,12 @@ public class MenuInfo implements Serializable {
      */
     private String type;
 
-    /**
+  /**
+   * 菜单图标
+   */
+  private String menuIcon;
+
+  /**
      * 菜单名称
      */
     private String name;

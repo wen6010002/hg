@@ -25,6 +25,14 @@ public interface SysDeptMapper extends BaseMapper<SysDept> {
      * @return sort字段
      */
     List<SysDept> getSortByIds(List<String> deptIds);
+
+    /**
+     * 科室数统计
+     * 统计符合条件的叶子节点科室总数
+     *
+     * @return 科室总数
+     */
+    Long getTotalDeptCount();
 }
 
 

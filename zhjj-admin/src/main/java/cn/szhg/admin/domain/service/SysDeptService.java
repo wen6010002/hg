@@ -35,4 +35,12 @@ public interface SysDeptService extends IService<SysDept> {
      * 获取部门列表
      */
     List<SysDept> getDeptList();
+
+    /**
+     * 科室数统计
+     * 统计符合条件的叶子节点科室总数
+     *
+     * @return 科室总数
+     */
+    Long getTotalDeptCount();
 }

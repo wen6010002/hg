@@ -79,6 +79,10 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept>
         return this.list();
     }
 
+    @Override
+    public Long getTotalDeptCount() {
+        return baseMapper.getTotalDeptCount();
+    }
 
 }
 

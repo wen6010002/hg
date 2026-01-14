@@ -44,8 +44,13 @@ public class SysMenu extends BaseEntity implements Serializable {
     @TableField(value = "parent_id")
     private String parentId;
 
+  /**
+   * 菜单图标
+   */
+    @TableField(value = "menu_icon")
+    private String menuIcon;
 
-    /**
+  /**
      * 排序
      */
     @TableField(value = "sort")

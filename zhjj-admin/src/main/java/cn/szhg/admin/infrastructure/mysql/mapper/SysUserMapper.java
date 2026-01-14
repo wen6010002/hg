@@ -55,6 +55,13 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      * @return 部门人员统计信息
      */
     UserNumInDeptVO getCountByDept(@Param("deptIds") Collection<String> deptIds);
+
+    /**
+     * 全量人口统计
+     *
+     * @return 符合条件的用户总数
+     */
+    Long getTotalUserCount();
 }
 
 

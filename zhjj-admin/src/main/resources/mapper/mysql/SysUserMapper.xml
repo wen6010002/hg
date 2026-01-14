@@ -120,4 +120,23 @@
         </foreach>
         ) AS tmp;
     </select>
+
+    <select id="getTotalUserCount" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT username) AS count
+        FROM sys_user
+        WHERE username IS NOT NULL
+          AND username != ''
+          AND del_flag = 0
+          AND realname NOT LIKE '%审计%'
+          AND realname NOT LIKE '%虚拟%'
+          AND realname NOT LIKE '%海关%'
+          AND realname NOT LIKE '%挂职%'
+          AND realname NOT LIKE '%中心%'
+          AND realname NOT LIKE '%测试%'
+          AND realname NOT LIKE '%管理员%'
+          AND realname NOT LIKE '%热线%'
+          AND username LIKE '53%'
+          AND realname NOT LIKE '%风险处置值班%'
+          AND realname NOT LIKE '%审像%'
+    </select>
 </mapper>

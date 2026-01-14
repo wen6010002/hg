@@ -77,4 +77,12 @@ public interface SysUserService extends IService<SysUser> {
     UserNumInDeptVO getCountByDept(String deptId);
 
     List<TreeNode> getAllUserTreeList();
+
+    /**
+     * 全量人口统计
+     * 统计符合条件的用户总数
+     *
+     * @return 用户总数
+     */
+    Long getTotalUserCount();
 }

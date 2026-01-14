@@ -379,6 +379,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser>
         return result;
     }
 
+    @Override
+    public Long getTotalUserCount() {
+        return baseMapper.getTotalUserCount();
+    }
 
 }
 
