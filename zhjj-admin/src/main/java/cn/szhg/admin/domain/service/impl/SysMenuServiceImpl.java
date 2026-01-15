@@ -14,6 +14,10 @@ import cn.szhg.admin.domain.service.SysUserService;
 import cn.szhg.admin.infrastructure.exception.AdminErrorCode;
 import cn.szhg.admin.infrastructure.mysql.mapper.SysMenuMapper;
 import cn.szhg.api.admin.constant.MenuTypeEnum;
+import cn.szhg.api.minio.data.response.UploadResponse;
+import cn.szhg.api.minio.service.MinioFacadeService;
+import cn.szhg.base.response.SingleResponse;
+import cn.szhg.base.utils.MinioDirectUploader;
 import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.api.admin.response.data.Meta;
@@ -29,13 +33,16 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,10 +52,14 @@ import java.util.stream.Collectors;
  * @description 针对表【sys_menu】的数据库操作Service实现
  * @createDate 2025-04-16 10:40:50
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         implements SysMenuService {
+
+    private static final String ICON_BUCKET_NAME = "static-icon";
+    private static final String ICON_URI = "icon";
 
     private final SysRolePermissionService sysRolePermissionService;
 
@@ -59,6 +70,8 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     private Cache<String, List<MenhuMenuVo>> userMenuParentCache;
 
     private final SysUserService sysUserService;
+
+    private final MinioFacadeService minioFacadeService;
 
 
     @PostConstruct
@@ -514,7 +527,122 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         this.removeById(menuId);
     }
 
+    @Override
+    public Map<String, Object> uploadMenuIcon(Long menuId, MultipartFile file) {
+        // 1. 参数校验
+        if (file == null || file.isEmpty()) {
+            throw new BizException(AdminErrorCode.INVALID_FILE);
+        }
+        if (menuId == null) {
+            throw new BizException(AdminErrorCode.INVALID_MENU_ID);
+        }
 
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !isValidImageFile(originalFilename)) {
+            throw new BizException(AdminErrorCode.INVALID_FILE_TYPE);
+        }
+
+        // 2. 验证菜单是否存在
+        SysMenu menu = this.getById(menuId);
+        if (menu == null) {
+            throw new BizException(AdminErrorCode.MENU_NOT_FOUND);
+        }
+
+        // 3. 获取上传预签名URL
+        SingleResponse<UploadResponse> response = minioFacadeService.requestUploadUrl(
+                ICON_BUCKET_NAME,
+                originalFilename,
+                ICON_URI,
+                menuId
+        );
+
+        if (!Boolean.TRUE.equals(response.getSuccess()) || response.getData() == null) {
+            log.error("获取上传URL失败: {}", response.getResponseMessage());
+            throw new BizException(AdminErrorCode.UPLOAD_URL_FAILED);
+        }
+
+        UploadResponse uploadResponse = response.getData();
+
+        // 从uploadUrl中提取文件名（格式: http://host/bucket/path/filename?params）
+        String minioFileName = extractFileNameFromUrl(uploadResponse.getUploadUrl());
+
+        // 4. 通过预签名URL上传文件到MinIO
+        Boolean uploadResult = MinioDirectUploader.upload(file, uploadResponse.getUploadUrl());
+        if (!Boolean.TRUE.equals(uploadResult)) {
+            throw new BizException(AdminErrorCode.FILE_UPLOAD_FAILED);
+        }
+
+        // 5. 更新菜单表的menu_icon字段（只存储MinIO文件路径，不存储完整预览URL）
+        menu.setMenuIcon(minioFileName);
+        this.updateById(menu);
+        log.info("菜单图标更新成功, menuId: {}, minioFileName: {}", menuId, minioFileName);
+
+        // 6. 获取图片预览URL用于返回给前端（minioFileName已包含路径，uri传空）
+        SingleResponse<String> previewResponse = minioFacadeService.getPreviewUrl(
+                minioFileName,
+                ICON_BUCKET_NAME,
+                ""
+        );
+
+        String iconUrl = null;
+        if (Boolean.TRUE.equals(previewResponse.getSuccess()) && previewResponse.getData() != null) {
+            iconUrl = previewResponse.getData();
+        }
+
+        // 7. 返回文件信息
+        Map<String, Object> result = new HashMap<>();
+        result.put("fileId", uploadResponse.getFileId());
+        result.put("fileName", minioFileName);
+        result.put("bucketName", ICON_BUCKET_NAME);
+        result.put("iconUrl", iconUrl);
+
+        return result;
+    }
+
+    /**
+     * 从预签名URL中提取文件路径
+     * URL格式: http://host/bucket/path/filename?params
+     */
+    private String extractFileNameFromUrl(String uploadUrl) {
+        if (uploadUrl == null || uploadUrl.isEmpty()) {
+            return null;
+        }
+        try {
+            // 去掉查询参数
+            String urlWithoutParams = uploadUrl.split("\\?")[0];
+            // 获取bucket后面的路径部分（即去掉协议、host、bucket）
+            // 格式: http://host/bucket/icon/filename.ext
+            String[] parts = urlWithoutParams.split("/");
+            // 找到bucket名称的位置，之后的就是文件路径
+            StringBuilder fileName = new StringBuilder();
+            boolean foundBucket = false;
+            for (String part : parts) {
+                if (foundBucket) {
+                    if (fileName.length() > 0) {
+                        fileName.append("/");
+                    }
+                    fileName.append(part);
+                }
+                if (ICON_BUCKET_NAME.equals(part)) {
+                    foundBucket = true;
+                }
+            }
+            return fileName.toString();
+        } catch (Exception e) {
+            log.error("解析uploadUrl失败: {}", uploadUrl, e);
+            return null;
+        }
+    }
+
+    /**
+     * 验证是否为有效的图片文件
+     */
+    private boolean isValidImageFile(String filename) {
+        String lowerName = filename.toLowerCase();
+        return lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")
+                || lowerName.endsWith(".png") || lowerName.endsWith(".gif")
+                || lowerName.endsWith(".svg");
+    }
 }
 
 

@@ -19,7 +19,12 @@ public enum AdminErrorCode implements ErrorCode {
     MENU_NOT_FOUND("MENU_NOT_FOUND", "菜单不存在"),
     USER_DEPT_NOT_EXIST("USER_DEPT_NOT_EXIST","用户部门消息不存在"),
     MENU_PARENT_NOT_FOUND("MENU_PARENT_NOT_FOUND", "父级菜单不存在"),
-    INVALID_PARENT("INVALID_PARENT", "不能将菜单的父级设置为自己");
+    INVALID_PARENT("INVALID_PARENT", "不能将菜单的父级设置为自己"),
+    INVALID_FILE("INVALID_FILE", "请选择要上传的图片文件"),
+    INVALID_MENU_ID("INVALID_MENU_ID", "菜单ID不能为空"),
+    INVALID_FILE_TYPE("INVALID_FILE_TYPE", "仅支持 jpg、jpeg、png、gif、svg 格式的图片"),
+    UPLOAD_URL_FAILED("UPLOAD_URL_FAILED", "获取上传URL失败"),
+    FILE_UPLOAD_FAILED("FILE_UPLOAD_FAILED", "文件上传失败");
 
     private String code;
 

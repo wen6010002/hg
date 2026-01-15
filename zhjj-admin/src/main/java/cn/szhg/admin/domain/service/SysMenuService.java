@@ -7,8 +7,10 @@ import cn.szhg.api.admin.response.data.MenhuMenuVo;
 import cn.szhg.api.admin.response.data.MenuInfo;
 import cn.szhg.base.response.PageResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
 * @author 30597
@@ -73,4 +75,12 @@ public interface SysMenuService extends IService<SysMenu> {
      * @return 是否删除成功
      */
     boolean deleteMenuWithChildren(String menuId);
+
+    /**
+     * 上传菜单图标并更新菜单的menu_icon字段
+     * @param menuId 菜单ID
+     * @param file 图标文件
+     * @return 上传结果，包含fileId、fileName、bucketName、iconUrl
+     */
+    Map<String, Object> uploadMenuIcon(Long menuId, MultipartFile file);
 }
