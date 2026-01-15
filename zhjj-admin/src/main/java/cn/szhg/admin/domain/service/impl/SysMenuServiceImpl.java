@@ -92,6 +92,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
                     menhuMenuVo.setUrl("5".equals(sysMenu.getParentId()) ? sysMenu.getUrl() + "?code=" + sysUser.getUsername() :sysMenu.getUrl());
                     menhuMenuVo.setVisitFlag("4".equals(sysMenu.getParentId()) || menuIdsByUserId.contains(sysMenu.getId()));
                     menhuMenuVo.setParentId(sysMenu.getParentId());
+                    menhuMenuVo.setSort(sysMenu.getSort());
                     return menhuMenuVo;
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
@@ -140,7 +141,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         //3. 使用 mp来查询sysMenu
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(SysMenu::getId, menuIds);
-        wrapper.orderByAsc(SysMenu::getSort);
+        wrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
         List<SysMenu> sysMenus = baseMapper.selectList(wrapper);
 
         //3. 将sysMenu转化为MenuInfo
@@ -167,7 +168,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         // 3.使用 mp来查询sysMenu
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(SysMenu::getId, menuIds);
-        wrapper.orderByAsc(SysMenu::getSort);
+        wrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
         List<SysMenu> sysMenus = baseMapper.selectList(wrapper);
         // 3.将sysMenu转化为MenuInfo
         List<MenuInfo> menuInfos = SysMenuConvertor.INSTANCE.mapToVo(sysMenus);
@@ -196,7 +197,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             LambdaQueryWrapper<SysMenu> nameWrapper = new LambdaQueryWrapper<>();
             nameWrapper.like(SysMenu::getName, request.getName());
             nameWrapper.eq(hasType, SysMenu::getType, request.getType());
-            nameWrapper.orderByAsc(SysMenu::getSort);
+            nameWrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
 
             Page<SysMenu> page = this.page(buildPage(request), nameWrapper);
             List<SysMenu> matchedMenus = page.getRecords();
@@ -236,7 +237,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             LambdaQueryWrapper<SysMenu> parentWrapper = new LambdaQueryWrapper<>();
             parentWrapper.eq(SysMenu::getType, request.getType());
             parentWrapper.isNull(SysMenu::getParentId);
-            parentWrapper.orderByDesc(SysMenu::getSort);
+            parentWrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
 
             Page<SysMenu> page = this.page(buildPage(request), parentWrapper);
             List<SysMenu> parentNodes = page.getRecords();
@@ -245,7 +246,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
             childWrapper.eq(SysMenu::getType, request.getType());
             childWrapper.isNotNull(SysMenu::getParentId);
-            childWrapper.orderByDesc(SysMenu::getSort);
+            childWrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
             List<SysMenu> childNodes = this.list(childWrapper);
 
             // 如果没有该类型的父菜单，直接返回子菜单列表
@@ -291,7 +292,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         // 查顶级菜单（分页）
         LambdaQueryWrapper<SysMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.isNull(SysMenu::getParentId);
-        wrapper.orderByDesc(SysMenu::getSort);
+        wrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
 
         Page<SysMenu> page = this.page(buildPage(request), wrapper);
         List<SysMenu> parentNodes = page.getRecords();
@@ -299,7 +300,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         // 查询所有子菜单
         LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
         childWrapper.isNotNull(SysMenu::getParentId);
-        childWrapper.orderByDesc(SysMenu::getSort);
+        childWrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
         List<SysMenu> childNodes = this.list(childWrapper);
 
         // 构建 parentId -> children 映射
@@ -377,7 +378,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
         LambdaQueryWrapper<SysMenu> childWrapper = new LambdaQueryWrapper<>();
         childWrapper.in(SysMenu::getParentId, parentIds);
         childWrapper.eq(hasType, SysMenu::getType, type);
-        childWrapper.orderByDesc(SysMenu::getSort);
+        childWrapper.last("ORDER BY IFNULL(sort, 999999) ASC");
         List<SysMenu> children = this.list(childWrapper);
 
         if (children.isEmpty()) {

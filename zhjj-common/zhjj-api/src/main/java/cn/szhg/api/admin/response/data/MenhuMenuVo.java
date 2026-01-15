@@ -21,6 +21,11 @@ public class MenhuMenuVo implements Serializable {
 
     private String url;
 
+    /**
+     * 排序
+     */
+    private Integer sort;
+
     private Boolean visitFlag;
 
     private List<MenhuMenuVo> childMenhuMenu;

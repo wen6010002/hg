@@ -10,7 +10,7 @@
         FROM sys_menu
         WHERE type = #{name}
           AND is_show = 1
-        ORDER BY sort
+        ORDER BY IFNULL(sort, 999999) ASC
     </select>
 
 
